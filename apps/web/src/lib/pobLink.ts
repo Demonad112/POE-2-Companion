@@ -117,3 +117,84 @@ export function characterShareLink(
   if (src.url && !NINJA_IMPORT_BLOCKED) return importUrl(src.url, new URL(href).origin)
   return null
 }
+
+/**
+ * Short links (`/character/<id>`), served by the Worker in worker/shares.ts. `NEXT_PUBLIC_SHARE_API_BASE` turns them
+ * on at build time: empty (the default, and the GitHub Actions build) means off, `/` means this site's own origin, an
+ * https URL means that origin. Off, or whenever the API fails, the site uses the `#pob=` link above, which needs no
+ * server — so a short link is only ever an extra, never the only way to share.
+ */
+export const SHARE_API_BASE = (process.env.NEXT_PUBLIC_SHARE_API_BASE || '').trim()
+
+const SHARE_ID_RE = /^[0-9A-Za-z]{11}$/
+
+/** The API root for `base` as seen from `href`, or null when short links are off or the base is unusable. */
+export function shareApiRoot(href: string, base: string = SHARE_API_BASE): URL | null {
+  if (!base) return null
+  try {
+    const root = new URL(base.endsWith('/') ? base : `${base}/`, href)
+    return root.protocol === 'https:' || root.hostname === 'localhost' || root.hostname === '127.0.0.1' ? root : null
+  } catch {
+    return null
+  }
+}
+
+interface ShareFetchOpts {
+  base?: string
+  fetchImpl?: typeof fetch
+  /** Give up after this long; the caller then uses the long link. */
+  timeoutMs?: number
+}
+
+async function fetchJson(url: URL, init: RequestInit, { fetchImpl = fetch, timeoutMs = 5000 }: ShareFetchOpts): Promise<unknown> {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null
+  try {
+    const res = await fetchImpl(url, { ...init, signal: ctrl?.signal, credentials: 'omit' })
+    // A static host without the Worker answers an unknown path with the HTML 404 page (or even a 200): not JSON, not ours.
+    if (!res.ok || !(res.headers.get('Content-Type') ?? '').includes('application/json')) return null
+    return await res.json()
+  } catch {
+    return null
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
+
+/**
+ * Stores the build and returns its short link (`<origin>/character/<id>`), or null — for any non-2xx, network error,
+ * timeout or non-JSON answer — so the caller falls back to the long `#pob=` link.
+ */
+export async function createShortLink(
+  href: string,
+  src: { code: string; box?: OutlineBox | undefined; config?: OutlineConfigMode | undefined; ninja?: OutlineNinjaFill | undefined },
+  opts: ShareFetchOpts = {},
+): Promise<string | null> {
+  const root = shareApiRoot(href, opts.base)
+  if (!root) return null
+  const box: OutlineBox = src.box === 'pob' ? 'pob' : 'ninja'
+  const body = { code: src.code.replace(/\s+/g, ''), box, config: box === 'pob' ? (src.config ?? 'ninja') : 'ninja', nf: encodeNinjaFill(src.ninja) }
+  const data = await fetchJson(new URL('api/shares', root), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, opts)
+  const id = data && typeof data === 'object' ? (data as { id?: unknown }).id : null
+  if (typeof id !== 'string' || !SHARE_ID_RE.test(id)) return null
+  return `${root.origin}/character/${id}`
+}
+
+/** The `?s=<id>` in a character page URL's query, or null. */
+export function shareIdFromSearch(search: string): string | null {
+  const id = new URLSearchParams(search).get('s')
+  return id && SHARE_ID_RE.test(id) ? id : null
+}
+
+/** The build a short link holds, checked like a `#pob=` link; null when missing, expired, malformed or unreachable. */
+export async function fetchShare(href: string, id: string, opts: ShareFetchOpts = {}): Promise<PobLink | null> {
+  const root = shareApiRoot(href, opts.base)
+  if (!root || !SHARE_ID_RE.test(id)) return null
+  const data = await fetchJson(new URL(`api/shares/${id}`, root), { method: 'GET' }, opts)
+  if (!data || typeof data !== 'object') return null
+  const d = data as Record<string, unknown>
+  if (typeof d.code !== 'string') return null
+  const str = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9_-]*$/.test(v) ? v : '')
+  // Through the same parser as a pasted link, so a stored body can never carry more than a long link could.
+  return pobLinkFromHash(`#${POB_HASH_PREFIX}${encodeURIComponent(d.code)}&box=${str(d.box)}&config=${str(d.config)}${str(d.nf) ? `&nf=${str(d.nf)}` : ''}`)
+}

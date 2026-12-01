@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import type { NextConfig } from 'next'
 
 /**
- * Static export, deployed on Cloudflare Pages.
+ * Static export, deployed as Cloudflare Workers static assets (wrangler.jsonc).
  *
  * `basePath` is applied only under GitHub Actions, so it is empty locally and on
- * Cloudflare Pages (served from the domain root). It is DERIVED from
+ * Cloudflare (served from the domain root). It is DERIVED from
  * `GITHUB_REPOSITORY` rather than written out: both projects this repo merges
  * hardcoded their own repo name here, and this one's name is long enough that
  * renaming it is plausible. Deriving it means a rename needs no code change,
@@ -19,8 +19,9 @@ import type { NextConfig } from 'next'
  * client component reading `GITHUB_ACTIONS` directly gets `undefined` and
  * builds root-relative URLs that 404 in production.
  *
- * There are no API routes by design: a static export has nothing to run them.
- * The poe.ninja fetch goes through a proxy instead, because
+ * There are no Next API routes by design: a static export has nothing to run them.
+ * The one server piece, short share links, is a separate Worker (worker/) that
+ * Cloudflare runs only for paths with no matching file. The poe.ninja fetch goes through a proxy instead, because
  * poe.ninja sends no CORS headers and 405s preflight — a browser cannot call
  * it directly.
  */
@@ -54,9 +55,14 @@ const dataVersion = (() => {
  * Identifies this build, so the service worker can key the app-shell cache on
  * it. Without this, a code-only deploy kept the old shell cache name and an
  * offline visitor could get old HTML pointing at chunks that no longer exist.
- * The commit SHA on Pages and Actions; the build time anywhere else.
+ * The commit SHA on Workers Builds, Pages and Actions; the build time anywhere else.
  */
-const buildId = (process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA ?? String(Date.now())).slice(0, 12)
+const buildId = (
+  process.env.WORKERS_CI_COMMIT_SHA ??
+  process.env.CF_PAGES_COMMIT_SHA ??
+  process.env.GITHUB_SHA ??
+  String(Date.now())
+).slice(0, 12)
 
 const nextConfig: NextConfig = {
   output: 'export',

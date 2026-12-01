@@ -1,14 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { OutlineBox, OutlineConfigMode, OutlineNinjaFill } from '@poe2/core'
-import { characterShareLink } from '@/lib/pobLink'
+import { characterShareLink, createShortLink, SHARE_API_BASE } from '@/lib/pobLink'
 import { Button } from '@/components/shared/controls'
+
+/** How long the share sheet waits for a short link before using the long one (it needs the tap's user activation). */
+const SHARE_SHEET_WAIT_MS = 1500
+
+const withTimeout = <T,>(p: Promise<T>, ms: number, fallback: T) =>
+  Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
 
 /**
  * Shares a link that opens this character again: the share sheet on phones, the clipboard elsewhere. Any code (pasted or
  * carried by a poe.ninja hand-off) gives `#pob=<code>`, plus the box's toggle and poe.ninja's extra rows
  * (`characterShareLink`, lib/pobLink.ts).
+ *
+ * When the build turns short links on (`NEXT_PUBLIC_SHARE_API_BASE`), "Copy link" gives `/character/<id>` instead, and
+ * "Copy long link" still gives the `#pob=` one. Any failure of the short-link API falls back to the long link, so the
+ * button never fails because a server did.
  */
 export function CopyLink({
   url,
@@ -27,22 +37,56 @@ export function CopyLink({
   name: string
 }) {
   const [status, setStatus] = useState<string | null>(null)
+  // One short link per build: repeat taps reuse it instead of storing it again.
+  const short = useRef<{ key: string; link: Promise<string | null> } | null>(null)
+  const shortOn = Boolean(SHARE_API_BASE && code)
 
-  const share = async () => {
-    const link = characterShareLink(window.location.href, { url, code, box, config, ninja })
-    if (!link) return
+  const shortLink = (): Promise<string | null> | null => {
+    if (!shortOn || !code) return null
+    const key = JSON.stringify([code, box ?? null, config ?? null, ninja ?? null])
+    if (short.current?.key !== key) {
+      const link = createShortLink(window.location.href, { code, box, config, ninja })
+      short.current = { key, link }
+      // A failure is not cached: the next tap tries again.
+      void link.then((l) => {
+        if (!l && short.current?.link === link) short.current = null
+      })
+    }
+    return short.current.link
+  }
+
+  const done = (msg: string | null) => {
+    setStatus(msg)
+    window.setTimeout(() => setStatus(null), 2500)
+  }
+
+  const share = async (longOnly = false) => {
+    const long = characterShareLink(window.location.href, { url, code, box, config, ninja })
+    if (!long) return
+    const pending = longOnly ? null : shortLink()
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        const link = pending ? ((await withTimeout(pending, SHARE_SHEET_WAIT_MS, null)) ?? long) : long
         await navigator.share({ title: `${name} — PoE2 Endgame Companion`, url: link })
         return
       }
-      await navigator.clipboard.writeText(link)
-      setStatus('Link copied')
+      if (pending && typeof ClipboardItem === 'function' && navigator.clipboard?.write) {
+        // A promised clipboard item keeps the tap's user activation across the request (Safari drops it after an await).
+        const text = pending.then((l) => l ?? long)
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })])
+        } catch (err) {
+          if ((err as Error).name === 'AbortError') throw err
+          await navigator.clipboard.writeText(await text)
+        }
+      } else {
+        await navigator.clipboard.writeText(pending ? ((await pending) ?? long) : long)
+      }
+      done('Link copied')
     } catch (err) {
       // Closing the share sheet is not a failure worth reporting.
-      if ((err as Error).name !== 'AbortError') setStatus('Could not copy — use the address bar')
+      if ((err as Error).name !== 'AbortError') done('Could not copy — use the address bar')
     }
-    window.setTimeout(() => setStatus(null), 2500)
   }
 
   return (
@@ -50,6 +94,11 @@ export function CopyLink({
       <Button size="sm" onClick={() => void share()}>
         Copy link
       </Button>
+      {shortOn && (
+        <Button size="sm" variant="ghost" onClick={() => void share(true)}>
+          Copy long link
+        </Button>
+      )}
       <span role="status" aria-live="polite" className="text-[length:var(--fs-11)] text-ink-mute">
         {status}
       </span>

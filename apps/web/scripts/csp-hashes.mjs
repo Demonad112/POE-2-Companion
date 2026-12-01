@@ -48,5 +48,16 @@ if (engineBase) {
   if (!current.split(/\s+/).includes(origin)) next = next.replace(connect, `${current} ${origin}`)
   console.log(`csp-hashes: PoB engine ${origin} added to connect-src`)
 }
+// Short share links (worker/shares.ts): `/` means this origin, already covered by 'self'. An absolute base adds its origin.
+const shareBase = (process.env.NEXT_PUBLIC_SHARE_API_BASE || '').trim()
+if (shareBase && /^https?:\/\//.test(shareBase)) {
+  const origin = new URL(shareBase).origin
+  if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$)/.test(origin)) throw new Error(`csp-hashes: NEXT_PUBLIC_SHARE_API_BASE must be https (or localhost), got ${origin}`)
+  const connect = /connect-src 'self'[^;]*(?=;)/
+  const current = connect.exec(next)?.[0]
+  if (!current) throw new Error("csp-hashes: connect-src 'self' not found in out/_headers")
+  if (!current.split(/\s+/).includes(origin)) next = next.replace(connect, `${current} ${origin}`)
+  console.log(`csp-hashes: share API ${origin} added to connect-src`)
+}
 writeFileSync(headersPath, next)
 console.log(`csp-hashes: ${hashes.size} inline script hashes written to out/_headers`)
