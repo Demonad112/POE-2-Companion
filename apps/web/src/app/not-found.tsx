@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: { title: 'Page not found · PoE2 Endgame Companion', siteName: 'PoE2 Endgame Companion' },
 }
 
-/** Exported as 404.html; Cloudflare Pages serves it for any path that has no page. */
+/** Exported as 404.html; the Worker (worker/index.ts) serves it for any path that has no page. */
 export default function NotFound() {
   return (
     <>

@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 export const dynamic = 'force-static'
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe-2-companion.pages.dev'
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe2-companion.demonad.workers.dev'
 
 const ROUTES = ['', 'checklist', 'atlas', 'dashboard', 'character', 'methodology', 'trade', 'whats-new']
 

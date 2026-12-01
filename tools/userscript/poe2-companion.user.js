@@ -1,13 +1,12 @@
 // ==UserScript==
 // @name         PoE2 Companion: open from poe.ninja
-// @namespace    https://poe-2-companion.pages.dev/
-// @version      1.2.0
-// @updateURL    https://poe-2-companion.pages.dev/tools/poe2-companion.user.js
-// @downloadURL  https://poe-2-companion.pages.dev/tools/poe2-companion.user.js
+// @namespace    https://poe2-companion.demonad.workers.dev/
+// @version      1.3.0
+// @updateURL    https://poe2-companion.demonad.workers.dev/tools/poe2-companion.user.js
+// @downloadURL  https://poe2-companion.demonad.workers.dev/tools/poe2-companion.user.js
 // @description  Adds "Open in Companion" and "Save character sheet" to poe.ninja PoE2 character pages: hands the whole character (PoB code, poe.ninja model, everything else the page loaded and shows) to the companion, or saves it as a Markdown sheet + JSON.
 // @match        https://poe.ninja/poe2/profile/*
-// @match        https://poe-2-companion.pages.dev/*
-// @match        https://*.poe-2-companion.pages.dev/*
+// @match        https://poe2-companion.demonad.workers.dev/*
 // @match        http://localhost:3000/*
 // @match        http://127.0.0.1:3000/*
 // @grant        GM_setValue
@@ -43,8 +42,8 @@
 ;(function () {
   'use strict'
 
-  var VERSION = '1.2.0'
-  var APP_URL = 'https://poe-2-companion.pages.dev'
+  var VERSION = '1.3.0'
+  var APP_URL = 'https://poe2-companion.demonad.workers.dev'
   var GM_KEY = 'poe2-handoff'
   var LS_KEY = 'poe2-ninja-handoff'
   var EVENT = 'poe2-ninja-handoff'

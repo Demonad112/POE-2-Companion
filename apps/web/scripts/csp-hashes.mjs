@@ -36,28 +36,31 @@ if (!directive) throw new Error("csp-hashes: script-src 'self' not found in out/
 const kept = directive.split(/\s+/).filter((t) => !t.startsWith("'sha256-"))
 let next = headers.replace(re, [...kept, ...[...hashes].sort()].join(' '))
 
-// The PoB engine (src/lib/usePobEngine.ts) is deployed separately, so its origin comes from the same build-time env
-// var the app reads, rather than a host hard-coded in public/_headers.
-const engineBase = process.env.NEXT_PUBLIC_POB_ENGINE_BASE
-if (engineBase) {
-  const origin = new URL(engineBase).origin
-  if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$)/.test(origin)) throw new Error(`csp-hashes: NEXT_PUBLIC_POB_ENGINE_BASE must be https (or localhost), got ${origin}`)
+/** Adds `base`'s origin to connect-src. `name` is the env var it came from, for the error message. */
+function allowOrigin(name, base, label) {
+  const origin = new URL(base).origin
+  if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$)/.test(origin)) throw new Error(`csp-hashes: ${name} must be https (or localhost), got ${origin}`)
   const connect = /connect-src 'self'[^;]*(?=;)/
   const current = connect.exec(next)?.[0]
   if (!current) throw new Error("csp-hashes: connect-src 'self' not found in out/_headers")
   if (!current.split(/\s+/).includes(origin)) next = next.replace(connect, `${current} ${origin}`)
-  console.log(`csp-hashes: PoB engine ${origin} added to connect-src`)
+  console.log(`csp-hashes: ${label} ${origin} added to connect-src`)
 }
-// Short share links (worker/shares.ts): `/` means this origin, already covered by 'self'. An absolute base adds its origin.
-const shareBase = (process.env.NEXT_PUBLIC_SHARE_API_BASE || '').trim()
-if (shareBase && /^https?:\/\//.test(shareBase)) {
-  const origin = new URL(shareBase).origin
-  if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$)/.test(origin)) throw new Error(`csp-hashes: NEXT_PUBLIC_SHARE_API_BASE must be https (or localhost), got ${origin}`)
-  const connect = /connect-src 'self'[^;]*(?=;)/
-  const current = connect.exec(next)?.[0]
-  if (!current) throw new Error("csp-hashes: connect-src 'self' not found in out/_headers")
-  if (!current.split(/\s+/).includes(origin)) next = next.replace(connect, `${current} ${origin}`)
-  console.log(`csp-hashes: share API ${origin} added to connect-src`)
+
+// Services deployed separately get their origin from the same build-time env var the app reads, rather than a host
+// hard-coded in public/_headers. A relative base (`/`) is this origin, already covered by 'self'.
+const absolute = (v) => {
+  const s = (v || '').trim()
+  return /^https?:\/\//.test(s) ? s : ''
 }
+// The PoB engine (src/lib/usePobEngine.ts).
+const engineBase = absolute(process.env.NEXT_PUBLIC_POB_ENGINE_BASE)
+if (engineBase) allowOrigin('NEXT_PUBLIC_POB_ENGINE_BASE', engineBase, 'PoB engine')
+// Short share links (worker/shares.ts).
+const shareBase = absolute(process.env.NEXT_PUBLIC_SHARE_API_BASE)
+if (shareBase) allowOrigin('NEXT_PUBLIC_SHARE_API_BASE', shareBase, 'share API')
+// The poe.ninja / build-site proxy (src/lib/proxy.ts). Unset by default, so imports that need it are off.
+const proxyBase = absolute(process.env.NEXT_PUBLIC_NINJA_PROXY_BASE)
+if (proxyBase) allowOrigin('NEXT_PUBLIC_NINJA_PROXY_BASE', proxyBase, 'import proxy')
 writeFileSync(headersPath, next)
 console.log(`csp-hashes: ${hashes.size} inline script hashes written to out/_headers`)

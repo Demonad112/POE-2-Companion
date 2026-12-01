@@ -158,7 +158,7 @@ describe('userscript', () => {
     expect(alert).not.toHaveBeenCalled()
     // Only what the page itself requested: no other character's model, no event stream, no guessed path.
     expect(page.calls.sort()).toEqual([LOOKUP_URL, MODEL_URL, REFUSED_URL].sort())
-    expect(gm.GM_openInTab.mock.calls[0]![0]).toBe('https://poe-2-companion.pages.dev/character/#handoff')
+    expect(gm.GM_openInTab.mock.calls[0]![0]).toBe('https://poe2-companion.demonad.workers.dev/character/#handoff')
     expect(stored).toEqual(expect.objectContaining({ v: 1, code, charModel: model, url: PROFILE }))
     expect(typeof stored!.at).toBe('number')
   })
@@ -166,7 +166,7 @@ describe('userscript', () => {
   it('poe.ninja: hands over the other JSON the page loaded as extras, and the app reads them', async () => {
     const { stored } = await pressButton(ninjaPage())
     const extras = stored!.extras as { capturedWith: string; resources: Array<Record<string, unknown>> }
-    expect(extras.capturedWith).toMatch(/^poe2-companion 1\.2\./)
+    expect(extras.capturedWith).toMatch(/^poe2-companion 1\.3\./)
     expect(extras.resources).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ url: LOOKUP_URL, status: 'ok', json: lookup }),
@@ -202,7 +202,7 @@ describe('userscript', () => {
     const events: string[] = []
     runUserscript(
       gm,
-      { hostname: 'poe-2-companion.pages.dev', pathname: '/character/', hash: '#handoff' },
+      { hostname: 'poe2-companion.demonad.workers.dev', pathname: '/character/', hash: '#handoff' },
       {
         localStorage: ls,
         document: { readyState: 'complete' },

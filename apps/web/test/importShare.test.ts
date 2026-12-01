@@ -1,4 +1,11 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
+
+// The proxy is opt-in (src/lib/proxy.ts); these tests cover the calls made when one is configured.
+vi.mock('../src/lib/proxy', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/lib/proxy')>()),
+  PROXY_BASE: 'https://proxy.test',
+  PROXY_ENABLED: true,
+}))
 import { BACKOFF_SECONDS, fetchableSiteLink, fetchSiteCode, findProfileUrl, importProfile, sharedProfileUrl } from '../src/components/ImportBar'
 
 const URL_OK = 'https://poe.ninja/poe2/profile/Acct-1234/forbiddenrites/character/Name'
