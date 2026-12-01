@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE']
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Audit runtime deps
+        # Runtime dependencies only; dev tooling advisories don't ship.
+        run: npm audit --omit=dev --audit-level=high
+      - name: Typecheck
+        # Builds @poe2/core first: the web app resolves it to dist/.
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test core (with coverage floor) and web
+        # Coverage floors live in packages/core/vitest.config.ts and fail the step.
+        run: |
+          npm run test:coverage --workspace @poe2/core
+          npm run test --workspace @poe2/web
+      - name: Cache Next.js build cache
+        uses: actions/cache@v5
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/web/src/**', 'apps/web/public/**', 'apps/web/*.ts', 'apps/web/*.mjs', 'packages/core/src/**', 'packages/data/generated/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            next-${{ runner.os }}-
+      - name: Build web
+        run: npm run build --workspace @poe2/web
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium for the smoke tests
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Smoke-test the built site
+        # Serves apps/web/out under the CI base path and drives it offline with the reference character.
+        run: npm run e2e --workspace @poe2/web -- --trace off
+      - name: Upload the smoke-test report
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+      - name: Upload new visual baselines
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: visual-baselines
+          path: apps/web/e2e/visual.spec.ts-snapshots
+          if-no-files-found: ignore
+          retention-days: 14

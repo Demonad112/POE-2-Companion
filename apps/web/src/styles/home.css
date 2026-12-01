@@ -1,0 +1,60 @@
+/* Home only: the first-visit actions, and the returning-player hero. */
+.home-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+.home-start .btn {
+  min-height: var(--tap-min);
+}
+/* A saved character (LastCharacterCard rendered): the hero is the title only. */
+:root[data-returning] .home-bento .hero-extra,
+.home-bento:has(.lc-plate) .hero-extra {
+  display: none;
+}
+
+/* PXB-2: reserve the plate's slot before hydration (378 px with two figures; 396-473 px with four) so it does not push the cards below. */
+:root[data-returning] .home-last {
+  min-height: 378px;
+}
+/* UXS2-3: an empty slot (first visit) would still add one flex gap above "Up next". */
+:root:not([data-returning]) .home-last:empty {
+  display: none;
+}
+
+/* Hero C, compact bold: pill, two-line title, gold gem rule, count row. */
+.hero-pill {
+  background: linear-gradient(var(--accent-soft), transparent);
+  font-size: var(--fs-12);
+}
+.hero-gem::before,
+.hero-gem::after {
+  content: "";
+  width: 70px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+.hero-gem::after {
+  scale: -1;
+}
+.hero-gem i {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  rotate: 45deg;
+}
+.hero-counts {
+  letter-spacing: 0.14em;
+}
+
+/* Phone: eyebrow, title and the count row only. */
+@media (max-width: 720px) {
+  .hero-more,
+  .hero-rule .triad {
+    display: none;
+  }
+  .hero-rule {
+    padding-block: 0;
+  }
+}

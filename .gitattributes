@@ -1,0 +1,5 @@
+# PoB2 oracle snapshots (headless PoB output, committed fixtures): hidden from diffs by default.
+packages/core/test/reference/**/*.oracle.json linguist-generated
+packages/core/test/reference/**/oracle.json linguist-generated
+# Pre-generated game data.
+packages/data/generated/** linguist-generated

@@ -1,0 +1,196 @@
+/**
+ * The recommendations engine must reproduce the findings a careful human made
+ * by hand on the reference character — quantified, costed, and evidenced.
+ *
+ * It must also refuse to invent numbers.
+ */
+
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+import { unwrapCharModel } from '../src/analyze.js'
+import { compareRecommendations, recommend } from '../src/recommend/index.js'
+import type { CharModel } from '../src/model/types.js'
+import { mainForRecommend } from './helpers/main-build.js'
+
+const model = unwrapCharModel(mainForRecommend())
+const report = recommend(model)
+const byId = new Map(report.recommendations.map((r) => [r.id, r]))
+
+describe('reproduces the known findings', () => {
+  it('catches cold resistance one point below cap', () => {
+    const r = byId.get('res-cold-under-cap')
+    expect(r).toBeDefined()
+    expect(r!.impact).toMatchObject({ from: 74, to: 75, delta: 1, unit: 'percent' })
+  })
+
+  it('recognises the cold gap is free to fix because fire is overcapped', () => {
+    const r = byId.get('res-cold-under-cap')!
+    // Fire is +24 over cap; cold needs 1. The points already exist.
+    // Reallocating still needs a gear swap, so it is a trivial gear cost, not 'free' (R66).
+    expect(r.cost.kind).toBe('gear')
+    expect(r.cost.currencyTier).toBe('trivial')
+    expect(r.evidence.some((e) => e.kind === 'stat' && e.stat === 'fireResistanceOverCap')).toBe(true)
+  })
+
+  it('identifies chaos as the weakest damage type, with no ceiling claimed', () => {
+    const r = byId.get('one-shot-chaos')
+    expect(r).toBeDefined()
+    expect(r!.action).toContain('3,808 is the largest chaos hit you survive')
+    // Chaos is mitigated by resistance and drains ES at 2x, so no single change's
+    // gain can be derived from ninja's figures: not measured (CF2, audit item 7).
+    expect(r!.impact).toBeNull()
+    expect(r!.measured).toEqual({ grade: null, lowestMaxHit: null, dps: null })
+    expect(r!.category).toBe('survivability')
+  })
+
+  it('states that EHP overstates survivability rather than quoting it', () => {
+    const r = byId.get('one-shot-chaos')!
+    const ehpEvidence = r.evidence.find((e) => e.kind === 'stat' && e.stat === 'effectiveHealthPool')
+    expect(ehpEvidence).toBeDefined()
+    expect(ehpEvidence!.note).toMatch(/overstat/i)
+  })
+
+  it('flags armour as negligible mitigation', () => {
+    const r = byId.get('armour-negligible')
+    expect(r).toBeDefined()
+    // No impact figure: an honest target armour value cannot be derived from
+    // the payload, and showing the current 2% as a delta would read as though
+    // the advice makes the build worse.
+    expect(r!.impact).toBeNull()
+    // The advice must still be grounded in the actual armour value.
+    expect(r!.evidence.some((e) => e.kind === 'stat' && e.stat === 'armour' && e.value === 207)).toBe(true)
+    expect(r!.detail).toContain('207')
+  })
+
+  it('flags the unused anoint at level 90', () => {
+    const r = byId.get('anoint-unused')
+    expect(r).toBeDefined()
+    expect(r!.category).toBe('efficiency')
+    // Evidence must name the actual amulet, not "your amulet".
+    expect(r!.evidence.some((e) => e.kind === 'item' && e.itemName === 'Demon Pendant')).toBe(true)
+  })
+
+  it('flags the ilvl-76 weapon lagging the ilvl-82 armour', () => {
+    const r = byId.get('weapon-ilvl-lag')
+    expect(r).toBeDefined()
+    expect(r!.impact!.from).toBe(76)
+    expect(r!.impact!.to).toBeGreaterThanOrEqual(81)
+    expect(r!.evidence.some((e) => e.kind === 'item' && e.itemName === 'Skull Song')).toBe(true)
+    // It must state what replacing the weapon costs.
+    expect(r!.tradeoff).toMatch(/Skull Song/)
+  })
+
+  it('ASKS about the possibly-idle weapon set rather than asserting', () => {
+    const r = byId.get('weapon-set-idle')
+    expect(r).toBeDefined()
+    expect(r!.category).toBe('question')
+    // A question carries no impact claim.
+    expect(r!.impact).toBeNull()
+    expect(r!.action).toMatch(/confirm/i)
+    expect(r!.tradeoff).toMatch(/deliberate|swap|leave it alone/i)
+  })
+})
+
+describe('ranking', () => {
+  it('ranks by measured score gain per unit of cost (CF2)', () => {
+    const ids = report.recommendations.map((r) => r.id)
+    expect([...report.recommendations].sort(compareRecommendations).map((r) => r.id)).toEqual(ids)
+    // Unknown cost ranks after every known cost.
+    const firstUnknown = report.recommendations.findIndex((r) => r.cost.kind === 'unknown')
+    if (firstUnknown >= 0) expect(report.recommendations.slice(firstUnknown).every((r) => r.cost.kind === 'unknown')).toBe(true)
+    // The reallocation needs a gear swap (R66), so it is weighted as gear, not free.
+    expect(byId.get('res-cold-under-cap')!.score).toBeGreaterThan(0)
+  })
+
+  it('does not call a build with real findings sound', () => {
+    expect(report.buildIsSound).toBe(false)
+    expect(report.summary).toMatch(/actionable/)
+  })
+})
+
+describe('honesty', () => {
+  it('grounds every recommendation in evidence', () => {
+    for (const r of report.recommendations) {
+      expect(r.evidence.length, `${r.id} has no evidence`).toBeGreaterThan(0)
+      expect(r.provenance).toBe('ninja')
+    }
+  })
+
+  it('never emits an impact without a real measured pair', () => {
+    for (const r of report.recommendations) {
+      if (!r.impact) continue
+      expect(Number.isFinite(r.impact.from)).toBe(true)
+      expect(Number.isFinite(r.impact.to)).toBe(true)
+      expect(r.impact.delta).toBe(r.impact.to - r.impact.from)
+    }
+  })
+
+  it('reports what it could not determine instead of guessing', () => {
+    const ids = report.unresolved.map((u) => u.id)
+    // One breakdown stat id (99) reads zero on this scenario and cannot be named.
+    expect(ids).toContain('unmapped-stat-ids')
+    for (const u of report.unresolved) {
+      expect(u.missing.length).toBeGreaterThan(20)
+    }
+  })
+
+  it('says a clean build is clean rather than padding', () => {
+    // A character with capped resistances, even max hits, real armour, an
+    // anoint and a consistent kit should yield nothing actionable.
+    const healthy: CharModel = {
+      level: 90,
+      class: 'Deadeye',
+      useSecondWeaponSet: false,
+      passiveCounts: { passives: 100, anoints: 1, ascendancy: 8, bonusPassives: 0 },
+      passiveSelection: [1, 2, 3],
+      passiveSelectionSet1: [],
+      passiveSelectionSet2: [],
+      defensiveStats: {
+        life: 3000,
+        energyShield: 1000,
+        armour: 12_000,
+        damageReductions: { physical: { value: 55, takenDamage: 1000 } },
+        effectiveHealthPool: 40_000,
+        lowestMaximumHitTaken: 9500,
+        physicalMaximumHitTaken: 9500,
+        fireMaximumHitTaken: 10_000,
+        coldMaximumHitTaken: 10_000,
+        lightningMaximumHitTaken: 10_000,
+        chaosMaximumHitTaken: 9800,
+        fireResistance: 75,
+        fireResistanceMax: 75,
+        fireResistanceOverCap: 10,
+        coldResistance: 75,
+        coldResistanceMax: 75,
+        coldResistanceOverCap: 5,
+        lightningResistance: 75,
+        lightningResistanceMax: 75,
+        lightningResistanceOverCap: 5,
+        chaosResistance: 75,
+        chaosResistanceMax: 75,
+        chaosResistanceOverCap: 0,
+      },
+      items: [
+        { itemSlot: 7, itemData: { name: 'Good Bow', typeLine: 'Militant Bow', ilvl: 82, frameType: 2 } },
+        { itemSlot: 3, itemData: { name: 'Good Chest', typeLine: 'Jacket', ilvl: 82, frameType: 2 } },
+        { itemSlot: 1, itemData: { name: 'Good Helm', typeLine: 'Tiara', ilvl: 82, frameType: 2 } },
+        { itemSlot: 4, itemData: { name: 'Good Amulet', typeLine: 'Solar Amulet', ilvl: 82, frameType: 2 } },
+      ],
+    }
+
+    const clean = recommend(healthy)
+    expect(clean.buildIsSound).toBe(true)
+    expect(clean.summary).toMatch(/good shape/)
+  })
+})
+
+describe('caddy copy', () => {
+  it('keeps every rationale to one short line and the measured detail separate', () => {
+    for (const r of report.recommendations) {
+      expect(r.rationale.length, r.id).toBeLessThanOrEqual(110)
+      if (r.detail) expect(r.detail.length, r.id).toBeGreaterThan(r.rationale.length)
+    }
+  })
+})

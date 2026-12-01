@@ -1,0 +1,20 @@
+import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/pageMeta'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { ManualPriceCheck } from '@/components/trade/ManualPriceCheck'
+
+export const metadata: Metadata = pageMeta('Manual price check', 'Build a trade-site search link from a base type and mod filters. Nothing is priced here.')
+
+export default function TradePage() {
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        eyebrow="Trade"
+        title="Manual price"
+        accent="check"
+        description="Pick a base and mods, then open the search on the trade site. It doesn&apos;t price items."
+      />
+      <ManualPriceCheck />
+    </div>
+  )
+}

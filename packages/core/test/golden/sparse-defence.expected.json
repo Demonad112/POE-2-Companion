@@ -1,0 +1,162 @@
+{
+  "identity": {
+    "name": "",
+    "account": "",
+    "league": "",
+    "level": 90,
+    "className": "Martial Artist",
+    "updatedUtc": null
+  },
+  "defence": {
+    "lowestMaximumHit": null,
+    "lowestMaximumHitType": null,
+    "life": 1500,
+    "energyShield": 900,
+    "resistances": [
+      {
+        "type": "fire",
+        "value": null,
+        "max": null,
+        "overCap": null,
+        "underCap": null
+      },
+      {
+        "type": "cold",
+        "value": null,
+        "max": null,
+        "overCap": null,
+        "underCap": null
+      },
+      {
+        "type": "lightning",
+        "value": null,
+        "max": null,
+        "overCap": null,
+        "underCap": null
+      },
+      {
+        "type": "chaos",
+        "value": null,
+        "max": null,
+        "overCap": null,
+        "underCap": null
+      }
+    ]
+  },
+  "activeSlots": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    11
+  ],
+  "primarySkill": {
+    "name": "Storm Wave",
+    "totalDps": 110128.31235718314
+  },
+  "assessment": {
+    "score": null,
+    "scoreRange": {
+      "min": 0,
+      "max": 0.8
+    },
+    "tier": null,
+    "tierRange": {
+      "worst": "D",
+      "best": "A"
+    },
+    "offenceUnscoredReason": "No ladder sample was available for this league and ascendancy, and this codebase does not carry invented damage thresholds to fall back on.",
+    "weaknesses": [
+      "warning: No major gaps detected"
+    ]
+  },
+  "recommendations": [],
+  "pobConfigInputCount": 22,
+  "warnings": [
+    "2 stats disagree between poe.ninja and the attached Path of Building export. See the reconciliation report before trusting those figures."
+  ],
+  "importHash": "7c2231769ec531aa",
+  "holdingUp": {
+    "resistances": [
+      {
+        "type": "fire",
+        "known": false,
+        "value": null,
+        "max": null,
+        "slack": null,
+        "short": null,
+        "source": "ninja"
+      },
+      {
+        "type": "cold",
+        "known": false,
+        "value": null,
+        "max": null,
+        "slack": null,
+        "short": null,
+        "source": "ninja"
+      },
+      {
+        "type": "lightning",
+        "known": false,
+        "value": null,
+        "max": null,
+        "slack": null,
+        "short": null,
+        "source": "ninja"
+      },
+      {
+        "type": "chaos",
+        "known": false,
+        "value": null,
+        "max": null,
+        "slack": null,
+        "short": null,
+        "source": "ninja"
+      }
+    ],
+    "items": [
+      {
+        "slot": 4,
+        "holds": [],
+        "anoint": [
+          "Allocates Overwhelming Strike"
+        ]
+      }
+    ],
+    "spirit": {
+      "total": 147,
+      "reserved": 137,
+      "unreserved": 10,
+      "unreservedPercent": 6.8
+    },
+    "attributes": [
+      {
+        "attribute": "dexterity",
+        "have": 137,
+        "required": 137,
+        "headroom": 0,
+        "tight": true
+      },
+      {
+        "attribute": "intelligence",
+        "have": 119,
+        "required": 116,
+        "headroom": 3,
+        "tight": true
+      },
+      {
+        "attribute": "strength",
+        "have": 92,
+        "required": 80,
+        "headroom": 12,
+        "tight": false
+      }
+    ],
+    "movementSpeed": null
+  }
+}
