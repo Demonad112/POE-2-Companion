@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -38,6 +38,21 @@ jobs:
         run: |
           npm run test:coverage --workspace @poe2/core
           npm run test --workspace @poe2/web
+  e2e:
+    # Four parallel shards: the smoke suite is most of the wall time, and each shard builds the site itself.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Cache Next.js build cache
         uses: actions/cache@v5
         with:
@@ -48,6 +63,10 @@ jobs:
             next-${{ runner.os }}-
       - name: Build web
         run: npm run build --workspace @poe2/web
+        env:
+          # The fixtures (e2e/fixtures.ts) answer /api/character on any offsite host. Without a proxy base the build
+          # turns poe.ninja import off (lib/proxy.ts) and every import spec times out.
+          NEXT_PUBLIC_NINJA_PROXY_BASE: https://proxy.e2e.invalid
       - name: Cache Playwright browsers
         uses: actions/cache@v5
         with:
@@ -58,19 +77,19 @@ jobs:
         working-directory: apps/web
       - name: Smoke-test the built site
         # Serves apps/web/out under the CI base path and drives it offline with the reference character.
-        run: npm run e2e --workspace @poe2/web -- --trace off
+        run: npm run e2e --workspace @poe2/web -- --trace off --shard=${{ matrix.shard }}/4
       - name: Upload the smoke-test report
         if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report
+          name: playwright-report-${{ strategy.job-index }}
           path: apps/web/playwright-report
           retention-days: 7
       - name: Upload new visual baselines
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: visual-baselines
+          name: visual-baselines-${{ strategy.job-index }}
           path: apps/web/e2e/visual.spec.ts-snapshots
           if-no-files-found: ignore
           retention-days: 14

@@ -25,6 +25,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,
+  // A systemic break (every import failing) would otherwise sit out a 30 s timeout per test; stop early in CI.
+  maxFailures: isCI ? 10 : undefined,
   // PX0: a missing visual baseline is written (CI uploads it) instead of failing; an existing one is compared.
   updateSnapshots: 'missing',
   // On the owner's Windows PC the default (half the cores = 4) starves the mobile project into 30 s timeouts.
