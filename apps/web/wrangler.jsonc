@@ -22,7 +22,7 @@
       "database_name": "poe2-shares",
       // Paste the id printed by `npx wrangler d1 create poe2-shares` (not a secret). Left out, wrangler deploy
       // provisions a database with this name automatically.
-      // "database_id": "",
+      // "database_id": "c32f66a9-4cb0-4bbe-bc51-9b9544912a33",
       "migrations_dir": "migrations"
     }
   ],
