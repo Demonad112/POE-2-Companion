@@ -1,0 +1,902 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import '../styles/surfaces.css';
+@import '../styles/type.css';
+@import '../styles/controls.css';
+@import '../styles/gauge.css';
+@import '../styles/nav.css';
+@import '../styles/footer.css';
+@import '../styles/pwa.css';
+@import '../styles/strategy.css';
+@import '../styles/atlas.css';
+@import '../styles/polish.css';
+@import '../styles/checklist.css';
+@import '../styles/motion.css';
+@import '../styles/home.css';
+@import '../styles/relic.css';
+@import '../styles/gear.css';
+@import '../styles/companion.css';
+
+/*
+ * Dark only. Every colour, font, radius, blur and opacity of the restyle is
+ * defined once in tokens.css (the :root tokens) and the @theme block below;
+ * components read the variables.
+ */
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-page: var(--page);
+  --color-surface-raised: var(--raised);
+  --color-surface-sunken: var(--sunken);
+  --color-surface-overlay: var(--overlay);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-overlay: var(--overlay);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-ink-mute: var(--ink-mute);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-good: var(--good);
+
+  --color-physical: var(--dmg-physical);
+  --color-fire: var(--dmg-fire);
+  --color-cold: var(--dmg-cold);
+  --color-lightning: var(--dmg-lightning);
+  --color-chaos: var(--dmg-chaos);
+
+  /* Type scale (UXS-1): Tailwind text-* classes land on the eight tokens. */
+  --text-xs: var(--fs-12);
+  --text-sm: var(--fs-14);
+  --text-base: var(--fs-16);
+  --text-lg: var(--fs-18);
+  --text-xl: var(--fs-22);
+  --text-2xl: var(--fs-22);
+  --text-3xl: var(--fs-36);
+  --text-4xl: var(--fs-36);
+  --text-5xl: var(--fs-36);
+  --text-6xl: var(--fs-64);
+
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-label);
+  --font-display: var(--font-heading);
+
+  /* Square everywhere. Every radius step is 0 (see also the unlayered
+     border-radius rule below, which covers rounded-full and arbitrary values). */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+
+  /* "Desktop" is 981px and up; everything at 980px and below is the mobile set. */
+  --breakpoint-desk: 981px;
+}
+
+html {
+  background: var(--page);
+}
+/* Keyboard focus never lands under the fixed phone tab bar (PX8 row 1). */
+@media (max-width: 720px) {
+  html {
+    scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  /* Wide content scrolls inside its own container; the page never does. */
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* The home title keeps its pre-restyle font and colours (see --hero-title-*). */
+h1.hero-title {
+  font-family: var(--hero-title-font);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--hero-title-ink);
+}
+h1.hero-title .text-gradient-gold {
+  background: var(--gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* Labels and figures: IBM Plex Mono with tabular figures. */
+kbd,
+code,
+.tabular,
+.font-mono {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 32%, transparent);
+}
+
+/* Focus ring: styles/controls.css (U4). */
+
+/* Recessive scrollbars so data, not chrome, carries the weight. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Skeletons: analysis takes seconds and must never feel frozen. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--ink) 6%, transparent),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+/* Reduced motion: nothing lifts, pulses or shimmers. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  .animate-pulse {
+    animation: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One page width for header, banner, main and footer. */
+.shell {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* --- Shared finishes ------------------------------------------------------
+   In the components layer so Tailwind utilities on the same element (a gold
+   border, a text colour) still win over them. */
+@layer components {
+  /* Card (2.3): glass is shadow only, so there is no fill, blur or sheen.
+     Edge and padding come from the breakpoint tokens: a quiet top line on
+     mobile (B3), a gold frame on desktop (B2). Utilities still win. */
+  .card {
+    position: relative;
+    isolation: isolate;
+    border: var(--block-border);
+    border-top: var(--block-border-top);
+    padding: var(--card-pad);
+    background: color-mix(in srgb, var(--surface) var(--glass-fill), transparent);
+    /* G3 (shadow only): no backdrop-filter at all. Even blur(0) makes every
+       block its own compositor layer. */
+    text-shadow: var(--halo);
+    box-shadow: var(--card-highlight), 0 2px 10px -2px color-mix(in srgb, black 55%, transparent);
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  /* Hover feedback only on devices that hover (touch leaves it stuck on),
+     and never on collapsible cards: those go gold only while open. */
+  @media (hover: hover) {
+    .card:not(details):hover {
+      border-color: var(--line-strong);
+    }
+  }
+  details.card[open] {
+    border-color: var(--accent-line);
+  }
+  /* A card that holds a sticky map / wide scroller or a dialog must not lift. */
+  .card[data-no-lift]:hover {
+    transform: none;
+  }
+
+  /* Small mono labels. Same values as `.label-metric` (type.css), but layered: a colour utility beside it
+     (`eyebrow text-accent`, `text-warn`) wins here and would lose to the unlayered `.label-metric`. Don't alias the two. */
+  .eyebrow {
+    font-family: var(--font-label);
+    font-size: var(--fs-11);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  /* Chips (2.6). */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-label);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    text-shadow: none;
+  }
+
+  /* Headings inside blocks: gold gradient display type (D2). */
+  .h3 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-18);
+    font-weight: 700;
+    letter-spacing: var(--heading-tracking);
+    text-transform: uppercase;
+    background: var(--gold-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+
+  /* Resistance and skill labels: white serif capitals. */
+  .serif-label {
+    font-family: var(--font-heading);
+    font-size: var(--fs-16);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  /* Damage-type marker: a small diamond in the damage colour. */
+  .diamond {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    transform: rotate(45deg);
+  }
+
+  /* Collapsible cards carry padding on summary and body, not the card. */
+  details.card {
+    padding: 0;
+  }
+  details.card > summary {
+    padding: 14px 18px;
+  }
+  details.card > .dbody {
+    padding: var(--card-pad);
+  }
+  @media (min-width: 621px) {
+    details.card > summary {
+      padding: 14px 28px;
+    }
+  }
+
+  /* Display type: brand, page titles, the character name. Never data. */
+  .font-display {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: var(--heading-tracking);
+  }
+
+  /* A gold hairline that fades out at both ends. */
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-line), transparent);
+  }
+
+  /* Gold lettering for the brand and hero title. */
+  .text-gradient-gold {
+    background: var(--gold-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* The halo would show through the transparent fill and dim the gold. */
+    text-shadow: none;
+  }
+
+  /* Gold surfaces: primary buttons, progress fills, the S-tier badge. */
+  .gold-surface {
+    background: var(--gold-gradient);
+    color: var(--on-accent);
+  }
+
+  /* Checklist markers (square like everything else). */
+  input[type='checkbox'],
+  .mark {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid var(--line-strong);
+    background: var(--sunken);
+    cursor: pointer;
+  }
+  input[type='checkbox']:checked,
+  [aria-pressed='true'] > .mark,
+  .mark[aria-pressed='true'] {
+    background: var(--gold-gradient);
+    border-color: var(--accent);
+  }
+  input[type='checkbox']:checked::after,
+  [aria-pressed='true'] > .mark::after,
+  .mark[aria-pressed='true']::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.28rem;
+    border-left: 2px solid var(--on-accent);
+    border-bottom: 2px solid var(--on-accent);
+    transform: translateY(-1px) rotate(-45deg);
+  }
+
+  /* Large tap targets for everything you press. */
+  button:not([data-compact-ok]),
+  select,
+  [role='tab'],
+  summary,
+  nav a {
+    min-height: var(--tap-min);
+  }
+  /* The one-line patch notice stays one line (its dismiss target is hit-area). */
+  .patch-banner button {
+    min-height: 0;
+  }
+
+  /* Header: a transparent bar, no border. */
+  .site-nav a,
+  .patch-banner p {
+    text-shadow: 0 0 6px var(--page), 0 0 2px var(--page);
+  }
+  .site-nav,
+  .bar {
+    position: relative;
+    z-index: 20;
+    /* Bars are solid: nothing is legible through them (PX1). */
+    background: var(--surface);
+    /* G3 (shadow only): no backdrop-filter at all. Even blur(0) makes every
+       block its own compositor layer. */
+    text-shadow: var(--halo);
+    border: 0;
+  }
+  /* A 1px gold rule under the header bar (3.3). */
+  .site-nav::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0.8;
+    background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+  }
+  @media (max-width: 720px) {
+    .site-nav .nav-label {
+      display: none;
+    }
+  }
+  footer {
+    background: color-mix(in srgb, var(--surface) var(--glass-fill), transparent);
+    /* G3 (shadow only): no backdrop-filter at all. Even blur(0) makes every
+       block its own compositor layer. */
+    text-shadow: var(--halo);
+  }
+  .hero-rule {
+    text-shadow: var(--halo);
+  }
+
+  /* Triad ornament under page titles. */
+  .triad {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .triad > i {
+    display: block;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    transform: rotate(45deg);
+  }
+  .triad > i:nth-child(1),
+  .triad > i:nth-child(3) {
+    width: 6px;
+    height: 6px;
+  }
+  .triad > i:nth-child(2) {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+  }
+  .triad > span {
+    height: 1px;
+    width: 7rem;
+    background: linear-gradient(90deg, var(--accent-line), transparent);
+  }
+
+  /* Hero: centred, no side rule. */
+  .hero-rule {
+    position: relative;
+    text-align: center;
+  }
+
+  /* Search / hash-jump highlight (class was set by HashHighlight but unstyled). */
+  .search-highlight {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    background: var(--accent-soft);
+  }
+
+  /* In-page confirm. */
+  dialog.confirm {
+    margin: auto;
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    box-shadow: var(--lift-raised);
+  }
+  dialog.confirm::backdrop {
+    background: color-mix(in srgb, var(--page) 75%, transparent);
+    backdrop-filter: blur(4px);
+  }
+}
+
+/* --- Touch targets --------------------------------------------------------
+   Grows the tappable area of a small control to at least 24×24 (WCAG 2.5.8)
+   without changing how it looks: an invisible pseudo-element, centred on the
+   control, receives the taps. */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 24px);
+    height: max(100%, 24px);
+    transform: translate(-50%, -50%);
+  }
+  /* Touch: 44px (PX8 row 4). Neighbouring hit areas may overlap by a few px; the nearer centre wins. */
+  @media (pointer: coarse) {
+    &::after {
+      width: max(100%, var(--tap-min));
+      height: max(100%, var(--tap-min));
+    }
+  }
+}
+
+/* Fragment targets clear the sticky header and any sticky index under it. */
+main [id] {
+  scroll-margin-top: calc(var(--nav-h) + 3.5rem);
+}
+
+/* Set before paint by the banner bootstrap in layout.tsx, so a dismissed
+   patch banner never flashes. */
+:root[data-banner-dismissed] .patch-banner {
+  display: none;
+}
+
+/* --- Scroll hints ---------------------------------------------------------
+   A strip that scrolls sideways fades out at whichever edge has more to
+   show. ScrollFade sets the attributes. */
+[data-scroll-fade][data-overflow-end] {
+  mask-image: linear-gradient(90deg, black calc(100% - 2rem), transparent);
+}
+[data-scroll-fade][data-overflow-start] {
+  mask-image: linear-gradient(90deg, transparent, black 2rem);
+}
+[data-scroll-fade][data-overflow-start][data-overflow-end] {
+  mask-image: linear-gradient(90deg, transparent, black 2rem, black calc(100% - 2rem), transparent);
+}
+
+/* --- Compact second-monitor mode -------------------------------------------
+   Set on <html> before paint (lib/compactMode). A narrow, glanceable column:
+   Up next, progress and one or two alerts; chrome and decoration drop away. */
+:root[data-compact] [data-compact-hide],
+:root[data-compact] footer,
+:root[data-compact] .patch-banner,
+:root[data-compact] canvas[data-fx],
+:root[data-compact] .nav-search,
+:root[data-compact] .nav-label,
+:root[data-compact] body::after {
+  display: none;
+}
+:root[data-compact] main {
+  max-width: 30rem;
+  padding: 0.75rem;
+}
+/* Phone-width full-bleed bars (`-mx-4 px-4`, the Dashboard and Atlas tab rows) follow main's compact padding;
+   at -1rem they overhang it and the page scrolls 4 px sideways. */
+@media (width < 40rem) {
+  :root[data-compact] [data-bleed] {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+}
+:root[data-compact] .home-bento {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+:root[data-compact] .home-bento > * {
+  grid-column: 1 / -1;
+}
+:root[data-compact] .compact-alerts {
+  display: grid;
+}
+
+/* --- Page sections (2.4) ----------------------------------------------------
+   Padding comes from the breakpoint tokens in :root. */
+.page-section {
+  padding-top: var(--section-pad);
+}
+.page-title {
+  padding-top: var(--title-pad-top);
+  padding-bottom: var(--title-pad-bottom);
+}
+.section-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-22);
+  font-weight: 700;
+  letter-spacing: var(--heading-tracking);
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  background: var(--gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+.grid-cards {
+  display: grid;
+  gap: var(--card-gap);
+}
+
+/* --- Section tab bar (3.4) --------------------------------------------------
+   Solid page colour: no glass fill, no blur, no text halo. Sticky under the
+   header, scrolls sideways with a hidden scrollbar. */
+.bar.idx {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 15;
+  display: flex;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: none;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.bar.idx::-webkit-scrollbar {
+  display: none;
+}
+.bar.idx a {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding-inline: 14px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-label);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-mute);
+}
+.bar.idx a:hover {
+  color: var(--ink);
+}
+.bar.idx a[aria-current='true'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* --- Square corners, unlayered ----------------------------------------------
+   Every radius in the app is 0. Unlayered rules beat Tailwind's layered
+   rounded-* utilities, including rounded-full and arbitrary values. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+/* A panel's inner header is part of the glass, not a second surface. */
+.card header {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* --- Constellation sky ------------------------------------------------------
+   Fixed behind everything (page content is z-index 1). Dark theme only. */
+
+/* Dim behind blocks (footer toggle, lib/skyDim): the outermost blocks take 50%
+   of the page colour over the sky, so half of it shows through and the dim
+   scrolls with them. In the components layer, so a block's own bg-* utility
+   still wins; a block that needs its own fill under this needs it as an image
+   layer instead. data-sky-dim-off is set before paint. The page's banner
+   landmark (header.site-header, layout.tsx) is a plain wrapper: the nav inside
+   it takes the dim, not the wrapper. */
+@layer components {
+  :root:not([data-sky-dim-off])
+    :is([data-sky-dim], .card, header:not(.site-header), footer, .site-nav):not(:is([data-sky-dim], .card, header:not(.site-header), footer, .site-nav) *) {
+    background-color: var(--sky-dim-fill);
+  }
+}
+.sky-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+/* Until the first paint sizes it: the sky keeps the tallest viewport it was
+   built for (ConstellationSky), so a phone toolbar never squashes it. */
+.sky-canvas {
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+}
+:root[data-theme='light'] .sky-canvas {
+  display: none;
+}
+
+/* --- Threads (home tool cards) ----------------------------------------------
+   Four across with a rail over the tops; 2 columns under 980px, 1 under 560px.
+   The rail, stems and diamonds only exist at the four-across width. */
+.thread-row {
+  --thread-gap: calc(var(--spacing) * 5);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--thread-gap);
+}
+@media (max-width: 559.98px) {
+  .thread-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.thread-stem,
+.thread-diamond {
+  display: none;
+}
+@media (min-width: 980px) {
+  .thread-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: relative;
+    padding-top: 33px;
+  }
+  /* From the first card's centre to the last card's centre. */
+  .thread-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc((100% - 3 * var(--thread-gap)) / 8);
+    right: calc((100% - 3 * var(--thread-gap)) / 8);
+    height: 1px;
+    background: var(--accent-line);
+  }
+  .thread-card {
+    --lift-distance: 4px;
+    --l: 0px;
+  }
+  .thread-card:hover {
+    --l: 4px;
+  }
+  /* Offsets are from the padding box, which sits 2px inside the gold top rule.
+     --l keeps both ends pinned to the rail while the card lifts. */
+  .thread-stem {
+    display: block;
+    position: absolute;
+    left: calc(50% - 0.5px);
+    top: calc(-35px + var(--l));
+    height: calc(35px - var(--l));
+    width: 1px;
+    background: var(--accent-line);
+    pointer-events: none;
+    transition:
+      top 0.18s ease,
+      height 0.18s ease;
+  }
+  .thread-diamond {
+    display: block;
+    position: absolute;
+    left: calc(50% - 5.5px);
+    top: calc(-35px + var(--l) - 5.5px);
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--accent);
+    background: var(--page);
+    transform: rotate(45deg);
+    pointer-events: none;
+    transition:
+      top 0.18s ease,
+      background-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .thread-card:hover .thread-diamond {
+    background: var(--accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-card:hover {
+    --l: 0px;
+  }
+}
+
+/* Pools: 6 columns on desktop, 3 at 980px and below, 2 at 620px and below.
+   A class, never an inline grid-template-columns, or the queries won't apply. */
+.pools {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 621px) {
+  .pools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 981px) {
+  .pools {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Damage rows: the chevron turns when a row is open. */
+details.drow[open] .chev {
+  transform: rotate(180deg);
+}
+
+/* Very narrow windows (280px): shrink the nav's tap targets so the row fits. */
+@media (max-width: 360px) {
+  .site-nav .shell { gap: 0; }
+  .site-nav .shell > a, .site-nav .shell button, .site-nav .shell > div > a {
+    min-width: 34px;
+    padding-inline: 4px;
+  }
+}
+
+/* Home "Last character" plate (variant lastchar-plate): gold edge, inner
+   hairline, engraved nameplate, per-figure colour wells (--c). */
+@layer components {
+  .lc-plate {
+    padding: 0;
+    border: 1px solid var(--accent-line);
+    box-shadow: var(--lift-raised), inset 0 0 0 1px #000;
+  }
+  .lc-plate::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
+    pointer-events: none;
+  }
+  .lc-strip {
+    background: linear-gradient(var(--accent-soft), transparent), var(--accent-soft);
+    border-bottom: 1px solid var(--accent-line);
+  }
+  .lc-name,
+  .lc-pip {
+    border: 1px solid var(--line-strong);
+    background: var(--sunken);
+    box-shadow: inset 0 1px 2px #000;
+  }
+  .lc-pip {
+    position: relative;
+    border-color: var(--line);
+    border-bottom: 2px solid var(--c);
+  }
+  .lc-well {
+    border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+    background: color-mix(in srgb, var(--c) 7%, var(--sunken));
+    box-shadow:
+      inset 0 1px 3px #000c,
+      inset 0 0 14px -4px color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  .lc-well svg {
+    color: var(--c);
+  }
+}
+/* Unlayered: must beat the unlayered `.label-metric` colour and the card hover edge. */
+.lc-well dt {
+  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+}
+.card.lc-plate:hover {
+  border-color: var(--accent-line);
+}
+
+/* Hero motto: static, under the title. */
+.hero-motto {
+  margin-top: calc(var(--spacing) * 2);
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.42em;
+  font-size: var(--fs-12);
+  color: var(--ember);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--ember) 55%, transparent), 0 1px 2px #000;
+}
+@media (min-width: 640px) {
+  .hero-motto {
+    font-size: var(--fs-16);
+  }
+}
+
+/* UXS2-5: resistance names spelled out when the row is wide enough (ResName). */
+.res-row {
+  container-type: inline-size;
+}
+.res-abbr {
+  display: none;
+}
+@container (max-width: 26rem) {
+  .res-full {
+    display: none;
+  }
+  .res-abbr {
+    display: inline;
+  }
+}

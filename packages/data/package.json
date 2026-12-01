@@ -1,0 +1,11 @@
+{
+  "name": "@poe2/data",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generated Path of Exile 2 game data. Consumed by reading files from generated/, never by importing this package.",
+  "license": "MIT",
+  "//": "Sits under the packages/* workspace glob, so it keeps a manifest. The web build copies generated/ into apps/web/public (apps/web/scripts/sync-data.mjs); there is no entry point.",
+  "engines": {
+    "node": ">=22"
+  }
+}

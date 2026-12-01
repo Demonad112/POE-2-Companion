@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "dataRevision": "0.5.5@7d6f530",
+  "gameVersion": "0.5.5",
+  "extractedAt": "2026-07-28",
+  "source": "PathOfBuilding-PoE2@7d6f530",
+  "pobCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+  "pobVersion": "0.23.1",
+  "treeVersion": "0_5",
+  "artifacts": [
+    "mod-tiers.json",
+    "bases.json",
+    "pob-skills.json",
+    "skill-levels.json",
+    "passive-tree.json"
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "identity": {
+    "name": "",
+    "account": "",
+    "league": "",
+    "level": 90,
+    "className": "Martial Artist",
+    "updatedUtc": null
+  },
+  "defence": {
+    "lowestMaximumHit": 3808,
+    "lowestMaximumHitType": "chaos",
+    "life": 1448,
+    "energyShield": 1937,
+    "resistances": [
+      {
+        "type": "fire",
+        "value": 75,
+        "max": 75,
+        "overCap": 24,
+        "underCap": 0
+      },
+      {
+        "type": "cold",
+        "value": 74,
+        "max": 75,
+        "overCap": 0,
+        "underCap": 1
+      },
+      {
+        "type": "lightning",
+        "value": 75,
+        "max": 75,
+        "overCap": 8,
+        "underCap": 0
+      },
+      {
+        "type": "chaos",
+        "value": 18,
+        "max": 75,
+        "overCap": 0,
+        "underCap": 57
+      }
+    ]
+  },
+  "activeSlots": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    11
+  ],
+  "primarySkill": null,
+  "assessment": {
+    "score": null,
+    "scoreRange": {
+      "min": 0.3,
+      "max": 0.8
+    },
+    "tier": null,
+    "tierRange": {
+      "worst": "C",
+      "best": "A"
+    },
+    "offenceUnscoredReason": "poe.ninja returned no per-skill damage block for this character. This usually means the profile has not been indexed since the last skill change.",
+    "weaknesses": [
+      "warning: Uncapped elemental resistance (Cold 74% of 75%, 4% more cold damage taken)",
+      "critical: Chaos resistance below its cap (Chaos 18% of 75%, 228% more chaos damage taken)",
+      "warning: Little armour or block — leaning on evasion and resistances alone",
+      "warning: 2 weak damage types — Chaos 3,808, Physical 4,264, against 14,611 at best"
+    ]
+  },
+  "recommendations": [
+    "res-chaos-under-cap",
+    "res-cold-under-cap",
+    "one-shot-chaos",
+    "armour-negligible"
+  ],
+  "pobConfigInputCount": 22,
+  "warnings": [
+    "9 stats disagree between poe.ninja and the attached Path of Building export. See the reconciliation report before trusting those figures."
+  ],
+  "importHash": "a8e4e20a8d8b87b8",
+  "holdingUp": {
+    "resistances": [
+      {
+        "type": "fire",
+        "known": true,
+        "value": 75,
+        "max": 75,
+        "slack": 24,
+        "short": 0,
+        "source": "ninja"
+      },
+      {
+        "type": "cold",
+        "known": true,
+        "value": 74,
+        "max": 75,
+        "slack": 0,
+        "short": 1,
+        "source": "ninja"
+      },
+      {
+        "type": "lightning",
+        "known": true,
+        "value": 75,
+        "max": 75,
+        "slack": 8,
+        "short": 0,
+        "source": "ninja"
+      },
+      {
+        "type": "chaos",
+        "known": true,
+        "value": 18,
+        "max": 75,
+        "slack": 0,
+        "short": 57,
+        "source": "ninja"
+      }
+    ],
+    "items": [
+      {
+        "slot": 4,
+        "holds": [],
+        "anoint": [
+          "Allocates Overwhelming Strike"
+        ]
+      }
+    ],
+    "spirit": {
+      "total": 147,
+      "reserved": 137,
+      "unreserved": 10,
+      "unreservedPercent": 6.8
+    },
+    "attributes": [
+      {
+        "attribute": "dexterity",
+        "have": 137,
+        "required": 137,
+        "headroom": 0,
+        "tight": true
+      },
+      {
+        "attribute": "intelligence",
+        "have": 119,
+        "required": 116,
+        "headroom": 3,
+        "tight": true
+      },
+      {
+        "attribute": "strength",
+        "have": 92,
+        "required": 80,
+        "headroom": 12,
+        "tight": false
+      }
+    ],
+    "movementSpeed": 144
+  }
+}

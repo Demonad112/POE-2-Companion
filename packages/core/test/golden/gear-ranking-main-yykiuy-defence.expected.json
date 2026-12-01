@@ -1,0 +1,105 @@
+[
+  {
+    "rank": 1,
+    "slot": "Ring 2",
+    "base": "Unset Ring",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
+      "7 tiers below the top, across its lines",
+      "1 line with resistance over the cap"
+    ]
+  },
+  {
+    "rank": 2,
+    "slot": "Boots",
+    "base": "Runeforged Quickslip Shoes",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
+      "6 tiers below the top, across its lines",
+      "2 lines with resistance over the cap"
+    ]
+  },
+  {
+    "rank": 3,
+    "slot": "Ring 1",
+    "base": "Amethyst Ring",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
+      "5 tiers below the top, across its lines"
+    ]
+  },
+  {
+    "rank": 4,
+    "slot": "Helmet",
+    "base": "Runeforged Brigand Mask",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
+      "4 tiers below the top, across its lines",
+      "corrupted — it can only be replaced, not crafted on"
+    ]
+  },
+  {
+    "rank": 5,
+    "slot": "Body Armour",
+    "base": "Runeforged Falconer's Jacket",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
+      "3 tiers below the top, across its lines",
+      "1 line with resistance over the cap"
+    ]
+  },
+  {
+    "rank": 6,
+    "slot": "Gloves",
+    "base": "Runeforged Fists of Stone",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall"
+    ]
+  },
+  {
+    "rank": 7,
+    "slot": "Amulet",
+    "base": "Dusk Amulet",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall"
+    ]
+  },
+  {
+    "rank": 8,
+    "slot": "Main Hand",
+    "base": "Skullcrusher Quarterstaff",
+    "closes": {},
+    "reasons": [
+      "1 line can only improve on a higher item-level base",
+      "8 tiers below the top, across its lines"
+    ]
+  }
+]

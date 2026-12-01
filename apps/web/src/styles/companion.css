@@ -1,0 +1,347 @@
+/* Wraith companion (components/companion). Fixed top-right under the nav: 64px on desktop, 80px from 480 to 720 px (owner,
+   2026-11-16: it read too small at 56px); docked in the header at 48px under 480 px (HG1-5). On phones the bubble drops below the figure at full width. Motion is transform and opacity only; under reduced motion the figure is static and text appears whole. */
+
+.wraith {
+  --wraith-size: 64px;
+  position: fixed;
+  z-index: 30;
+  /* --banner-h: the patch banner above the nav, measured by Companion.tsx (0 when dismissed or absent). */
+  top: calc(var(--nav-h) + var(--banner-h, 0px) + 12px);
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+.wraith > * {
+  pointer-events: auto;
+}
+/* A full-screen sheet or modal is open (the Atlas list sheet and full screen sit inside #main's stacking context, under the figure):
+   step aside so the figure never covers its controls. Native <dialog>s are in the top layer already. */
+:root:has([aria-modal='true'], .atlas-list[data-open], .atlas-stage[data-full]) .wraith {
+  visibility: hidden;
+}
+
+@media (max-width: 720px) {
+  .wraith {
+    --wraith-size: 80px;
+    top: calc(var(--nav-h) + var(--banner-h, 0px) + 6px);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+}
+
+/* Phones, scrolling down (Companion.tsx): slides off the right edge and fades, back on scroll up or 1 s after the
+   scroll stops. Transform and opacity only; visibility drops it from the tab order once it has gone. Reduced motion
+   and data-fx=still: a fade, no slide. */
+@media (max-width: 720px) {
+  .wraith {
+    transition: transform 200ms ease-out, opacity 200ms ease-out, visibility 0s;
+  }
+  .wraith.is-away {
+    transform: translateX(calc(var(--wraith-size) + 24px));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 200ms ease-in, opacity 200ms ease-in, visibility 0s linear 200ms;
+  }
+  :root[data-fx='still'] .wraith.is-away {
+    transform: none;
+  }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .wraith.is-away {
+    transform: none;
+  }
+}
+
+/* --- Figure ------------------------------------------------------------- */
+.wraith-launcher {
+  order: 2;
+  display: grid;
+  place-items: center;
+  width: var(--wraith-size);
+  height: var(--wraith-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wraith-launcher:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.wraith-float {
+  display: block;
+  height: 100%;
+}
+.wraith-art {
+  display: block;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+.wraith-art .wr-rim {
+  stroke: var(--wraith-rim);
+  stroke-opacity: var(--wraith-rim-op);
+}
+.wraith-art .wr-gold {
+  stroke: var(--accent);
+}
+.wraith-art .wr-gs {
+  stop-color: var(--wraith-eye-glow);
+}
+.wraith-art .wr-eyes {
+  fill: var(--wraith-eye);
+  transform-box: view-box;
+  transform-origin: 60px 49.5px;
+  transition: transform 180ms ease, opacity 150ms ease;
+  animation: wraith-blink 6.5s infinite;
+}
+.wraith-art .wr-glow {
+  opacity: 0.8;
+  transition: opacity 150ms ease;
+  animation: wraith-flicker 3.2s ease-in-out infinite alternate;
+}
+.wraith-art .wr-body {
+  transform-box: view-box;
+  transform-origin: 60px 140px;
+  transition: transform 600ms ease-in-out;
+}
+
+/* Idle: slow float. */
+.wraith-float {
+  animation: wraith-float 5s ease-in-out infinite alternate;
+}
+@keyframes wraith-float {
+  from { transform: translateY(1px); }
+  to { transform: translateY(-3px); }
+}
+@keyframes wraith-blink {
+  0%, 93%, 97%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes wraith-flicker {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* Talking: squint, brighter glow. */
+.is-talking .wr-eyes {
+  animation: none;
+  transform: scaleY(0.6);
+}
+.is-talking .wr-glow {
+  animation: wraith-flicker 450ms ease-in-out infinite alternate;
+}
+
+/* Startle on click. */
+.is-startle {
+  animation: wraith-startle 300ms ease-out;
+}
+@keyframes wraith-startle {
+  40% { transform: translate(0, -6px) rotate(-3deg); }
+}
+
+/* Hop: it has a tip. Three hops, then it rests until clicked. */
+.is-hop {
+  animation: wraith-hop 2.4s ease-in-out 3;
+}
+/* The rim brightens and widens while it hops, and is calm otherwise (stroke only, no filter). */
+.is-hop .wr-rim {
+  animation: wraith-rim-hop 2.4s ease-in-out 3;
+}
+@keyframes wraith-rim-hop {
+  0%, 32%, 100% { stroke-opacity: var(--wraith-rim-op); stroke-width: 6; }
+  8%, 26% { stroke-opacity: var(--wraith-rim-op-hop); stroke-width: 7.5; }
+}
+@keyframes wraith-hop {
+  0%, 30%, 100% { transform: translateY(0); }
+  10% { transform: translateY(-9px); }
+  18% { transform: translateY(0); }
+  24% { transform: translateY(-4px); }
+}
+
+/* Asleep: one 600 ms droop (the body transition), eyes almost shut and dimmed, then still. */
+.is-asleep .wr-body {
+  transform: translateY(3px) rotate(4deg);
+}
+.is-asleep .wr-eyes {
+  animation: none;
+  transform: scaleY(0.25);
+  opacity: 0.45;
+}
+.is-asleep .wr-glow {
+  animation: none;
+  opacity: 0.3;
+}
+.is-asleep .wraith-float {
+  animation: none;
+}
+
+/* Idle (lib/idle, 10 s without input or the window left): every loop holds where it is. */
+:root[data-idle] .wraith * {
+  animation-play-state: paused;
+}
+
+/* Wander: out past the screen edge and an arc back. */
+.is-wander {
+  animation: wraith-wander 5s ease-in-out;
+}
+@keyframes wraith-wander {
+  0%, 100% { transform: translate(0, 0); opacity: 1; }
+  30% { transform: translate(calc(var(--wraith-size) + 24px), -12px); opacity: 0; }
+  55% { transform: translate(calc(var(--wraith-size) + 24px), 24px); opacity: 0; }
+  80% { transform: translate(-10px, 6px); opacity: 1; }
+}
+
+/* Effects tier (lib/fxTier, <html data-fx>). Lite: no float or flicker. Still: a fixed pose, no loops or reactions. */
+:root[data-fx='lite'] .wraith-float,
+:root[data-fx='lite'] .wraith-art .wr-glow {
+  animation: none;
+}
+:root[data-fx='still'] .wraith * {
+  animation: none !important;
+}
+
+/* --- Speech bubble -------------------------------------------------------- */
+.wraith-bubble {
+  order: 1;
+  position: relative;
+  width: min(20rem, calc(100vw - var(--wraith-size) - 44px));
+  max-height: calc(100dvh - var(--nav-h) - 24px);
+  overflow-y: auto;
+  padding: 14px 16px 12px;
+  background: var(--data-fill, var(--surface));
+  border: 1px solid var(--accent-line);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+  animation: wraith-bubble-in 150ms ease-out;
+}
+/* Square tail pointing at the figure. */
+.wraith-bubble::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: -7px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border: solid var(--accent-line);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+@media (max-width: 720px) {
+  .wraith-bubble {
+    order: 3;
+    width: min(22rem, calc(100vw - 32px));
+    max-height: calc(100dvh - var(--nav-h) - var(--wraith-size) - var(--tabbar-h) - 40px);
+  }
+  /* Tail on top, pointing up at the figure. */
+  .wraith-bubble::after {
+    top: -7px;
+    right: calc(var(--wraith-size) / 2 - 6px);
+    border-width: 1px 0 0 1px;
+  }
+}
+@keyframes wraith-bubble-in {
+  from { opacity: 0; }
+}
+.wraith-line {
+  font-size: var(--fs-16);
+  line-height: 1.45;
+  color: var(--ink);
+  cursor: default;
+}
+.wraith-type > span {
+  animation: wraith-char 120ms ease-out both;
+}
+.wraith-type.is-skip > span {
+  animation: none;
+}
+@keyframes wraith-char {
+  from { opacity: 0; }
+}
+.wraith-choices {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.wraith-choice {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wraith-choice:hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.wraith-choice:focus-visible,
+.wraith-close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.wraith-close {
+  display: block;
+  min-height: 44px;
+  margin: 4px 0 0 auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--fs-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.wraith-close:hover {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wraith *,
+  .wraith-launcher {
+    animation: none !important;
+    transition-duration: 0ms !important;
+  }
+  .wraith-art .wr-eyes,
+  .wraith-art .wr-glow {
+    transition: opacity 150ms ease !important;
+  }
+}
+
+/* HG1-5 (owner, 2026-11-17): under 480 px the figure docks in the header, centred in the empty middle of the nav
+   row (logo left, search and patch right), at 48 px. It scrolls with the page like the nav, so it never sits over
+   content, and the scroll-away slide is off. The bubble opens below it, centred. */
+@media (max-width: 479.98px) {
+  .wraith {
+    --wraith-size: 48px;
+    position: absolute;
+    top: calc(var(--banner-h, 0px) + (var(--nav-h) - var(--wraith-size)) / 2);
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    align-items: center;
+    transition: none;
+  }
+  .wraith.is-away {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+  .wraith-bubble {
+    width: min(22rem, calc(100vw - 32px));
+  }
+  .wraith-bubble::after {
+    right: calc(50% - 6px);
+  }
+}

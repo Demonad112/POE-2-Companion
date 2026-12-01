@@ -1,0 +1,38 @@
+{
+  "name": "@poe2/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "npm run build -w @poe2/core && npm run sync-data && npm run copy-tools && npm run fetch-pob-calc",
+    "dev": "next dev",
+    "//prebuild": "The core is consumed as built output, so it must exist before Next resolves @poe2/core. Building it here keeps `npm run build -w @poe2/web` working standalone.",
+    "prebuild": "npm run build -w @poe2/core && npm run sync-data && npm run copy-tools && npm run fetch-pob-calc",
+    "build": "next build && node scripts/csp-hashes.mjs",
+    "sync-data": "node scripts/sync-data.mjs",
+    "copy-tools": "node scripts/copy-tools.mjs",
+    "fetch-pob-calc": "node scripts/fetch-pob-calc.mjs",
+    "preview": "npx wrangler@4 pages dev out",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@poe2/core": "*",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4",
+    "typescript": "^5.7.3"
+  }
+}
