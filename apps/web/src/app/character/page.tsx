@@ -16,7 +16,7 @@ import { NinjaHandoffHelp } from '@/components/NinjaHandoffHelp'
 import { ImportBar, fetchableSiteLink, fetchSiteCode, importProfile, sharedProfileUrl, type ImportResult } from '@/components/ImportBar'
 import { Skeleton } from '@/components/Skeleton'
 import type { OutlineInput } from '@/components/character/CharacterSheet'
-import { pobLinkFromHash } from '@/lib/pobLink'
+import { fetchShare, pobLinkFromHash, SHARE_API_BASE, shareIdFromSearch } from '@/lib/pobLink'
 import { HANDOFF_EVENT, consumeStoredHandoff, handoffError, handoffToImport, isHandoffHash, keepHandoffExtras, type HandoffRead } from '@/lib/ninjaHandoff'
 import { useCharacterHistory } from '@/lib/useCharacterHistory'
 import { CODE_ACCOUNT, recentCharacters, recordRecent, topFixOf } from '@/lib/recentCharacters'
@@ -45,6 +45,8 @@ const CharacterResults = dynamic(() => loadResults().then((m) => m.CharacterResu
 /** How long Top 3 waits for the ladder sample once the tiers and the tree are in. It then lands as one more run. */
 const LADDER_GRACE_MS = 600
 /** An `?import=` link opened while poe.ninja blocks URL imports: the fetch cannot work, so say what to ask for. */
+/** A `/character/<id>` short link whose share is gone (30 days unused), never existed, or whose API did not answer. */
+const SHARE_NOT_FOUND = 'This short link has expired or could not be opened. Ask the sender for a new link, or their PoB code, and paste it below.'
 const SHARED_IMPORT_BLOCKED = 'This link asks poe.ninja for the character, and poe.ninja blocks those requests now. Ask the sender for a new link (Copy link now carries the build itself) or their PoB code, and paste it below.'
 
 export default function Home() {
@@ -349,6 +351,25 @@ export default function Home() {
         cancelled = true
       }
     }
+    // `?s=<id>`: a short link (`/character/<id>`, which the Worker redirects here). Off unless the build turns short
+    // links on; the share holds the same fields as a `#pob=` link and goes down the same path.
+    const shareId = SHARE_API_BASE ? shareIdFromSearch(window.location.search) : null
+    if (shareId) {
+      let cancelled = false
+      // The effect starts a fetch; the page has to show it is busy for its length.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setBusy(true)
+      void loadResults()
+      void fetchShare(window.location.href, shareId).then((linked) => {
+        if (cancelled) return
+        setBusy(false)
+        if (!linked) return void setError(SHARE_NOT_FOUND)
+        void handleResult({ ok: true, kind: 'pob', code: linked.code, box: linked.box, config: linked.config, ...(linked.ninja ? { ninja: linked.ninja } : {}) })
+      })
+      return () => {
+        cancelled = true
+      }
+    }
     // `?recent=<key>`: a saved, named PoB code from the home page or the companion (CP-3).
     const recentKey = new URLSearchParams(window.location.search).get('recent')
     const saved = recentKey ? recentCharacters.get().find((r) => r.key === recentKey && r.code) : undefined
@@ -369,7 +390,6 @@ export default function Home() {
     if (!target) return
     let cancelled = false
     // The effect starts a fetch; the page has to show it is busy for its length.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setBusy(true)
     void loadResults()
     // A shared build-site link (pobb.in, Maxroll…) resolves to its code; anything else is a poe.ninja profile URL.

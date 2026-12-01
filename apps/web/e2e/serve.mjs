@@ -13,7 +13,7 @@ const port = Number(process.env.E2E_PORT ?? 4321)
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
-  // The browser PoB engine (out/pob-calc/): module workers refuse .mjs without a JavaScript type, as Pages serves it.
+  // The browser PoB engine (out/pob-calc/): module workers refuse .mjs without a JavaScript type, as Cloudflare serves it.
   '.mjs': 'text/javascript',
   '.wasm': 'application/wasm',
   '.css': 'text/css',
@@ -31,7 +31,7 @@ createServer((req, res) => {
   if (base && path.startsWith(base)) path = path.slice(base.length) || '/'
   let file = normalize(join(root, path))
   if (!file.startsWith(root)) return void res.writeHead(403).end()
-  // Cloudflare Pages resolves `__next.<seg>.__PAGE__.txt` to `__next.<seg>/__PAGE__.txt`; match it.
+  // Kept from the Pages days (Cloudflare Pages resolved `__next.<seg>.__PAGE__.txt` to `__next.<seg>/__PAGE__.txt`). The export now writes the dotted name itself, so this rarely fires.
   if (!existsSync(file)) file = file.replace(/(__next\.[^/\\]+?)\.(__PAGE__\.txt)$/, '$1/$2')
   try {
     if (statSync(file).isDirectory()) file = join(file, 'index.html')
