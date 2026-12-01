@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { NinjaClient, NinjaError, looksLikePobCode, parseBuildSiteLink, parseProfileUrl, pobSiteLink, type BuildSiteLink, type OutlineBox, type OutlineConfigMode, type OutlineNinjaFill } from '@poe2/core'
-import { NINJA_IMPORT_BLOCKED, PROXY_BASE } from '@/lib/proxy'
+import { NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { useLocalStore } from '@/lib/localStore'
 import { recentCharacters, type RecentCharacter } from '@/lib/recentCharacters'
 import { isOffline } from '@/lib/online'
@@ -83,6 +83,7 @@ export async function fetchSiteCode(
   const label = SITE_LABEL[link.site]
   const copy = `Open the ${label} link, copy its PoB code, and paste the code here.`
   if (isOffline()) return { ok: false, error: `You're offline. ${copy}` }
+  if (!PROXY_ENABLED) return { ok: false, error: `${label} links can't be opened from here yet. ${copy}` }
   const url = `${PROXY_BASE}/api/pob-link?site=${link.site}&id=${encodeURIComponent(link.id)}`
   for (let attempt = 0; ; attempt++) {
     let res: Response
@@ -172,6 +173,14 @@ export async function importProfile(
       ok: false,
       error:
         "You're offline, so poe.ninja import won't work. Pasting character JSON or a Path of Building code still does.",
+      canPaste: true,
+    }
+  }
+  // No proxy configured (lib/proxy): poe.ninja can't be read from the browser, so skip the doomed request.
+  if (!PROXY_ENABLED) {
+    return {
+      ok: false,
+      error: "poe.ninja import isn't available right now. Copy the PoB code from the character's poe.ninja page and paste it instead.",
       canPaste: true,
     }
   }

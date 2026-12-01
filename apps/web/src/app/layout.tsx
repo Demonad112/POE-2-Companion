@@ -59,7 +59,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 
 // Absolute base for the og/twitter image URLs, which crawlers will not resolve
 // relative to the page.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe-2-companion.pages.dev'
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe2-companion.demonad.workers.dev'
 const title = 'PoE2 Endgame Companion'
 const description =
   'Path of Exile 2 character analysis from poe.ninja data, plus an endgame checklist, Atlas planner and farming dashboard.'

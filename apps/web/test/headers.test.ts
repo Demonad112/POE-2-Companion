@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PROXY_BASE } from '../src/lib/proxy'
 
 describe('Cloudflare _headers', () => {
   const csp = readFileSync(resolve(__dirname, '../public/_headers'), 'utf8')
@@ -10,11 +9,13 @@ describe('Cloudflare _headers', () => {
 
   const connect = /connect-src ([^;]+)/.exec(csp ?? '')?.[1].split(/\s+/) ?? []
 
-  it('lets the page connect to the import proxy', () => {
-    expect(connect).toContain(new URL(PROXY_BASE).origin)
+  // The import proxy is opt-in (src/lib/proxy.ts): scripts/csp-hashes.mjs adds its origin at build when
+  // NEXT_PUBLIC_NINJA_PROXY_BASE is set, so the checked-in policy names no third-party host for it.
+  it('hard-codes no import proxy host', () => {
+    expect(connect.filter((s) => /vercel\.app|ninja-proxy/.test(s))).toEqual([])
   })
 
-  // Cloudflare Web Analytics: Pages injects the beacon script, which then posts to cloudflareinsights.com.
+  // Cloudflare Web Analytics: Cloudflare injects the beacon script, which then posts to cloudflareinsights.com.
   it('allows the Cloudflare Web Analytics beacon', () => {
     const scriptSrc = /script-src ([^;]+)/.exec(csp ?? '')?.[1].split(/\s+/) ?? []
     expect(scriptSrc).toContain('https://static.cloudflareinsights.com')

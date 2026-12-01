@@ -23,7 +23,7 @@ import { CODE_ACCOUNT, recentCharacters, recordRecent, topFixOf } from '@/lib/re
 import { gradeText } from '@/lib/grade'
 import { useLadder } from '@/lib/useLadder'
 import { usePobEngine } from '@/lib/usePobEngine'
-import { EMPTY_PROMPT, IMPORT_PROMPT, NINJA_IMPORT_BLOCKED, PROXY_BASE } from '@/lib/proxy'
+import { EMPTY_PROMPT, IMPORT_PROMPT, NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { analysisNeedsDisplay, useModTiers } from '@/lib/useModTiers'
 import { useBaseCatalog } from '@/lib/useBaseCatalog'
@@ -51,7 +51,7 @@ const SHARED_IMPORT_BLOCKED = 'This link asks poe.ninja for the character, and p
 
 export default function Home() {
   // The proxy origin is known at build time, so the connection can be opened while the page is still parsing.
-  preconnect(PROXY_BASE)
+  if (PROXY_ENABLED) preconnect(PROXY_BASE)
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   // A Path of Building code is converted into the parts of a character model it carries and runs through the same
   // analysis (NP1-6); whatever a code lacks shows as missing. `source` keeps it from being reconciled against itself.

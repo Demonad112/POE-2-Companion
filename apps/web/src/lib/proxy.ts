@@ -1,29 +1,24 @@
 /**
- * The server-side hop every poe.ninja read goes through.
+ * The server-side hop every poe.ninja and build-site read goes through.
  *
- * poe.ninja sends no CORS headers, so the browser cannot call it directly.
- * The ninja proxy is that hop, deployed at the URL below.
+ * poe.ninja, pobb.in, Maxroll and the rest send no CORS headers, so the browser
+ * cannot call them directly. A proxy is that hop, and it serves /api/character,
+ * /api/ladder, /api/pob-link and /api/health.
  *
- * Use the bare production alias, NOT the team-scoped one
- * (`*-obsidian-intelligenceyyc.vercel.app`): team aliases sit behind Vercel's
- * SSO and answer 302 to anonymous requests, so the app would silently fail to
- * import. Verified 2026-07-24: this alias returns 200. CORS is an allowlist
- * (`ALLOWED_ORIGIN` in the proxy: *.pages.dev of
- * this project and localhost), so a new site origin must be added there too.
- *
- * NEXT_PUBLIC_NINJA_PROXY_BASE overrides it if the proxy ever moves.
- *
- * The default is the Vercel project `poe2-v3-ninja-proxy`, built by the Vercel
- * GitHub integration. It serves /api/character,
- * /api/ladder (with the display-name league fallback) and /api/health.
+ * There is no default: the old Vercel proxy only allowed the retired *.pages.dev
+ * origin, so it could not serve this site. With NEXT_PUBLIC_NINJA_PROXY_BASE
+ * unset, PROXY_ENABLED is false and every call site answers "paste the code"
+ * without a request. Set it (at build time) once a proxy that allows this
+ * origin exists, e.g. a route on this site's own Worker.
  *
  * Lives here rather than in the import bar because the ladder comparison needs
  * the same base, and two copies of a URL are two chances to point at different
  * deployments.
  */
-const DEFAULT_PROXY = 'https://poe2-v3-ninja-proxy.vercel.app'
+export const PROXY_BASE = (process.env.NEXT_PUBLIC_NINJA_PROXY_BASE ?? '').trim().replace(/\/+$/, '')
 
-export const PROXY_BASE = (process.env.NEXT_PUBLIC_NINJA_PROXY_BASE || DEFAULT_PROXY).replace(/\/+$/, '')
+/** False when no proxy is configured: imports that need one fail fast and point at Paste. */
+export const PROXY_ENABLED = PROXY_BASE !== ''
 
 /**
  * poe.ninja put the character model and the builds search behind a Cloudflare

@@ -99,7 +99,7 @@ export const BAND_LABEL: Readonly<Record<LadderBand, string>> = Object.freeze({
 
 export interface LadderRequest {
   fetch: FetchLike
-  /** Proxy base, e.g. `https://…vercel.app`. The hop cannot go direct. */
+  /** Proxy base, e.g. `https://proxy.example`. The hop cannot go direct. */
   proxyBaseUrl: string
   league: string
   /** Ascendancy to narrow the sample to, e.g. "Deadeye". */
