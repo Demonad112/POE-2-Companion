@@ -4,18 +4,66 @@ State as of 2026-12-01: the site runs as the Worker `poe2-companion` with static
 
 ## 1. Pin the browser PoB engine
 
-**What it is.** PoB2's own calc engine (Lua compiled to WebAssembly, from `Demonad112/disco-pob-calc`) running in the visitor's browser, in a module worker. The build downloads it and serves it from `/pob-calc/<release id>/`.
+**What it is.** PoB2's own calc engine (unmodified PoB2 Lua on patched PUC Lua 5.2, compiled to WebAssembly) from [`Demonad112/disco-pob-calc`](https://github.com/Demonad112/disco-pob-calc). It runs in the visitor's browser in a module worker. The companion's build downloads a pinned release and serves it from `/pob-calc/<release id>/` on the companion's own domain, because browsers only start module workers from the page's own origin.
 
-**What it does.** Today the analysis only shows numbers that poe.ninja or the PoB code already contain, plus the app's own estimates. With the engine pinned, the site works out DPS, EHP and defences the same way Path of Building does, from a pasted code, with no server. Those figures carry provenance `pob-calc`, so the rest of the app treats them as authoritative rather than estimated.
+**What it does.** Without it, the Damage and defence numbers for a pasted PoB code are whatever the code carries plus the app's own estimates. With it, every skill group is calculated by PoB itself on the device, and the Damage tab shows those results as "PoB calc" (provenance `pob-calc`), so the rest of the analysis treats them as authoritative. No server and no per-request cost: it runs entirely on the visitor's device.
 
-**Cost.** About 3.8 MB on first use (cached after that), about 3 s to start, about 20 s per skill group, and 370-530 MB of wasm memory. `browserEngineSuitable` keeps it off devices unlikely to have that memory.
+**Cost.** About 3.8 MB on first use (`engine.wasm` 180 KB gzipped plus the 3.4 MB core pack), then cached in the worker's Cache Storage. About 3 s to start, about 20 s per skill group, 370-530 MB of wasm memory. `browserEngineSuitable` keeps it off devices unlikely to have that memory, so phones mostly skip it. The largest file is well under the 25 MiB per-file limit for Workers static assets.
 
-**How.**
-1. Publish a release in `disco-pob-calc` built from `pinCommit` (`7d6f530c…`) with its `.sha256` file.
-2. Run `node apps/web/scripts/fetch-pob-calc.mjs --update <tag>`. This writes the sha256 into `apps/web/pob-calc.lock.json`.
-3. Commit the lock file. The next build log should no longer say "no release pinned yet".
+**Already in place.**
+- CSP `'wasm-unsafe-eval'` and `worker-src 'self'`.
+- `/pob-calc/*` cached `immutable` (the folder name is the tarball hash).
+- `fetch-pob-calc.mjs` checks the download's sha256 and that `manifest.json`'s `pinCommit` matches the lock.
+- An e2e spec (`e2e/pob-engine-browser.spec.ts`) that runs once a release is pinned.
 
-**Risk.** The build fails if the tarball's sha256 or `manifest.json` commit doesn't match the lock. That's intended: it stops a swapped binary from shipping.
+**Current state (checked 2026-12-01).**
+- The engine repo's submodule `vendor/pob2` is at `7d6f530` (PoB2 0.23.1).
+- Its live Pages build reports the same commit.
+- `apps/web/pob-calc.lock.json` already names tag `v0.23.1-1` and `pinCommit` `7d6f530`.
+- The engine repo has **no tags or releases yet**, so the lock's `sha256` is `null` and the build skips the engine.
+
+**Setup.**
+1. **Publish the release (engine repo).** Check that the latest Actions run on `disco-pob-calc` `main` is green. Then Releases → Draft a new release → tag `v0.23.1-1` on `main` → Publish. The tag push runs `.github/workflows/pages.yml`: the emsdk build, parity tests, e2e, `scripts/release-tarball.sh`, and finally `release`, which attaches `pob-calc-7d6f530cbdab20389ff8bc6ba97a37ac27f74e41.tar.gz` and its `.sha256` to that release. Wait for that job to finish. It's the full CI, so expect a long run.
+2. **Pin it (this repo).** `node apps/web/scripts/fetch-pob-calc.mjs --update v0.23.1-1` reads the published `.sha256` and writes it into the lock.
+3. **Check it locally.** `npm run build -w @poe2/web` should print `fetch-pob-calc: PoB 0.23.1 @ 7d6f530 -> public/pob-calc/<16 hex>/`. Then `npx playwright test e2e/pob-engine-browser.spec.ts --project desktop --trace off` should pass rather than skip.
+4. **Ship it.** Commit the lock in a PR and merge. Workers Builds downloads the tarball from GitHub Releases during the build, which needs no token because the repo is public.
+5. **Verify live.**
+   - `curl -sI $URL/pob-calc/<id>/manifest.json` returns 200 with `cache-control: public, max-age=31536000, immutable`.
+   - On a desktop, paste a PoB code on `/character/`: the Damage tab gains "PoB calc" figures after about 20 s per skill group.
+
+**Risks.**
+- The build fails on purpose if the tarball's hash or `manifest.json` commit doesn't match the lock. That blocks a swapped binary.
+- A GitHub Releases outage during a build also fails it, because the download retries 4 times and then stops. Workers Builds' dependency cache doesn't cover `node_modules/.cache/pob-calc`, so every build downloads it fresh.
+- Moving to a new PoB2 version later means bumping both repos together (engine README, "Bump PoB2"), including the oracle fixtures in `packages/core/test/reference`.
+
+### Prompt: pin the browser PoB engine
+
+Run after step 1 (the release exists), in a Claude Code session on this repo:
+
+```text
+Goal: ship the browser PoB engine on poe2-companion by pinning the disco-pob-calc release v0.23.1-1.
+Repo: Demonad112/POE-2-Companion. Read apps/web/scripts/fetch-pob-calc.mjs, apps/web/pob-calc.lock.json,
+apps/web/src/lib/pobEngineBrowser.ts, apps/web/src/lib/usePobEngine.ts and apps/web/e2e/pob-engine-browser.spec.ts first.
+Engine source (read-only, public): https://github.com/Demonad112/disco-pob-calc (see its README "Releases" and
+"Bump PoB2").
+
+1. Confirm the release exists and matches: the tag v0.23.1-1 has assets
+   pob-calc-7d6f530cbdab20389ff8bc6ba97a37ac27f74e41.tar.gz and .sha256, and the lock's pinCommit is that commit.
+   If the release is missing, stop and tell me; do not build or upload one yourself.
+2. Run `node apps/web/scripts/fetch-pob-calc.mjs --update v0.23.1-1`; show the lock diff (only sha256 should change).
+3. Build: `npm run build -w @poe2/web` with NEXT_PUBLIC_SHARE_API_BASE=/ and
+   NEXT_PUBLIC_SITE_URL=https://poe2-companion.demonad.workers.dev. Confirm the "PoB 0.23.1 @ 7d6f530 ->
+   public/pob-calc/<id>/" line, list out/pob-calc/<id>/ with sizes, and check no file exceeds 25 MiB and the total
+   asset count stays under 20,000 (Workers static assets limits).
+4. Check out/_headers: /pob-calc/* is immutable, CSP still has 'wasm-unsafe-eval' and worker-src 'self', and no new
+   origins were needed in connect-src (the engine is same-origin).
+5. Tests: `npm run check`, then `npx playwright test e2e/pob-engine-browser.spec.ts --project desktop --trace off`;
+   it must PASS (not skip). If it fails, find the root cause; do not skip or loosen the test.
+6. `npx wrangler deploy --dry-run --config apps/web/wrangler.jsonc` must succeed and list the extra assets.
+7. Commit only apps/web/pob-calc.lock.json (plus a one-line README note that the engine ships), open a draft PR, and
+   give me the post-merge checks: the Workers Builds log line, curl -sI $URL/pob-calc/<id>/manifest.json (200,
+   immutable), and a manual desktop test (paste a code, Damage tab shows "PoB calc").
+```
 
 ## 2. Bring import back with a proxy on this Worker (replaces Vercel)
 
