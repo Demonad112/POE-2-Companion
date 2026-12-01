@@ -28,7 +28,8 @@ test.describe('short links (mocked API)', () => {
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: currentCode, box: 'ninja', config: 'ninja', nf: '' }) }),
     )
     await page.goto(`character/?s=${ID}`)
-    await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+    // A PoB code (not a poe.ninja fixture), so there is no "Main" heading: the Overview's build card is the proof.
+    await expect(page.getByText('From a Path of Building code')).toBeVisible({ timeout: 30_000 })
     await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible()
   })
 
