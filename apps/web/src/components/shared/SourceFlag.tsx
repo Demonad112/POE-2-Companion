@@ -1,5 +1,7 @@
 import type { SourceRef } from "@/lib/types";
 import { citationUrl } from "@/data/sourceMeta";
+import { LIVE_PATCH } from "@/lib/constants";
+import { lineLabel, predatesLine } from "@/lib/patch";
 
 const STYLES: Record<string, string> = {
   unverified: "bg-accent/20 text-[var(--warn)] border-accent/40",
@@ -11,15 +13,25 @@ const LABELS: Record<string, string> = {
   conflicting: "Conflicting sources",
 };
 
-export function SourceFlag({ source }: { source: SourceRef }) {
+export function SourceFlag({ source, livePatch = LIVE_PATCH }: { source: SourceRef; livePatch?: string }) {
   const links = (source.citations ?? [])
     .map((c) => citationUrl(c))
     .filter((l): l is { href: string; label: string } => l !== null);
 
-  if (source.verified === "confirmed" && links.length === 0) return null;
+  // Written for an earlier league line (0.5 content once 1.0 is live): flagged whatever its verification said.
+  const old = predatesLine(source.asOfPatch, livePatch);
+  if (source.verified === "confirmed" && links.length === 0 && !old) return null;
 
   return (
     <>
+      {old && (
+        <span
+          title={`Written for patch ${source.asOfPatch}; not yet re-checked for ${livePatch}.`}
+          className={`inline-flex cursor-help items-center gap-1 border px-2 py-0.5 text-xs font-medium ${STYLES.unverified}`}
+        >
+          ⚠ Written for {lineLabel(source.asOfPatch)}
+        </span>
+      )}
       {source.verified !== "confirmed" && (
         <span
           title={source.note ?? "Verify in-game — source data may be stale."}

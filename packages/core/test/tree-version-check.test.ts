@@ -35,6 +35,34 @@ describe('checkTreeVersion', () => {
     expect(check.missing).toEqual([999_999_001, 999_999_002])
   })
 
+  it('is current when the declared version matches, ignoring the data\'s pinned commit', () => {
+    const someId = [...tree.allNodes()][0]!.id
+    const declared = tree.treeName.split('@')[0]
+    const check = checkTreeVersion(tree, resolveAllocation(tree, { ...empty, live: [someId], main: [someId] }), declared)
+    expect(check).toEqual({ status: 'current', treeName: tree.treeName, missing: [] })
+  })
+
+  it('is stale on a newer declared tree even when every allocated id is in the data', () => {
+    // A new tree can reuse node ids with new stats: coverage alone would call this current.
+    const someId = [...tree.allNodes()][0]!.id
+    const check = checkTreeVersion(tree, resolveAllocation(tree, { ...empty, live: [someId], main: [someId] }), 'PassiveTree-1.0')
+    expect(check).toEqual({ status: 'stale', treeName: tree.treeName, missing: [], declared: 'PassiveTree-1.0' })
+  })
+
+  it('stays an id-coverage check when no version is declared', () => {
+    const someId = [...tree.allNodes()][0]!.id
+    expect(checkTreeVersion(tree, resolveAllocation(tree, { ...empty, live: [someId] }), null).status).toBe('current')
+  })
+
+  it('does not trust keystones from the tree for a character on a newer tree', async () => {
+    const p = mainPayload()
+    const a = await analyzeCharacter({ ...p, charModel: { ...p.charModel, passiveTreeName: 'PassiveTree-1.0' } }, { tree })
+    expect(a.treeCheck.status).toBe('stale')
+    expect(a.treeCheck.declared).toBe('PassiveTree-1.0')
+    expect(a.keystones.fromTree).toEqual([])
+    expect(a.warnings.join(' ')).toMatch(/passive tree \(PassiveTree-1\.0\) is not the version this tree data covers/)
+  })
+
   it('reads the main build as current: PoB\'s tree carries every node it allocates (DATA-1)', async () => {
     const a = await analyzeCharacter(mainPayload(), { tree })
     expect(a.treeCheck).toEqual({ status: 'current', treeName: tree.treeName, missing: [] })

@@ -6,16 +6,34 @@ import dataVersion from "../../../../packages/data/generated/version.json";
 export const SHIPPED_DATA_VERSION = readDataVersion(dataVersion);
 export const CURRENT_PATCH: string = (dataVersion as { gameVersion?: string }).gameVersion ?? "0.5.5";
 /**
- * Patch-day switch. Set to true when a new patch is live but the data has not been updated yet: the banner then says
- * "New patch: some data may be outdated" and links to What's new. Ships as false.
+ * The patch players are on. Defaults to the data's patch; set `NEXT_PUBLIC_LIVE_PATCH` (e.g. `1.0.0`) when a new
+ * league line launches before the content is re-checked, and every row written for an older line is labelled.
  */
-export const DATA_MAY_BE_OUTDATED = false;
+export const LIVE_PATCH: string = process.env.NEXT_PUBLIC_LIVE_PATCH?.trim() || CURRENT_PATCH;
+/**
+ * Patch-day switch. True when a new patch is live but the data has not been updated yet: the banner then says
+ * "New patch: some data may be outdated" and links to What's new. Ships as false; set the build variable
+ * `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1` and rebuild to turn it on without a code change.
+ */
+export const DATA_MAY_BE_OUTDATED: boolean = parseFlag(process.env.NEXT_PUBLIC_DATA_MAY_BE_OUTDATED);
 /**
  * Every challenge league currently live, newest first. 0.5.5 launched Forbidden
  * Rites while Runes of Aldur kept running, so "the current league" is not one
- * value: a Runes of Aldur character is still current.
+ * value: a Runes of Aldur character is still current. The first one is the trade league.
+ * Override at build time with `NEXT_PUBLIC_LEAGUES="New League,Older League"` (comma-separated, newest first).
  */
-export const LEAGUES = ["Forbidden Rites", "Runes of Aldur"] as const;
+export const LEAGUES: readonly string[] = parseLeagues(process.env.NEXT_PUBLIC_LEAGUES) ?? ["Forbidden Rites", "Runes of Aldur"];
+
+/** `1`, `true`, `yes` (any case) are on; anything else, or unset, is off. */
+export function parseFlag(raw: string | undefined): boolean {
+  return /^(1|true|yes)$/i.test(raw?.trim() ?? "");
+}
+
+/** A comma-separated league list, trimmed and de-duplicated; null when nothing usable is given. */
+export function parseLeagues(raw: string | undefined): string[] | null {
+  const names = [...new Set((raw ?? "").split(",").map((s) => s.trim()).filter(Boolean))];
+  return names.length ? names : null;
+}
 export const TRADE_LEAGUE: string = LEAGUES[0];
 /**
  * Which listings a prefilled trade2 search shows. `online` is the value confirmed on the live site (2026-11-02);

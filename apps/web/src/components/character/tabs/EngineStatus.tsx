@@ -18,6 +18,9 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
         : status.phase === 'calc'
           ? 'Calculating every skill with Path of Building’s engine in your browser. This takes about 20 seconds.'
           : 'Starting Path of Building’s engine in your browser (about 4 MB the first time, then cached).'
+  } else if (status.status === 'unsupported') {
+    text = `This code uses ${status.declared}, but this site’s Path of Building engine covers ${status.shipped}, so it was not run. Only the damage stored in the code is shown until the site is updated.`
+    warn = true
   } else if (status.status === 'error') {
     text = `Path of Building’s engine is unavailable (${status.message}). Only the main skill’s damage is shown.`
     warn = true

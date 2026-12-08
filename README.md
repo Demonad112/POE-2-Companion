@@ -67,6 +67,12 @@ Optional build-time variables:
 
 - `NEXT_PUBLIC_NINJA_PROXY_BASE`: poe.ninja / build-site proxy base URL. Unset by default, which turns off URL and build-site-link import (Paste still works). Its origin is added to the CSP at build.
 - `NEXT_PUBLIC_POB_ENGINE_BASE`: server PoB engine fallback.
+- `NEXT_PUBLIC_LEAGUES`: the live challenge leagues, comma-separated, newest first (the first is the trade league). Unset keeps the list in `apps/web/src/lib/constants.ts`.
+- `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1`: patch-day banner ("New patch: some data may be outdated") while the game data still predates the live patch.
+
+- `NEXT_PUBLIC_LIVE_PATCH`: the patch players are on (e.g. `1.0.0`). Defaults to the data's patch. When it starts a newer league line than a guide row's `asOfPatch`, that row is labelled "Written for 0.5".
+
+On patch day, set these in Workers Builds and retry the build; no code change is needed until the data itself is regenerated.
 
 The browser PoB engine is fetched at build time from the release pinned in `apps/web/pob-calc.lock.json`. While its `sha256` is `null`, the site builds without it.
 

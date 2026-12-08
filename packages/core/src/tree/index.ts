@@ -307,10 +307,14 @@ export function resolveAllocation(tree: PassiveTree, allocation: PassiveAllocati
 /**
  * Whether the shipped tree data matches the character's tree (HG1-9).
  *
- * poe.ninja reports allocated node ids, not a tree version, so the version is
- * checked by coverage: every allocated id (live and all three sets) must be in
- * the data. Any missing id means the data predates the character's tree, and
- * nothing that rests on the tree's word alone may be trusted.
+ * Two checks, either of which makes it stale:
+ *  - Declared version: when the character names its tree (PoB's `treeVersion`,
+ *    poe.ninja's `passiveTreeName`) and that differs from the data's tree. A new
+ *    tree can reuse node ids with different stats, so coverage alone would read
+ *    such a character as current and trust the wrong tree's keystones.
+ *  - Coverage: every allocated id (live and all three sets) must be in the data.
+ *    Any missing id means the data predates the character's tree.
+ * When stale, nothing that rests on the tree's word alone may be trusted.
  */
 export interface TreeCheck {
   /** `unchecked`: no tree data was given. */
@@ -318,11 +322,16 @@ export interface TreeCheck {
   treeName: string | null
   /** Allocated ids the data lacks, ascending. */
   missing: number[]
+  /** The character's declared tree, present only when it differs from the data's (`treeName`). */
+  declared?: string
 }
 
 export const TREE_UNCHECKED: Readonly<TreeCheck> = Object.freeze({ status: 'unchecked', treeName: null, missing: [] as number[] })
 
-export function checkTreeVersion(tree: PassiveTree, resolved: ResolvedAllocation): TreeCheck {
+/** `PassiveTree-0.5@7d6f530` → `PassiveTree-0.5`: the data pins a commit, a character names only the version. */
+const treeVersionOf = (name: string): string => name.split('@')[0]!.trim()
+
+export function checkTreeVersion(tree: PassiveTree, resolved: ResolvedAllocation, declared?: string | null): TreeCheck {
   const missing = [
     ...new Set([
       ...resolved.unresolvedIds,
@@ -331,7 +340,13 @@ export function checkTreeVersion(tree: PassiveTree, resolved: ResolvedAllocation
       ...resolved.unresolvedBySet.set2,
     ]),
   ].sort((a, b) => a - b)
-  return { status: missing.length ? 'stale' : 'current', treeName: tree.treeName, missing }
+  const mismatch = !!declared && treeVersionOf(declared) !== treeVersionOf(tree.treeName)
+  return {
+    status: missing.length || mismatch ? 'stale' : 'current',
+    treeName: tree.treeName,
+    missing,
+    ...(mismatch ? { declared: declared! } : {}),
+  }
 }
 
 /**
