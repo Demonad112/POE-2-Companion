@@ -34,7 +34,7 @@ export const AtlasCommandBar = forwardRef<HTMLElement>(function AtlasCommandBar(
         ) : null}
         {current ? (
           <div className="atlas-step-btns">
-            <Button size="sm" onClick={prev} disabled={currentIdx <= 0} aria-label="Previous step">
+            <Button size="sm" onClick={prev} disabled={currentIdx <= 0} aria-label="Prev step">
               ‹ Prev
             </Button>
             <Button size="sm" variant={done ? 'secondary' : 'primary'} aria-pressed={done} onClick={tick}>

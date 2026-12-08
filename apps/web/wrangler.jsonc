@@ -46,6 +46,13 @@
       }
     ]
   },
+  // Per-client burst limits (worker/rateLimit.ts), keyed on route + client IP, per 60 s. The daily caps below are
+  // global, so these stop one client from spending a day's cap for everyone. namespace_id is any account-unique int.
+  "ratelimits": [
+    { "name": "SHARE_LIMIT", "namespace_id": "2001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "ERR_LIMIT", "namespace_id": "2002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LINK_LIMIT", "namespace_id": "2003", "simple": { "limit": 20, "period": 60 } }
+  ],
   // Daily caps, sized for 1.0 launch week (free-plan D1 allows 100k rows written a day). Worst case, all three maxed:
   // shares 15000 x ~3 rows (count, row, index) + errors 10000 x 2 (total, pair) + pob-link 5000 x 1 = 70k rows.
   // Lower SHARE_DAILY_CAP back to 5000 once launch traffic settles.
