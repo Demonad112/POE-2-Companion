@@ -32,9 +32,8 @@
     }
   ],
   // KV cache for /api/pob-link (worker/pobLink.ts). Optional: without it every link read goes upstream and counts
-  // towards POB_LINK_DAILY_CAP. Create with `npx wrangler kv namespace create poe2-cache` (Workers Builds' default
-  // token can't create it, same as D1), then uncomment and pin its id:
-  // "kv_namespaces": [{ "binding": "CACHE", "id": "<id>" }],
+  // towards POB_LINK_DAILY_CAP. Pre-created as `poe2-cache` and pinned here, same reason as D1 above.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "25370931f834485598dc04b4384e9c4e" }],
   // Used by `wrangler preview` only (non-production builds, currently off). Needs its own database id before those are
   // enabled, so a test share never lands in production.
   "previews": {

@@ -1,6 +1,6 @@
 # Cloudflare roadmap
 
-State as of 2026-12-08: the site runs as the Worker `poe2-companion` with static assets, on Workers Builds from `main`. D1 `poe2-shares` stores short share links. The Vercel import proxy has been removed (it only allowed the retired `*.pages.dev` origin). URL import and build-site-link import are off until `NEXT_PUBLIC_NINJA_PROXY_BASE` points at a proxy again.
+State as of 2026-12-08: the site runs as the Worker `poe2-companion` with static assets, on Workers Builds from `main`. D1 `poe2-shares` stores short share links. The Vercel import proxy has been removed (it only allowed the retired `*.pages.dev` origin). Build-site-link import runs through the Worker's own `/api/pob-link` (KV `poe2-cache` as `CACHE`; `NEXT_PUBLIC_NINJA_PROXY_BASE` set in Workers Builds); poe.ninja URL import stays off. The deploy command applies D1 migrations before `wrangler deploy`.
 
 ## 1. Pin the browser PoB engine
 

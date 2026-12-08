@@ -66,15 +66,11 @@ Static files are served straight from assets. The Worker (`apps/web/worker`) onl
 - `GET /api/pob-link?site=&id=`: reads the PoB code behind a pobb.in, Maxroll, poe2db, Pastebin or Rentry link, cached in the optional KV binding `CACHE`. Off in the UI until `NEXT_PUBLIC_NINJA_PROXY_BASE` is set (below).
 - 404s, and a daily cron that purges expired shares and counts older than 30 days.
 
-Tables are in `apps/web/migrations`. **Deploys don't apply migrations**: after merging a new one, run `npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc`. Until `0002_daily_counts.sql` is applied, the beacon drops its counts silently and `/api/pob-link` answers 503.
+Tables are in `apps/web/migrations`. The Workers Builds deploy command applies pending migrations before deploying (`npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc && npx wrangler deploy --config apps/web/wrangler.jsonc`), so a merged migration goes live with its code. Keep migrations additive (`IF NOT EXISTS`): the old Worker version serves against the new schema until the deploy finishes.
 
 Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget during 1.0 launch week.
 
-To turn on build-site link import:
-
-1. `npx wrangler kv namespace create poe2-cache`, then uncomment the `kv_namespaces` entry in `apps/web/wrangler.jsonc` and pin the id (optional but recommended: without it every link read goes upstream and counts towards the cap).
-2. Apply migration `0002` (above).
-3. Set the build variable `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev` and retry the build. poe.ninja import stays off (`NINJA_IMPORT_BLOCKED` in `apps/web/src/lib/proxy.ts`).
+Build-site link import is on: KV namespace `poe2-cache` is pinned as `CACHE` in `apps/web/wrangler.jsonc`, and Workers Builds sets `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev`. Unset that variable and retry the build to turn it off. poe.ninja import stays off (`NINJA_IMPORT_BLOCKED` in `apps/web/src/lib/proxy.ts`).
 
 `NEXT_PUBLIC_*` variables are baked in at build time, so changing one needs a rebuild.
 
