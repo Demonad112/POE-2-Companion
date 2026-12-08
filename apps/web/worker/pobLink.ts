@@ -156,6 +156,17 @@ async function fetchUpstream(url: string, deps: PobLinkDeps): Promise<Upstream> 
 
 const OK_CACHE = { 'Cache-Control': 'public, max-age=86400' }
 
+/** What a request resolved to: a cache hit, the cap, or an upstream fetch and its result. */
+export type PobLinkOutcome = 'hit' | 'hit-missing' | 'capped' | Upstream['kind']
+
+/**
+ * One structured line per request past validation, for Workers observability (filter `pobLink`). Carries the site and
+ * outcome only: never the id, the code or anything about the client. `cache` is false when KV is not bound.
+ */
+function logOutcome(site: PobLinkSite, outcome: PobLinkOutcome, cache?: boolean) {
+  console.log({ pobLink: outcome, site, ...(cache === undefined ? {} : { cache }) })
+}
+
 export async function handlePobLink(req: Request, deps: PobLinkDeps): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(deps, 405, { error: 'method not allowed' })
   const q = new URL(req.url).searchParams
@@ -168,9 +179,15 @@ export async function handlePobLink(req: Request, deps: PobLinkDeps): Promise<Re
   if (!POB_LINK_ID.test(id)) return json(deps, 400, { error: `That ${label} link has no build id. ${copy}` })
 
   const key = cacheKey(s, id)
-  const hit = deps.cache ? await deps.cache.get(key).catch(() => null) : null
+  const hit = deps.cache
+    ? await deps.cache.get(key).catch((err: unknown) => {
+        console.warn('pob-link: cache get failed', err)
+        return null
+      })
+    : null
   if (hit !== null) {
     const c = decodeCached(hit)
+    logOutcome(s, 'code' in c ? 'hit' : 'hit-missing')
     return 'code' in c ? json(deps, 200, { code: c.code }, OK_CACHE) : json(deps, 404, { error: `${label} has no build at that link. ${copy}` })
   }
 
@@ -183,12 +200,15 @@ export async function handlePobLink(req: Request, deps: PobLinkDeps): Promise<Re
     return json(deps, 503, { error: `${label} links can't be opened right now. ${copy}` }, { 'Retry-After': '60' })
   }
   if (count > deps.dailyCap) {
+    logOutcome(s, 'capped')
     return json(deps, 429, { error: `Too many links opened today. ${copy}` }, { 'Retry-After': String(MAX_RETRY_AFTER_S) })
   }
 
   const up = await fetchUpstream(POB_LINK_SITES[s](id), deps)
+  logOutcome(s, up.kind, deps.cache !== null)
   const remember = (c: Cached, ttl: number) => {
-    if (deps.cache) deps.waitUntil(deps.cache.put(key, encodeCached(c), { expirationTtl: ttl }).catch(() => undefined))
+    if (!deps.cache) return
+    deps.waitUntil(deps.cache.put(key, encodeCached(c), { expirationTtl: ttl }).catch((err: unknown) => console.warn('pob-link: cache put failed', err)))
   }
   switch (up.kind) {
     case 'code':

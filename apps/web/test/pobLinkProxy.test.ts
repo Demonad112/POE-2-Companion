@@ -209,3 +209,72 @@ describe('GET /api/pob-link', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('pob-link outcome logging', () => {
+  const ID = 'Secret_Id-123'
+  const spy = () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    return { log, warn, done: () => (log.mockRestore(), warn.mockRestore()) }
+  }
+  const logged = (fn: { mock: { calls: unknown[][] } }) => fn.mock.calls.map((c) => c[0] as Record<string, unknown>)
+
+  it('logs one line per request with site and outcome, never the id or code', async () => {
+    const { log, done } = spy()
+    try {
+      const { deps, settle } = setup(() => new Response(code))
+      await handlePobLink(get('pobbin', ID), deps)
+      await settle()
+      await handlePobLink(get('pobbin', ID), deps)
+      const miss = setup(() => new Response('nope'))
+      await handlePobLink(get('rentry', ID), miss.deps)
+      await miss.settle()
+      await handlePobLink(get('rentry', ID), miss.deps)
+      await handlePobLink(get('maxroll', ID), setup(() => new Response('', { status: 503 })).deps)
+      await handlePobLink(get('pobbin', ID), setup(() => new Response(code), { cache: null }).deps)
+      expect(logged(log)).toEqual([
+        { pobLink: 'code', site: 'pobbin', cache: true },
+        { pobLink: 'hit', site: 'pobbin' },
+        { pobLink: 'missing', site: 'rentry', cache: true },
+        { pobLink: 'hit-missing', site: 'rentry' },
+        { pobLink: 'busy', site: 'maxroll', cache: true },
+        { pobLink: 'code', site: 'pobbin', cache: false },
+      ])
+      const text = JSON.stringify(log.mock.calls)
+      expect(text).not.toContain(ID)
+      expect(text).not.toContain(code.slice(0, 20))
+    } finally {
+      done()
+    }
+  })
+
+  it('logs the cap and does not log rejected input', async () => {
+    const { log, done } = spy()
+    try {
+      const { deps } = setup(() => new Response(code), { dailyCap: 0 })
+      await handlePobLink(get('pobbin', '../x'), deps)
+      await handlePobLink(get('pobbin', ID), deps)
+      expect(logged(log)).toEqual([{ pobLink: 'capped', site: 'pobbin' }])
+    } finally {
+      done()
+    }
+  })
+
+  it('warns on KV get and put failures and still answers from upstream', async () => {
+    const { warn, done } = spy()
+    try {
+      const broken: PobLinkCache = {
+        get: () => Promise.reject(new Error('kv get down')),
+        put: () => Promise.reject(new Error('kv put down')),
+      }
+      const { deps, settle, fetch } = setup(() => new Response(code), { cache: broken })
+      const res = await handlePobLink(get('pobbin', ID), deps)
+      await settle()
+      expect(res.status).toBe(200)
+      expect(fetch).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls.map((c) => c[0])).toEqual(['pob-link: cache get failed', 'pob-link: cache put failed'])
+    } finally {
+      done()
+    }
+  })
+})
