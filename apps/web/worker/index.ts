@@ -7,6 +7,7 @@
 import headersFile from '../out/_headers'
 import { handleErr, type CounterStore } from './errBeacon'
 import { handlePobLink, type PobLinkCache } from './pobLink'
+import { checkLimit, limitedRoute, type LimitedRoute, type Limiter } from './rateLimit'
 import { handle, parseSecurityHeaders, purgeExpired, utcDay, type ShareStore } from './shares'
 
 interface Env {
@@ -17,7 +18,14 @@ interface Env {
   SHARE_DAILY_CAP?: string
   ERR_DAILY_CAP?: string
   POB_LINK_DAILY_CAP?: string
+  /** Per-client burst limits (wrangler.jsonc `ratelimits`). Optional: without them only the daily caps apply. */
+  SHARE_LIMIT?: Limiter
+  ERR_LIMIT?: Limiter
+  LINK_LIMIT?: Limiter
 }
+
+const limiterFor = (env: Env, route: LimitedRoute): Limiter | undefined =>
+  route === 'share-create' ? env.SHARE_LIMIT : route === 'err' ? env.ERR_LIMIT : env.LINK_LIMIT
 
 /** How long `daily_counts` rows (error counts, proxy fetch counts) are kept. */
 const COUNTS_KEEP_DAYS = 30
@@ -79,8 +87,13 @@ function kvCache(kv: KVNamespace | undefined): PobLinkCache | null {
 }
 
 export default {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname.replace(/\/$/, '')
+    const route = limitedRoute(request.method, path)
+    if (route) {
+      const limited = await checkLimit(limiterFor(env, route), route, request.headers.get('CF-Connecting-IP'), { securityHeaders })
+      if (limited) return limited
+    }
     if (path === '/api/err') {
       return handleErr(request, { counters: d1Counters(env.DB), now: Date.now, dailyCap: cap(env.ERR_DAILY_CAP, 10000), securityHeaders })
     }
