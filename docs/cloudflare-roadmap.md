@@ -77,6 +77,8 @@ Engine source (read-only, public): https://github.com/Demonad112/disco-pob-calc 
 
 Start with `/api/pob-link` only. Leave `NINJA_IMPORT_BLOCKED = true` until poe.ninja allows sanctioned access.
 
+**Current state (2026-12-08): `/api/pob-link` is built** (`apps/web/worker/pobLink.ts`, tests in `apps/web/test/pobLinkProxy.test.ts`). It differs from the prompt below in two places: the KV binding is optional (commented out in `wrangler.jsonc` until the namespace exists), and the fetch cap uses the shared `daily_counts` table from migration `0002`, which also holds the error beacon's counts. To turn it on, follow "To turn on build-site link import" in the README.
+
 ## 3. Preview builds
 
 **What it does.** Every non-`main` branch gets its own preview URL, built and deployed by Workers Builds, so a PR can be clicked through before merge. With its own D1, test shares never reach production.

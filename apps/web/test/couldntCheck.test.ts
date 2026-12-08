@@ -59,6 +59,19 @@ describe('couldntCheck', () => {
     expect(items[0]!.text).toMatch(/uses PassiveTree-1\.0, but the tree data is PassiveTree-0\.5@7d6f530/)
   })
 
+  it('names a newer league line once, as the crit line, not as a raw warning (0.4)', () => {
+    const newer = {
+      ...base,
+      newerLine: { character: '1.0', data: '0.5' },
+      warnings: [
+        'This character is on the 1.0 league line and the game data is from 0.5. Crit chance and multiplier advice is left out.',
+      ],
+    } as unknown as Analysis
+    const items = couldntCheck(newer)
+    expect(items.map((i) => i.key)).toEqual(['crit-line'])
+    expect(items[0]!.text).toMatch(/on 1\.0 and the game data is from 0\.5/)
+  })
+
   it('renders as one panel titled "What we couldn’t check", one line with the list behind Pro detail', () => {
     const html = renderToStaticMarkup(createElement(PersistedStateProvider, null, createElement(CouldntCheck, { analysis: stale })))
     expect(html.match(/<aside/g)).toHaveLength(1)

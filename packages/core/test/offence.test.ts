@@ -165,6 +165,12 @@ describe('the crit investment rule', () => {
   it('stays silent when poe.ninja reported no crit figures', () => {
     expect(critInvestmentRule(withPrimary(skill({ critChance: null })))).toHaveLength(0)
   })
+
+  it('stays silent when the character is on a newer league line than the data (0.4)', () => {
+    // Same base-crit build that fires above; crit rules can change between lines, so 0.5 arithmetic is not advice.
+    expect(critInvestmentRule({ ...ctx, critTrusted: false })).toHaveLength(0)
+    expect(critInvestmentRule({ ...ctx, critTrusted: true })).toHaveLength(1)
+  })
 })
 
 describe('the accuracy rule', () => {

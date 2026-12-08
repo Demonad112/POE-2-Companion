@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { pinnacleBosses } from "@/data/bosses";
 import { CHANGELOG } from "@/data/changelog";
-import { metaBuilds } from "@/data/metaBuilds";
+import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { farmingStrategies } from "@/data/strategies";
 import { dataUpdated, guideCounts, strategyNames } from "@/lib/homeStats";
 import { orderedSteps } from "@/lib/roadmapOrder";
@@ -16,7 +16,7 @@ describe("home meta strip", () => {
       orderedSteps.length,
       farmingStrategies.length,
       pinnacleBosses.length,
-      metaBuilds.length,
+      ...(META_BUILDS.current.length > 0 ? [META_BUILDS.current.length] : []),
       atlasClusters.length + memoryForks.length,
     ]);
   });

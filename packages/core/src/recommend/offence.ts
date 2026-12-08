@@ -57,6 +57,11 @@ function make(r: Omit<Recommendation, 'score'>): Recommendation {
 export interface OffenceContext {
   dps: DpsSummary
   items: EquippedItem[]
+  /**
+   * False when the character is on a newer league line than the data (`newerLineThanData`): crit rules can change
+   * between lines, so crit advice computed from this data's arithmetic is withheld. Omitted means trusted.
+   */
+  critTrusted?: boolean
 }
 
 /**
@@ -224,7 +229,7 @@ export function accuracyRule(ctx: OffenceContext): Recommendation[] {
 // ---------------------------------------------------------------------------
 export function critInvestmentRule(ctx: OffenceContext): Recommendation[] {
   const skill = ctx.dps.primary
-  if (!skill) return []
+  if (!skill || ctx.critTrusted === false) return []
 
   // A damage-over-time skill is scaled by ailment and duration modifiers, so
   // crit advice would point it in the wrong direction entirely.

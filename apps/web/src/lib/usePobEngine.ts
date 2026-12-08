@@ -20,6 +20,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { fetchPobEngine, type PobEngineResult } from '@poe2/core'
 import dataVersion from '../../../../packages/data/generated/version.json'
 import { browserEngineSuitable, calcInBrowser, POB_CALC_AVAILABLE, type BrowserEnginePhase } from './pobEngineBrowser'
+import { reportError } from './errBeacon'
 
 export const POB_ENGINE_BASE = (process.env.NEXT_PUBLIC_POB_ENGINE_BASE || '').replace(/\/+$/, '')
 
@@ -128,7 +129,10 @@ export function usePobEngine(code: string | null, declaredTree: string | null = 
         if (live()) set({ status: 'ready', ...answer })
       },
       (err: Error) => {
-        if (live() && err.name !== 'AbortError') set({ status: 'error', message: err.message, where })
+        if (live() && err.name !== 'AbortError') {
+          set({ status: 'error', message: err.message, where })
+          reportError('engine')
+        }
       },
     )
     return () => ctrl.abort()

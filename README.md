@@ -59,7 +59,22 @@ The output goes to `apps/web/out`. The site runs as a Cloudflare Worker with sta
 - Build variables: `NODE_VERSION=22`, `NEXT_PUBLIC_SHARE_API_BASE=/`, `NEXT_PUBLIC_SITE_URL=https://poe2-companion.demonad.workers.dev`
 - Non-production builds: off until the `poe2-shares-preview` database exists and its id is pinned
 
-Static files are served straight from assets. The Worker (`apps/web/worker`) only runs for `/api/shares`, `/character/<id>` short links, 404s and a daily cron that purges expired shares. Short links are stored in the D1 database `poe2-shares` (binding `DB`); its tables are in `apps/web/migrations`.
+Static files are served straight from assets. The Worker (`apps/web/worker`) only runs for:
+
+- `/api/shares` and `/character/<id>` short links, stored in the D1 database `poe2-shares` (binding `DB`).
+- `POST /api/err`: an anonymous error beacon. It keeps per-day counts of a fixed `kind` (render, uncaught, rejection, analyze, engine) and route, nothing else. Read them with `npx wrangler d1 execute poe2-shares --remote --command "SELECT * FROM daily_counts WHERE name LIKE 'err:%' ORDER BY day DESC, n DESC"`.
+- `GET /api/pob-link?site=&id=`: reads the PoB code behind a pobb.in, Maxroll, poe2db, Pastebin or Rentry link, cached in the optional KV binding `CACHE`. Off in the UI until `NEXT_PUBLIC_NINJA_PROXY_BASE` is set (below).
+- 404s, and a daily cron that purges expired shares and counts older than 30 days.
+
+Tables are in `apps/web/migrations`. **Deploys don't apply migrations**: after merging a new one, run `npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc`. Until `0002_daily_counts.sql` is applied, the beacon drops its counts silently and `/api/pob-link` answers 503.
+
+Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget during 1.0 launch week.
+
+To turn on build-site link import:
+
+1. `npx wrangler kv namespace create poe2-cache`, then uncomment the `kv_namespaces` entry in `apps/web/wrangler.jsonc` and pin the id (optional but recommended: without it every link read goes upstream and counts towards the cap).
+2. Apply migration `0002` (above).
+3. Set the build variable `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev` and retry the build. poe.ninja import stays off (`NINJA_IMPORT_BLOCKED` in `apps/web/src/lib/proxy.ts`).
 
 `NEXT_PUBLIC_*` variables are baked in at build time, so changing one needs a rebuild.
 
@@ -70,7 +85,7 @@ Optional build-time variables:
 - `NEXT_PUBLIC_LEAGUES`: the live challenge leagues, comma-separated, newest first (the first is the trade league). Unset keeps the list in `apps/web/src/lib/constants.ts`.
 - `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1`: patch-day banner ("New patch: some data may be outdated") while the game data still predates the live patch.
 
-- `NEXT_PUBLIC_LIVE_PATCH`: the patch players are on (e.g. `1.0.0`). Defaults to the data's patch. When it starts a newer league line than a guide row's `asOfPatch`, that row is labelled "Written for 0.5".
+- `NEXT_PUBLIC_LIVE_PATCH`: the patch players are on (e.g. `1.0.0`). Defaults to the data's patch. When it starts a newer league line than a guide row's `asOfPatch`, that row is labelled "Written for 0.5", and meta builds from the older line leave the home counts and search and move under a "kept for reference" notice on the Builds tab.
 
 On patch day, set these in Workers Builds and retry the build; no code change is needed until the data itself is regenerated.
 

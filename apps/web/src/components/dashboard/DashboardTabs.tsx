@@ -11,9 +11,10 @@
 
 import { useEffect, useState } from "react";
 import { TIER_LIST_PATCH, farmingStrategies } from "@/data/strategies";
-import { CURRENT_PATCH } from "@/lib/constants";
+import { CURRENT_PATCH, LIVE_PATCH } from "@/lib/constants";
 import { pinnacleBosses } from "@/data/bosses";
-import { metaBuilds } from "@/data/metaBuilds";
+import { META_BUILDS } from "@/lib/metaBuildsLive";
+import { lineLabel } from "@/lib/patch";
 import { currencyMilestones } from "@/data/currencyMilestones";
 import { StrategyTable } from "./StrategyTable";
 import { BossCard } from "./BossCard";
@@ -27,14 +28,14 @@ type TabId = "strategies" | "bosses" | "builds" | "milestones";
 const TABS: { id: TabId; label: string; count: number }[] = [
   { id: "strategies", label: "Strategies", count: farmingStrategies.length },
   { id: "bosses", label: "Pinnacle bosses", count: pinnacleBosses.length },
-  { id: "builds", label: "Meta builds", count: metaBuilds.length },
+  { id: "builds", label: "Meta builds", count: META_BUILDS.current.length },
   { id: "milestones", label: "Milestones", count: currencyMilestones.length },
 ];
 
 function locate(id: string): TabId | null {
   if (farmingStrategies.some((s) => s.id === id)) return "strategies";
   if (pinnacleBosses.some((b) => b.id === id)) return "bosses";
-  if (metaBuilds.some((b) => b.id === id)) return "builds";
+  if ([...META_BUILDS.current, ...META_BUILDS.older].some((b) => b.id === id)) return "builds";
   if (currencyMilestones.some((m) => m.id === id)) return "milestones";
   return null;
 }
@@ -103,7 +104,21 @@ export function DashboardTabs() {
             </div>
           </>
         ) : null}
-        {tab === "builds" ? <MetaBuildList builds={metaBuilds} /> : null}
+        {tab === "builds" ? (
+          <>
+            {META_BUILDS.current.length > 0 ? <MetaBuildList builds={META_BUILDS.current} /> : null}
+            {META_BUILDS.older.length > 0 ? (
+              <div className={META_BUILDS.current.length > 0 ? "mt-6" : undefined} data-testid="meta-builds-older">
+                <Intro>
+                  {META_BUILDS.current.length === 0 ? `No ${lineLabel(LIVE_PATCH)} meta yet. ` : ""}
+                  These were the {lineLabel(META_BUILDS.older[0]!.source.asOfPatch)} meta, kept for reference: the{" "}
+                  {lineLabel(LIVE_PATCH)} trees and skills can change any of them.
+                </Intro>
+                <MetaBuildList builds={META_BUILDS.older} />
+              </div>
+            ) : null}
+          </>
+        ) : null}
         {tab === "milestones" ? <CurrencyMilestones milestones={currencyMilestones} /> : null}
       </div>
     </div>

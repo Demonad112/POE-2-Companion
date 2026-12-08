@@ -42,6 +42,7 @@ export default function DamageTab({ analysis: a, tiersState, catalogState, outli
           defense={a.defense}
           tiersState={tiersState}
           catalogState={catalogState}
+          critTrusted={a.newerLine === null}
           bare
         />
       </Accordion>

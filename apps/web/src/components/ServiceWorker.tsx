@@ -19,6 +19,7 @@
 
 import { useEffect, useReducer } from 'react'
 import { startInstallCapture } from '@/lib/installPrompt'
+import { installErrorBeacon } from '@/lib/errBeacon'
 import { nextUpdateState, updateToastVisible, type UpdateState } from '@/lib/updateToast'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -29,6 +30,9 @@ const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? 'dev'
 
 export function ServiceWorker() {
   const [state, dispatch] = useReducer(nextUpdateState, 'idle' as UpdateState)
+
+  // Anonymous error counts (lib/errBeacon.ts); this component is mounted on every page, before the analysis.
+  useEffect(() => installErrorBeacon(), [])
 
   useEffect(() => {
     startInstallCapture()

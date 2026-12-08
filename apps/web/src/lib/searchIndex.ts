@@ -2,7 +2,7 @@ import { roadmapSteps } from "@/data/roadmap";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { farmingStrategies } from "@/data/strategies";
 import { pinnacleBosses } from "@/data/bosses";
-import { metaBuilds } from "@/data/metaBuilds";
+import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { biomes } from "@/data/biomes";
@@ -120,7 +120,7 @@ export const searchIndex: SearchEntry[] = [
     category: "Boss",
     href: "/dashboard",
   })),
-  ...metaBuilds.map((m): SearchEntry => ({
+  ...META_BUILDS.current.map((m): SearchEntry => ({
     id: m.id,
     title: m.name,
     subtitle: m.role,

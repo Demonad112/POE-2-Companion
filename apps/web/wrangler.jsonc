@@ -31,6 +31,10 @@
       "migrations_dir": "migrations"
     }
   ],
+  // KV cache for /api/pob-link (worker/pobLink.ts). Optional: without it every link read goes upstream and counts
+  // towards POB_LINK_DAILY_CAP. Create with `npx wrangler kv namespace create poe2-cache` (Workers Builds' default
+  // token can't create it, same as D1), then uncomment and pin its id:
+  // "kv_namespaces": [{ "binding": "CACHE", "id": "<id>" }],
   // Used by `wrangler preview` only (non-production builds, currently off). Needs its own database id before those are
   // enabled, so a test share never lands in production.
   "previews": {
@@ -43,7 +47,10 @@
       }
     ]
   },
-  "vars": { "SHARE_DAILY_CAP": "5000" },
+  // Daily caps, sized for 1.0 launch week (free-plan D1 allows 100k rows written a day). Worst case, all three maxed:
+  // shares 15000 x ~3 rows (count, row, index) + errors 10000 x 2 (total, pair) + pob-link 5000 x 1 = 70k rows.
+  // Lower SHARE_DAILY_CAP back to 5000 once launch traffic settles.
+  "vars": { "SHARE_DAILY_CAP": "15000", "ERR_DAILY_CAP": "10000", "POB_LINK_DAILY_CAP": "5000" },
   // Daily purge of expired shares (UTC).
   "triggers": { "crons": ["17 4 * * *"] },
   "observability": { "enabled": true }

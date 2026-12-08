@@ -51,7 +51,7 @@ export interface Deps {
   securityHeaders: Record<string, string>
 }
 
-const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+export const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 /** The `/*` block of a `_headers` file as name → value. Only that block applies to every path. */
 export function parseSecurityHeaders(text: string): Record<string, string> {
@@ -85,6 +85,19 @@ function b64urlBytes(s: string, max: number): Uint8Array | null {
 }
 
 /**
+ * A pasted or fetched PoB code with whitespace and edge `?` removed, or why it is not one. Same acceptance as
+ * `looksLikePobCode` (packages/core/src/pob/analyze.ts), so a code the site imports is shareable, plus the zlib header.
+ */
+export function canonicalCode(raw: string): string | { error: string } {
+  const code = raw.replace(/\s+/g, '').replace(/^\?+|\?+$/g, '')
+  if (code.length <= 100 || !CODE_RE.test(code)) return { error: 'code is not a base64url Path of Building code' }
+  // A PoB code is zlib-deflated XML: the first byte is the zlib header 0x78.
+  const head = b64urlBytes(code, 8)
+  if (!head || head[0] !== 0x78) return { error: 'code is not a Path of Building code' }
+  return code
+}
+
+/**
  * The canonical body for a create request, or an error string. Mirrors `pobLinkFromHash`: whitespace is stripped from
  * the code, box is `pob` only when exactly `pob`, and the config toggle only exists for the PoB2 box.
  */
@@ -92,12 +105,8 @@ export function validateCreate(input: unknown): ShareBody | string {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return 'body must be a JSON object'
   const o = input as Record<string, unknown>
   if (typeof o.code !== 'string') return 'code is required'
-  // Same acceptance as `looksLikePobCode` (packages/core/src/pob/analyze.ts), so a code the site imports is shareable.
-  const code = o.code.replace(/\s+/g, '').replace(/^\?+|\?+$/g, '')
-  if (code.length <= 100 || !CODE_RE.test(code)) return 'code is not a base64url Path of Building code'
-  // A PoB code is zlib-deflated XML: the first byte is the zlib header 0x78.
-  const head = b64urlBytes(code, 8)
-  if (!head || head[0] !== 0x78) return 'code is not a Path of Building code'
+  const code = canonicalCode(o.code)
+  if (typeof code !== 'string') return code.error
   if (o.box !== undefined && !BOXES.includes(o.box as Box)) return 'box must be ninja or pob'
   if (o.config !== undefined && !CONFIGS.includes(o.config as Config)) return 'config must be ninja, own or none'
   const box: Box = o.box === 'pob' ? 'pob' : 'ninja'
@@ -140,18 +149,19 @@ export const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 // ---------- responses ----------
 
-function withHeaders(res: Response, deps: Deps, csp?: string): Response {
+export function withHeaders(res: Response, deps: Pick<Deps, 'securityHeaders'>, csp?: string): Response {
   const out = new Response(res.body, res)
   for (const [k, v] of Object.entries(deps.securityHeaders)) out.headers.set(k, v)
   if (csp) out.headers.set('Content-Security-Policy', csp)
   return out
 }
 
-function json(deps: Deps, status: number, data: unknown): Response {
+/** A JSON API answer with the security headers and the API CSP. `headers` override the defaults (no-store). */
+export function json(deps: Pick<Deps, 'securityHeaders'>, status: number, data: unknown, headers: Record<string, string> = {}): Response {
   return withHeaders(
     new Response(JSON.stringify(data), {
       status,
-      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
     }),
     deps,
     API_CSP,
@@ -170,9 +180,10 @@ async function notFound(req: Request, deps: Deps): Promise<Response> {
   return withHeaders(res, deps)
 }
 
-async function readBody(req: Request): Promise<string | null> {
+/** The body as text, or null when it is larger than `max` bytes (checked as it streams, not only by Content-Length). */
+export async function readBody(req: Request, max: number = MAX_BODY_BYTES): Promise<string | null> {
   const declared = Number(req.headers.get('Content-Length') ?? '0')
-  if (declared > MAX_BODY_BYTES) return null
+  if (declared > max) return null
   if (!req.body) return ''
   const reader = req.body.getReader()
   const chunks: Uint8Array[] = []
@@ -181,7 +192,7 @@ async function readBody(req: Request): Promise<string | null> {
     const { done, value } = await reader.read()
     if (done) break
     size += value.byteLength
-    if (size > MAX_BODY_BYTES) {
+    if (size > max) {
       await reader.cancel()
       return null
     }

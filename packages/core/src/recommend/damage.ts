@@ -181,6 +181,8 @@ export interface DamageReviewInput {
   skillName?: string
   /** Highest support gem tier the player can cut. Omit for no cap. */
   maxSupportTier?: number
+  /** False withholds crit-based gear advice (`Analysis.newerLine`); omitted means trusted. */
+  critTrusted?: boolean
 }
 
 function pickSkill(dps: DpsSummary, name?: string): SkillDamage | null {
@@ -281,7 +283,7 @@ export function reviewDamage(input: DamageReviewInput): DamageReview | null {
   const split = skill.damageSplit
   const dealt = split.filter((s) => s.percent >= DAMAGE_TYPE_MIN_SHARE).map((s) => ({ type: s.type, percent: s.percent }))
   const dealtSet = new Set(dealt.map((d) => d.type))
-  const crit = (effectiveCritMultiplier(skill) ?? 1) >= CRIT_UNINVESTED
+  const crit = input.critTrusted !== false && (effectiveCritMultiplier(skill) ?? 1) >= CRIT_UNINVESTED
 
   // --- supports on the skill ---------------------------------------------
   const setup = setups.find((s) => s.skill?.toLowerCase() === skill.name.toLowerCase())
