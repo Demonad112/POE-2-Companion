@@ -34,14 +34,16 @@
   // KV cache for /api/pob-link (worker/pobLink.ts). Optional: without it every link read goes upstream and counts
   // towards POB_LINK_DAILY_CAP. Pre-created as `poe2-cache` and pinned here, same reason as D1 above.
   "kv_namespaces": [{ "binding": "CACHE", "id": "25370931f834485598dc04b4384e9c4e" }],
-  // Used by `wrangler preview` only (non-production builds, currently off). Needs its own database id before those are
-  // enabled, so a test share never lands in production.
+  // Used by `wrangler preview` only (non-production builds, currently off). Its own database, so a test share never
+  // lands in production. `d1 migrations apply` can't resolve a DB listed only here (wrangler 4.169.1): apply each new
+  // migration to it by hand via the D1 query API, plus a matching d1_migrations row.
   "previews": {
     "d1_databases": [
       {
         "binding": "DB",
         "database_name": "poe2-shares-preview",
-        // "database_id": "",
+        // Pre-created with `wrangler d1 create poe2-shares-preview`; 0001 and 0002 applied 2026-12-08.
+        "database_id": "0bd40ae9-c772-4d4b-ab52-3bbcb4710696",
         "migrations_dir": "migrations"
       }
     ]
