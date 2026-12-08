@@ -6,7 +6,7 @@ export interface CouldntCheckItem {
 }
 
 /** The tree-version and keystone warnings in `analysis.warnings`, shown here from their structured fields instead. */
-const STRUCTURED = [/allocated passive nodes? \(id /, / is allocated on the passive tree, but /]
+const STRUCTURED = [/allocated passive nodes? \(id /, / is allocated on the passive tree, but /, /^The character's passive tree \(/]
 
 /**
  * Everything the analysis could not check, once each (HG1-9): the tree-version
@@ -16,7 +16,13 @@ const STRUCTURED = [/allocated passive nodes? \(id /, / is allocated on the pass
 export function couldntCheck(a: Analysis): CouldntCheckItem[] {
   const items: CouldntCheckItem[] = []
   const tree = a.treeCheck
-  if (tree?.status === 'stale') {
+  if (tree?.declared) {
+    items.push({
+      key: 'tree-version',
+      text: `This character uses ${tree.declared}, but the tree data is ${tree.treeName}. Keystones and notables aren’t taken from the tree until the data is updated.`,
+    })
+  }
+  if (tree?.status === 'stale' && tree.missing.length) {
     const n = tree.missing.length
     items.push({
       key: 'tree',

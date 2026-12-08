@@ -18,6 +18,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react'
 import { fetchPobEngine, type PobEngineResult } from '@poe2/core'
+import dataVersion from '../../../../packages/data/generated/version.json'
 import { browserEngineSuitable, calcInBrowser, POB_CALC_AVAILABLE, type BrowserEnginePhase } from './pobEngineBrowser'
 
 export const POB_ENGINE_BASE = (process.env.NEXT_PUBLIC_POB_ENGINE_BASE || '').replace(/\/+$/, '')
@@ -29,6 +30,8 @@ export type PobEngineStatus =
   | { status: 'loading'; where: PobEngineTransport; phase?: BrowserEnginePhase }
   | { status: 'ready'; result: PobEngineResult; where: PobEngineTransport }
   | { status: 'error'; message: string; where: PobEngineTransport }
+  /** The code's passive tree is newer than the one the engine and data ship: calculating it would give wrong numbers. */
+  | { status: 'unsupported'; declared: string; shipped: string }
 
 /** Which transport a device uses first, or null for none. Exported for tests. */
 export function pickTransport({
@@ -64,10 +67,30 @@ export function usePobEngineStatus(): PobEngineStatus {
   return useSyncExternalStore(subscribe, () => current, () => OFF)
 }
 
-/** Ask the engine about `code` (null: nothing to ask, e.g. a poe.ninja import). Returns the answer once it is in. */
-export function usePobEngine(code: string | null): PobEngineResult | null {
+/** `0_5` (version.json's `treeVersion`) in the `PassiveTree-0.5` form a character declares. */
+export const SHIPPED_TREE = `PassiveTree-${String((dataVersion as { treeVersion?: string }).treeVersion ?? '0_5').replace(/_/g, '.')}`
+
+/**
+ * The tree a pasted character declares, when it is not the one this build's engine and data cover; else null.
+ * A character with no declared tree (poe.ninja without one, a ruthless tree) is left to the engine.
+ */
+export function unsupportedTree(raw: unknown, shipped: string = SHIPPED_TREE): string | null {
+  const declared = (raw as { charModel?: { passiveTreeName?: unknown } } | null)?.charModel?.passiveTreeName
+  return typeof declared === 'string' && declared && declared !== shipped ? declared : null
+}
+
+/**
+ * Ask the engine about `code` (null: nothing to ask, e.g. a poe.ninja import). Returns the answer once it is in.
+ * `declaredTree`: the character's tree when it is newer than the shipped one (`unsupportedTree`); the engine is then
+ * not started, since it would calculate the code against the wrong tree.
+ */
+export function usePobEngine(code: string | null, declaredTree: string | null = null): PobEngineResult | null {
   const status = usePobEngineStatus()
   useEffect(() => {
+    if (code && declaredTree) {
+      set({ status: 'unsupported', declared: declaredTree, shipped: SHIPPED_TREE })
+      return
+    }
     const first = code ? pickTransport() : null
     if (!code || !first) {
       set(OFF)
@@ -109,6 +132,6 @@ export function usePobEngine(code: string | null): PobEngineResult | null {
       },
     )
     return () => ctrl.abort()
-  }, [code])
+  }, [code, declaredTree])
   return code && status.status === 'ready' ? (answered.get(code)?.result ?? null) : null
 }

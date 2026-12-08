@@ -1,6 +1,6 @@
 # Cloudflare roadmap
 
-State as of 2026-12-01: the site runs as the Worker `poe2-companion` with static assets, on Workers Builds from `main`. D1 `poe2-shares` stores short share links. The Vercel import proxy has been removed (it only allowed the retired `*.pages.dev` origin). URL import and build-site-link import are off until `NEXT_PUBLIC_NINJA_PROXY_BASE` points at a proxy again.
+State as of 2026-12-08: the site runs as the Worker `poe2-companion` with static assets, on Workers Builds from `main`. D1 `poe2-shares` stores short share links. The Vercel import proxy has been removed (it only allowed the retired `*.pages.dev` origin). URL import and build-site-link import are off until `NEXT_PUBLIC_NINJA_PROXY_BASE` points at a proxy again.
 
 ## 1. Pin the browser PoB engine
 
@@ -16,11 +16,9 @@ State as of 2026-12-01: the site runs as the Worker `poe2-companion` with static
 - `fetch-pob-calc.mjs` checks the download's sha256 and that `manifest.json`'s `pinCommit` matches the lock.
 - An e2e spec (`e2e/pob-engine-browser.spec.ts`) that runs once a release is pinned.
 
-**Current state (checked 2026-12-01).**
-- The engine repo's submodule `vendor/pob2` is at `7d6f530` (PoB2 0.23.1).
-- Its live Pages build reports the same commit.
-- `apps/web/pob-calc.lock.json` already names tag `v0.23.1-1` and `pinCommit` `7d6f530`.
-- The engine repo has **no tags or releases yet**, so the lock's `sha256` is `null` and the build skips the engine.
+**Current state (2026-12-08): shipped.** `apps/web/pob-calc.lock.json` pins tag `v0.23.1-1`, `pinCommit` `7d6f530` (PoB2 0.23.1) and its `sha256` (commit `2b7358c`), so every build serves the engine. The setup steps and prompt below are kept as the runbook for the next PoB2 bump (for 1.0: publish a new engine release, `--update` the lock, refresh the oracle fixtures).
+
+The engine refuses a code whose declared passive tree is newer than the shipped one (`unsupportedTree` in `apps/web/src/lib/usePobEngine.ts`), so a 1.0 code is never calculated against the 0.5 tree.
 
 **Setup.**
 1. **Publish the release (engine repo).** Check that the latest Actions run on `disco-pob-calc` `main` is green. Then Releases → Draft a new release → tag `v0.23.1-1` on `main` → Publish. The tag push runs `.github/workflows/pages.yml`: the emsdk build, parity tests, e2e, `scripts/release-tarball.sh`, and finally `release`, which attaches `pob-calc-7d6f530cbdab20389ff8bc6ba97a37ac27f74e41.tar.gz` and its `.sha256` to that release. Wait for that job to finish. It's the full CI, so expect a long run.

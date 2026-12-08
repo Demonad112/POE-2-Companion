@@ -45,6 +45,20 @@ describe('couldntCheck', () => {
     expect(items.some((i) => i.text.includes('could not be decoded'))).toBe(true)
   })
 
+  it('names a newer declared tree once, without a "0 nodes missing" line', () => {
+    const newer = {
+      ...base,
+      treeCheck: { status: 'stale', treeName: 'PassiveTree-0.5@7d6f530', missing: [], declared: 'PassiveTree-1.0' },
+      warnings: [
+        "The character's passive tree (PassiveTree-1.0) is not the version this tree data covers (PassiveTree-0.5@7d6f530). Nodes are read by id.",
+      ],
+    } as unknown as Analysis
+    const items = couldntCheck(newer)
+    expect(items).toHaveLength(1)
+    expect(items[0]!.key).toBe('tree-version')
+    expect(items[0]!.text).toMatch(/uses PassiveTree-1\.0, but the tree data is PassiveTree-0\.5@7d6f530/)
+  })
+
   it('renders as one panel titled "What we couldn’t check", one line with the list behind Pro detail', () => {
     const html = renderToStaticMarkup(createElement(PersistedStateProvider, null, createElement(CouldntCheck, { analysis: stale })))
     expect(html.match(/<aside/g)).toHaveLength(1)

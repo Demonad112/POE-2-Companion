@@ -432,7 +432,8 @@ export async function analyzeCharacter(
   // resolved. Report the neutral result rather than a guess: an uncorrected
   // reading is merely less specific, while a guessed keystone would be wrong.
   const resolvedTree = options.tree ? resolveAllocation(options.tree, passives) : null
-  const treeCheck = options.tree && resolvedTree ? checkTreeVersion(options.tree, resolvedTree) : { ...TREE_UNCHECKED, missing: [] }
+  const treeCheck =
+    options.tree && resolvedTree ? checkTreeVersion(options.tree, resolvedTree, model.passiveTreeName) : { ...TREE_UNCHECKED, missing: [] }
   // HG1-2: an unconfirmed keystone is applied from the tree only once the tree
   // is known to match the character's; a contradicted one never is.
   const keystones = resolvedTree
@@ -442,7 +443,13 @@ export async function analyzeCharacter(
         treeCurrent: treeCheck.status === 'current',
       })
     : NO_KEYSTONE_EFFECTS
-  if (treeCheck.status === 'stale') {
+  if (treeCheck.declared) {
+    warnings.push(
+      `The character's passive tree (${treeCheck.declared}) is not the version this tree data covers (${treeCheck.treeName}). ` +
+        'Nodes are read by id, and a newer tree can give the same id different stats, so keystone and notable findings are not taken from the tree.',
+    )
+  }
+  if (treeCheck.missing.length) {
     const missing = treeCheck.missing
     warnings.push(
       `${missing.length} allocated passive node${missing.length === 1 ? '' : 's'} (id ${missing.join(', ')}) ${missing.length === 1 ? 'is' : 'are'} not in this tree data (${treeCheck.treeName}). ` +
