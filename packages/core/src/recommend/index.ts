@@ -85,6 +85,8 @@ interface Context {
    * matters to anyone deciding whether to trust the list.
    */
   suppressed: Suppressed[]
+  /** See `OffenceContext.critTrusted`. */
+  critTrusted?: boolean
   /** Allocated node counts for the live tree. `ascendancy` is null when no tree resolved them. */
   allocated: AllocatedCounts
 }
@@ -757,6 +759,7 @@ export function recommend(
   keystones: KeystoneEffects = NO_KEYSTONE_EFFECTS,
   options: AnalyzeDpsOptions = {},
   allocated?: AllocatedCounts,
+  gates: { critTrusted?: boolean } = {},
 ): RecommendationReport {
   const passives = normalizePassives(model)
   const ctx: Context = {
@@ -769,6 +772,7 @@ export function recommend(
     keystones,
     suppressed: [],
     allocated: allocated ?? { mainTree: passives.main.length, ascendancy: null },
+    ...(gates.critTrusted === false ? { critTrusted: false } : {}),
   }
 
   const recommendations = measureRecommendations(RULES.flatMap((rule) => rule(ctx)), ctx.defense, keystones).sort(

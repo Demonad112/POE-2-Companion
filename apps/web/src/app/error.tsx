@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { CURRENT_PATCH } from '@/lib/constants'
+import { reportError } from '@/lib/errBeacon'
 
 /**
  * A page that throws while rendering lands here instead of the framework's
@@ -13,6 +14,7 @@ import { CURRENT_PATCH } from '@/lib/constants'
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error)
+    reportError('render')
   }, [error])
 
   const copy = (b: HTMLButtonElement) =>

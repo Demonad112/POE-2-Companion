@@ -1,6 +1,6 @@
 # Golden outputs
 
-`../golden.test.ts` analyses six scenarios (the base, four patches of it, and the main code) and compares a stable projection of the result with the `*.expected.json` file next to this README. If the engine, the generated data or a module such as `holdingUp` changes what any of them produces, `npm test` fails with a diff.
+`../golden.test.ts` analyses seven scenarios (the base, five patches of it, and the main code) and compares a stable projection of the result with the `*.expected.json` file next to this README. If the engine, the generated data or a module such as `holdingUp` changes what any of them produces, `npm test` fails with a diff.
 
 | Name | What it is |
 |---|---|
@@ -9,9 +9,10 @@
 | `sparse-defence` | **Derived.** `defensiveStats` cut to life and energy shield, breakdowns removed. Absent resistances come out as null (missing), not 0, in both the defence summary and `holdingUp`. |
 | `second-weapon-set` | **Derived.** The second weapon set made live. |
 | `no-skills` | **Derived.** Per-skill damage removed. |
+| `new-class-1-0` | **Derived.** A 1.0 character (class Shadow, an unknown base-class index, tree `PassiveTree-1.0`) analysed against the shipped 0.5.5 data version. Pins `newerLine`, the line warning and that crit advice is withheld (0.4). |
 | `pob-code-main-no-oracle` | The main build's code through `pobToCharModel` (NP1-6), without PoB's recomputed export. |
 
-The base scenario and the code golden read the owner's real build; the other four are patches (`*.patch.json`: a list of `set` / `delete` operations on dotted paths) applied to the base scenario in memory, so they pin behaviour on partial and unusual payloads but say nothing about real characters. The suite runs without a ladder sample, a passive tree or the affix data, so it does not exercise the offence grade, keystone corrections or tiered gear advice.
+The base scenario and the code golden read the owner's real build; the other five are patches (`*.patch.json`: a list of `set` / `delete` operations on dotted paths) applied to the base scenario in memory, so they pin behaviour on partial and unusual payloads but say nothing about real characters. The suite runs without a ladder sample, a passive tree or the affix data, so it does not exercise the offence grade, keystone corrections or tiered gear advice.
 
 ## Updating
 

@@ -1,6 +1,6 @@
 import { pinnacleBosses } from "@/data/bosses";
 import { CHANGELOG } from "@/data/changelog";
-import { metaBuilds } from "@/data/metaBuilds";
+import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { farmingStrategies } from "@/data/strategies";
 import { progressTotals } from "@/lib/stepSummary";
 
@@ -25,7 +25,8 @@ export function guideCounts(): GuideCount[] {
     count(stepIds.length, "step", "steps"),
     count(farmingStrategies.length, "strategy", "strategies"),
     count(pinnacleBosses.length, "pinnacle boss", "pinnacle bosses"),
-    count(metaBuilds.length, "meta build", "meta builds"),
+    // Builds for the live league line only; a 0.5 meta under 1.0 is reference, not a figure to advertise.
+    ...(META_BUILDS.current.length > 0 ? [count(META_BUILDS.current.length, "meta build", "meta builds")] : []),
     // Clusters plus memory forks: the same unit the Atlas tracker ticks.
     count(atlasTotal, "Atlas node", "Atlas nodes"),
   ];

@@ -2,7 +2,7 @@
  * Golden outputs.
  *
  * One BASE scenario (the main build with the reference defence block, see
- * helpers/main-build.ts) plus four DERIVED variants made by applying a small patch
+ * helpers/main-build.ts) plus five DERIVED variants made by applying a small patch
  * to it. Derived variants are not captures of real characters; they exist to pin the engine's behaviour on partial and unusual
  * payloads. See golden/README.md.
  *
@@ -43,12 +43,18 @@ function applyPatch(base: Record<string, unknown>, ops: Op[]): Record<string, un
   return doc
 }
 
-const VARIANTS: { name: string; patch: string | null }[] = [
+// The shipped data's version as the web app passes it, for variants that need the data's league line (0.4).
+const SHIPPED_DATA: AnalyzeOptions = {
+  dataVersion: { dataRevision: '0.5.5@7d6f530', gameVersion: '0.5.5', extractedAt: '2026-07-28', source: 'PathOfBuilding-PoE2@7d6f530' },
+}
+
+const VARIANTS: { name: string; patch: string | null; options?: AnalyzeOptions }[] = [
   { name: 'main-reference-defence', patch: null },
   { name: 'no-pob-export', patch: 'no-pob-export' },
   { name: 'sparse-defence', patch: 'sparse-defence' },
   { name: 'second-weapon-set', patch: 'second-weapon-set' },
   { name: 'no-skills', patch: 'no-skills' },
+  { name: 'new-class-1-0', patch: 'new-class-1-0', options: SHIPPED_DATA },
 ]
 
 async function view(doc: Record<string, unknown>, options: AnalyzeOptions = {}) {
@@ -65,6 +71,8 @@ async function view(doc: Record<string, unknown>, options: AnalyzeOptions = {}) 
           skills: a.dps.skills.map((s) => ({ name: s.name, totalDps: s.totalDps })),
         }),
     identity: a.identity,
+    // Only when set, so the goldens from before 0.4 stay as they were.
+    ...(a.newerLine ? { newerLine: a.newerLine } : {}),
     defence: {
       lowestMaximumHit: a.defense.lowestMaximumHit,
       lowestMaximumHitType: a.defense.lowestMaximumHitType,
@@ -108,7 +116,7 @@ describe('golden outputs', () => {
         ? applyPatch(recorded, (JSON.parse(readFileSync(here(`./golden/${v.patch}.patch.json`), 'utf8')) as { ops: Op[] }).ops)
         : recorded
       // Leave out the cache key (a SHA-256 the secrets scan reads as an API key); the test below covers key changes.
-      const { cacheKey: _key, ...out } = await view(doc)
+      const { cacheKey: _key, ...out } = await view(doc, v.options)
       await expect(`${JSON.stringify(out, null, 2)}\n`).toMatchFileSnapshot(`./golden/${v.name}.expected.json`)
     })
   }
@@ -129,7 +137,7 @@ describe('golden outputs', () => {
       const doc = v.patch
         ? applyPatch(recorded, (JSON.parse(readFileSync(here(`./golden/${v.patch}.patch.json`), 'utf8')) as { ops: Op[] }).ops)
         : recorded
-      keys.add((await view(doc)).cacheKey)
+      keys.add((await view(doc, v.options)).cacheKey)
     }
     expect(keys.size).toBe(VARIANTS.length)
   })

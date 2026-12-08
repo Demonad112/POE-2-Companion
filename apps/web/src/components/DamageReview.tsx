@@ -77,6 +77,7 @@ export function DamageReview({
   tiersState,
   catalogState,
   bare = false,
+  critTrusted = true,
 }: {
   dps: DpsSummary
   model: CharModel
@@ -85,6 +86,8 @@ export function DamageReview({
   tiersState: ModTiersState
   catalogState: SupportCatalogState
   bare?: boolean
+  /** False when the character is on a newer league line than the data (`Analysis.newerLine`): no crit-based advice. */
+  critTrusted?: boolean
 }) {
   const damaging = dps.skills.filter((s) => s.totalDps > 0)
   const [skillName, setSkillName] = useState<string | undefined>(undefined)
@@ -111,8 +114,9 @@ export function DamageReview({
       catalog: catalogState.catalog,
       ...(skillName ? { skillName } : {}),
       ...(cap !== null && cap !== undefined ? { maxSupportTier: cap } : {}),
+      ...(critTrusted ? {} : { critTrusted: false }),
     })
-  }, [catalogState, tiersState, items, defense, dps, setups, skillName, cap])
+  }, [catalogState, tiersState, items, defense, dps, setups, skillName, cap, critTrusted])
 
   if (catalogState.status === 'idle' || catalogState.status === 'loading') {
     return (

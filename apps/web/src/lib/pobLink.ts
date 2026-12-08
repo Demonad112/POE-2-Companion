@@ -1,6 +1,7 @@
 import { looksLikePobCode, type OutlineBox, type OutlineConfigMode, type OutlineNinjaFill } from '@poe2/core'
 import { importUrl } from './recentCharacters'
 import { NINJA_IMPORT_BLOCKED } from './proxy'
+import { shareApiRoot } from './shareApi'
 
 /**
  * A link that opens a character from its Path of Building code: `/character#pob=<code>`. The code rides in the URL
@@ -118,26 +119,10 @@ export function characterShareLink(
   return null
 }
 
-/**
- * Short links (`/character/<id>`), served by the Worker in worker/shares.ts. `NEXT_PUBLIC_SHARE_API_BASE` turns them
- * on at build time: empty (the default, and the GitHub Actions build) means off, `/` means this site's own origin, an
- * https URL means that origin. Off, or whenever the API fails, the site uses the `#pob=` link above, which needs no
- * server — so a short link is only ever an extra, never the only way to share.
- */
-export const SHARE_API_BASE = (process.env.NEXT_PUBLIC_SHARE_API_BASE || '').trim()
+// Short-link API base and root: in ./shareApi.ts so the error page's beacon can use them without this module's imports.
+export { SHARE_API_BASE, shareApiRoot } from './shareApi'
 
 const SHARE_ID_RE = /^[0-9A-Za-z]{11}$/
-
-/** The API root for `base` as seen from `href`, or null when short links are off or the base is unusable. */
-export function shareApiRoot(href: string, base: string = SHARE_API_BASE): URL | null {
-  if (!base) return null
-  try {
-    const root = new URL(base.endsWith('/') ? base : `${base}/`, href)
-    return root.protocol === 'https:' || root.hostname === 'localhost' || root.hostname === '127.0.0.1' ? root : null
-  } catch {
-    return null
-  }
-}
 
 interface ShareFetchOpts {
   base?: string

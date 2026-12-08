@@ -17,6 +17,7 @@ import { ImportBar, fetchableSiteLink, fetchSiteCode, importProfile, sharedProfi
 import { Skeleton } from '@/components/Skeleton'
 import type { OutlineInput } from '@/components/character/CharacterSheet'
 import { fetchShare, pobLinkFromHash, SHARE_API_BASE, shareIdFromSearch } from '@/lib/pobLink'
+import { reportError } from '@/lib/errBeacon'
 import { HANDOFF_EVENT, consumeStoredHandoff, handoffError, handoffToImport, isHandoffHash, keepHandoffExtras, type HandoffRead } from '@/lib/ninjaHandoff'
 import { useCharacterHistory } from '@/lib/useCharacterHistory'
 import { CODE_ACCOUNT, recentCharacters, recordRecent, topFixOf } from '@/lib/recentCharacters'
@@ -168,6 +169,7 @@ export default function Home() {
         if (id !== runId.current) return
         setError(`Could not analyse that data: ${err.message}`)
         setAnalysis(null)
+        reportError('analyze')
       })
       .finally(() => {
         if (id === runId.current) setBusy(false)
@@ -268,6 +270,7 @@ export default function Home() {
       setError(`Could not analyse that data: ${(err as Error).message}`)
       setAnalysis(null)
       setBusy(false)
+      reportError('analyze')
     }
   }, [setImportBusy])
 

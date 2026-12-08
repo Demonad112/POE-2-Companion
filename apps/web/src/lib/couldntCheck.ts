@@ -6,7 +6,7 @@ export interface CouldntCheckItem {
 }
 
 /** The tree-version and keystone warnings in `analysis.warnings`, shown here from their structured fields instead. */
-const STRUCTURED = [/allocated passive nodes? \(id /, / is allocated on the passive tree, but /, /^The character's passive tree \(/]
+const STRUCTURED = [/allocated passive nodes? \(id /, / is allocated on the passive tree, but /, /^The character's passive tree \(/, /^This character is on the [0-9.]+ league line /]
 
 /**
  * Everything the analysis could not check, once each (HG1-9): the tree-version
@@ -20,6 +20,12 @@ export function couldntCheck(a: Analysis): CouldntCheckItem[] {
     items.push({
       key: 'tree-version',
       text: `This character uses ${tree.declared}, but the tree data is ${tree.treeName}. Keystones and notables aren’t taken from the tree until the data is updated.`,
+    })
+  }
+  if (a.newerLine) {
+    items.push({
+      key: 'crit-line',
+      text: `Crit advice: this character is on ${a.newerLine.character} and the game data is from ${a.newerLine.data}. Crit chance and multiplier findings are left out until the data is updated.`,
     })
   }
   if (tree?.status === 'stale' && tree.missing.length) {

@@ -45,6 +45,7 @@ import type { LadderSummary } from './ninja/ladder.js'
 import type { CharModel, CharModelResponse, NinjaItem } from './model/types.js'
 import { ANALYSIS_ENGINE_VERSION, importHash } from './cache/key.js'
 import type { DataVersion } from './provenance/index.js'
+import { newerLineThanData, type NewerLine } from './provenance/line.js'
 
 export interface CharacterIdentity {
   name: string
@@ -103,6 +104,11 @@ export interface Analysis {
    * trusted from the tree only when this is `current`.
    */
   treeCheck: TreeCheck
+  /**
+   * Set when the character declares a newer league line than the data (a 1.0 character on 0.5 data). Crit advice is
+   * then withheld: crit rules can change between lines, and this data's arithmetic would be the old line's.
+   */
+  newerLine: NewerLine | null
   recommendations: RecommendationReport
   /**
    * Per-item Gear fit, archetype and derived stat weights. A labelled readout only (GF1-2): it never feeds
@@ -270,8 +276,9 @@ function recommendationsFor(
   preferredSkill: string | null,
   skill: MainSkillContext | null,
   allocated?: AllocatedCounts,
+  critTrusted = true,
 ): RecommendationReport {
-  const report = recommend(model, keystones, { preferredSkill }, allocated)
+  const report = recommend(model, keystones, { preferredSkill }, allocated, critTrusted ? {} : { critTrusted: false })
   if (!options.tiers) return report
 
   const gear = gearRecommendations({
@@ -314,7 +321,7 @@ export function pobDpsAgreement(report: ReconciliationReport | null): boolean | 
 }
 
 /** The main skill's PoB types and damage split, for rules that need to know what the skill can use. */
-function skillContext(dps: DpsSummary, catalog: SupportCatalog | undefined): MainSkillContext | null {
+function skillContext(dps: DpsSummary, catalog: SupportCatalog | undefined, critTrusted: boolean): MainSkillContext | null {
   const primary = dps.primary
   const types = primary && catalog ? catalog.activeTypes(primary.name) : null
   if (!primary || !types) return null
@@ -322,7 +329,7 @@ function skillContext(dps: DpsSummary, catalog: SupportCatalog | undefined): Mai
     name: primary.name,
     types,
     dealt: new Set(primary.damageSplit.filter((s) => s.percent >= DAMAGE_TYPE_MIN_SHARE).map((s) => s.type)),
-    crit: (effectiveCritMultiplier(primary) ?? 1) >= CRIT_UNINVESTED,
+    crit: critTrusted && (effectiveCritMultiplier(primary) ?? 1) >= CRIT_UNINVESTED,
   }
 }
 
@@ -457,6 +464,15 @@ export async function analyzeCharacter(
     )
   }
 
+  // 0.4: the data's own game version when given, else the tree's. Unknown on either side gates nothing.
+  const newerLine = newerLineThanData(model.passiveTreeName, options.dataVersion?.gameVersion ?? options.tree?.treeName ?? null)
+  if (newerLine) {
+    warnings.push(
+      `This character is on the ${newerLine.character} league line and the game data is from ${newerLine.data}. ` +
+        'Crit chance and multiplier advice is left out, because crit rules can change between lines; other findings use the older data and may not apply.',
+    )
+  }
+
   // A code is compared with its own lines (its breakdown, when read), never with itself.
   const reconciliation = !pobStats
     ? null
@@ -499,9 +515,18 @@ export async function analyzeCharacter(
     attribution: attributeToItems(breakdowns, items, defense),
     keystones,
     treeCheck,
+    newerLine,
     model,
     recommendations: withRequirements(
-      recommendationsFor(model, options, keystones, exportMain, skillContext(dps, options.catalog), allocatedCounts(resolvedTree)),
+      recommendationsFor(
+        model,
+        options,
+        keystones,
+        exportMain,
+        skillContext(dps, options.catalog, !newerLine),
+        allocatedCounts(resolvedTree),
+        !newerLine,
+      ),
       itemRequirements,
     ),
     gearFit: options.tiers
