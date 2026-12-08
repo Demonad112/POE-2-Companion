@@ -77,14 +77,14 @@ Engine source (read-only, public): https://github.com/Demonad112/disco-pob-calc 
 
 Start with `/api/pob-link` only. Leave `NINJA_IMPORT_BLOCKED = true` until poe.ninja allows sanctioned access.
 
-**Current state (2026-12-08): `/api/pob-link` is built** (`apps/web/worker/pobLink.ts`, tests in `apps/web/test/pobLinkProxy.test.ts`). It differs from the prompt below in two places: the KV binding is optional (commented out in `wrangler.jsonc` until the namespace exists), and the fetch cap uses the shared `daily_counts` table from migration `0002`, which also holds the error beacon's counts. To turn it on, follow "To turn on build-site link import" in the README.
+**Current state (2026-12-08): `/api/pob-link` is live** (`apps/web/worker/pobLink.ts`, tests in `apps/web/test/pobLinkProxy.test.ts`). KV namespace `poe2-cache` is pinned as `CACHE` in `wrangler.jsonc`, and Workers Builds sets `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev`, so link import is on in the UI. The fetch cap uses the shared `daily_counts` table from migration `0002`, which also holds the error beacon's counts. `/api/character` and `/api/ladder` are not routed, and `NINJA_IMPORT_BLOCKED` stays `true`. To turn link import off, unset the build variable and retry the build (README, "Build and deploy").
 
 ## 3. Preview builds
 
 **What it does.** Every non-`main` branch gets its own preview URL, built and deployed by Workers Builds, so a PR can be clicked through before merge. With its own D1, test shares never reach production.
 
 **How.**
-1. `npx wrangler d1 create poe2-shares-preview`, then apply `apps/web/migrations/0001_shares.sql` to it.
+1. `npx wrangler d1 create poe2-shares-preview`, then apply `apps/web/migrations/0001_shares.sql` and `0002_daily_counts.sql` to it (without `0002`, `/api/pob-link` and `/api/err` fail closed with 503).
 2. Pin its id in `previews.d1_databases` in `apps/web/wrangler.jsonc`.
 3. Set `"preview_urls": true`.
 4. In Workers Builds, turn on non-production builds with the deploy command `npx wrangler preview --config apps/web/wrangler.jsonc`.

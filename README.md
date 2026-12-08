@@ -66,7 +66,7 @@ Static files are served straight from assets. The Worker (`apps/web/worker`) onl
 - `GET /api/pob-link?site=&id=`: reads the PoB code behind a pobb.in, Maxroll, poe2db, Pastebin or Rentry link, cached in the optional KV binding `CACHE`. Off in the UI until `NEXT_PUBLIC_NINJA_PROXY_BASE` is set (below).
 - 404s, and a daily cron that purges expired shares and counts older than 30 days.
 
-Tables are in `apps/web/migrations`. The Workers Builds deploy command applies pending migrations before deploying (`npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc && npx wrangler deploy --config apps/web/wrangler.jsonc`), so a merged migration goes live with its code. Keep migrations additive (`IF NOT EXISTS`): the old Worker version serves against the new schema until the deploy finishes.
+Tables are in `apps/web/migrations`. The Workers Builds deploy command applies pending migrations before deploying (`npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc && npx wrangler deploy --config apps/web/wrangler.jsonc`), so a merged migration goes live with its code. Keep migrations additive (`IF NOT EXISTS`): the old Worker version serves against the new schema until the deploy finishes. To check for drift, `npx wrangler d1 migrations list poe2-shares --remote --config apps/web/wrangler.jsonc` lists migrations not yet applied to the remote database (none means it matches `apps/web/migrations`).
 
 Per-client burst limits (`ratelimits` in `wrangler.jsonc`: 5 share creates, 10 beacons, 20 link reads per IP per minute) answer 429 with `Retry-After`; the link import backs off on its own and Copy link falls back to the long link.
 
