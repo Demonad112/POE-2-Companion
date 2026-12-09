@@ -1,10 +1,10 @@
 import { expect, openList, test } from './fixtures'
 
-test('the phone tab bar says Farm and every label fits at 280px', async ({ page }) => {
+test('the five phone tab bar labels fit at 280px', async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 640 })
   await page.goto('checklist/')
-  const links = page.getByRole('navigation', { name: 'Tools' }).getByRole('link')
-  await expect(links).toHaveText(['Character', 'Farm', 'Atlas', 'Checklist'])
+  const links = page.getByRole('navigation', { name: 'Tools' }).locator('a, button')
+  await expect(links).toHaveText(['Start', 'Campaign', 'Builds', 'Character', 'More'])
   // Nothing is cut with an ellipsis: each label's text is fully inside its tab.
   const clipped = await links.evaluateAll((els) =>
     els.map((a) => {
@@ -12,7 +12,7 @@ test('the phone tab bar says Farm and every label fits at 280px', async ({ page 
       return span.scrollWidth > span.clientWidth
     }),
   )
-  expect(clipped).toEqual([false, false, false, false])
+  expect(clipped).toEqual([false, false, false, false, false])
 })
 
 test.describe('strategy rows', () => {

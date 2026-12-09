@@ -121,6 +121,8 @@
   .tab-bar button {
     font-size: var(--fs-11);
     letter-spacing: 0;
+    /* Five labels share 280px: mixed case is narrower than caps. */
+    text-transform: none;
   }
 }
 
@@ -138,4 +140,9 @@
     width: min(18rem, calc(100vw - 1rem));
     background: var(--surface);
   }
+}
+
+/* Compact mode keeps the header as icons; the brand already links home, so "Start here" drops out to fit 280px. */
+:root[data-compact] .site-nav .nav-tools a[href*='/start'] {
+  display: none;
 }
