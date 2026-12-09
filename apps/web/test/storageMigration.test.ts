@@ -110,12 +110,12 @@ describe("prefs", () => {
     delete old.prefs;
     const out = parsePersisted(JSON.stringify(old));
     expect(out.prefs).toBeUndefined();
-    expect(getPrefs(out)).toEqual({ homeStart: null, playerStage: null, currentAct: null, proDetail: false });
+    expect(getPrefs(out)).toEqual({ homeStart: null, playerStage: null, currentAct: null, chosenBuildId: null, proDetail: false });
   });
 
   it("keeps valid prefs and drops malformed fields when salvaging another version", () => {
     const out = parsePersisted(JSON.stringify({ version: 0, prefs: { homeStart: "farming", proDetail: "yes" } }));
-    expect(getPrefs(out)).toEqual({ homeStart: "farming", playerStage: null, currentAct: null, proDetail: false });
-    expect(getPrefs(parsePersisted(JSON.stringify({ ...defaultState(), prefs: { homeStart: "bogus", proDetail: true } })))).toEqual({ homeStart: null, playerStage: null, currentAct: null, proDetail: true });
+    expect(getPrefs(out)).toEqual({ homeStart: "farming", playerStage: null, currentAct: null, chosenBuildId: null, proDetail: false });
+    expect(getPrefs(parsePersisted(JSON.stringify({ ...defaultState(), prefs: { homeStart: "bogus", proDetail: true } })))).toEqual({ homeStart: null, playerStage: null, currentAct: null, chosenBuildId: null, proDetail: true });
   });
 });

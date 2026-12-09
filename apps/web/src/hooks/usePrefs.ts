@@ -8,7 +8,7 @@ import type { HomeStart, PlayerStage } from "@/lib/types";
 /** Display preferences (home start, Pro detail). Getters and setters only; no UI. */
 export function usePrefs() {
   const { state, setState } = usePersistedState();
-  const { homeStart, proDetail, playerStage, currentAct } = getPrefs(state);
+  const { homeStart, proDetail, playerStage, currentAct, chosenBuildId } = getPrefs(state);
 
   const setHomeStart = useCallback(
     (value: HomeStart | null) =>
@@ -29,5 +29,10 @@ export function usePrefs() {
     [setState]
   );
 
-  return { homeStart, proDetail, playerStage, currentAct, setHomeStart, setProDetail, setPlayerStage, setCurrentAct };
+  const setChosenBuildId = useCallback(
+    (value: string | null) => setState((prev) => ({ ...prev, prefs: { ...prev.prefs, chosenBuildId: value } })),
+    [setState]
+  );
+
+  return { homeStart, proDetail, playerStage, currentAct, chosenBuildId, setChosenBuildId, setHomeStart, setProDetail, setPlayerStage, setCurrentAct };
 }
