@@ -63,6 +63,7 @@ function salvage(parsed: Record<string, unknown>): PersistedState {
     character: { snapshots: migrateSnapshots(character.snapshots).snapshots },
     ...(isRecord(parsed.farm) && isRecord(parsed.farm.loadouts) ? { farm: parsed.farm as unknown as NonNullable<PersistedState["farm"]> } : {}),
     ...(isRecord(parsed.gems) ? { gems: parsed.gems as NonNullable<PersistedState["gems"]> } : {}),
+    ...(isRecord(parsed.campaign) ? { campaign: { doneStepIds: strings(parsed.campaign.doneStepIds) } } : {}),
     ...(isRecord(parsed.prefs) ? { prefs: readPrefs(parsed.prefs) } : {}),
     ...(typeof parsed.updatedAt === "string" ? { updatedAt: parsed.updatedAt } : {}),
   };

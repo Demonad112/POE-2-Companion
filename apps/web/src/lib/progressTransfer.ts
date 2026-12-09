@@ -1,7 +1,7 @@
 /**
  * Progress export / import (RV1-6). Pure: no window, no DOM, so it is testable alone.
  *
- * What travels: checklist, Atlas, dashboard, Farm Planner and gem-tier progress.
+ * What travels: checklist, Atlas, dashboard, Farm Planner, gem-tier and campaign progress.
  * What does not: character history (its keys are `account/name` handles), display
  * prefs, caches, banner dismissals and every UI/fx setting. The file holds no
  * account, name, key or contact detail.
@@ -15,7 +15,7 @@ export const MAX_IMPORT_BYTES = 1_000_000;
 const MAX_ITEMS = 5_000;
 const MAX_STRING = 200;
 
-export type ProgressData = Pick<PersistedState, "checklist" | "atlas" | "dashboard" | "farm" | "gems">;
+export type ProgressData = Pick<PersistedState, "checklist" | "atlas" | "dashboard" | "farm" | "gems" | "campaign">;
 
 export interface ProgressExport {
   app: typeof EXPORT_APP;
@@ -28,12 +28,12 @@ export type ImportMode = "merge" | "replace";
 export type ParseResult = { ok: true; data: ProgressData } | { ok: false; error: string };
 
 export function buildExport(state: PersistedState, now: Date = new Date()): ProgressExport {
-  const { checklist, atlas, dashboard, farm, gems } = state;
+  const { checklist, atlas, dashboard, farm, gems, campaign } = state;
   return {
     app: EXPORT_APP,
     version: EXPORT_VERSION,
     exportedAt: now.toISOString(),
-    data: { checklist, atlas, dashboard, ...(farm ? { farm } : {}), ...(gems ? { gems } : {}) },
+    data: { checklist, atlas, dashboard, ...(farm ? { farm } : {}), ...(gems ? { gems } : {}), ...(campaign ? { campaign } : {}) },
   };
 }
 
@@ -92,6 +92,12 @@ function gems(v: unknown): NonNullable<PersistedState["gems"]> {
   return t === undefined ? {} : { maxSupportTier: t as number | null };
 }
 
+function campaign(v: unknown): NonNullable<PersistedState["campaign"]> {
+  if (!isRecord(v) || !onlyKeys(v, ["doneStepIds"])) return fail("Campaign section is not recognised.");
+  if (!isStrArray(v.doneStepIds)) return fail("Campaign list is invalid.");
+  return { doneStepIds: v.doneStepIds };
+}
+
 function farm(v: unknown): FarmPersisted {
   if (!isRecord(v) || !onlyKeys(v, ["loadouts", "current", "risk", "buildAware", "presets", "view"]))
     return fail("Farm section is not recognised.");
@@ -127,7 +133,7 @@ export function parseImport(text: string): ParseResult {
       return fail("This is not a progress file from this site.");
     if (raw.version !== EXPORT_VERSION) return fail(`Unsupported file version (${String(raw.version)}); this site reads version ${EXPORT_VERSION}.`);
     const d = raw.data;
-    if (!isRecord(d) || !onlyKeys(d, ["checklist", "atlas", "dashboard", "farm", "gems"])) return fail("File has sections this site does not know.");
+    if (!isRecord(d) || !onlyKeys(d, ["checklist", "atlas", "dashboard", "farm", "gems", "campaign"])) return fail("File has sections this site does not know.");
     if (!d.checklist || !d.atlas || !d.dashboard) return fail("File is missing checklist, Atlas or dashboard progress.");
     return {
       ok: true,
@@ -137,6 +143,7 @@ export function parseImport(text: string): ParseResult {
         dashboard: dashboard(d.dashboard),
         ...(d.farm !== undefined ? { farm: farm(d.farm) } : {}),
         ...(d.gems !== undefined ? { gems: gems(d.gems) } : {}),
+        ...(d.campaign !== undefined ? { campaign: campaign(d.campaign) } : {}),
       },
     };
   } catch (e) {
@@ -155,9 +162,10 @@ const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
  */
 export function applyImport(prev: PersistedState, data: ProgressData, mode: ImportMode): PersistedState {
   if (mode === "replace") {
-    const { farm: _f, gems: _g, ...rest } = prev;
+    const { farm: _f, gems: _g, campaign: _c, ...rest } = prev;
     void _f;
     void _g;
+    void _c;
     return {
       ...rest,
       checklist: data.checklist,
@@ -165,6 +173,7 @@ export function applyImport(prev: PersistedState, data: ProgressData, mode: Impo
       dashboard: data.dashboard,
       ...(data.farm ? { farm: data.farm } : {}),
       ...(data.gems ? { gems: data.gems } : {}),
+      ...(data.campaign ? { campaign: data.campaign } : {}),
     };
   }
   const c = data.checklist;
@@ -192,5 +201,8 @@ export function applyImport(prev: PersistedState, data: ProgressData, mode: Impo
       ? { farm: { ...prev.farm, ...data.farm, loadouts: { ...prev.farm?.loadouts, ...data.farm?.loadouts } } as FarmPersisted }
       : {}),
     ...(data.gems || prev.gems ? { gems: { ...prev.gems, ...data.gems } } : {}),
+    ...(data.campaign || prev.campaign
+      ? { campaign: { doneStepIds: union(prev.campaign?.doneStepIds ?? [], data.campaign?.doneStepIds ?? []) } }
+      : {}),
   };
 }

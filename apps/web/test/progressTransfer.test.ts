@@ -136,3 +136,21 @@ describe("progress export / import", () => {
     expect(parseImport(file({ ...buildExport(state()).data, farm: { loadouts: {}, view: "huge" } })).ok).toBe(false);
   });
 });
+
+describe("campaign progress travels with the export", () => {
+  it("round-trips, merges and clears on replace", () => {
+    const s = state({ campaign: { doneStepIds: ["campaign-a"] } });
+    const data = parsed(JSON.stringify(buildExport(s)));
+    expect(data.campaign).toEqual({ doneStepIds: ["campaign-a"] });
+    const merged = applyImport(state({ campaign: { doneStepIds: ["campaign-b"] } }), data, "merge");
+    expect(merged.campaign?.doneStepIds.sort()).toEqual(["campaign-a", "campaign-b"]);
+    const replaced = applyImport(state({ campaign: { doneStepIds: ["campaign-b"] } }), parsed(JSON.stringify(buildExport(state()))), "replace");
+    expect(replaced.campaign).toBeUndefined();
+  });
+
+  it("rejects a malformed campaign section", () => {
+    const base = buildExport(state()).data;
+    expect(parseImport(file({ ...base, campaign: { doneStepIds: [1] } })).ok).toBe(false);
+    expect(parseImport(file({ ...base, campaign: { doneStepIds: [], extra: 1 } })).ok).toBe(false);
+  });
+});
