@@ -77,7 +77,13 @@ jobs:
         working-directory: apps/web
       - name: Smoke-test the built site
         # Serves apps/web/out under the CI base path and drives it offline with the reference character.
-        run: npm run e2e --workspace @poe2/web -- --trace off --shard=${{ matrix.shard }}/4
+        # The @perf timing spec runs in its own step below, alone on the runner.
+        run: npm run e2e --workspace @poe2/web -- --trace off --grep-invert @perf --shard=${{ matrix.shard }}/4
+      - name: Import timing budget (alone, one worker)
+        # Wall-clock budget: other workers on the same 2-core runner skew it, so it runs once, in shard 1, by itself.
+        # The list reporter keeps this run from overwriting the smoke run's HTML report.
+        if: matrix.shard == 1
+        run: npm run e2e --workspace @poe2/web -- --trace off --grep @perf --project mobile --workers 1 --reporter list
       - name: Upload the smoke-test report
         if: failure()
         uses: actions/upload-artifact@v6
