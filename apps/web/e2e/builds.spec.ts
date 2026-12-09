@@ -25,3 +25,11 @@ test('/start links to builds with easy + league-start filters applied', async ({
   await expect(page.getByLabel('Difficulty')).toHaveValue('easy')
   await expect(page.getByLabel('Good for league start')).toBeChecked()
 })
+
+test('the chosen build shows on /campaign', async ({ page }) => {
+  await page.goto('builds/')
+  await page.getByLabel('Play style').selectOption('totems')
+  await page.getByRole('button', { name: 'Use this build' }).click()
+  await page.goto('campaign/')
+  await expect(page.getByTestId('campaign-build')).toContainText('Grim Pillars')
+})
