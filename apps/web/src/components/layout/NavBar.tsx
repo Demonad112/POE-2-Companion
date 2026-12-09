@@ -7,7 +7,9 @@ import { BASE_PATH } from "@/lib/basePath";
 import { OfflineChip } from "@/components/OfflineChip";
 import { OPEN_SEARCH_EVENT, preloadSearch } from "./CommandPalette";
 import { NavMenu } from "./NavMenu";
-import { TOOL_LINKS } from "./navLinks";
+import { usePrefs } from "@/hooks/usePrefs";
+import { EndgameMenu } from "./EndgameMenu";
+import { ENDGAME_LINKS, PRIMARY_LINKS, isActive, type NavLink } from "./navLinks";
 
 const noSubscribe = () => () => {};
 /** "⌘K" on Apple devices, "Ctrl K" elsewhere. The static HTML says "Ctrl K". */
@@ -62,8 +64,28 @@ function useRouteTransitions(pathname: string) {
   }, [router]);
 }
 
+function HeaderLink({ link, pathname, className = "" }: { link: NavLink; pathname: string | null; className?: string }) {
+  const active = isActive(link, pathname);
+  return (
+    <Link
+      href={link.href}
+      aria-current={active ? "page" : undefined}
+      aria-label={link.label}
+      className={`relative flex min-w-[var(--tap-min)] items-center justify-center gap-1.5 border px-2.5 text-sm font-medium transition-colors sm:px-3 ${
+        active ? "border-accent-line bg-accent-soft text-accent" : "border-transparent text-ink-mute hover:text-ink"
+      } ${className}`}
+    >
+      {link.icon}
+      <span className="nav-label">{link.label}</span>
+    </Link>
+  );
+}
+
 export function NavBar() {
   const pathname = usePathname();
+  const { playerStage } = usePrefs();
+  // Returning endgame players keep the old one-click header on wide screens.
+  const inline = playerStage === "farming";
   const shortcut = useShortcutLabel();
   useRouteTransitions(pathname);
 
@@ -79,29 +101,23 @@ export function NavBar() {
             PoE2 Endgame Companion
           </span>
         </Link>
-        {/* Icon and label above 720px. At 720px and below the tools move to the
+        {/* Icon and label above 720px. At 720px and below the links move to the
             tab bar (MobileTabBar) and this row hides in CSS, except in compact
             mode, which hides the tab bar and keeps these as icons. */}
         <div className="nav-tools flex gap-x-1">
-          {TOOL_LINKS.map((link) => {
-            const active = pathname?.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                aria-label={link.label}
-                className={`relative flex min-w-[var(--tap-min)] items-center justify-center gap-1.5 border px-2.5 text-sm font-medium transition-colors sm:px-3 ${
-                  active
-                    ? "border-accent-line bg-accent-soft text-accent"
-                    : "border-transparent text-ink-mute hover:text-ink"
-                }`}
-              >
-                {link.icon}
-                <span className="nav-label">{link.label}</span>
-              </Link>
-            );
-          })}
+          {PRIMARY_LINKS.map((link) => (
+            <HeaderLink key={link.href} link={link} pathname={pathname} />
+          ))}
+          <div className={inline ? "min-[1100px]:hidden" : ""}>
+            <EndgameMenu />
+          </div>
+          {inline ? (
+            <div className="hidden gap-x-1 min-[1100px]:flex">
+              {ENDGAME_LINKS.map((link) => (
+                <HeaderLink key={link.href} link={link} pathname={pathname} />
+              ))}
+            </div>
+          ) : null}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-x-1">
           <OfflineChip />

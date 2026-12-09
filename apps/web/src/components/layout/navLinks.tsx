@@ -60,9 +60,71 @@ function CharacterIcon() {
   );
 }
 
-export const TOOL_LINKS: { href: string; label: string; short: string; icon: ReactNode }[] = [
+function StartIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
+      <path d="M10 2.5 17 10l-7 7.5L3 10z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+function CampaignIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
+      <path d="M4 17V3.5M4 4h10l-2 3.2L14 10.5H4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function BuildsIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
+      <path d="M10 3 16 6v4.5c0 3-2.4 5.3-6 6.5-3.6-1.2-6-3.5-6-6.500V6z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" className="size-6" aria-hidden>
+      <circle cx="4.5" cy="10" r="1.5" />
+      <circle cx="10" cy="10" r="1.5" />
+      <circle cx="15.5" cy="10" r="1.5" />
+    </svg>
+  );
+}
+
+export interface NavLink {
+  href: string;
+  label: string;
+  short: string;
+  icon: ReactNode;
+  /** Extra paths that also mark this link as the current page. */
+  also?: string[];
+}
+
+/** Always visible: header (above 720px) and the phone tab bar's first four slots. */
+export const PRIMARY_LINKS: NavLink[] = [
+  { href: "/start", label: "Start here", short: "Start", icon: <StartIcon />, also: ["/"] },
+  { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+  { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
   { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
-  { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
-  { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
-  { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
 ];
+
+/** The Endgame menu (header) and the More sheet (phone). The old routes are unchanged. */
+export const ENDGAME_LINKS: NavLink[] = [
+  { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
+  { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
+  { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
+  { href: "/trade", label: "Price check", short: "Price check", icon: <ChecklistIcon /> },
+];
+
+export const MORE_ICON = <MoreIcon />;
+
+/** True when `pathname` is this link's page (or one of its `also` pages, matched exactly). */
+export function isActive(link: NavLink, pathname: string | null): boolean {
+  if (!pathname) return false;
+  const p = pathname.replace(/\/+$/, "") || "/";
+  return p.startsWith(link.href) || (link.also ?? []).includes(p);
+}

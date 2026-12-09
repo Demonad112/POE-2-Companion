@@ -176,4 +176,61 @@ export const glossary: GlossaryTerm[] = [
     definition:
       "Each map starts with 6 portals; every Waystone modifier removes one. Dying to the map boss resets it to full life and empties the rest of the map.",
   },
+  // Campaign terms (stage 2). General game vocabulary, no 1.0 numbers.
+  {
+    id: "g-spirit",
+    matches: [],
+    term: "Spirit",
+    short: "A resource that keeps permanent buffs and minions active.",
+    definition: "A resource you earn from the campaign and gear. Permanent skills such as auras and minions reserve it, and you can't run more than your Spirit allows.",
+  },
+  {
+    id: "g-support-gem",
+    matches: ["Support gem"],
+    term: "Support gem",
+    short: "A gem placed in a skill's socket to modify that skill.",
+    definition: "Socketed into a skill gem to change how it works, such as adding damage or extra projectiles. It does nothing on its own.",
+  },
+  {
+    id: "g-uncut-gem",
+    matches: ["Uncut gem"],
+    term: "Uncut gem",
+    short: "A gem found as loot that you cut into a real skill or support gem.",
+    definition: "Skill and support gems drop uncut. You choose what to cut it into, up to a level set by the uncut gem.",
+  },
+  {
+    id: "g-resistance-cap",
+    matches: ["Resistance cap", "resistance cap", "capped resistances"],
+    term: "Resistance cap",
+    short: "The most resistance that counts. Reach it before bosses.",
+    definition: "Each element has a maximum resistance. Reach it so elemental hits hurt less; anything above the cap is wasted unless you also raise the cap.",
+  },
+  {
+    id: "g-loot-filter",
+    matches: ["Loot filter"],
+    term: "Loot filter",
+    short: "A file that hides junk drops and highlights good ones.",
+    definition: "A filter imported in the game's options. It controls which dropped items are shown, coloured or given a sound, so you can read the ground at a glance.",
+  },
+  {
+    id: "g-atlas",
+    matches: [],
+    term: "Atlas",
+    short: "The endgame map you travel across, with its own passive points.",
+    definition: "The map of endgame areas you unlock after the campaign. It has its own passive tree, separate from your character's.",
+  },
+  {
+    id: "g-ascendancy",
+    matches: ["Ascendancy", "Ascendancies"],
+    term: "Ascendancy",
+    short: "A class specialisation you unlock through trials.",
+    definition: "A second tier of passives specific to your class, unlocked by completing trials during the campaign and later.",
+  },
+  {
+    id: "g-charm",
+    matches: ["Charm"],
+    term: "Charm",
+    short: "A belt item that triggers a short effect when its condition is met.",
+    definition: "Charms slot into your belt and fire a defensive or utility effect when a condition triggers, then recharge.",
+  },
 ];

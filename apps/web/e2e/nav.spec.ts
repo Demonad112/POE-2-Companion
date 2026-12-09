@@ -7,10 +7,10 @@ test('the tool tab bar shows on phones and the header keeps brand, Search and Pa
   await page.goto('checklist/')
   const bar = tabBar(page)
   await expect(bar).toBeVisible()
-  await expect(bar.getByRole('link')).toHaveText(['Character', 'Farm', 'Atlas', 'Checklist'])
-  await expect(bar.getByRole('link', { name: 'Checklist' })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('link')).toHaveText(['Start', 'Campaign', 'Builds', 'Character'])
+  await expect(bar.getByRole('button', { name: 'More' })).toHaveAttribute('aria-current', 'page')
   const header = page.getByRole('navigation', { name: 'Primary' })
-  await expect(header.getByRole('link', { name: 'Atlas Tree' })).toBeHidden()
+  await expect(header.getByRole('link', { name: 'Campaign' })).toBeHidden()
   await expect(header.getByRole('button', { name: 'Search' })).toBeVisible()
   await expect(header.locator('[data-patch-badge] button')).toBeVisible()
   // The bar must not cover the end of the page.
@@ -20,18 +20,33 @@ test('the tool tab bar shows on phones and the header keeps brand, Search and Pa
   expect(footer.y + footer.height).toBeLessThanOrEqual(barBox.y + 1)
 })
 
+test('More opens the Endgame links and Search', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('')
+  await tabBar(page).getByRole('button', { name: 'More' }).click()
+  const sheet = page.getByRole('region', { name: 'More' })
+  await expect(sheet.getByRole('link')).toHaveText(['Checklist', 'Atlas Tree', 'Farm', 'Price check'])
+  await sheet.getByRole('link', { name: 'Atlas Tree' }).click()
+  await expect(page).toHaveURL(/atlas/)
+  await expect(sheet).toBeHidden()
+})
+
 test('the tool tab bar is absent on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await page.goto('')
   await expect(tabBar(page)).toBeHidden()
-  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
+  const header = page.getByRole('navigation', { name: 'Primary' })
+  await expect(header.getByRole('link')).toContainText(['Start here', 'Campaign', 'Builds', 'Character'])
+  await header.getByRole('button', { name: 'Endgame' }).click()
+  await expect(header.getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
+  await expect(header.getByRole('link', { name: 'Checklist' })).toBeVisible()
 })
 
 test('compact mode hides the tab bar and keeps the header icons', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('?compact=1')
   await expect(tabBar(page)).toBeHidden()
-  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Character' })).toBeVisible()
 })
 
 test('focus order is header, then main, then the tab bar', async ({ page }) => {
@@ -59,10 +74,29 @@ test('the phone patch notice is one short line and its ⓘ opens the full note',
 for (const width of [280, 320, 390]) {
   test(`no sideways scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 })
-    for (const path of ['', 'checklist/', 'character/']) {
+    for (const path of ['', 'start/', 'campaign/', 'builds/', 'character/']) {
       await page.goto(path)
       await expect(tabBar(page)).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
     }
   })
 }
+
+test('the stage picker saves a stage, collapses, and can be changed', async ({ page }) => {
+  await page.goto('')
+  await page.getByRole('button', { name: /In the campaign/ }).click()
+  await expect(page.getByTestId('stage-summary')).toContainText('In the campaign')
+  await page.reload()
+  await expect(page.getByTestId('stage-summary')).toContainText('In the campaign')
+  await page.getByTestId('stage-summary').getByRole('button', { name: 'change' }).click()
+  await expect(page.getByRole('heading', { name: 'Where are you right now?' })).toBeVisible()
+})
+
+test('Brand new opens /start, and Go to Act 1 lands on the campaign', async ({ page }) => {
+  await page.goto('')
+  await page.getByRole('link', { name: /I'm brand new/ }).click()
+  await expect(page).toHaveURL(/start/)
+  await expect(page.getByRole('heading', { name: '1. Pick a class' })).toBeVisible()
+  await page.getByRole('link', { name: 'Go to Act 1' }).click()
+  await expect(page).toHaveURL(/campaign/)
+})

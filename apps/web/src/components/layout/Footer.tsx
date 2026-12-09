@@ -14,6 +14,9 @@ import { FxTierControl } from "@/components/fx/FxTierControl";
 import { Button } from "@/components/shared/controls";
 
 const TOOLS = [
+  { href: "/start", label: "Start here" },
+  { href: "/campaign", label: "Campaign" },
+  { href: "/builds", label: "Builds" },
   { href: "/character", label: "Character" },
   { href: "/checklist", label: "Checklist" },
   { href: "/atlas", label: "Atlas Tree" },

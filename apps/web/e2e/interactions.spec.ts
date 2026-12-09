@@ -71,7 +71,7 @@ test('a Path of Building code gets the full analysis, with what a code lacks nam
   await expect(page.getByTestId('couldnt-check')).toContainText('What we couldn’t check')
   await expect(page.getByTestId('couldnt-check').locator('li')).toHaveCount(0)
   await page.getByRole('button', { name: 'Show all' }).first().click()
-  await page.getByRole('button', { name: 'Pro detail' }).first().click()
+  await page.getByRole('button', { name: 'Simple / Pro' }).first().click()
   const gaps = page.getByTestId('couldnt-check')
   await expect(gaps).toContainText('Per-skill damage')
   // Items are read from the code; what no mod id could be proven for is named, never hidden.

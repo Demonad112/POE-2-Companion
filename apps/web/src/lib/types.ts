@@ -303,9 +303,16 @@ export interface PersistedState {
 
 export type HomeStart = "dashboard" | "farming" | "character";
 
+/** Where the player says they are: set from the Start page picker. */
+export type PlayerStage = "new" | "campaign" | "maps" | "farming";
+
 export interface Prefs {
   /** Where the home page sends the player first. `null` = not chosen yet. */
   homeStart: HomeStart | null;
+  /** The stage picked on Start here. `null` = not chosen yet. */
+  playerStage: PlayerStage | null;
+  /** The campaign act the player is in (1-6). `null` = not set. */
+  currentAct: number | null;
   /** Show the expert layer of checklist, Atlas and dashboard text. */
   proDetail: boolean;
 }

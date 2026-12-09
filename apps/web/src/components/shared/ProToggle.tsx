@@ -3,13 +3,14 @@
 import type { ReactNode } from "react";
 import { usePrefs } from "@/hooks/usePrefs";
 
-/** The one "Pro detail" switch (checklist, Atlas and dashboard headers). Stored in the `proDetail` pref. */
+/** The one "Simple / Pro" switch (off = Simple, the default for new visitors) (checklist, Atlas and dashboard headers). Stored in the `proDetail` pref. */
 export function ProToggle({ className = "" }: { className?: string }) {
   const { proDetail, setProDetail } = usePrefs();
   return (
     <button
       type="button"
       aria-pressed={proDetail}
+      title="Simple shows the short version; Pro adds the detail"
       onClick={() => setProDetail(!proDetail)}
       className={`hit-area inline-flex items-center gap-2 border px-2.5 py-1 text-xs ${
         proDetail ? "border-accent bg-accent-soft text-accent" : "border-line text-ink-dim hover:border-line-strong"
@@ -19,7 +20,7 @@ export function ProToggle({ className = "" }: { className?: string }) {
         aria-hidden
         className={`inline-block size-2.5 border ${proDetail ? "border-accent bg-accent" : "border-ink-mute"}`}
       />
-      Pro detail
+      Simple / Pro
     </button>
   );
 }
