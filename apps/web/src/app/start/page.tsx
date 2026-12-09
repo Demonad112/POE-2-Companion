@@ -45,7 +45,7 @@ export default function StartPage() {
       <section aria-labelledby="s2" className="flex flex-col gap-3">
         <h2 id="s2" className="text-2xl text-ink">2. Pick an easy build</h2>
         <p className="text-sm text-ink-dim">Starter builds that are cheap and forgiving for a new league.</p>
-        <div><Link href="/builds" className="btn btn-secondary inline-flex">See starter builds</Link></div>
+        <div><Link href="/builds?difficulty=easy&leaguestart=1" className="btn btn-secondary inline-flex">See starter builds</Link></div>
       </section>
 
       <section aria-labelledby="s3" className="flex flex-col gap-3">

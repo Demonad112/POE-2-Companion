@@ -317,6 +317,8 @@ export interface Prefs {
   playerStage: PlayerStage | null;
   /** The campaign act the player is in (1-6). `null` = not set. */
   currentAct: number | null;
+  /** The starter build picked with "Use this build". `null` = none. */
+  chosenBuildId: string | null;
   /** Show the expert layer of checklist, Atlas and dashboard text. */
   proDetail: boolean;
 }

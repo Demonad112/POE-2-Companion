@@ -86,12 +86,15 @@ function readPrefs(raw: Record<string, unknown>): Partial<Prefs> {
       : raw.currentAct === null
         ? { currentAct: null }
         : {}),
+    ...(typeof raw.chosenBuildId === "string" || raw.chosenBuildId === null
+      ? { chosenBuildId: raw.chosenBuildId as string | null }
+      : {}),
     ...(typeof raw.proDetail === "boolean" ? { proDetail: raw.proDetail } : {}),
   };
 }
 
 /** New visitors start in Simple mode (proDetail off); a stored choice always wins. */
-const DEFAULT_PREFS: Prefs = { homeStart: null, playerStage: null, currentAct: null, proDetail: false };
+const DEFAULT_PREFS: Prefs = { homeStart: null, playerStage: null, currentAct: null, chosenBuildId: null, proDetail: false };
 
 /** Preferences with defaults filled in; tolerates payloads written before they existed. */
 export function getPrefs(state: PersistedState): Prefs {
