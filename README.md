@@ -57,7 +57,7 @@ The output goes to `apps/web/out`. The site runs as a Cloudflare Worker with sta
 - Build command: `npm run build -w @poe2/web` (Workers Builds runs `npm clean-install` first)
 - Deploy command: `npx wrangler deploy --config apps/web/wrangler.jsonc`
 - Build variables: `NODE_VERSION=22`, `NEXT_PUBLIC_SHARE_API_BASE=/`, `NEXT_PUBLIC_SITE_URL=https://poe2-companion.demonad.workers.dev`
-- Non-production builds: deploy command `npx wrangler preview --config apps/web/wrangler.jsonc` (every non-`main` branch gets a public Preview URL). Previews use only the `previews` block of `wrangler.jsonc`: D1 `poe2-shares-preview`, their own rate-limit namespaces (3001-3003; production uses 2001-2003), low daily caps (worst case ~2.7k D1 rows a day, out of the account-wide free-plan budget of 100k that production also draws on), no KV (link reads go upstream) and no cron.
+- Non-production builds: deploy command `npx wrangler preview --config apps/web/wrangler.jsonc` (every non-`main` branch gets a public Preview URL). Previews use only the `previews` block of `wrangler.jsonc`: D1 `poe2-shares-preview`, their own rate-limit namespaces (3001-3003; production uses 2001-2003), low daily caps (worst case ~2.7k D1 rows a day, out of the account-wide free-plan budget of 100k that production also draws on), no KV (link reads go upstream) and no cron. Its build variables are set separately in Workers Builds (`NODE_VERSION`, `NEXT_PUBLIC_SHARE_API_BASE`, `NEXT_PUBLIC_SITE_URL`); `NEXT_PUBLIC_NINJA_PROXY_BASE` is left unset, so link import is off in Previews. Deleting a branch deletes its Preview.
 
 Static files are served straight from assets. The Worker (`apps/web/worker`) only runs for:
 
