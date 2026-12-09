@@ -91,6 +91,8 @@ Start with `/api/pob-link` only. Leave `NINJA_IMPORT_BLOCKED = true` until poe.n
 
 **Risk.** Do steps 1-2 before step 3. A preview URL without its own database uses the production `DB` binding.
 
+**Current state (2026-12-09).** Steps 1-3 are done: `poe2-shares-preview` (`0bd40ae9-…`) has `0001` and `0002`, and `wrangler.jsonc` has `"preview_urls": true` and a full `previews` block. Previews inherit no bindings or vars from the top level, so the block repeats what the Worker reads: `DB` (preview D1), rate limiters on namespaces 3001-3003 (production: 2001-2003), caps 500 shares / 500 beacons / 200 link fetches a day (worst case ~2.7k D1 rows of the account's 100k-a-day free budget, which production shares) and observability. `CACHE` is left out on purpose, so a branch can't write production KV; preview link reads go upstream. Crons don't run for Previews. Step 4 (Workers Builds non-production builds) is a dashboard/API change: see `docs/plans/cloudflare-followups-handoff.md`.
+
 ## 4. KV: what it's for here
 
 D1 stays the store of record: shares need TTLs, the daily cap and a cron purge, and that's SQL work. KV is a global, eventually consistent key-value cache. Reads are served from Cloudflare's edge, and the free plan includes 100k reads/day. Here it would:

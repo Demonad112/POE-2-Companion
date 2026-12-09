@@ -8,9 +8,10 @@
   "compatibility_date": "2026-11-30",
   // Serve on poe2-companion.demonad.workers.dev. Set explicitly so wrangler stops defaulting it (and warning).
   "workers_dev": true,
-  // Off: a preview URL runs an uploaded version against the production bindings (the production D1 below), so a test
-  // version could write real share rows. Turn on together with a pinned previews.d1_databases id.
-  "preview_urls": false,
+  // On since previews.d1_databases is pinned (below). Branch Previews (`wrangler preview`, Workers Builds non-production
+  // builds) run with the `previews` block only. Never `wrangler versions upload` a test build: its version URL would
+  // run with the production bindings above.
+  "preview_urls": true,
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
@@ -34,9 +35,13 @@
   // KV cache for /api/pob-link (worker/pobLink.ts). Optional: without it every link read goes upstream and counts
   // towards POB_LINK_DAILY_CAP. Pre-created as `poe2-cache` and pinned here, same reason as D1 above.
   "kv_namespaces": [{ "binding": "CACHE", "id": "25370931f834485598dc04b4384e9c4e" }],
-  // Used by `wrangler preview` only (non-production builds, currently off). Its own database, so a test share never
-  // lands in production. `d1 migrations apply` can't resolve a DB listed only here (wrangler 4.169.1): apply each new
-  // migration to it by hand via the D1 query API, plus a matching d1_migrations row.
+  // Used by `wrangler preview` only. Previews inherit no bindings or vars from the top level, so everything the Worker
+  // reads is repeated here: its own database (a test share never lands in production), its own rate-limit namespaces,
+  // and low caps, since Preview URLs are public and D1's daily write budget is per account. No CACHE on purpose: a
+  // branch's pobLink change can't poison production KV; link reads go upstream, capped by POB_LINK_DAILY_CAP. Crons
+  // don't run for Previews, so expired preview shares aren't purged (harmless at this volume).
+  // `d1 migrations apply` can't resolve a DB listed only here (wrangler 4.169.1): apply each new migration to it by
+  // hand via the D1 query API, plus a matching d1_migrations row (README "Build and deploy").
   "previews": {
     "d1_databases": [
       {
@@ -46,7 +51,15 @@
         "database_id": "0bd40ae9-c772-4d4b-ab52-3bbcb4710696",
         "migrations_dir": "migrations"
       }
-    ]
+    ],
+    "ratelimits": [
+      { "name": "SHARE_LIMIT", "namespace_id": "3001", "simple": { "limit": 5, "period": 60 } },
+      { "name": "ERR_LIMIT", "namespace_id": "3002", "simple": { "limit": 10, "period": 60 } },
+      { "name": "LINK_LIMIT", "namespace_id": "3003", "simple": { "limit": 20, "period": 60 } }
+    ],
+    // Worst case, all three maxed: 500 x 3 + 500 x 2 + 200 = 2700 rows a day.
+    "vars": { "SHARE_DAILY_CAP": "500", "ERR_DAILY_CAP": "500", "POB_LINK_DAILY_CAP": "200" },
+    "observability": { "enabled": true }
   },
   // Per-client burst limits (worker/rateLimit.ts), keyed on route + client IP, per 60 s. The daily caps below are
   // global, so these stop one client from spending a day's cap for everyone. namespace_id is any account-unique int.
