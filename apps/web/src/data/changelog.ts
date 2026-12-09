@@ -16,6 +16,16 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified' } as 
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '0.5.5',
+    date: '2026-12-09',
+    items: [
+      { kind: 'app', text: 'Launch-week strip with the 1.0 start time in your own time zone.' },
+      { kind: 'app', text: '“What works on day one”: one list of what is ready, limited or pending.' },
+      { kind: 'app', text: 'A 1.0 character now gets a plain notice instead of a technical tree-version message.' },
+      { kind: 'caveat', text: 'Game data is still 0.5.5 until Path of Building 2 supports 1.0; guides are 0.5 reference.' },
+    ],
+  },
+  {
+    patch: '0.5.5',
     date: '2026-11-06',
     items: [
       { kind: 'app', text: 'Plainer words: default text is now one or two short sentences; Pro detail keeps the full game detail.' },

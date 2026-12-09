@@ -83,6 +83,7 @@ Optional build-time variables:
 - `NEXT_PUBLIC_LEAGUES`: the live challenge leagues, comma-separated, newest first (the first is the trade league). Unset keeps the list in `apps/web/src/lib/constants.ts`.
 - `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1`: patch-day banner ("New patch: some data may be outdated") while the game data still predates the live patch.
 
+- `NEXT_PUBLIC_LAUNCH_AT`: the 1.0 start instant as ISO 8601 with a zone (`2026-12-11T19:00:00Z`). Shows a strip on every page with the time in the viewer's zone, flips to "1.0 is live" at that instant and hides after 7 days. Unset or without a zone: no strip.
 - `NEXT_PUBLIC_LIVE_PATCH`: the patch players are on (e.g. `1.0.0`). Defaults to the data's patch. When it starts a newer league line than a guide row's `asOfPatch`, that row is labelled "Written for 0.5", and meta builds from the older line leave the home counts and search and move under a "kept for reference" notice on the Builds tab.
 
 On patch day, set these in Workers Builds and retry the build; no code change is needed until the data itself is regenerated.

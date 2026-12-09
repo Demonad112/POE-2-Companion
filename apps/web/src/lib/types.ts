@@ -6,7 +6,9 @@ type SourceDoc =
   | "patch-0.5.5"
   | "creator-videos-0.5.5"
   | "creator-videos-0.5"
-  | "community-digest-0.5.5";
+  | "community-digest-0.5.5"
+  /** What this site itself ships today (its own data, engine and gates), not a game fact. */
+  | "site-status";
 export type Verification = "confirmed" | "unverified" | "conflicting";
 
 export interface SourceRef {

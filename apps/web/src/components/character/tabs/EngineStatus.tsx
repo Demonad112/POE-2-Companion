@@ -4,6 +4,19 @@ import type { Analysis } from '@poe2/core'
 import { usePobEngineStatus } from '@/lib/usePobEngine'
 import { fmt } from '@/components/ui'
 
+/**
+ * Plain wording for a code whose passive tree is newer than the site's data. The tree names stay in the
+ * sentence so the cause is checkable; the gate and the refusal themselves live in core and usePobEngine.
+ */
+export function unsupportedNotice(declared: string, shipped: string): string {
+  const is1 = /^PassiveTree-1\./.test(declared)
+  return (
+    `${is1 ? 'This is a 1.0 character' : 'This character is on a newer passive tree'} (${declared}); the site’s data covers ${shipped}. ` +
+    'It loaded, but the Path of Building engine was not run, so only the damage stored in your code is shown. ' +
+    'Tree-based findings are left out until the data update.'
+  )
+}
+
 /** One line under the damage card on what Path of Building's engine added for a pasted code, or why it did not. */
 export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
   const status = usePobEngineStatus()
@@ -19,7 +32,7 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
           ? 'Calculating every skill with Path of Building’s engine in your browser. This takes about 20 seconds.'
           : 'Starting Path of Building’s engine in your browser (about 4 MB the first time, then cached).'
   } else if (status.status === 'unsupported') {
-    text = `This code uses ${status.declared}, but this site’s Path of Building engine covers ${status.shipped}, so it was not run. Only the damage stored in the code is shown until the site is updated.`
+    text = unsupportedNotice(status.declared, status.shipped)
     warn = true
   } else if (status.status === 'error') {
     text = `Path of Building’s engine is unavailable (${status.message}). Only the main skill’s damage is shown.`
