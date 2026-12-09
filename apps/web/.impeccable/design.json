@@ -678,7 +678,7 @@
       },
       {
         "name": "The No-Blur Rule",
-        "body": "No backdrop-filter, ever: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills.",
+        "body": "No backdrop-filter on any panel, card or bar: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills. Only modal scrims (search, command palette) may blur what is behind them.",
         "section": "elevation"
       },
       {
@@ -705,7 +705,7 @@
       "Don't go loud gamer RGB or neon: no saturated glows, no rainbow gradients, no colour beyond gold, the damage set and status.",
       "Don't copy the game's own interface, logos or art.",
       "Don't add a light theme.",
-      "Don't use backdrop-filter or blur on any panel.",
+      "Don't use backdrop-filter or blur on any panel, card or bar; modal scrims are the only exception.",
       "Don't use the damage colours for anything but their damage type, or hand-tweak them without re-running the validator.",
       "Don't set a font size outside the eight-step scale, or set sentences below 12px."
     ]

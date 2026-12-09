@@ -235,11 +235,11 @@ A warm near-black and bone-white palette lit by one gold, with a validated set o
 
 One column of width up to 1180px, centred, with a gutter of at least 20px (more in safe areas). The home page is a 10-column bento grid on desktop (hero across the top, then 6 + 4, then a 2x2 of tool cards) that collapses to one column. Breakpoint values change in exactly one place: the mobile set up to 980px (18px body, 20px card padding, 46px section padding) and the desktop set from 981px (16px body, 28px card padding, 72px section padding). Cards sit 20px apart.
 
-At 720px and below the four tools move to a fixed bottom tab bar (56px plus safe area) and the header keeps brand, search and patch. Compact mode hides decorative blocks (`data-compact-hide`) for fast scanning. Wide content scrolls inside its own container; the page never scrolls sideways. Every control is at least 44px tall.
+At 720px and below the four tools, plus a More button for the Endgame links and search, move to a fixed bottom tab bar (56px plus safe area) and the header keeps brand, search and patch. Compact mode hides decorative blocks (`data-compact-hide`) for fast scanning. Wide content scrolls inside its own container; the page never scrolls sideways. Every control is at least 44px tall.
 
 ## Elevation & Depth
 
-Depth comes from the sky, not from stacked shadows. The page has three planes: the animated star sky (with an optional dim layer), translucent home and hero cards that let it through, and opaque data panels on top. Lift is done with a dark text halo, a 1px inner top highlight and a short dark shadow under cards; there is no blur and no backdrop-filter anywhere.
+Depth comes from the sky, not from stacked shadows. The page has three planes: the animated star sky (with an optional dim layer), translucent home and hero cards that let it through, and opaque data panels on top. Lift is done with a dark text halo, a 1px inner top highlight and a short dark shadow under cards; no panel or card uses blur or backdrop-filter. The one exception is the full-screen scrim behind the search and command dialogs (`backdrop-blur-sm`), which sits above everything while a modal is open.
 
 ### Shadow Vocabulary
 - **Halo** (`0 1px 12px #000, 0 0 3px #000b`, as text-shadow): lifts all text on cards off the sky.
@@ -248,7 +248,7 @@ Depth comes from the sky, not from stacked shadows. The page has three planes: t
 - **Bar glow** (`0 0 10px` of the fill colour at 45%): engraved bar fills.
 
 ### Named Rules
-**The No-Blur Rule.** No backdrop-filter, ever: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills.
+**The No-Blur Rule.** No backdrop-filter on any panel, card or bar: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills. Only modal scrims (search, command palette) may blur what is behind them.
 
 **The Opaque Data Rule.** Any panel carrying numbers or prose to read is opaque (`data-surface="data"`). Only home and hero cards stay clear.
 
@@ -292,7 +292,7 @@ Forged and tactile: controls feel like cut metal plates edged in iron, with gold
 
 ### Navigation
 - **Desktop header:** brand in gold Garamond capitals with the diamond mark, icon-plus-label links in Inter, a mono search field with a keyboard hint, a gold-edged patch chip; a 1px gold hairline under it, fading at both ends; the astrolabe turns behind it as you scroll.
-- **Phone tab bar:** fixed, opaque Vault, five cells with icon over 12px uppercase Garamond; Dust at rest, Bone on hover, gold with a top marker when current; a gold hairline along its top edge.
+- **Phone tab bar:** fixed, opaque Vault, five cells (the four tools, then More) with icon over 12px uppercase Garamond; Dust at rest, Bone on hover, gold with a top marker when current; a gold hairline along its top edge.
 
 ### Engraved bar (signature)
 A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and a soft glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
@@ -315,6 +315,6 @@ A full-page canvas of gold, pale, amber and silver stars joined by faint lines, 
 - **Don't** go loud gamer RGB or neon: no saturated glows, no rainbow gradients, no colour beyond gold, the damage set and status.
 - **Don't** copy the game's own interface, logos or art.
 - **Don't** add a light theme.
-- **Don't** use backdrop-filter or blur on any panel.
+- **Don't** use backdrop-filter or blur on any panel, card or bar; modal scrims are the only exception.
 - **Don't** use the damage colours for anything but their damage type, or hand-tweak them without re-running the validator.
 - **Don't** set a font size outside the eight-step scale, or set sentences below 12px.
