@@ -3,7 +3,9 @@ import Link from "next/link";
 import { CURRENT_PATCH, LEAGUE_LABEL } from "@/lib/constants";
 import { TIER_LIST_PATCH } from "@/data/strategies";
 import { ProgressSummary } from "@/components/home/ProgressSummary";
-import { NextStepCard } from "@/components/checklist/NextStepCard";
+import { StagePicker } from "@/components/start/StagePicker";
+import { HeroCollapse } from "@/components/start/HeroCollapse";
+import { StageNextStep } from "@/components/start/StageNextStep";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
 import { Triad } from "@/components/layout/Triad";
 import { DataStatusList } from "@/components/home/DataStatusList";
@@ -86,7 +88,12 @@ export default function Home() {
     // 10-column grid: hero across the top; Up next (6) beside Progress (4), a
     // 1.5 : 1 split; then the four tools as a 2x2 grid of equal cards (5 + 5).
     <div className="home-bento grid grid-cols-1 gap-5 sm:grid-cols-10">
+      <div className="sm:col-span-10" data-compact-hide>
+        <StagePicker />
+      </div>
+
       <section className="sm:col-span-10" data-compact-hide>
+        <HeroCollapse>
         <div data-draw-in className="hero-rule flex flex-col items-center gap-3 py-2 sm:py-6">
           <span className="hero-pill hero-extra border border-accent-line px-2.5 py-1.5 font-semibold tracking-wider text-accent uppercase">
             Patch {CURRENT_PATCH} · {LEAGUE_LABEL}
@@ -122,6 +129,7 @@ export default function Home() {
           ) : null}
           <div className="hero-extra"><Triad /></div>
         </div>
+        </HeroCollapse>
       </section>
 
       {/* First-time visitors: one primary action and one secondary. Hidden once a character is saved (home.css). */}
@@ -134,7 +142,7 @@ export default function Home() {
         <div className="home-last" data-compact-hide>
           <LastCharacterCard />
         </div>
-        <NextStepCard steps={stepSummaries()} />
+        <StageNextStep steps={stepSummaries()} />
       </div>
       <div className="min-w-0 sm:col-span-10 lg:col-span-4" data-compact-keep>
         <ProgressSummary stepIds={totals.stepIds} atlasIds={totals.atlasIds} />

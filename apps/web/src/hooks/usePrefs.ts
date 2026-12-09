@@ -3,12 +3,12 @@
 import { useCallback } from "react";
 import { usePersistedState } from "./usePersistedState";
 import { getPrefs } from "@/lib/storage";
-import type { HomeStart } from "@/lib/types";
+import type { HomeStart, PlayerStage } from "@/lib/types";
 
 /** Display preferences (home start, Pro detail). Getters and setters only; no UI. */
 export function usePrefs() {
   const { state, setState } = usePersistedState();
-  const { homeStart, proDetail } = getPrefs(state);
+  const { homeStart, proDetail, playerStage, currentAct } = getPrefs(state);
 
   const setHomeStart = useCallback(
     (value: HomeStart | null) =>
@@ -20,5 +20,14 @@ export function usePrefs() {
     [setState]
   );
 
-  return { homeStart, proDetail, setHomeStart, setProDetail };
+  const setPlayerStage = useCallback(
+    (value: PlayerStage | null) => setState((prev) => ({ ...prev, prefs: { ...prev.prefs, playerStage: value } })),
+    [setState]
+  );
+  const setCurrentAct = useCallback(
+    (value: number | null) => setState((prev) => ({ ...prev, prefs: { ...prev.prefs, currentAct: value } })),
+    [setState]
+  );
+
+  return { homeStart, proDetail, playerStage, currentAct, setHomeStart, setProDetail, setPlayerStage, setCurrentAct };
 }

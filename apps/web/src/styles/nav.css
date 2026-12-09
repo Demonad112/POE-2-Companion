@@ -33,13 +33,14 @@
   }
   .tab-bar ul {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     height: var(--tabbar-h);
     margin: 0;
     padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
     list-style: none;
   }
-  .tab-bar a {
+  .tab-bar a,
+  .tab-bar button {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -58,16 +59,26 @@
     text-decoration: none;
     transition: color 150ms;
   }
-  .tab-bar a > span {
+  .tab-bar button {
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .tab-bar a > span,
+  .tab-bar button > span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .tab-bar a:hover {
+  .tab-bar a:hover,
+  .tab-bar button:hover {
     color: var(--ink);
   }
-  .tab-bar a[aria-current='page'] {
+  .tab-bar a[aria-current='page'],
+  .tab-bar button[aria-current='page'],
+  .tab-bar button[aria-expanded='true'] {
     color: var(--accent);
     background: var(--accent-soft);
   }
@@ -79,7 +90,8 @@
     height: 2px;
     background: var(--accent);
   }
-  .tab-bar a:focus-visible {
+  .tab-bar a:focus-visible,
+  .tab-bar button:focus-visible {
     outline: var(--focus-ring);
     outline-offset: -2px;
   }
@@ -97,15 +109,33 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-bar a {
+  .tab-bar a,
+  .tab-bar button {
     transition: none;
   }
 }
 
 /* Very narrow phones (280px): labels step down so "Character" fits a quarter of the width. */
 @media (max-width: 340px) {
-  .tab-bar a {
+  .tab-bar a,
+  .tab-bar button {
     font-size: var(--fs-11);
     letter-spacing: 0;
+  }
+}
+
+/* The phone "More" sheet: sits just above the tab bar. */
+.more-sheet {
+  display: none;
+}
+@media (max-width: 720px) {
+  :root:not([data-compact]) .more-sheet {
+    display: block;
+    position: fixed;
+    z-index: 41;
+    right: 0.5rem;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+    width: min(18rem, calc(100vw - 1rem));
+    background: var(--surface);
   }
 }

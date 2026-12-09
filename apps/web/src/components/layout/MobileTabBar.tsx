@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { keyboardOpen } from "@/lib/keyboardOpen";
-import { TOOL_LINKS } from "./navLinks";
+import { OPEN_SEARCH_EVENT } from "./CommandPalette";
+import { ProToggle } from "@/components/shared/ProToggle";
+import { ENDGAME_LINKS, MORE_ICON, PRIMARY_LINKS, isActive } from "./navLinks";
 
 /**
- * Phone navigation: the four tools in a bar fixed to the bottom of the screen.
+ * Phone navigation: Start, Campaign, Builds, Character and More in a bar fixed to the bottom of the screen.
  * Shown at 720px and below only (styles/nav.css); compact mode hides it. It
  * sits after <main> in the DOM, so the focus order is header, main, tab bar.
  * It also hides while the on-screen keyboard is up, so it never covers the
@@ -16,20 +18,74 @@ import { TOOL_LINKS } from "./navLinks";
 export function MobileTabBar() {
   const pathname = usePathname();
   const typing = useKeyboardOpen();
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!more) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [more]);
+  const endgameActive = ENDGAME_LINKS.some((l) => isActive(l, pathname));
 
   return (
-    <nav aria-label="Tools" className="tab-bar" data-keyboard-open={typing ? "" : undefined}>
-      <ul>
-        {TOOL_LINKS.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} aria-current={pathname?.startsWith(link.href) ? "page" : undefined}>
-              {link.icon}
-              <span>{link.short}</span>
-            </Link>
+    <>
+      {more && !typing ? (
+        <div id="more-sheet" role="region" aria-label="More" className="more-sheet card p-2" data-no-lift>
+          <p className="eyebrow px-3 pt-2">Endgame</p>
+          <ul>
+            {ENDGAME_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={isActive(link, pathname) ? "page" : undefined}
+                  onClick={() => setMore(false)}
+                  className="flex min-h-[var(--tap-min)] items-center px-3 text-sm text-ink-dim aria-[current=page]:text-accent"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 pt-3 pb-2">
+            <button
+              type="button"
+              className="hit-area border border-line px-2.5 py-1 text-xs text-ink-dim"
+              onClick={() => {
+                setMore(false);
+                window.dispatchEvent(new Event(OPEN_SEARCH_EVENT));
+              }}
+            >
+              Search
+            </button>
+            <ProToggle />
+          </div>
+        </div>
+      ) : null}
+      <nav aria-label="Tools" className="tab-bar" data-keyboard-open={typing ? "" : undefined}>
+        <ul>
+          {PRIMARY_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} onClick={() => setMore(false)} aria-current={isActive(link, pathname) ? "page" : undefined}>
+                {link.icon}
+                <span>{link.short}</span>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              aria-expanded={more}
+              aria-controls="more-sheet"
+              aria-current={endgameActive && !more ? "page" : undefined}
+              onClick={() => setMore((v) => !v)}
+            >
+              {MORE_ICON}
+              <span>More</span>
+            </button>
           </li>
-        ))}
-      </ul>
-    </nav>
+        </ul>
+      </nav>
+    </>
   );
 }
 

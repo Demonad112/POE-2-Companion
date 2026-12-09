@@ -1,5 +1,5 @@
 import { migrateSnapshots } from "@poe2/core";
-import type { HomeStart, PersistedState, Prefs } from "./types";
+import type { HomeStart, PersistedState, PlayerStage, Prefs } from "./types";
 
 const STORAGE_KEY = "poe2-endgame-companion:v1";
 export const STORAGE_VERSION = 1;
@@ -69,6 +69,7 @@ function salvage(parsed: Record<string, unknown>): PersistedState {
 }
 
 const HOME_STARTS: readonly HomeStart[] = ["dashboard", "farming", "character"];
+export const PLAYER_STAGES: readonly PlayerStage[] = ["new", "campaign", "maps", "farming"];
 
 /** Keep only the preference fields that have the right shape. */
 function readPrefs(raw: Record<string, unknown>): Partial<Prefs> {
@@ -76,11 +77,20 @@ function readPrefs(raw: Record<string, unknown>): Partial<Prefs> {
     ...(HOME_STARTS.includes(raw.homeStart as HomeStart) || raw.homeStart === null
       ? { homeStart: raw.homeStart as HomeStart | null }
       : {}),
+    ...(PLAYER_STAGES.includes(raw.playerStage as PlayerStage) || raw.playerStage === null
+      ? { playerStage: raw.playerStage as PlayerStage | null }
+      : {}),
+    ...(typeof raw.currentAct === "number" && Number.isInteger(raw.currentAct) && raw.currentAct >= 1 && raw.currentAct <= 6
+      ? { currentAct: raw.currentAct }
+      : raw.currentAct === null
+        ? { currentAct: null }
+        : {}),
     ...(typeof raw.proDetail === "boolean" ? { proDetail: raw.proDetail } : {}),
   };
 }
 
-const DEFAULT_PREFS: Prefs = { homeStart: null, proDetail: false };
+/** New visitors start in Simple mode (proDetail off); a stored choice always wins. */
+const DEFAULT_PREFS: Prefs = { homeStart: null, playerStage: null, currentAct: null, proDetail: false };
 
 /** Preferences with defaults filled in; tolerates payloads written before they existed. */
 export function getPrefs(state: PersistedState): Prefs {

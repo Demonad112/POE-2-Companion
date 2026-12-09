@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SourceFlag } from "@/components/shared/SourceFlag";
+import { GoToActButton } from "@/components/start/GoToActButton";
+import { START_CLASSES, START_CLASSES_SOURCE } from "@/data/startClasses";
+import Link from "next/link";
+
+export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class, pick an easy build, set up a loot filter, then start Act 1.");
+
+const FILTERS = [
+  { name: "FilterBlade", href: "https://www.filterblade.xyz/?game=Poe2", note: "Pick a strictness and a look; it saves to your account." },
+  { name: "NeverSink", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2", note: "The popular filter. Semi-Strict is a safe first choice." },
+];
+
+export default function StartPage() {
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow="New to the game"
+        title="Start"
+        accent="here"
+        description="Four steps, about ten minutes. You can change every choice later."
+      />
+
+      <section aria-labelledby="s1" className="flex flex-col gap-3">
+        <h2 id="s1" className="text-2xl text-ink">1. Pick a class</h2>
+        <p className="text-sm text-ink-dim">
+          You can&apos;t go badly wrong: each class can play several ways, and the build picker handles the rest.{" "}
+          <SourceFlag source={START_CLASSES_SOURCE} />
+        </p>
+        <ul className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 lg:grid-cols-5">
+          {START_CLASSES.map((c) => (
+            <li key={c.id} className="card flex flex-col gap-1 p-4">
+              <span className="font-semibold text-ink">
+                {c.name}
+                {c.newIn ? <span className="ml-2 border border-[var(--sky,#6fbfff)] px-1.5 py-0.5 text-[length:var(--fs-11)] text-[var(--sky,#6fbfff)] uppercase">New in 1.0</span> : null}
+              </span>
+              <span className="text-sm text-ink-dim">{c.playStyle ?? "Details after launch. Experiment and see."}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="s2" className="flex flex-col gap-3">
+        <h2 id="s2" className="text-2xl text-ink">2. Pick an easy build</h2>
+        <p className="text-sm text-ink-dim">Starter builds that are cheap and forgiving for a new league.</p>
+        <div><Link href="/builds" className="btn btn-secondary inline-flex">See starter builds</Link></div>
+      </section>
+
+      <section aria-labelledby="s3" className="flex flex-col gap-3">
+        <h2 id="s3" className="text-2xl text-ink">3. Set up a loot filter</h2>
+        <p className="text-sm text-ink-dim">A loot filter hides junk drops and highlights what matters. Use the 1.0 version once it is out.</p>
+        <ul className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2">
+          {FILTERS.map((f) => (
+            <li key={f.name} className="card p-4">
+              <a href={f.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-2">{f.name}</a>
+              <p className="mt-1 text-sm text-ink-dim">{f.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="s4" className="flex flex-col gap-3">
+        <h2 id="s4" className="text-2xl text-ink">4. Go to Act 1</h2>
+        <p className="text-sm text-ink-dim">The Campaign page keeps your place act by act.</p>
+        <div><GoToActButton /></div>
+      </section>
+    </div>
+  );
+}
