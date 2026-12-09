@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T06:07:20+00:00",
+  "title": "Design System: PoE2 Endgame Companion",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Night",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828285",
+          "#a5a5a7",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Vault",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424244",
+          "#616164",
+          "#828286",
+          "#a4a5a8",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828287",
+          "#a4a4a9",
+          "#c9c9cc",
+          "#eeeef1"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Pit",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828285",
+          "#a5a5a7",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Overlay Slate",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424146",
+          "#616066",
+          "#828189",
+          "#a5a4aa",
+          "#c9c8cd",
+          "#eeeef1"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Iron Line",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424145",
+          "#616066",
+          "#828188",
+          "#a5a4aa",
+          "#c9c8cd",
+          "#eeeef1"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Steel Line",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252428",
+          "#424146",
+          "#626067",
+          "#83818a",
+          "#a5a4ab",
+          "#c9c8ce",
+          "#efeef2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423d",
+          "#64615a",
+          "#868279",
+          "#a8a59d",
+          "#ccc9c3",
+          "#f0eeea"
+        ]
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262522",
+          "#44423d",
+          "#64615a",
+          "#868279",
+          "#a8a49d",
+          "#ccc9c3",
+          "#f0eeea"
+        ]
+      },
+      "ink-mute": {
+        "role": "neutral",
+        "displayName": "Dust",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#45413c",
+          "#656159",
+          "#878278",
+          "#a9a49c",
+          "#ccc9c2",
+          "#f1eee9"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Atlas Gold",
+        "tonalRamp": [
+          "#120a00",
+          "#322200",
+          "#573d00",
+          "#7e5b00",
+          "#a77a00",
+          "#c59f4c",
+          "#e2c689",
+          "#ffecc3"
+        ]
+      },
+      "accent-dim": {
+        "role": "primary",
+        "displayName": "Tarnished Gold",
+        "tonalRamp": [
+          "#100a02",
+          "#2e2409",
+          "#504017",
+          "#755e25",
+          "#9b7e37",
+          "#baa26b",
+          "#dac79d",
+          "#faedd0"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Gold Wash",
+        "tonalRamp": [
+          "#120a00",
+          "#322200",
+          "#573d00",
+          "#7e5b00",
+          "#a77a00",
+          "#c59f4c",
+          "#e2c689",
+          "#ffecc3"
+        ],
+        "canonical": "#e3b3411a"
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Gold Thread",
+        "tonalRamp": [
+          "#120a00",
+          "#322200",
+          "#573d00",
+          "#7e5b00",
+          "#a77a00",
+          "#c59f4c",
+          "#e2c689",
+          "#ffecc3"
+        ],
+        "canonical": "#e3b34159"
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "Forge Black",
+        "tonalRamp": [
+          "#0d0b08",
+          "#29241e",
+          "#484137",
+          "#696052",
+          "#8c816f",
+          "#ada495",
+          "#d0c8bc",
+          "#f3eee5"
+        ]
+      },
+      "gold-pale": {
+        "role": "primary",
+        "displayName": "Gold Leaf",
+        "tonalRamp": [
+          "#0f0b02",
+          "#2d240a",
+          "#4e4117",
+          "#725f26",
+          "#988038",
+          "#b7a46c",
+          "#d7c89e",
+          "#f9eed0"
+        ]
+      },
+      "gold-deep": {
+        "role": "primary",
+        "displayName": "Burnished Gold",
+        "tonalRamp": [
+          "#120a00",
+          "#322200",
+          "#573d00",
+          "#7e5a00",
+          "#a77907",
+          "#c49f58",
+          "#e2c590",
+          "#ffecc8"
+        ]
+      },
+      "ember": {
+        "role": "secondary",
+        "displayName": "Ember",
+        "tonalRamp": [
+          "#180503",
+          "#3f1710",
+          "#6a2c21",
+          "#994333",
+          "#ca5c48",
+          "#e48876",
+          "#fdb4a5",
+          "#ffe0d5"
+        ]
+      },
+      "good": {
+        "role": "tertiary",
+        "displayName": "Verdigris",
+        "tonalRamp": [
+          "#000f07",
+          "#012d1d",
+          "#024f35",
+          "#037350",
+          "#14996c",
+          "#63b993",
+          "#9adabb",
+          "#cffae4"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Amber Warning",
+        "tonalRamp": [
+          "#140800",
+          "#371f00",
+          "#5e3900",
+          "#885400",
+          "#b47200",
+          "#d0994d",
+          "#ecc18a",
+          "#ffe9c3"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Blood Coral",
+        "tonalRamp": [
+          "#190404",
+          "#411415",
+          "#6e2729",
+          "#9e3c3e",
+          "#cf5456",
+          "#ea8380",
+          "#ffb0ad",
+          "#ffdeda"
+        ]
+      },
+      "dmg-physical": {
+        "role": "tertiary",
+        "displayName": "Physical Bone",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#45423c",
+          "#656159",
+          "#878278",
+          "#a9a49d",
+          "#ccc9c2",
+          "#f1eeea"
+        ]
+      },
+      "dmg-fire": {
+        "role": "tertiary",
+        "displayName": "Fire Ember",
+        "tonalRamp": [
+          "#1a0401",
+          "#441207",
+          "#722412",
+          "#a4381e",
+          "#d74f2f",
+          "#f18166",
+          "#ffaf99",
+          "#ffddcd"
+        ]
+      },
+      "dmg-cold": {
+        "role": "tertiary",
+        "displayName": "Frost Blue",
+        "tonalRamp": [
+          "#030d14",
+          "#0f2836",
+          "#1f475d",
+          "#316887",
+          "#468ab2",
+          "#77adce",
+          "#a7d0ea",
+          "#d7f3ff"
+        ]
+      },
+      "dmg-lightning": {
+        "role": "tertiary",
+        "displayName": "Lightning Yellow",
+        "tonalRamp": [
+          "#100b00",
+          "#2f2400",
+          "#514100",
+          "#766000",
+          "#9d8100",
+          "#bba528",
+          "#daca78",
+          "#faf0b9"
+        ]
+      },
+      "dmg-chaos": {
+        "role": "tertiary",
+        "displayName": "Chaos Violet",
+        "tonalRamp": [
+          "#11041c",
+          "#311547",
+          "#542878",
+          "#7b3dac",
+          "#a356e1",
+          "#c086f6",
+          "#deb3ff",
+          "#fee0ff"
+        ]
+      },
+      "metal-hi": {
+        "role": "neutral",
+        "displayName": "Forged Metal (high)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#28251e",
+          "#464237",
+          "#676152",
+          "#89826f",
+          "#aba595",
+          "#cec9bd",
+          "#f2eee6"
+        ]
+      },
+      "metal-lo": {
+        "role": "neutral",
+        "displayName": "Forged Metal (low)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#44423c",
+          "#646159",
+          "#868278",
+          "#a8a59c",
+          "#cbc9c2",
+          "#f0eeea"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "sky-amber": {
+        "role": "secondary",
+        "displayName": "Sky Amber",
+        "tonalRamp": [
+          "#150700",
+          "#391d00",
+          "#623600",
+          "#8d5000",
+          "#bb6d00",
+          "#d69553",
+          "#f1be8d",
+          "#ffe7c5"
+        ]
+      },
+      "sky-silver": {
+        "role": "secondary",
+        "displayName": "Sky Silver",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232529",
+          "#3f4248",
+          "#5d6169",
+          "#7d838c",
+          "#a1a5ae",
+          "#c6c9d0",
+          "#eceef3"
+        ]
+      },
+      "wraith-eye": {
+        "role": "secondary",
+        "displayName": "Wraith Eye",
+        "tonalRamp": [
+          "#070c0f",
+          "#1c272c",
+          "#34454d",
+          "#4e6571",
+          "#698797",
+          "#91a9b6",
+          "#b9cdd7",
+          "#e3f1f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home title only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Gold-foil headings inside blocks."
+      },
+      "title-sentence": {
+        "displayName": "Sentence title",
+        "purpose": "Full-sentence titles: findings, steps, strategies."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, desktop."
+      },
+      "body-mobile": {
+        "displayName": "Body (phone)",
+        "purpose": "Reading text at 980px and below."
+      },
+      "label-field": {
+        "displayName": "Field label",
+        "purpose": "Labels for prose values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase mono labels for numbers, eyebrows, chips."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Every number, tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "halo",
+        "value": "0 1px 12px #000, 0 0 3px #000b",
+        "purpose": "Text-shadow lifting card text off the sky."
+      },
+      {
+        "name": "card-edge",
+        "value": "inset 0 1px 0 #ffffff0b, 0 2px 10px -2px rgb(0 0 0 / .55)",
+        "purpose": "Every card at rest."
+      },
+      {
+        "name": "lift-raised",
+        "value": "inset 0 1px 0 #ffffff0b, 0 16px 40px -14px rgb(0 0 0 / .75)",
+        "purpose": "Raised plates and overlays."
+      },
+      {
+        "name": "bar-glow",
+        "value": "0 0 10px color-mix(in srgb, var(--c) 45%, transparent)",
+        "purpose": "Engraved bar fills."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-fade",
+        "value": "200ms",
+        "purpose": "Fades on user action."
+      },
+      {
+        "name": "motion-morph",
+        "value": "320ms",
+        "purpose": "Shape and position changes."
+      },
+      {
+        "name": "motion-ease",
+        "value": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Default easing."
+      },
+      {
+        "name": "control-transition",
+        "value": "150ms ease",
+        "purpose": "Border, colour and fill changes on controls."
+      },
+      {
+        "name": "foil-sweep",
+        "value": "900ms after 1.3s delay",
+        "purpose": "Gold-foil shine once after the hero draws in, once per hover."
+      },
+      {
+        "name": "farm-fade",
+        "value": "150ms",
+        "purpose": "A changed farm figure fades in."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tiny",
+        "value": "340px"
+      },
+      {
+        "name": "tab-bar",
+        "value": "720px"
+      },
+      {
+        "name": "mobile-set",
+        "value": "980px"
+      },
+      {
+        "name": "desktop-set",
+        "value": "981px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one gold action on a view: gold-gradient metal plate.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Analyse my character</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #36343c;border-radius:0;background:transparent;color:#f3eee4;font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s ease,color .15s ease,background-color .15s ease,filter .15s ease}.ds-btn:focus-visible{outline:2px solid #e3b341;outline-offset:2px}.ds-btn-primary{border-color:#e3b341;background:linear-gradient(180deg,color-mix(in srgb,#e3b341 86%,white) 0%,#e3b341 50%,color-mix(in srgb,#e3b341 82%,black) 100%);color:#1b1204;font-weight:700}.ds-btn-primary:hover{filter:brightness(1.08)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Iron-edged clear plate; edge turns gold thread on hover.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Open the checklist</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #36343c;border-radius:0;background:transparent;color:#f3eee4;font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s ease,color .15s ease,background-color .15s ease,filter .15s ease}.ds-btn:focus-visible{outline:2px solid #e3b341;outline-offset:2px}.ds-btn-secondary:hover{border-color:#e3b34159}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-weight action with no edge.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Skip</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #36343c;border-radius:0;background:transparent;color:#f3eee4;font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s ease,color .15s ease,background-color .15s ease,filter .15s ease}.ds-btn:focus-visible{outline:2px solid #e3b341;outline-offset:2px}.ds-btn-ghost{border-color:transparent;color:#b1aca3}.ds-btn-ghost:hover{color:#f3eee4}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action in blood coral.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Clear progress</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #36343c;border-radius:0;background:transparent;color:#f3eee4;font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s ease,color .15s ease,background-color .15s ease,filter .15s ease}.ds-btn:focus-visible{outline:2px solid #e3b341;outline-offset:2px}.ds-btn-danger{border-color:color-mix(in srgb,#e66767 70%,transparent);color:#e66767;font-weight:500}.ds-btn-danger:hover{border-color:#e66767;background-color:color-mix(in srgb,#e66767 10%,transparent)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Square 44px field on a sunken fill.",
+      "html": "<input class=\"ds-input\" placeholder=\"Paste a Path of Building code\" />",
+      "css": ".ds-input{width:100%;min-height:44px;padding:0 12px;border:1px solid #36343c;border-radius:0;background:color-mix(in srgb,#09090b 70%,transparent);color:#f3eee4;font:14px/1.3 Inter,system-ui,sans-serif;transition:border-color .15s ease}.ds-input::placeholder{color:#9b958b}.ds-input:hover{border-color:#e3b34159}.ds-input:focus-visible{outline:2px solid #e3b341;outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segment-active",
+      "description": "Square cells; active is gold text, gold wash and a 2px gold underline.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-item\" role=\"tab\" aria-selected=\"true\">Defence</button><button class=\"ds-seg-item\" role=\"tab\" aria-selected=\"false\">Damage</button><button class=\"ds-seg-item\" role=\"tab\" aria-selected=\"false\">Gear</button></div>",
+      "css": ".ds-seg{display:inline-flex;border:1px solid #27262c;background:color-mix(in srgb,#09090b 55%,transparent)}.ds-seg-item{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:0;background:transparent;color:#9b958b;font:500 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:color .15s ease,background-color .15s ease,box-shadow .15s ease}.ds-seg-item+.ds-seg-item{border-left:1px solid #27262c}.ds-seg-item:hover{color:#f3eee4;box-shadow:inset 0 -2px 0 #e3b34159}.ds-seg-item[aria-selected=true]{color:#e3b341;background:#e3b3411a;box-shadow:inset 0 -2px 0 #e3b341}.ds-seg-item:focus-visible{outline:2px solid #e3b341;outline-offset:-2px}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Uppercase mono tag on a steel line.",
+      "html": "<span class=\"ds-chip\">PoB-simulated</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:22px;padding:1px 8px;border:1px solid #36343c;color:#b1aca3;font:500 11px/1.3 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}"
+    },
+    {
+      "name": "Data Card",
+      "kind": "card",
+      "refersTo": "card-data",
+      "description": "Opaque panel with gold-foil heading, mono label and tabular figure.",
+      "html": "<section class=\"ds-card\"><h3 class=\"ds-h3\">Largest hit</h3><div class=\"ds-label\">Kills you first</div><div class=\"ds-figure\">4,812</div></section>",
+      "css": ".ds-card{border:1px solid #27262c;border-top-color:#36343c;border-radius:0;padding:28px;background:#0d0d10;color:#f3eee4;text-shadow:0 1px 12px #000,0 0 3px #000b;box-shadow:inset 0 1px 0 #ffffff0b,0 2px 10px -2px rgb(0 0 0/.55);transition:border-color .18s ease}.ds-card:hover{border-color:#36343c}.ds-h3{margin:0 0 12px;font:700 18px 'EB Garamond',Georgia,serif;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(180deg,#f6dc92 0%,#e3b341 55%,#b98a24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.ds-label{font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#9b958b}.ds-figure{font:500 22px 'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Engraved Bar",
+      "kind": "custom",
+      "description": "Signature: bevelled metal trough, deep well with 10% ticks, glossy hatched fill in a damage colour.",
+      "html": "<span class=\"ds-etrough\"><span class=\"ds-ewell\"><span class=\"ds-efill\" style=\"width:62%\"></span></span></span>",
+      "css": ".ds-etrough{display:block;width:260px;height:20px;padding:3px;background:linear-gradient(180deg,#4a4332,#1a170f);border:1px solid black;box-shadow:0 1px 0 color-mix(in srgb,#e3b341 12%,transparent),inset 0 1px 0 rgb(255 255 255/.1)}.ds-ewell{position:relative;display:flex;height:100%;overflow:hidden;background:linear-gradient(180deg,black,#050506 40%,#09090b);box-shadow:inset 0 2px 4px black}.ds-ewell::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgb(0 0 0/.7) calc(10% - 1px) 10%)}.ds-efill{position:relative;display:block;height:100%;background:linear-gradient(180deg,rgb(255 255 255/.38) 0,rgb(255 255 255/.08) 42%,transparent 50%,rgb(0 0 0/.35) 100%),repeating-linear-gradient(135deg,rgb(0 0 0/.28) 0 2px,transparent 2px 5px),#cf4524;box-shadow:0 0 10px color-mix(in srgb,#cf4524 45%,transparent),inset 0 1px 0 rgb(255 255 255/.35)}.ds-efill::after{content:'';position:absolute;inset:0 0 0 auto;width:2px;background:rgb(255 255 255/.4)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gilded Atlas",
+    "overview": "The site is a chart of the Atlas at night. A live gold constellation sky, with a brass astrolabe turning behind the header, fills the whole page and never goes away. Everything you read sits on top of it as forged metal and engraved gold: square panels edged in 1px lines, uppercase Garamond capitals in gold foil, and bars like bevelled metal troughs filled with glossy damage colours. The sky is the atmosphere; the panels are the instrument.\n\nThe look is tactile and forged, not flat. Weight comes from gold gradients on the primary action, progress fills and badges, from bevelled metal on every bar, and from the dark halo that lifts text off the sky. That weight is spent on purpose: the page is near-black, ink is warm off-white, and gold marks what matters (the primary action, the active state, a heading, a rule). Data panels are opaque so star lines never cross a number.\n\nIt is dense because it is read in glances on a second monitor mid-session or on a phone between maps. Hierarchy is carried by type family (serif capitals for names, sans for reading, mono for figures and labels), not by size jumps or colour noise.\n\nThe site is not a generic SaaS dashboard (rounded cards, blue accents, soft drop shadows), not loud gamer RGB or neon, not a copy of the game's own interface or art, and has no light theme.",
+    "keyCharacteristics": [
+      "Near-black page under a permanent animated gold star-chart sky and astrolabe.",
+      "Square everywhere: every radius is 0.",
+      "Three type voices: EB Garamond capitals, Inter for reading, Geist Mono for figures and labels.",
+      "Gold as metal: gradient fills and foil text, used on primary actions, progress, headings and active states.",
+      "Damage-type colours are validated data colours, not decoration.",
+      "Opaque data panels; clear home and hero cards that let the sky through."
+    ],
+    "rules": [
+      {
+        "name": "The Validated Damage Rule",
+        "body": "The five damage colours were checked with the dataviz palette validator against both surfaces. They mean a damage type and nothing else; never re-tint them by hand or borrow them for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold Is Metal Rule",
+        "body": "Gold appears as a material (gradient fill, foil text, hairline, focus ring), not as a flat tint across large areas. The flat `accent` hex is for lines, text and the active state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Eight Sizes Rule",
+        "body": "Every font size is one of 11, 12, 14, 16, 18, 22, 36 or 64px. Tailwind text sizes map onto these.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Serif for names, sans for sentences, mono for figures. Display type never sets data, and numbers are always tabular mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "11px is only for uppercase mono labels and chips; sentences are 12px or more.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Blur Rule",
+        "body": "No backdrop-filter, ever: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Opaque Data Rule",
+        "body": "Any panel carrying numbers or prose to read is opaque (`data-surface=\"data\"`). Only home and hero cards stay clear.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Rule",
+        "body": "No rounded corners anywhere. A circle appears only as a star or an icon stroke.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep the constellation sky and astrolabe behind every page; offer dim and effects-tier controls rather than removing them.",
+      "Do use gold as metal: gradient on the primary action, progress fills and top badges; foil on headings; hairlines and the focus ring in flat `accent`.",
+      "Do set every number in Geist Mono with tabular figures, labelled by an 11px uppercase mono label.",
+      "Do make any panel with figures or prose opaque (`data-surface=\"data\"`).",
+      "Do keep every control at least 44px tall and every corner square.",
+      "Do turn every motion off under `prefers-reduced-motion`; motion is a response to user action (fade 200ms, morph 320ms, `cubic-bezier(0.2, 0.7, 0.2, 1)`), plus the one-time foil sweep and bar growth."
+    ],
+    "donts": [
+      "Don't build a generic SaaS dashboard: no rounded cards, blue accents or soft floating shadows.",
+      "Don't go loud gamer RGB or neon: no saturated glows, no rainbow gradients, no colour beyond gold, the damage set and status.",
+      "Don't copy the game's own interface, logos or art.",
+      "Don't add a light theme.",
+      "Don't use backdrop-filter or blur on any panel.",
+      "Don't use the damage colours for anything but their damage type, or hand-tweak them without re-running the validator.",
+      "Don't set a font size outside the eight-step scale, or set sentences below 12px."
+    ]
+  }
+}
