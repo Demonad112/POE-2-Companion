@@ -85,3 +85,17 @@ export const ROADMAP_PHASE_LABELS: Record<string, string> = {
   "masters-and-mechanics": "Masters & League Quest Chains",
   "juiced-farming": "Juiced Farming Loop",
 };
+
+/**
+ * The instant 1.0 starts, from `NEXT_PUBLIC_LAUNCH_AT` (ISO 8601 with a zone, e.g. `2026-12-11T19:00:00Z`).
+ * Null when unset or unparseable: the launch strip then does not render. Only an instant with an explicit
+ * `Z` or offset is accepted, so a bare local time can never be read in the build machine's zone.
+ */
+export const LAUNCH_AT: number | null = parseLaunchAt(process.env.NEXT_PUBLIC_LAUNCH_AT);
+
+export function parseLaunchAt(raw: string | undefined): number | null {
+  const s = raw?.trim() ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/i.test(s)) return null;
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? t : null;
+}

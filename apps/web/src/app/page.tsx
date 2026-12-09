@@ -6,6 +6,7 @@ import { ProgressSummary } from "@/components/home/ProgressSummary";
 import { NextStepCard } from "@/components/checklist/NextStepCard";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
 import { Triad } from "@/components/layout/Triad";
+import { DataStatusList } from "@/components/home/DataStatusList";
 import { LastCharacterCard } from "@/components/home/LastCharacterCard";
 import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
 import { dataUpdated, guideCounts, strategyNames } from "@/lib/homeStats";
@@ -65,7 +66,7 @@ function toolCards(): { href: string; title: string; purpose: string; icon: Reac
     {
       href: "/character",
       title: "Character Import",
-      purpose: "Your character's top fixes, from its PoB code on poe.ninja.",
+      purpose: "Your character's top fixes, from its Path of Building code.",
       icon: ICONS.character,
       status: { tool: "character" },
     },
@@ -137,6 +138,9 @@ export default function Home() {
       </div>
       <div className="min-w-0 sm:col-span-10 lg:col-span-4" data-compact-keep>
         <ProgressSummary stepIds={totals.stepIds} atlasIds={totals.atlasIds} />
+      </div>
+      <div className="sm:col-span-10" data-compact-hide>
+        <DataStatusList />
       </div>
       <div className="sm:col-span-10">
         <CompactAlerts />

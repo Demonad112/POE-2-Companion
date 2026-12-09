@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { pageMeta } from '@/lib/pageMeta'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { DataStatusList } from '@/components/home/DataStatusList'
 import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 
 export const metadata: Metadata = pageMeta('What’s new', 'Every app change and data regeneration, newest first, with what was not checked against the current patch.')
@@ -19,6 +20,8 @@ export default function WhatsNewPage() {
         accent="new"
         description="App changes and data updates, newest first. Each release says what wasn&apos;t checked against the current patch."
       />
+
+      <DataStatusList heading="What works right now" />
 
       <ol aria-label="Changes, newest first" className="flex flex-col gap-5 border-l border-line pl-5 sm:pl-7">
         {entries.map((entry) => (

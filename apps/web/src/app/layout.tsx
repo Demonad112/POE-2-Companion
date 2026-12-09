@@ -5,6 +5,7 @@ import { ServiceWorker } from '@/components/ServiceWorker'
 import { NavBar } from '@/components/layout/NavBar'
 import { MobileTabBar } from '@/components/layout/MobileTabBar'
 import { Footer } from '@/components/layout/Footer'
+import { LaunchStrip } from '@/components/layout/LaunchStrip'
 import { PatchVersionBanner } from '@/components/layout/PatchVersionBanner'
 import { CommandPalette } from '@/components/layout/CommandPalette'
 import { HashHighlight } from '@/components/layout/HashHighlight'
@@ -62,7 +63,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe2-companion.demonad.workers.dev'
 const title = 'PoE2 Endgame Companion'
 const description =
-  'Path of Exile 2 character analysis from poe.ninja data, plus an endgame checklist, Atlas planner and farming dashboard.'
+  'Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist, Atlas planner and farming dashboard.'
 const ogImage = { url: `${basePath}/images/og-cover.jpg`, width: 1200, height: 630, alt: title }
 
 export const metadata: Metadata = {
@@ -124,6 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div id="fx-root" className="relative isolate z-[1] flex min-h-screen flex-col">
             <FxLayer />
             <header className="site-header">
+              <LaunchStrip />
               <PatchVersionBanner />
               <NavBar />
             </header>
