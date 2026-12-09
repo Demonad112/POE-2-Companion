@@ -7,6 +7,8 @@ type SourceDoc =
   | "creator-videos-0.5.5"
   | "creator-videos-0.5"
   | "community-digest-0.5.5"
+  /** Hand-written campaign leveling notes from 0.x play; not re-checked on a live 1.0 run. */
+  | "leveling-notes-0.x"
   /** What this site itself ships today (its own data, engine and gates), not a game fact. */
   | "site-status";
 export type Verification = "confirmed" | "unverified" | "conflicting";
@@ -298,6 +300,8 @@ export interface PersistedState {
    * lack it and read the defaults (`homeStart: null`, `proDetail: false`).
    */
   prefs?: Partial<Prefs>;
+  /** Campaign checklist progress (step ids prefixed `campaign-`). Absent in older payloads. */
+  campaign?: { doneStepIds: string[] };
   updatedAt: string;
 }
 
