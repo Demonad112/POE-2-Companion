@@ -34,6 +34,7 @@ import type { ModTiersState } from '@/lib/useModTiers'
 import type { PassiveTreeState } from '@/lib/usePassiveTree'
 import type { SupportCatalogState } from '@/lib/useSupportCatalog'
 
+import { OneZeroNotice } from './OneZeroNotice'
 const lazyTab = (load: () => Promise<{ default: (p: PanelProps) => React.ReactNode }>) =>
   dynamic(load, { ssr: false, loading: () => <Skeleton /> })
 const SheetTab = lazyTab(() => import('./tabs/SheetTab'))
@@ -191,6 +192,8 @@ export function CharacterResults({
   }, [tab, target])
 
   return (
+    <>
+    <OneZeroNotice analysis={a} />
     <CharacterTabs tabs={TABS} active={tab} onSelect={onTab}>
       {tab === 'overview' ? <OverviewPanel {...props} outlineInput={outlineInput} sourceUrl={sourceUrl} pobCode={pobCode} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
@@ -200,5 +203,6 @@ export function CharacterResults({
       {tab === 'progress' ? <ProgressTab {...props} /> : null}
       {tab === 'advanced' ? <AdvancedTab {...props} /> : null}
     </CharacterTabs>
+    </>
   )
 }

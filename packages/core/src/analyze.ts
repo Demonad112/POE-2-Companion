@@ -46,6 +46,7 @@ import type { CharModel, CharModelResponse, NinjaItem } from './model/types.js'
 import { ANALYSIS_ENGINE_VERSION, importHash } from './cache/key.js'
 import type { DataVersion } from './provenance/index.js'
 import { newerLineThanData, type NewerLine } from './provenance/line.js'
+import { capabilitiesFor, type Capabilities } from './capabilities.js'
 
 export interface CharacterIdentity {
   name: string
@@ -109,6 +110,8 @@ export interface Analysis {
    * then withheld: crit rules can change between lines, and this data's arithmetic would be the old line's.
    */
   newerLine: NewerLine | null
+  /** Which checks still read correctly for this character (F7). Drives the plain 1.0 notice. */
+  capabilities: Capabilities
   recommendations: RecommendationReport
   /**
    * Per-item Gear fit, archetype and derived stat weights. A labelled readout only (GF1-2): it never feeds
@@ -516,6 +519,7 @@ export async function analyzeCharacter(
     keystones,
     treeCheck,
     newerLine,
+    capabilities: capabilitiesFor(model.passiveTreeName, options.dataVersion?.gameVersion ?? options.tree?.treeName ?? null, treeCheck),
     model,
     recommendations: withRequirements(
       recommendationsFor(
