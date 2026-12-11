@@ -259,7 +259,7 @@ Depth comes from the sky, not from stacked shadows. The page has three planes: t
 - **Halo** (`0 1px 12px #000, 0 0 3px #000b`, as text-shadow): lifts all text on cards off the sky.
 - **Card edge** (`inset 0 1px 0 #ffffff0b, 0 2px 10px -2px rgb(0 0 0 / .55)`): every card at rest.
 - **Lift raised** (`inset 0 1px 0 #ffffff0b, 0 16px 40px -14px rgb(0 0 0 / .75)`): raised plates and overlays.
-- **Bar glow** (`0 0 10px` of the fill colour at 45%): engraved bar fills.
+- **No bar glow.** Engraved bar fills carry only their inset top highlight and dark edge; the colour does the work. (The old 10px colour glow was dropped 2026-12-11: it read as a generated-UI glow and was clipped by the well anyway.)
 
 ### Named Rules
 **The No-Blur Rule.** No backdrop-filter on any panel, card or bar: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills. Only modal scrims (search, command palette) may blur what is behind them.
@@ -311,7 +311,7 @@ Forged and tactile: controls feel like cut metal plates edged in iron, with gold
 - **Phone tab bar:** fixed, opaque Vault, five cells (the four tools, then More) with icon over 12px uppercase Garamond; Dust at rest, Bone on hover, gold with a top marker when current; a gold hairline along its top edge.
 
 ### Engraved bar (signature)
-A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and a soft glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
+A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and no outer glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
 
 ### Grade seal (signature)
 Each graded axis (Defence, Gear, Damage) is a seal, not a coloured strip: an 88px rotated square (64px on phones) with a 1px Steel edge and a gold inner hairline, Pit fill, the letter in 36px Garamond 800 centred upright. The grade tone (good for S and A, gold for B, warn for C, danger for D) colours the letter and a 2px inner ring, never a bar down one side. The axis name sits under the seal as a mono label, and one short reason under that. The three seals sit in a row and are the first thing on a character page. They stamp in once on first view (scale 1.08 to 1, 320ms, the system ease), in order; reduced motion shows them still. There is never an overall letter: each axis is graded on its own.
