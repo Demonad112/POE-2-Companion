@@ -36,6 +36,13 @@ How the owner judges this site, written down so every session designs toward the
 - Generic SaaS (rounded cards, blue, soft floating shadows) and gamer neon.
 - Empty sky with nothing on it below the fold.
 
+## Decisions log
+
+- 2026-12-11: Home hero stays centred like the live site; "I want the title and all that middle like the photos."
+- 2026-12-11: "Where are you right now?" off Home.
+- 2026-12-11: Cost chips show core's real cost; no chip for unknown (owner left it to Claude).
+- 2026-12-11: Keep gold heading text; drop the loading shimmer and the gold/ember text glows (owner took Claude's recommendation).
+
 ## How to use this file
 
 Read it with DESIGN.md before any visual work. When a choice is a coin toss, pick the side this file leans to. When the owner rejects or keeps something new, add one line here in their words with the date.

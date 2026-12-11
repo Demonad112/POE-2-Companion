@@ -313,6 +313,9 @@ Forged and tactile: controls feel like cut metal plates edged in iron, with gold
 ### Engraved bar (signature)
 A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and no outer glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
 
+### Home hero (owner exception)
+The home hero keeps the live site's centred block: patch chip, the two-line title (first line in gold foil), the Stay Sane Exile motto in letter-spaced ember capitals, a diamond divider, the four counts, the one-line pitch, the data date and the two buttons, over the astrolabe ring. This is an owner decision (2026-12-11) and overrides the eyebrow, letter-spacing and counts-strip rules for this block only. Up next follows as a full-width card. "Where are you right now?" lives on Start here, not Home.
+
 ### Grade seal (signature)
 Each graded axis (Defence, Gear, Damage) is a seal, not a coloured strip: an 88px rotated square (64px on phones) with a 1px Steel edge and a gold inner hairline, Pit fill, the letter in 36px Garamond 800 centred upright. The grade tone (good for S and A, gold for B, warn for C, danger for D) colours the letter and a 2px inner ring, never a bar down one side. The axis name sits under the seal as a mono label, and one short reason under that. The three seals sit in a row and are the first thing on a character page. They stamp in once on first view (scale 1.08 to 1, 320ms, the system ease), in order; reduced motion shows them still. There is never an overall letter: each axis is graded on its own.
 
@@ -323,7 +326,7 @@ The top of a character page. Left: class and level as a mono label, then the ver
 An Engraved bar whose fill is cut into the five damage colours in the split PoB gives, in the fixed order physical, fire, cold, lightning, chaos, each segment hatched, with a 1px dark seam between segments. The primary skill's bar is full width and its row is expanded; other skills scale against it. A skill appears once per list: two groups of the same skill merge into one row with a count. The split's source is labelled ("PoB calc" or "≈ est. mix") under the bar.
 
 ### Ranked fix
-Next steps are a ranked list (the number carries the rank, so it earns its numeral). Each row: rank in a gold-edged square, the action as `title-sentence`, one reason, then a cost chip (Free, Currency, Craft) and the two actions. A free fix outranks an equal one that costs currency, and the chip says why it is first.
+Next steps are a ranked list (the number carries the rank, so it earns its numeral). Each row: rank in a gold-edged square, the action as `title-sentence`, one reason, then a cost chip from core's `Cost.kind` (Free, Passive, Gear, Currency; no chip when the kind is `unknown`) and the two actions. A free fix outranks an equal one that costs currency, and the chip says why it is first.
 
 ### Constellation sky (signature)
 A full-page canvas of gold, pale, amber and silver stars joined by faint lines, with a lantern glow that follows a fine pointer. A brass astrolabe with gold section ticks sits behind the header. The user can dim it (50% Night) and lower the effects tier; reduced motion stills it.
@@ -354,4 +357,6 @@ A full-page canvas of gold, pale, amber and silver stars joined by faint lines, 
 - **Don't** add template chrome: eyebrows above headings, meta strings joined with middle dots, letter-spaced captions, right-aligned mono notes in panel headers. Put the source note under the data it describes.
 - **Don't** mark status with a coloured bar down one side of a card; tint the figure, the seal or a chip.
 - **Don't** show two patch stories at once (a 0.5.5 hero over a 1.0 readiness list); the live patch switch decides one.
+- **Don't** animate loading placeholders: they stay still (no shimmer).
+- **Don't** put a colour glow on text or ornaments; the `0 1px 2px #000` legibility shadow is the only text shadow besides the halo.
 - **Don't** show one figure two ways on one screen (420.1k and 420,111); round once, at one place.
