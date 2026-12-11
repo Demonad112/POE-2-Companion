@@ -12,7 +12,7 @@
 import type { CharModel, NinjaItem } from './types.js'
 
 /** Which weapon set a slot belongs to. */
-export type WeaponSet = 1 | 2
+export type WeaponSet = 1 | 2 | 3
 
 export interface SlotDef {
   id: number
@@ -38,12 +38,16 @@ export const SLOTS: Readonly<Record<number, SlotDef>> = Object.freeze({
   11: { id: 11, label: 'Belt' },
   15: { id: 15, label: 'Main Hand', weaponSet: 2 },
   16: { id: 16, label: 'Off Hand', weaponSet: 2 },
+  // PoE2 1.0 third weapon set (PoB2 `Weapon 1 Set 3` / `Weapon 2 Set 3`). Ids are this codebase's own, not poe.ninja's.
+  17: { id: 17, label: 'Main Hand', weaponSet: 3 },
+  18: { id: 18, label: 'Off Hand', weaponSet: 3 },
 })
 
 /** Slot ids belonging to each weapon set. */
 export const WEAPON_SET_SLOTS: Readonly<Record<WeaponSet, readonly number[]>> = Object.freeze({
   1: Object.freeze([6, 7]),
   2: Object.freeze([15, 16]),
+  3: Object.freeze([17, 18]),
 })
 
 export function slotDef(id: number): SlotDef | null {
@@ -56,8 +60,15 @@ export function slotLabel(id: number): string {
 }
 
 /** Which set is live. Defaults to set 1 when the flag is absent. */
-export function activeWeaponSet(model: Pick<CharModel, 'useSecondWeaponSet'>): WeaponSet {
+export function activeWeaponSet(model: Pick<CharModel, 'useSecondWeaponSet'> & { weaponSet?: WeaponSet }): WeaponSet {
+  // Mirror PoB's `loadWeaponSet`: the numeric `weaponSet` first, `useSecondWeaponSet` as the fallback for older codes.
+  if (model.weaponSet === 1 || model.weaponSet === 2 || model.weaponSet === 3) return model.weaponSet
   return model.useSecondWeaponSet === true ? 2 : 1
+}
+
+/** The weapon sets that are not live. */
+export function inactiveWeaponSets(active: WeaponSet): WeaponSet[] {
+  return ([1, 2, 3] as const).filter((s) => s !== active)
 }
 
 export function isWeaponSlot(id: number): boolean {
@@ -122,7 +133,7 @@ export const BONDED_INACTIVE_NOTE = 'Bonded rune mods are off for this character
  * Reads through `item.itemData` — ilvl/name/rarity are nested there, not on
  * the wrapper.
  */
-export function normalizeItems(model: Pick<CharModel, 'items' | 'useSecondWeaponSet' | 'enableBondedMods'>): EquippedItem[] {
+export function normalizeItems(model: Pick<CharModel, 'items' | 'useSecondWeaponSet' | 'enableBondedMods' | 'weaponSet'>): EquippedItem[] {
   const active = activeWeaponSet(model)
   // Only an explicit true switches bonded mods on; an absent flag is not a reading.
   const bondedOn = model.enableBondedMods === true
@@ -164,7 +175,10 @@ export function normalizeItems(model: Pick<CharModel, 'items' | 'useSecondWeapon
 
 export interface InactiveSetReport {
   activeSet: WeaponSet
+  /** The first inactive set (the lower number), kept for callers that name one. */
   inactiveSet: WeaponSet
+  /** Every inactive set: two since PoE2 1.0's third weapon set. */
+  inactiveSets: WeaponSet[]
   /** True when the payload had no `useSecondWeaponSet` flag, so set 1 is a default, not a reading. */
   activeSetAssumed: boolean
   /** Items sitting in the inactive set. They do not count towards the live build. */
@@ -193,9 +207,10 @@ const grantedSkillNames = (item: EquippedItem): string[] =>
   })
 
 /** Report what sits in the inactive weapon set, so it is not mistaken for part of the live build. */
-export function inactiveSetReport(model: Pick<CharModel, 'items' | 'useSecondWeaponSet' | 'skills'>): InactiveSetReport {
+export function inactiveSetReport(model: Pick<CharModel, 'items' | 'useSecondWeaponSet' | 'skills' | 'weaponSet'>): InactiveSetReport {
   const activeSet = activeWeaponSet(model)
-  const inactiveSet: WeaponSet = activeSet === 1 ? 2 : 1
+  const inactiveSets = inactiveWeaponSets(activeSet)
+  const inactiveSet = inactiveSets[0]!
   const items = normalizeItems(model)
     .filter((i) => !i.active)
     .map((i) => ({ slotLabel: i.slotLabel, name: i.name, grantedSkills: grantedSkillNames(i) }))
@@ -204,14 +219,21 @@ export function inactiveSetReport(model: Pick<CharModel, 'items' | 'useSecondWea
     const name = s?.dps?.[0]?.name
     return typeof name === 'string' && name.trim() ? [{ name: name.trim(), set: s.weaponSet }] : []
   })
-  const marked = named.length > 0 && named.every((s) => s.set === 1 || s.set === 2)
+  const marked = named.length > 0 && named.every((s) => s.set === 1 || s.set === 2 || s.set === 3)
   const skills: InactiveSetReport['skills'] = marked
-    ? { status: 'known', names: named.filter((s) => s.set === inactiveSet).map((s) => s.name) }
+    ? { status: 'known', names: named.filter((s) => s.set !== undefined && inactiveSets.includes(s.set as WeaponSet)).map((s) => s.name) }
     : {
         status: 'unknown',
         reason: 'The payload does not say which weapon set each skill belongs to, so skills in the inactive set cannot be listed.',
       }
-  return { activeSet, inactiveSet, activeSetAssumed: typeof model.useSecondWeaponSet !== 'boolean', items, skills }
+  return {
+    activeSet,
+    inactiveSet,
+    inactiveSets,
+    activeSetAssumed: typeof model.useSecondWeaponSet !== 'boolean' && model.weaponSet === undefined,
+    items,
+    skills,
+  }
 }
 
 /**
@@ -227,6 +249,6 @@ export function primarySkillInInactiveSet(primary: string | null, report: Pick<I
 }
 
 /** Only the items that contribute to the live build. */
-export function activeItems(model: Pick<CharModel, 'items' | 'useSecondWeaponSet'>): EquippedItem[] {
+export function activeItems(model: Pick<CharModel, 'items' | 'useSecondWeaponSet' | 'weaponSet'>): EquippedItem[] {
   return normalizeItems(model).filter((i) => i.active)
 }

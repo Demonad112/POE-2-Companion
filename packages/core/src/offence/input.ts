@@ -11,7 +11,7 @@ import { parseModLine, type DamageType, type Mod } from './parse.js'
 import { zeroTypes, type TypeMap } from './conversion.js'
 import type { PassInput, PassSkill, Weapon } from './pass.js'
 import { typeExpressionMatches } from '../gems/catalog.js'
-import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, splitTree, type PobGem, type PobSnapshot } from '../pob/snapshot.js'
+import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, liveWeaponSet, splitTree, weaponSetSlotName, type PobGem, type PobSnapshot } from '../pob/snapshot.js'
 
 export interface BaseRow {
   type: string
@@ -356,7 +356,7 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
     const id = itemSet?.slots.find((s) => s.name === name)?.itemId ?? 0
     return id > 0 ? itemById.get(id) : undefined
   }
-  const weaponSlot = snap.items.useSecondWeaponSet === true ? 'Weapon 1 Swap' : 'Weapon 1'
+  const weaponSlot = weaponSetSlotName('Weapon 1', liveWeaponSet(snap))
   const mainHand = slotItem(weaponSlot)
 
   const unreadShared: string[] = []
@@ -365,7 +365,7 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
   const lines: string[] = []
   // The off-hand: a quiver or shield is read like any other item; a second weapon's lines are local to it, so they
   // are reported, not applied.
-  const offHand = slotItem(snap.items.useSecondWeaponSet === true ? 'Weapon 2 Swap' : 'Weapon 2')
+  const offHand = slotItem(weaponSetSlotName('Weapon 2', liveWeaponSet(snap)))
   if (offHand) {
     if (findBase(offHand.raw, data.bases)?.weapon) {
       for (const line of itemLines(offHand.raw)) if (parseModLine(line)?.length !== 0) unreadShared.push(line)

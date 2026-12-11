@@ -50,6 +50,8 @@ export interface PassiveAllocation {
   set1: number[]
   /** Weapon-set-2-only nodes. Live when `activeSet === 2`. */
   set2: number[]
+  /** Weapon-set-3-only nodes (PoE2 1.0). Live when `activeSet === 3`. */
+  set3: number[]
   activeSet: WeaponSet
   /**
    * main + the active set's nodes. This is the tree that is actually live.
@@ -69,19 +71,21 @@ export interface PassiveAllocation {
 export function normalizePassives(
   model: Pick<
     CharModel,
-    'passiveSelection' | 'passiveSelectionSet1' | 'passiveSelectionSet2' | 'passiveCounts' | 'useSecondWeaponSet'
+    'passiveSelection' | 'passiveSelectionSet1' | 'passiveSelectionSet2' | 'passiveSelectionSet3' | 'passiveCounts' | 'useSecondWeaponSet' | 'weaponSet'
   >,
 ): PassiveAllocation {
   const main = normalizePassiveIds(model.passiveSelection)
   const set1 = normalizePassiveIds(model.passiveSelectionSet1)
   const set2 = normalizePassiveIds(model.passiveSelectionSet2)
   const activeSet = activeWeaponSet(model)
-  const activeExtra = activeSet === 2 ? set2 : set1
+  const set3 = normalizePassiveIds(model.passiveSelectionSet3)
+  const activeExtra = activeSet === 3 ? set3 : activeSet === 2 ? set2 : set1
 
   return {
     main,
     set1,
     set2,
+    set3,
     activeSet,
     live: [...new Set([...main, ...activeExtra])].sort((a, b) => a - b),
     counts: model.passiveCounts ?? {},
@@ -96,7 +100,7 @@ export function normalizePassives(
  * a swap set can be deliberate.
  */
 export function inactiveSetNodes(alloc: PassiveAllocation): number[] {
-  const inactive = alloc.activeSet === 2 ? alloc.set1 : alloc.set2
+  const inactive = [alloc.set1, alloc.set2, alloc.set3].filter((_, i) => i + 1 !== alloc.activeSet).flat()
   const liveSet = new Set(alloc.live)
   return inactive.filter((id) => !liveSet.has(id))
 }

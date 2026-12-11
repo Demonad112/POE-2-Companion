@@ -10,14 +10,13 @@ describe('ward is unknown, not zero, when the payload omits it', () => {
     expect(analyzeDefense({ defensiveStats: { ward: 0 } }).ward).toBe(0)
   })
 
-  it('leaves the pool total to life and energy shield and never lists ward (CF2, D2)', () => {
+  it('sums Runic Ward first as a pool (PoE2 1.0) and skips an unreported ward', () => {
     const p = effectivePool({ life: 1000, energyShield: 500, ward: null } as never)
     expect(p.total).toBe(1500)
     expect(p.parts).toEqual(['life', 'energy shield'])
-    // Ward is parsed and shown, but it is not a PoE2 pool.
     const q = effectivePool({ life: 1000, energyShield: 500, ward: 200 } as never)
-    expect(q.total).toBe(1500)
-    expect(q.parts).not.toContain('ward')
+    expect(q.total).toBe(1700)
+    expect(q.parts).toEqual(['Runic Ward', 'life', 'energy shield'])
   })
 
   it('keeps an unknown pool unknown whatever the ward is', () => {

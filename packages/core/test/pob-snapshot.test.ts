@@ -9,6 +9,7 @@ import { readPobConfig, readPobInputs } from '../src/pob/config.js'
 import { readPobMainSkill } from '../src/pob/main-skill.js'
 import { readPobSkillGroups } from '../src/pob/skill-groups.js'
 import { normalizePassives } from '../src/model/passives.js'
+import { activeWeaponSet, inactiveSetReport, normalizeItems } from '../src/model/slots.js'
 
 describe('parseXml', () => {
   it('reads elements, attributes, text and nesting, skipping the prolog and comments', () => {
@@ -163,6 +164,7 @@ describe('readPobSnapshot', () => {
       id: 2,
       title: 'Endgame',
       useSecondWeaponSet: true,
+      weaponSet: null,
       slots: [
         { name: 'Weapon 1', itemId: 4, active: false },
         { name: 'Weapon 1 Swap', itemId: 3, active: false },
@@ -185,6 +187,7 @@ describe('readPobSnapshot', () => {
       ],
       weaponSet1: [12],
       weaponSet2: [13, 14],
+      weaponSet3: [],
       sockets: [{ nodeId: 10, itemId: 3 }],
     })
   })
@@ -210,7 +213,7 @@ describe('readPobSnapshot', () => {
     expect(activeItemSet(empty)).toBeNull()
     expect(activeSpec(empty)).toBeNull()
     expect(activeConfigSet(empty)).toBeNull()
-    expect(splitTree(empty)).toEqual({ main: [], weaponSet1: [], weaponSet2: [], liveSet: 1, liveSetAssumed: true, live: [] })
+    expect(splitTree(empty)).toEqual({ main: [], weaponSet1: [], weaponSet2: [], weaponSet3: [], liveSet: 1, liveSetAssumed: true, live: [] })
   })
 
   it('falls back to the first set when the active id names none', () => {
@@ -224,7 +227,32 @@ describe('splitTree and snapshotToCharModel', () => {
   const snap = readPobSnapshot(DOC)
 
   it('splits main from the weapon sets; the live set follows useSecondWeaponSet', () => {
-    expect(splitTree(snap)).toEqual({ main: [10, 11], weaponSet1: [12], weaponSet2: [13, 14], liveSet: 2, liveSetAssumed: false, live: [10, 11, 13, 14] })
+    expect(splitTree(snap)).toEqual({ main: [10, 11], weaponSet1: [12], weaponSet2: [13, 14], weaponSet3: [], liveSet: 2, liveSetAssumed: false, live: [10, 11, 13, 14] })
+  })
+
+  it('reads the PoE2 1.0 weaponSet attribute (set 3) ahead of useSecondWeaponSet', () => {
+    const xml =
+      '<PathOfBuilding><Items activeItemSet="1" weaponSet="3" useSecondWeaponSet="false">' +
+      '<Item id="1">Rarity: NORMAL\nStaff</Item><Item id="2">Rarity: NORMAL\nWand</Item>' +
+      '<ItemSet id="1"><Slot name="Weapon 1 Set 3" itemId="1"/><Slot name="Weapon 2 Set 3" itemId="2"/></ItemSet></Items>' +
+      '<Tree activeSpec="1"><Spec nodes="10,11,12,13,14,15"><WeaponSet1 nodes="12"/><WeaponSet2 nodes="13"/><WeaponSet3 nodes="14,15"/></Spec></Tree></PathOfBuilding>'
+    const s3 = readPobSnapshot(xml)
+    expect(s3.items.weaponSet).toBe(3)
+    expect(splitTree(s3)).toMatchObject({ main: [10, 11], weaponSet3: [14, 15], liveSet: 3, liveSetAssumed: false, live: [10, 11, 14, 15] })
+    const model = snapshotToCharModel(s3)
+    expect(model.weaponSet).toBe(3)
+    expect(model.passiveSelectionSet3).toEqual([14, 15])
+    expect(activeWeaponSet(model)).toBe(3)
+    expect(model.items!.map((i) => i.itemSlot).sort()).toEqual([17, 18])
+    expect(normalizeItems(model).every((i) => i.active && i.weaponSet === 3)).toBe(true)
+    const report = inactiveSetReport(model)
+    expect(report.inactiveSets).toEqual([1, 2])
+  })
+
+  it('falls back to useSecondWeaponSet when a code has no weaponSet attribute', () => {
+    expect(splitTree(snap).liveSet).toBe(2)
+    expect(activeWeaponSet({ useSecondWeaponSet: true })).toBe(2)
+    expect(activeWeaponSet({})).toBe(1)
   })
 
   it('fills the model from the snapshot, every FullDPS row a skill', () => {

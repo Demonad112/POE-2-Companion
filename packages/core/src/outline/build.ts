@@ -5,6 +5,7 @@
  * `missing` with its reason. Nothing here is calculated beyond a unit change (a multiplier shown as a percentage).
  */
 
+import { withLeechRateTotal } from '../pob/export.js'
 import type { DamageSplit, SkillDamage } from '../dps/index.js'
 import type { ItemAnalysis } from '../gear/analyze.js'
 import type { Provenance } from '../model/types.js'
@@ -63,7 +64,7 @@ const NOT_SAVED = 'the code does not carry this stat'
 
 export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): CharacterOutline {
   const mode: OutlineConfigMode = opts.box === 'ninja' ? 'ninja' : (opts.config ?? 'ninja')
-  const stats = snap.playerStats
+  const stats = withLeechRateTotal({ ...snap.playerStats })
   const all: OutlineField<unknown>[] = []
   const track = <F extends OutlineField<unknown>>(f: F): F => {
     all.push(f)
@@ -158,6 +159,12 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
 
   const recovery = [
     stat('manaRegen', 'Mana regeneration', 'ManaRegenRecovery', '/s'),
+    // Leech is only listed when the code has it: most characters have none, and a missing row would read as a gap.
+    ...([
+      ['lifeLeechRate', 'Life leech rate', 'LifeLeechRateTotal'],
+      ['manaLeechRate', 'Mana leech rate', 'ManaLeechRateTotal'],
+      ['energyShieldLeechRate', 'Energy shield leech rate', 'EnergyShieldLeechRateTotal'],
+    ] as const).flatMap(([key, label, name]) => (stats[name] !== undefined ? [stat(key, label, name, '/s')] : [])),
     fromNinja('esRecharge', 'Energy shield recharge', nf.esRecharge, 'a PoB2 code does not carry the recharge rate', '/s'),
     fromNinja('esRechargeDelay', 'Energy shield recharge delay', nf.esRechargeDelay, 'a PoB2 code does not carry the recharge delay', 's', 'derived'),
   ]
@@ -286,7 +293,7 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
     }
     return out
   }
-  const toOutlineItem = (slot: string, slotId: number | null, weaponSet: 1 | 2 | null, item: PobItem, data: ParsedPobItem): OutlineItem => {
+  const toOutlineItem = (slot: string, slotId: number | null, weaponSet: 1 | 2 | 3 | null, item: PobItem, data: ParsedPobItem): OutlineItem => {
     const ranges = rangesOf(item)
     const groups: [OutlineItemLine['source'], string[] | undefined][] = [
       ['implicit', data.implicitMods],
@@ -316,7 +323,7 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
   for (const slot of activeItemSet(snap)?.slots ?? []) if (slot.itemId > 0) slotNames.set(slot.itemId, slot.name)
   const equipment: OutlineItem[] = snapshotEquipment(snap).map((e) => {
     const slot = e.itemSlot === 12 ? `Jewel ${e.item.id}` : slotLabel(e.itemSlot)
-    const weaponSet = e.itemSlot === 6 || e.itemSlot === 7 ? 1 : e.itemSlot === 15 || e.itemSlot === 16 ? 2 : null
+    const weaponSet = e.itemSlot === 6 || e.itemSlot === 7 ? 1 : e.itemSlot === 15 || e.itemSlot === 16 ? 2 : e.itemSlot === 17 || e.itemSlot === 18 ? 3 : null
     return toOutlineItem(slot, e.itemSlot, weaponSet, e.item, e.data)
   })
   const byId = new Map(snap.items.items.map((it) => [it.id, it]))

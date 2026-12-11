@@ -285,9 +285,12 @@ export interface CharModel {
   passiveSelection?: number[] | { allocated_nodes?: number[] }
   passiveSelectionSet1?: number[]
   passiveSelectionSet2?: number[]
+  passiveSelectionSet3?: number[]
   passiveCounts?: NinjaPassiveCounts
   /** Which weapon set is live. Slots 15/16 are inactive when false. */
   useSecondWeaponSet?: boolean
+  /** The live weapon set (1 | 2 | 3), from a PoB2 1.0 code's `weaponSet` attribute. Wins over `useSecondWeaponSet`. */
+  weaponSet?: 1 | 2 | 3
 
   /** base64url + zlib + XML. Decoded by pob/export.ts. */
   pathOfBuildingExport?: string

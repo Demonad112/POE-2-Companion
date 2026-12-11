@@ -71,10 +71,10 @@ describe('the reference character', () => {
     expect(chaos.severity).toBe('critical')
   })
 
-  it('sums the pool from life and energy shield; ward is not a pool', () => {
-    expect(assessment.pool.total).toBe(1448 + 1937)
-    expect(assessment.pool.chaos).toBe(1448 + Math.round(1937 / 2))
-    expect(assessment.pool.label).toBe('combined life + energy shield')
+  it('sums the pool from Runic Ward, life and energy shield', () => {
+    expect(assessment.pool.total).toBe(706 + 1448 + 1937)
+    expect(assessment.pool.chaos).toBe(706 + 1448 + Math.round(1937 / 2))
+    expect(assessment.pool.label).toBe('combined Runic Ward + life + energy shield')
     expect(assessment.pool.excluded).toEqual([])
   })
 })
@@ -182,8 +182,8 @@ describe('keystone corrections', () => {
 
   it('excludes life from the pool and labels the total honestly', () => {
     const assessment = assessBuild({ defense: ciDefense, dps, keystones: ci })
-    expect(assessment.pool.total).toBe(1937)
-    expect(assessment.pool.label).toBe('combined energy shield')
+    expect(assessment.pool.total).toBe(706 + 1937)
+    expect(assessment.pool.label).toBe('combined Runic Ward + energy shield')
     expect(assessment.pool.excluded).toEqual(['life'])
     expect(assessment.caveats.some((c) => c.includes('converted'))).toBe(true)
   })
@@ -303,7 +303,7 @@ describe('ladder helpers', () => {
 describe('through the full analysis', () => {
   it('assesses the character with the same figures the panels show', async () => {
     const analysis = await analyzeCharacter(raw, { tree })
-    expect(analysis.assessment.pool.total).toBe(analysis.defense.life! + analysis.defense.energyShield!)
+    expect(analysis.assessment.pool.total).toBe(analysis.defense.ward! + analysis.defense.life! + analysis.defense.energyShield!)
     expect(analysis.assessment.tier).toBeNull()
     expect(analysis.assessment.tierRange).toEqual({ worst: 'C', best: 'A' })
     expect(analysis.assessment.offence).toBeNull()

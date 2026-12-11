@@ -50,7 +50,7 @@ describe('inactiveSetReport', () => {
 
   it('stays unknown when only some skills carry a marker, or a marker is invalid', () => {
     expect(inactiveSetReport({ items: [], skills: [skill('Ice Shot', 1), skill('Spark')] } as never).skills.status).toBe('unknown')
-    expect(inactiveSetReport({ items: [], skills: [skill('Ice Shot', 3)] } as never).skills.status).toBe('unknown')
+    expect(inactiveSetReport({ items: [], skills: [skill('Ice Shot', 4)] } as never).skills.status).toBe('unknown')
     expect(inactiveSetReport({ items: [], skills: [] } as never).skills.status).toBe('unknown')
   })
 })

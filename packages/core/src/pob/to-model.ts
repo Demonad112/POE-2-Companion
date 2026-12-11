@@ -236,7 +236,9 @@ export function snapshotToCharModel(snap: PobSnapshot, code?: string): CharModel
   }
   if (tree.weaponSet1.length) model.passiveSelectionSet1 = tree.weaponSet1
   if (tree.weaponSet2.length) model.passiveSelectionSet2 = tree.weaponSet2
+  if (tree.weaponSet3.length) model.passiveSelectionSet3 = tree.weaponSet3
   if (snap.items.useSecondWeaponSet !== null) model.useSecondWeaponSet = snap.items.useSecondWeaponSet
+  if (snap.items.weaponSet !== null) model.weaponSet = snap.items.weaponSet
   const gear = snapshotItems(snap)
   if (gear.items.length) model.items = gear.items
   if (gear.flasks.length) model.flasks = gear.flasks
