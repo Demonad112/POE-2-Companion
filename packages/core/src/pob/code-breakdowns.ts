@@ -33,6 +33,7 @@
 import type { CharModel, NinjaBreakdowns, NinjaBreakdownStat } from '../model/types.js'
 import { CAPPED_STATS, computeTotal, indexBreakdowns, verifyTotal } from '../model/breakdowns.js'
 import { normalizePassives } from '../model/passives.js'
+import { activeWeaponSet, slotDef, type WeaponSet } from '../model/slots.js'
 import type { CharacterBase, PassiveTree } from '../tree/index.js'
 import { snapshotEquipment, type SnapshotEquipment } from './items.js'
 import { activeConfigSet, type PobSnapshot } from './snapshot.js'
@@ -228,11 +229,10 @@ function itemLines(e: SnapshotEquipment): string[] {
   ]
 }
 
-/** Weapon-set slots: 6/7 are set 1, 15/16 set 2 (`model/slots.ts`). Only the live set counts. */
-function isLive(itemSlot: number, useSecondWeaponSet: boolean | undefined): boolean {
-  if (itemSlot === 6 || itemSlot === 7) return useSecondWeaponSet !== true
-  if (itemSlot === 15 || itemSlot === 16) return useSecondWeaponSet === true
-  return true
+/** Weapon-set slots: 6/7 are set 1, 15/16 set 2, 17/18 set 3 (`model/slots.ts`). Only the live set counts. */
+function isLive(itemSlot: number, live: WeaponSet): boolean {
+  const set = slotDef(itemSlot)?.weaponSet
+  return set === undefined || set === live
 }
 
 /**
@@ -316,7 +316,7 @@ export function codeBreakdowns(snap: PobSnapshot, model: CharModel, tree: Passiv
 
   // --- items of the live weapon set, and socketed jewels -------------------------------------------
   for (const e of snapshotEquipment(snap)) {
-    if (!isLive(e.itemSlot, model.useSecondWeaponSet)) continue
+    if (!isLive(e.itemSlot, activeWeaponSet(model))) continue
     const name = e.data.name || e.data.typeLine || ''
     const baseType = e.data.typeLine || ''
     const source = sourceOf(SOURCE.item, name && baseType && name !== baseType ? `${name}, ${baseType}` : name || baseType)

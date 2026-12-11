@@ -51,7 +51,7 @@ export interface OutlineItemLine {
 export interface OutlineItem {
   slot: string
   /** 1 or 2 for a weapon slot, null for every other slot. */
-  weaponSet: 1 | 2 | null
+  weaponSet: 1 | 2 | 3 | null
   name: OutlineField<string>
   base: OutlineField<string>
   rarity: OutlineField<string>

@@ -192,36 +192,36 @@ describe('corroboration', () => {
 describe('effective pool', () => {
   const pools = { life: 1000, energyShield: 2000, ward: 300, mana: 500 }
 
-  it('sums life and energy shield with no corrections; ward and mana are not pools', () => {
+  it('sums Runic Ward, life and energy shield with no corrections; mana is not a pool', () => {
     const pool = effectivePool({ ...defense, ...pools }, NO_KEYSTONE_EFFECTS)
-    expect(pool.total).toBe(3000)
+    expect(pool.total).toBe(3300)
     // Chaos removes energy shield at 2x, so ES counts half against it.
-    expect(pool.chaos).toBe(2000)
+    expect(pool.chaos).toBe(2300)
     expect(pool.excluded).toEqual([])
-    expect(pool.parts).toEqual(['life', 'energy shield'])
+    expect(pool.parts).toEqual(['Runic Ward', 'life', 'energy shield'])
   })
 
   it('drops life under Chaos Inoculation and names what it dropped', () => {
     const effects = keystoneEffectsOf([{ name: 'Chaos Inoculation' }], stats({ life: 1 }))
     const pool = effectivePool({ ...defense, ...pools }, effects)
-    expect(pool.total).toBe(2000)
+    expect(pool.total).toBe(2300)
     expect(pool.excluded).toEqual(['life'])
-    expect(pool.parts).toEqual(['energy shield'])
+    expect(pool.parts).toEqual(['Runic Ward', 'energy shield'])
   })
 
   it('drops energy shield under Eldritch Battery', () => {
     const effects = keystoneEffectsOf([{ name: 'Eldritch Battery' }], stats({ energyShield: 0 }))
     const pool = effectivePool({ ...defense, ...pools }, effects)
-    expect(pool.total).toBe(1000)
+    expect(pool.total).toBe(1300)
     expect(pool.excluded).toEqual(['energy shield'])
   })
 
   it('adds mana under Mind Over Matter, and with Eldritch Battery only alongside it', () => {
     // Mind Over Matter is trusted from the tree (B1), so this goes through the production path.
     const mom = keystoneEffectsOf([{ name: 'Mind Over Matter' }], stats({}))
-    expect(effectivePool({ ...defense, ...pools }, mom)).toMatchObject({ total: 3500, parts: ['life', 'energy shield', 'mana'] })
+    expect(effectivePool({ ...defense, ...pools }, mom)).toMatchObject({ total: 3800, parts: ['Runic Ward', 'life', 'energy shield', 'mana'] })
     const both = keystoneEffectsOf([{ name: 'Eldritch Battery' }, { name: 'Mind Over Matter' }], stats({ energyShield: 0 }))
-    expect(effectivePool({ ...defense, ...pools }, both)).toMatchObject({ total: 1500, parts: ['life', 'mana'] })
+    expect(effectivePool({ ...defense, ...pools }, both)).toMatchObject({ total: 1800, parts: ['Runic Ward', 'life', 'mana'] })
   })
 
   it('notes Blackflame Covenant from its node text', () => {
@@ -231,7 +231,7 @@ describe('effective pool', () => {
   })
 
   it('defaults to the uncorrected reading', () => {
-    expect(effectivePool({ ...defense, ...pools }).total).toBe(3000)
+    expect(effectivePool({ ...defense, ...pools }).total).toBe(3300)
   })
 })
 

@@ -353,14 +353,16 @@ export interface EffectivePool {
 /**
  * The defensive pool, with keystone conversions applied: life + energy shield,
  * plus mana under Mind Over Matter; energy shield only under Chaos Inoculation.
- * Ward is not a pool and is never summed.
+ * Runic Ward (PoE2 1.0, PoB2 0.25.0 `poolTbl.Ward`) is a damage-absorbing pool
+ * and is the first layer consumed, so it is listed first. An unreported ward
+ * (null) is skipped rather than making the total unknown: most characters have none.
  *
  * Naively summing every pool is wrong on any build that has converted one of
  * them away, and wrong in the dangerous direction: it reports a bigger buffer
  * than the character has.
  */
 export function effectivePool(
-  defense: Pick<DefenseSummary, 'life' | 'energyShield'> & { mana?: number | null },
+  defense: Pick<DefenseSummary, 'life' | 'energyShield'> & { mana?: number | null; ward?: number | null },
   effects: KeystoneEffects = NO_KEYSTONE_EFFECTS,
 ): EffectivePool {
   const excluded: string[] = []
@@ -370,6 +372,11 @@ export function effectivePool(
   const add = (value: number | null | undefined, chaosShare: number) => {
     total = value == null || total === null ? null : total + value
     chaos = value == null || chaos === null ? null : chaos + value * chaosShare
+  }
+
+  if (defense.ward != null && defense.ward > 0) {
+    add(defense.ward, 1)
+    parts.push('Runic Ward')
   }
 
   if (effects.lifeIsNegligible) excluded.push('life')

@@ -1,5 +1,5 @@
 /**
- * PoE2 0.5 defence constants and formulas.
+ * PoE2 1.0 (PoB2 0.25.0) defence constants and formulas.
  *
  * These differ from PoE1 in ways that matter. They are locked by unit tests so
  * a future refactor can't quietly drift them.
@@ -25,9 +25,15 @@ export const BLOCK_CAP = 50
 /** Physical damage reduction from armour caps at 90%. */
 export const ARMOUR_DR_CAP = 90
 
-/** Evade chance is clamped to this window; it is never 0% or a guaranteed hit. */
+/**
+ * Chance to be hit is clamped to [5, 100], so evade chance tops out at
+ * `EVADE_CHANCE_MAX` (95, `DefaultMaxEvadeChancePercent`). EVADE_CHANCE_MIN is
+ * kept as the old name for the hit-chance floor.
+ */
 export const EVADE_CHANCE_MIN = 5
-export const EVADE_CHANCE_MAX = 100
+export const EVADE_CHANCE_MAX = 95
+/** Deflect chance cap (`DefaultMaxDeflectChancePercent`). */
+export const DEFLECT_CHANCE_MAX = 95
 
 /** Energy shield recharges at 12.5% of maximum per second... */
 export const ES_RECHARGE_RATE = 0.125
@@ -63,25 +69,45 @@ export function armourDamageReduction(armour: number, rawHit: number): number {
 }
 
 /**
- * Chance to evade an attack.
+ * Chance to hit, mirroring PoB's `calcs.monsterHitChance`:
  *
- * evade = 100 - (accuracy * 1.25 * 100) / (accuracy + evasion * 0.3)
- * clamped to [5, 100].
+ *   hit = round(100 * (1 - 0.95 * E / (E + 4 * A)))
  *
- * REFERENCE ONLY, not used for any displayed number. It does not reproduce the
- * recorded payload: for the Athrynas fixture (evasion 6490, enemy accuracy 2114)
- * it gives 34.9% where poe.ninja and the PoB export both report 41%. The
- * displayed evade chance is poe.ninja's own figure, cross-checked against the
- * export's `EvadeChance` by `reconcile`. Which attack type that figure is for
- * (the export also reports melee, projectile and spell variants) is not stated
- * by the payload.
+ * with E the evasion rating and A the enemy accuracy, clamped to [5, 100]. PoB's
+ * player-side formula is a different one and does not reproduce the recorded
+ * evade chance.
+ */
+export function monsterHitChance(evasion: number, accuracy: number): number {
+  if (accuracy < 0) return 100 - EVADE_CHANCE_MAX
+  const denominator = evasion + 4 * accuracy
+  const raw = denominator === 0 ? 100 : (1 - (0.95 * evasion) / denominator) * 100
+  return Math.max(Math.min(Math.round(raw), 100), 100 - EVADE_CHANCE_MAX)
+}
+
+/**
+ * Chance to evade an attack: `100 - monsterHitChance`, so within
+ * [0, EVADE_CHANCE_MAX]. Reproduces the Athrynas fixture: evasion 6490 vs enemy
+ * accuracy 2114 is 41%, matching poe.ninja and the PoB export.
+ *
+ * What-if projection only; the displayed figure stays the poe.ninja / PoB value,
+ * which `reconcile` cross-checks.
  */
 export function evadeChance(evasion: number, accuracy: number): number {
-  if (accuracy <= 0) return EVADE_CHANCE_MAX
-  const denominator = accuracy + evasion * 0.3
-  if (denominator <= 0) return EVADE_CHANCE_MIN
-  const hitChance = (accuracy * 1.25 * 100) / denominator
-  return Math.min(EVADE_CHANCE_MAX, Math.max(EVADE_CHANCE_MIN, 100 - hitChance))
+  return 100 - monsterHitChance(evasion, accuracy)
+}
+
+/**
+ * Chance to deflect, mirroring PoB's `calcs.deflectChance`:
+ *
+ *   notDeflect = A / (A + D * 0.12) * 150 - 50;  deflect = clamp(100 - round(notDeflect), 0, 95)
+ *
+ * and 0 below 1 deflection rating. What-if projection only; the poe.ninja / PoB
+ * figure stays authoritative.
+ */
+export function deflectChance(deflection: number, accuracy: number): number {
+  if (deflection < 1) return 0
+  const notDeflect = (accuracy / (accuracy + deflection * 0.12)) * 150 - 50
+  return Math.max(Math.min(100 - Math.round(notDeflect), DEFLECT_CHANCE_MAX), 0)
 }
 
 /** Energy shield recharge delay in seconds, given "% faster start of recharge". */

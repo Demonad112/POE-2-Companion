@@ -5,7 +5,7 @@
  * set. This turns that into `CharModel.items` / `flasks` / `jewels`, so a pasted code reaches the same gear
  * findings as a poe.ninja import. The rules:
  *   - only the active item set is read; the other sets never count (PoB calculates with one);
- *   - both weapon sets of that item set are kept in their own slots (6/7 and 15/16), and `useSecondWeaponSet`
+ *   - both weapon sets of that item set are kept in their own slots (6/7, 15/16 and, from PoE2 1.0, 17/18), and `weaponSet` (or `useSecondWeaponSet`)
  *     says which is live, exactly as poe.ninja reports them, so the existing inactive-set rules apply;
  *   - mod lines come from the item text. A `{range:x}` or a legacy `<ModRange>` resolves `(a-b)` the way PoB
  *     does. A line with a range and no fraction stays as written, and is listed in `unresolvedRanges`;
@@ -32,6 +32,8 @@ const SLOT_ID: Readonly<Record<string, number>> = Object.freeze({
   Belt: 11,
   'Weapon 1 Swap': 15,
   'Weapon 2 Swap': 16,
+  'Weapon 1 Set 3': 17,
+  'Weapon 2 Set 3': 18,
 })
 
 const FLASK_SLOT = /^(?:Flask|Charm) \d+$/

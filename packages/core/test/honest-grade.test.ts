@@ -107,7 +107,7 @@ describe('keystones whose rule is game data', () => {
     expect(effects.unverified).toEqual([])
     expect(effects.notes.map((n) => n.keystone)).toEqual(['Mind Over Matter'])
 
-    const pool = effectivePool({ ...defense, life: 1000, energyShield: 2000, mana: 500 }, effects)
+    const pool = effectivePool({ ...defense, life: 1000, energyShield: 2000, ward: 0, mana: 500 }, effects)
     expect(pool).toMatchObject({ total: 3500, parts: ['life', 'energy shield', 'mana'] })
 
     const a = assessBuild({ defense, dps, keystones: effects })

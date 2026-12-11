@@ -191,5 +191,19 @@ export function snapshotOf(source: PobSource): PobSnapshot {
 export function readPlayerStats(source: PobSource): Record<string, number> {
   const out: Record<string, number> = {}
   for (const [key, value] of Object.entries(snapshotOf(source).playerStats)) if (Number.isFinite(value)) out[key] = value
-  return out
+  return withLeechRateTotal(out)
+}
+
+/**
+ * PoB2 0.25.0 (PoE2 1.0) renamed `<Res>LeechRate` to `<Res>LeechRateTotal`. The new name is canonical: a code from an
+ * older PoB that carries only the old one is read under the new name too, so downstream code asks one question.
+ * The old key stays as written. A code with both keeps its own `…Total`.
+ */
+export const LEECH_RESOURCES = ['Life', 'Mana', 'EnergyShield'] as const
+export function withLeechRateTotal(stats: Record<string, number>): Record<string, number> {
+  for (const res of LEECH_RESOURCES) {
+    const old = stats[`${res}LeechRate`]
+    if (old !== undefined && stats[`${res}LeechRateTotal`] === undefined) stats[`${res}LeechRateTotal`] = old
+  }
+  return stats
 }
