@@ -188,6 +188,14 @@ describe('keystone corrections', () => {
     expect(assessment.caveats.some((c) => c.includes('converted'))).toBe(true)
   })
 
+  it('leaves max hit ungraded under Embrace the Night, which PoB does not calculate', () => {
+    const net = keystoneEffectsOf([{ name: 'Embrace the Night' }], defense)
+    const a = assessBuild({ defense, dps, keystones: net })
+    expect(a.caveats.some((c) => c.includes('Nightguard'))).toBe(true)
+    expect(a.caveats.some((c) => c.includes('carries no maximum-hit'))).toBe(false)
+    expect(defenceParts(defense, net).maxHit).toBeNull()
+  })
+
   it('says nothing about chaos resistance, high or low', () => {
     const assessment = assessBuild({ defense: { ...ciDefense }, dps, keystones: ci })
     expect(assessment.weaknesses.some((w) => w.text.includes('chaos resistance'))).toBe(false)

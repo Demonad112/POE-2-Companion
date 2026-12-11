@@ -9,10 +9,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { analyzeCharacter } from '../src/analyze.js'
+import { analyzeCharacter, unwrapCharModel } from '../src/analyze.js'
+import { analyzeDefense } from '../src/defense/index.js'
+import { NO_KEYSTONE_EFFECTS } from '../src/keystones/index.js'
+import { normalizeItems } from '../src/model/slots.js'
 import { analyzeItem } from '../src/gear/analyze.js'
 import { ModTiers, type ModTierData } from '../src/gear/tiers.js'
-import { mergeGearRecommendations, mergeSameLineSwaps } from '../src/recommend/gear.js'
+import { gearRecommendations, mergeGearRecommendations, mergeSameLineSwaps } from '../src/recommend/gear.js'
 import { compareRecommendations } from '../src/recommend/rank.js'
 import type { Recommendation } from '../src/recommend/types.js'
 import { mainForRecommend } from './helpers/main-build.js'
@@ -303,5 +306,30 @@ describe('findings that recraft the same line', () => {
     const base = ['res-cold-under-cap', 'res-chaos-under-cap', 'res-lightning-under-cap'].map((id) => ({ ...rec(id), id }))
     const merged = mergeGearRecommendations(base, [primary])
     expect(merged.map((r) => r.id).sort()).toEqual(['gear-swap-cold', 'res-chaos-under-cap', 'res-lightning-under-cap'])
+  })
+})
+
+describe('Arcane Archery', () => {
+  it('grades an off-hand wand as if it were not there, only under the keystone', () => {
+    const model = unwrapCharModel(payload)
+    const defense = analyzeDefense(model)
+    const items = normalizeItems(model)
+    const reduced = { ...NO_KEYSTONE_EFFECTS, offhandWandReduced: true }
+    for (const slotId of [6, 16]) {
+      const wand = { ...items.find((i) => i.active)!, slotId, baseType: 'Convoking Wand' }
+      const rest = items.filter((i) => i !== items.find((x) => x.active))
+      const withWand = [...rest, wand]
+      expect(gearRecommendations({ items: withWand, defense, tiers, keystones: reduced })).toEqual(
+        gearRecommendations({ items: rest, defense, tiers }),
+      )
+    }
+    // A wand in the main hand, or a non-wand off-hand, is not touched.
+    const first = items.find((i) => i.active)!
+    for (const alt of [{ slotId: 7, baseType: 'Convoking Wand' }, { slotId: 6, baseType: 'Buckler' }]) {
+      const set = [...items.filter((i) => i !== first), { ...first, ...alt }]
+      expect(gearRecommendations({ items: set, defense, tiers, keystones: reduced })).toEqual(
+        gearRecommendations({ items: set, defense, tiers }),
+      )
+    }
   })
 })

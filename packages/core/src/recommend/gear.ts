@@ -436,7 +436,12 @@ export function gearRecommendations({
   skill,
   keystones = NO_KEYSTONE_EFFECTS,
 }: GearRecommendationInput): Recommendation[] {
-  const active = items.filter((i) => i.active)
+  // Arcane Archery: the off-hand wand carries 50% less bonuses, so grading its
+  // mods, open affixes or resistance swaps at full value would mislead. Leave it
+  // out of gear advice entirely rather than grade it at the wrong weight.
+  const active = items.filter(
+    (i) => i.active && !(keystones.offhandWandReduced && (i.slotId === 6 || i.slotId === 16) && /wand/i.test(i.baseType)),
+  )
   if (!active.length) return []
 
   const analysed = active.map((i) => analyzeItem(i, tiers, defense))

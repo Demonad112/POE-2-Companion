@@ -26,6 +26,7 @@ export function costScore(significance: number, cost: Pick<Cost, 'kind' | 'amoun
 const RESISTANCE_STAT = /^(fire|cold|lightning|chaos)Resistance$/
 
 const lowestHit = (d: Pick<DefenseSummary, 'maxHits'>, keystones: KeystoneEffects) => {
+  if (keystones.poolUnderstated) return null
   const hits = d.maxHits.filter((h) => h.value > 0 && !(keystones.chaosImmune && h.type === 'chaos'))
   return hits.length ? Math.min(...hits.map((h) => h.value)) : null
 }

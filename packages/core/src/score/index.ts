@@ -122,6 +122,9 @@ function lowestCountedHit(
   defense: Pick<DefenseSummary, 'maxHits' | 'lowestMaximumHit'>,
   keystones: KeystoneEffects,
 ): number | null {
+  // Embrace the Night: PoB does not calculate Nightguard, so the reported max
+  // hits understate the pool; leave maximum hit ungraded rather than grade it.
+  if (keystones.poolUnderstated) return null
   const hits = defense.maxHits.filter((h) => h.value > 0 && !(keystones.chaosImmune && h.type === 'chaos'))
   if (!hits.length) return null
   return Math.min(...hits.map((h) => h.value))
@@ -245,7 +248,9 @@ export function assessBuild(input: BuildAssessmentInput): BuildAssessment {
 
   const parts = defenceParts(defense, keystones)
   const hits = defense.maxHits.filter((h) => h.value > 0 && !(keystones.chaosImmune && h.type === 'chaos'))
-  if (!hits.length) {
+  if (keystones.poolUnderstated) {
+    caveats.push('Maximum hit was not graded: Embrace the Night’s Nightguard is not calculated by PoB, so the reported figures understate your pool.')
+  } else if (!hits.length) {
     caveats.push('The payload carries no maximum-hit figures, so survivability was not graded.')
   } else if (parts.maxHit !== null && parts.maxHit >= RUBRIC.weights.maxHit) {
     const low = Math.min(...hits.map((h) => h.value))
