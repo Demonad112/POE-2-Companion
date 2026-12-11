@@ -200,6 +200,11 @@ export function BuildScore({
                 {keystones.fromTree?.includes(n.keystone) ? (
                   <span className="ml-2 text-[length:var(--fs-11)] text-ink-mute">from the tree, not confirmable</span>
                 ) : null}
+                {n.pobSupport && n.pobSupport !== 'full' ? (
+                  <span className="ml-2 text-[length:var(--fs-11)] text-ink-mute">
+                    {n.pobSupport === 'none' ? 'PoB does not calculate this' : 'PoB only partly calculates this'}
+                  </span>
+                ) : null}
                 <p className="mt-0.5 text-[length:var(--fs-11)] leading-relaxed text-ink-dim">{n.text}</p>
               </li>
             ))}

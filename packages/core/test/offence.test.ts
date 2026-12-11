@@ -211,6 +211,11 @@ describe('the damage-over-time rule', () => {
     expect(found[0]!.impact).toBeNull()
   })
 
+  it('stays silent under Withering Disintegration, which deals no damage over time', () => {
+    const dot = skill({ dps: 30_000, dotDps: 70_000, totalDps: 100_000 })
+    expect(dotArchetypeRule({ ...withPrimary(dot), keystones: { noDamageOverTime: true } })).toHaveLength(0)
+  })
+
   it('stays silent on a hit-driven build', () => {
     // The reference character's damage is 99.7% hits.
     expect(dotShare(dps.primary!)).toBeLessThan(0.01)

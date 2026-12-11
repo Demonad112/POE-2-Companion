@@ -230,6 +230,18 @@ function oneShotRule(ctx: Context): Recommendation[] {
   const d = ctx.defense
   if (d.lowestMaximumHit === null || d.maxHits.length < 2) return []
 
+  // Embrace the Night: Nightguard is not calculated by PoB, so the reported
+  // maximum hits understate the pool and a "one-shot" finding would be a guess.
+  if (ctx.keystones.poolUnderstated) {
+    ctx.suppressed.push({
+      id: 'one-shot',
+      finding: `The lowest maximum survivable hit is ${d.lowestMaximumHit.toLocaleString()}.`,
+      reason: 'Embrace the Night is allocated: Nightguard absorbs life and energy shield loss, and PoB does not calculate it, so maximum hit is understated.',
+      keystone: 'Embrace the Night',
+    })
+    return []
+  }
+
   // Chaos cannot kill a Chaos Inoculation character, so it cannot be the
   // one-shot vector — and on such a build it is routinely the smallest figure
   // poe.ninja reports, which would otherwise make it the headline finding every

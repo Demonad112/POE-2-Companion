@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { unwrapCharModel } from '../src/analyze.js'
+import { NO_KEYSTONE_EFFECTS } from '../src/keystones/index.js'
 import { compareRecommendations, recommend } from '../src/recommend/index.js'
 import type { CharModel } from '../src/model/types.js'
 import { mainForRecommend } from './helpers/main-build.js'
@@ -43,6 +44,12 @@ describe('reproduces the known findings', () => {
     expect(r!.impact).toBeNull()
     expect(r!.measured).toEqual({ grade: null, lowestMaxHit: null, dps: null })
     expect(r!.category).toBe('survivability')
+  })
+
+  it('withholds the one-shot finding under Embrace the Night, which PoB does not calculate', () => {
+    const r = recommend(model, { ...NO_KEYSTONE_EFFECTS, poolUnderstated: true })
+    expect(r.recommendations.some((x) => x.id.startsWith('one-shot'))).toBe(false)
+    expect(r.suppressed.some((x) => x.keystone === 'Embrace the Night')).toBe(true)
   })
 
   it('states that EHP overstates survivability rather than quoting it', () => {

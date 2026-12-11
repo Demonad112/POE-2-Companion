@@ -40,6 +40,15 @@ export interface KeystoneEffects {
   manaIsPool: boolean
   /** Evasion rating functions as armour. */
   evasionIsArmour: boolean
+  /** The build deals no damage over time (Withering Disintegration), so DoT advice is moot. */
+  noDamageOverTime: boolean
+  /**
+   * The defensive pool and maximum hit are understated or unreliable because a
+   * keystone adds a layer PoB does not calculate (Embrace the Night's Nightguard).
+   */
+  poolUnderstated: boolean
+  /** An off-hand wand is worth less than its mods suggest (Arcane Archery: 50% less wand bonuses). */
+  offhandWandReduced: boolean
   /** Plain-language consequences worth showing, whatever else they change. */
   notes: KeystoneNote[]
   /** Allocated keystones whose effect the character's stats do not corroborate. */
@@ -53,9 +62,19 @@ export interface KeystoneEffects {
   fromTree: string[]
 }
 
+/**
+ * How much of a keystone PoB2 (0.25.0) actually calculates. `none` and
+ * `partial` mean the figures PoB reports for the character leave part of the
+ * keystone's effect out, so the reader must be told rather than shown a
+ * confident number.
+ */
+export type KeystonePobSupport = 'full' | 'partial' | 'none'
+
 export interface KeystoneNote {
   keystone: string
   text: string
+  /** Omitted on rules written before PoB support was tracked; read as unknown, not as full. */
+  pobSupport?: KeystonePobSupport
 }
 
 /**
@@ -83,6 +102,8 @@ interface KeystoneRule {
   effects?: Partial<Omit<KeystoneEffects, 'notes' | 'unverified' | 'applied' | 'fromTree'>>
   /** Shown to the player as a consequence of having allocated this. */
   note?: string
+  /** How much of this keystone PoB2 0.25.0 calculates. Surfaced beside the note when not `full`. */
+  pobSupport?: KeystonePobSupport
   /**
    * Confirm the keystone is actually in effect before trusting it. Null means
    * the sheet confirms it; anything else says why it does not. A rule with
@@ -135,6 +156,43 @@ const RULES: Readonly<Record<string, KeystoneRule>> = Object.freeze({
           ? { kind: 'contradicted', reason: `evasion rating reads ${d.evasion.toLocaleString()}, but this keystone converts all of it to armour` }
           : null,
   },
+  'Embrace the Night': {
+    // Nothing on the sheet confirms Nightguard, and PoB2 0.25.0 has no support for
+    // it (no `Nightguard` in ModParser/ModCache/Calc*), so the tree's word stands
+    // and the effect only withholds a grade; it never raises one.
+    effects: { poolUnderstated: true },
+    trust: 'tree',
+    pobSupport: 'none',
+    note: 'You have no Spirit, and Nightguard absorbs life and energy shield loss, so your real pool is larger than the figures shown. PoB does not calculate Nightguard, so maximum hit is not graded.',
+  },
+  'Withering Disintegration': {
+    effects: { noDamageOverTime: true },
+    trust: 'tree',
+    pobSupport: 'full',
+    note: 'You deal no damage over time, so damage-over-time advice and damage-over-time headline figures do not apply.',
+  },
+  'Pain Attunement': {
+    pobSupport: 'full',
+    note: 'Hits against you have 50% more critical damage bonus, and you deal 20% more damage on a hit while on low life. This is a defensive risk note, not a critical-strike offence rule.',
+  },
+  'Indomitable Will': {
+    pobSupport: 'partial',
+    note: 'Energy shield-based stun and ailment threshold modifiers use mana instead. Stun and ailment threshold figures shown may not reflect this.',
+  },
+  'Arcane Archery': {
+    effects: { offhandWandReduced: true },
+    trust: 'tree',
+    pobSupport: 'partial',
+    note: 'A wand is used in the off-hand alongside a bow, with 50% less bonuses from the wand, so a wand should not be graded at its full value.',
+  },
+  'Trarthan Ingenuity': {
+    pobSupport: 'partial',
+    note: 'PoB only partly calculates this keystone, so figures that depend on it may be understated.',
+  },
+  'Emergency Aid': {
+    pobSupport: 'partial',
+    note: 'PoB does not fully calculate this keystone, so its effect on survivability is not reflected in the figures shown.',
+  },
   'Resolute Technique': {
     note: 'You never deal critical hits, so critical chance and critical damage modifiers do nothing. Accuracy is doubled instead.',
   },
@@ -179,7 +237,8 @@ const RULES: Readonly<Record<string, KeystoneRule>> = Object.freeze({
     note: 'This build attacks unarmed, so modifiers on a wielded weapon may not be contributing.',
   },
   'Unwavering Stance': {
-    note: 'You cannot dodge roll or sprint, and cannot be light stunned.',
+    pobSupport: 'full',
+    note: 'You cannot be light stunned, and gain 35% heavy stun buildup while sprinting. You can still dodge roll and sprint.',
   },
   'Vaal Pact': {
     note: 'Life leech is instant and life flasks cannot be used.',
@@ -199,6 +258,9 @@ export const NO_KEYSTONE_EFFECTS: Readonly<KeystoneEffects> = Object.freeze({
   esNotDefensive: false,
   manaIsPool: false,
   evasionIsArmour: false,
+  noDamageOverTime: false,
+  poolUnderstated: false,
+  offhandWandReduced: false,
   notes: NO_NOTES,
   unverified: NO_UNVERIFIED,
   applied: NO_APPLIED,
@@ -256,7 +318,13 @@ export function keystoneEffectsOf(
     }
 
     if (rule.effects) Object.assign(out, rule.effects)
-    if (rule.note) out.notes.push({ keystone: keystone.name, text: rule.note })
+    if (rule.note) {
+      out.notes.push({
+        keystone: keystone.name,
+        text: rule.note,
+        ...(rule.pobSupport ? { pobSupport: rule.pobSupport } : {}),
+      })
+    }
     out.applied.push(keystone.name)
     if (rule.effects && (rule.trust === 'tree' || fromTree)) out.fromTree.push(keystone.name)
   }
@@ -356,6 +424,8 @@ export interface KeystoneInfo {
   hasRule: boolean
   /** What the keystone invalidates about the rest of the analysis; null when no rule is carried. */
   note: string | null
+  /** How much of it PoB2 calculates; null when no rule is carried or support was not recorded. */
+  pobSupport: KeystonePobSupport | null
 }
 
 function keystoneInfo(node: { id: number; name: string; stats: string[]; ascendancy: string | null }): KeystoneInfo {
@@ -367,6 +437,7 @@ function keystoneInfo(node: { id: number; name: string; stats: string[]; ascenda
     ascendancy: node.ascendancy,
     hasRule: rule !== null,
     note: rule?.note ?? null,
+    pobSupport: rule?.pobSupport ?? null,
   }
 }
 
