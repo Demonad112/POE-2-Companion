@@ -70,6 +70,10 @@ export interface PassInput {
     armour?: number
     /** Flat enemy physical damage reduction in percent (PoB's `enemyPhysicalReduction`). */
     physicalReduction?: number
+    /** Armour is fully broken: hits take 25% (scaled by the effect mods) increased damage, PoB2 0.25.0 CalcPerform:795. */
+    fullyBroken?: boolean
+    /** Critical Weakness stacks (0-10): +1% total crit chance each, added after increased and more. */
+    criticalWeaknessStacks?: number
   }
 }
 
@@ -167,7 +171,16 @@ export function calcPass(input: PassInput): PassOutput {
   let hit = 0
   // Physical before mitigation, and the enemy's flat reduction: armour is rolled again on the crit pass's bigger hit.
   let physRaw = 0
-  const taken = 1 + (input.enemy.takenInc ?? 0) / 100
+  // Fully Broken Armour: 25% increased damage taken from hits, scaled by "effect of Fully Broken Armour". It is
+  // physical only, unless a flag widens it; all increased-taken sources sum, as in PoB's single INC pool.
+  const brokenEffect = input.enemy.fullyBroken ? 25 * (1 + list.sum(ctx, 'inc', 'fullyBrokenEffect') / 100) : 0
+  const flags = new Set(list.of(ctx, 'flag').map((m) => m.flag))
+  const brokenTypes = new Set<DamageType>(
+    flags.has('FullyBrokenArmourIncreasesAllDamageFromHits')
+      ? DAMAGE_TYPES
+      : ['physical', ...(flags.has('ArmourBreakColdDamageTaken') ? ['cold' as const] : []), ...(flags.has('ArmourBreakFireDamageTaken') ? ['fire' as const] : []), ...(flags.has('ArmourBreakLightningDamageTaken') ? ['lightning' as const] : [])],
+  )
+  const takenOf = (t: DamageType): number => 1 + ((input.enemy.takenInc ?? 0) + (brokenTypes.has(t) ? brokenEffect : 0)) / 100
   const armour = input.enemy.armour ?? 0
   const flatReduction = input.enemy.physicalReduction ?? 0
   for (const t of DAMAGE_TYPES) {
@@ -183,7 +196,7 @@ export function calcPass(input: PassInput): PassOutput {
       const pen = list.of(ctx, 'pen').filter((m) => m.dmg === t).reduce((a, m) => a + m.value, 0)
       factor = 1 - (input.enemy.resist[t] - pen) / 100
     }
-    const avg = raw * factor * taken
+    const avg = raw * factor * takenOf(t)
     out[`${cap(t)}HitAverage`] = avg
     hit += avg
   }
@@ -193,12 +206,14 @@ export function calcPass(input: PassInput): PassOutput {
   // 5. Crit chance and bonus.
   const baseCrit = (weapon?.critChance ?? 0) + list.sum(ctx, 'base', 'critChance')
   const critInc = list.sum(ctx, 'inc', 'critChance')
-  out.CritChance = Math.min(100, baseCrit * (1 + critInc / 100) * list.more(ctx, 'critChance'))
+  // Critical Weakness (PoE2 1.0) adds flat total crit chance after increased and more, before the cap.
+  const weakness = Math.min(10, Math.max(0, input.enemy.criticalWeaknessStacks ?? 0))
+  out.CritChance = Math.min(100, baseCrit * (1 + critInc / 100) * list.more(ctx, 'critChance') + weakness)
   const bonus = 100 * (1 + list.sum(ctx, 'inc', 'critBonus') / 100) * list.more(ctx, 'critBonus')
   out.CritMultiplier = 1 + Math.max(0, bonus) / 100
   const c = out.CritChance / 100
   // PoB's crit pass multiplies the hit before mitigation, so armour takes a smaller share of a crit's physical part.
-  const physCrit = physRaw * out.CritMultiplier * (1 - enemyPhysicalReduction(armour, physRaw * out.CritMultiplier, flatReduction) / 100) * taken
+  const physCrit = physRaw * out.CritMultiplier * (1 - enemyPhysicalReduction(armour, physRaw * out.CritMultiplier, flatReduction) / 100) * takenOf('physical')
   const critHit = (hit - out.PhysicalHitAverage!) * out.CritMultiplier + physCrit
   out.AverageDamage = hit * (1 - c) + critHit * c
 

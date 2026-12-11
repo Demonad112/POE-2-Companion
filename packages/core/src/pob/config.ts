@@ -55,6 +55,10 @@ const CONDITIONAL_LABELS: Readonly<Record<string, string>> = Object.freeze({
   conditionFullLife: 'you are on full life',
   conditionLowLife: 'you are on low life',
   conditionUsingFlask: 'a flask is active',
+  conditionUsingLifeFlask: 'a life flask is active',
+  conditionUsingManaFlask: 'a mana flask is active',
+  conditionEnemyCriticalWeakness: 'enemy is critically weak',
+  conditionEnemyArmourBroken: 'enemy armour is broken',
   conditionCritInPast8Sec: 'you have crit in the past 8 seconds',
   conditionNonCritRecently: 'you have dealt a non-crit recently',
   conditionKilledShockedLast3Seconds: 'you killed a shocked enemy in the last 3 seconds',
@@ -67,6 +71,9 @@ const CONDITIONAL_LABELS: Readonly<Record<string, string>> = Object.freeze({
 /** Multiplier inputs as PoB's Configuration tab names them; others fall back to `humaniseCondition`. */
 const MULTIPLIER_LABELS: Readonly<Record<string, string>> = Object.freeze({
   multiplierRage: 'Rage',
+  // 1.0: 5% increased damage over time taken per stack (max 10), not chaos damage taken as before.
+  multiplierWitheredStackCount: 'Withered stacks (5% increased damage over time taken each)',
+  enemyCriticalWeaknessStacks: 'Critical Weakness stacks (+1% total crit chance each)',
   multiplierCombo: 'Combo',
   multiplierNearbyEnemies: 'Nearby enemies',
   multiplierNearbyRareOrUniqueEnemies: 'Nearby rare or unique enemies',
