@@ -44,7 +44,6 @@
     repeating-linear-gradient(135deg, rgb(0 0 0 / 0.28) 0 2px, transparent 2px 5px),
     var(--base, var(--c));
   box-shadow:
-    0 0 10px color-mix(in srgb, var(--c) 45%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.35),
     inset -1px 0 0 rgb(0 0 0 / 0.5);
 }
@@ -71,7 +70,6 @@
 .efill[data-dmg="chaos"] {
   --c: var(--dmg-chaos);
   box-shadow:
-    0 0 10px color-mix(in srgb, var(--c) 55%, transparent),
     inset 0 0 0 1px var(--dmg-chaos-edge),
     inset 0 1px 0 rgb(255 255 255 / 0.3);
 }

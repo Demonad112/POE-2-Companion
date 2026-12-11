@@ -154,6 +154,16 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-mute}"
     height: "56px"
+  grade-seal:
+    backgroundColor: "{colors.sunken}"
+    textColor: "{colors.accent}"
+    rounded: "{rounded.none}"
+    size: "88px"
+  verdict-plate:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.card-pad}"
 ---
 
 # Design System: PoE2 Endgame Companion
@@ -169,6 +179,8 @@ The look is tactile and forged, not flat. Weight comes from gold gradients on th
 It is dense because it is read in glances on a second monitor mid-session or on a phone between maps. Hierarchy is carried by type family (serif capitals for names, sans for reading, mono for figures and labels), not by size jumps or colour noise.
 
 The site is not a generic SaaS dashboard (rounded cards, blue accents, soft drop shadows), not loud gamer RGB or neon, not a copy of the game's own interface or art, and has no light theme.
+
+**One verdict per screen.** Every page opens on a single thing to see first: the next step on home, the three grade seals and the verdict on a character, what kills you first on Defence, the primary skill and its damage split on Damage. Everything else on the page is quieter than that one thing. When two panels compete, one of them steps down a level.
 
 **Key Characteristics:**
 - Near-black page under a permanent animated gold star-chart sky and astrolabe.
@@ -225,6 +237,8 @@ A warm near-black and bone-white palette lit by one gold, with a validated set o
 - **Label** (500, 11px mono, uppercase, +0.08em, Dust): labels for numbers, eyebrows, chips.
 
 ### Named Rules
+**The Capitals Are Names Rule.** Uppercase Garamond sets names and panel headings of a few words. A sentence (a verdict, a finding, a step) is always `title-sentence`, however important. "A MARTIAL ARTIST USING STORM WAVE, MOSTLY LIGHTNING…" in capitals is the failure this rule exists for.
+
 **The Eight Sizes Rule.** Every font size is one of 11, 12, 14, 16, 18, 22, 36 or 64px. Tailwind text sizes map onto these.
 
 **The Three Voices Rule.** Serif for names, sans for sentences, mono for figures. Display type never sets data, and numbers are always tabular mono.
@@ -245,7 +259,7 @@ Depth comes from the sky, not from stacked shadows. The page has three planes: t
 - **Halo** (`0 1px 12px #000, 0 0 3px #000b`, as text-shadow): lifts all text on cards off the sky.
 - **Card edge** (`inset 0 1px 0 #ffffff0b, 0 2px 10px -2px rgb(0 0 0 / .55)`): every card at rest.
 - **Lift raised** (`inset 0 1px 0 #ffffff0b, 0 16px 40px -14px rgb(0 0 0 / .75)`): raised plates and overlays.
-- **Bar glow** (`0 0 10px` of the fill colour at 45%): engraved bar fills.
+- **No bar glow.** Engraved bar fills carry only their inset top highlight and dark edge; the colour does the work. (The old 10px colour glow was dropped 2026-12-11: it read as a generated-UI glow and was clipped by the well anyway.)
 
 ### Named Rules
 **The No-Blur Rule.** No backdrop-filter on any panel, card or bar: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills. Only modal scrims (search, command palette) may blur what is behind them.
@@ -257,6 +271,8 @@ Depth comes from the sky, not from stacked shadows. The page has three planes: t
 Square. Every radius is 0, enforced globally, including `rounded-full`. Form comes from 1px lines (Iron on the sides, Steel on top), gold hairlines that fade out at both ends, rotated-square diamonds (damage markers, the range thumb, the brand mark, ornaments under titles), and engraved ticks every 10% in bars.
 
 ### Named Rules
+**The Diamond Is The Mark Rule.** The rotated square is the system's one ornament: the brand mark, damage markers, the range bead, grade seals, thread nodes. Prefer it over a new shape.
+
 **The Square Rule.** No rounded corners anywhere. A circle appears only as a star or an icon stroke.
 
 ## Components
@@ -295,7 +311,22 @@ Forged and tactile: controls feel like cut metal plates edged in iron, with gold
 - **Phone tab bar:** fixed, opaque Vault, five cells (the four tools, then More) with icon over 12px uppercase Garamond; Dust at rest, Bone on hover, gold with a top marker when current; a gold hairline along its top edge.
 
 ### Engraved bar (signature)
-A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and a soft glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
+A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and no outer glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
+
+### Home hero (owner exception)
+The home hero keeps the live site's centred block: patch chip, the two-line title (first line in gold foil), the Stay Sane Exile motto in letter-spaced ember capitals, a diamond divider, the four counts, the one-line pitch, the data date and the two buttons, over the astrolabe ring. This is an owner decision (2026-12-11) and overrides the eyebrow, letter-spacing and counts-strip rules for this block only. Up next follows as a full-width card. "Where are you right now?" lives on Start here, not Home.
+
+### Grade seal (signature)
+Each graded axis (Defence, Gear, Damage) is a seal, not a coloured strip: an 88px rotated square (64px on phones) with a 1px Steel edge and a gold inner hairline, Pit fill, the letter in 36px Garamond 800 centred upright. The grade tone (good for S and A, gold for B, warn for C, danger for D) colours the letter and a 2px inner ring, never a bar down one side. The axis name sits under the seal as a mono label, and one short reason under that. The three seals sit in a row and are the first thing on a character page. They stamp in once on first view (scale 1.08 to 1, 320ms, the system ease), in order; reduced motion shows them still. There is never an overall letter: each axis is graded on its own.
+
+### Verdict plate (signature)
+The top of a character page. Left: class and level as a mono label, then the verdict as one `title-sentence` line at 22-36px ("Physical hits kill you first, at 5,182."). Right: the three grade seals. Under both, a row of four Stat tiles (main skill DPS, killed by, life, energy shield) and the four resistance figures. Opaque `surface`, Steel top edge, gold hairline under the verdict. The verdict names the weakest axis's top finding; it is read from the analysis, never typed.
+
+### Split damage bar
+An Engraved bar whose fill is cut into the five damage colours in the split PoB gives, in the fixed order physical, fire, cold, lightning, chaos, each segment hatched, with a 1px dark seam between segments. The primary skill's bar is full width and its row is expanded; other skills scale against it. A skill appears once per list: two groups of the same skill merge into one row with a count. The split's source is labelled ("PoB calc" or "≈ est. mix") under the bar.
+
+### Ranked fix
+Next steps are a ranked list (the number carries the rank, so it earns its numeral). Each row: rank in a gold-edged square, the action as `title-sentence`, one reason, then a cost chip from core's `Cost.kind` (Free, Passive, Gear, Currency; no chip when the kind is `unknown`) and the two actions. A free fix outranks an equal one that costs currency, and the chip says why it is first.
 
 ### Constellation sky (signature)
 A full-page canvas of gold, pale, amber and silver stars joined by faint lines, with a lantern glow that follows a fine pointer. A brass astrolabe with gold section ticks sits behind the header. The user can dim it (50% Night) and lower the effects tier; reduced motion stills it.
@@ -308,6 +339,10 @@ A full-page canvas of gold, pale, amber and silver stars joined by faint lines, 
 - **Do** set every number in Geist Mono with tabular figures, labelled by an 11px uppercase mono label.
 - **Do** make any panel with figures or prose opaque (`data-surface="data"`).
 - **Do** keep every control at least 44px tall and every corner square.
+- **Do** open every page on one verdict (see Overview) and step everything else down a level.
+- **Do** set resistances and largest hit side by side from 981px, stacked below.
+- **Do** split damage bars by damage type, and list each skill once.
+- **Do** keep the wraith clear of content: it docks in empty margin or the header, never over a row of text.
 - **Do** turn every motion off under `prefers-reduced-motion`; motion is a response to user action (fade 200ms, morph 320ms, `cubic-bezier(0.2, 0.7, 0.2, 1)`), plus the one-time foil sweep and bar growth.
 
 ### Don't:
@@ -318,3 +353,10 @@ A full-page canvas of gold, pale, amber and silver stars joined by faint lines, 
 - **Don't** use backdrop-filter or blur on any panel, card or bar; modal scrims are the only exception.
 - **Don't** use the damage colours for anything but their damage type, or hand-tweak them without re-running the validator.
 - **Don't** set a font size outside the eight-step scale, or set sentences below 12px.
+- **Don't** set a sentence in uppercase Garamond or in mono capitals; mono capitals are for labels of a few words.
+- **Don't** add template chrome: eyebrows above headings, meta strings joined with middle dots, letter-spaced captions, right-aligned mono notes in panel headers. Put the source note under the data it describes.
+- **Don't** mark status with a coloured bar down one side of a card; tint the figure, the seal or a chip.
+- **Don't** show two patch stories at once (a 0.5.5 hero over a 1.0 readiness list); the live patch switch decides one.
+- **Don't** animate loading placeholders: they stay still (no shimmer).
+- **Don't** put a colour glow on text or ornaments; the `0 1px 2px #000` legibility shadow is the only text shadow besides the halo.
+- **Don't** show one figure two ways on one screen (420.1k and 420,111); round once, at one place.
