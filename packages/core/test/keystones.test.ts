@@ -65,6 +65,7 @@ describe('rule coverage', () => {
       'Hollow Palm Technique',
       'Unwavering Stance',
       'Vaal Pact',
+      'Pain Attunement',
     ]
     for (const name of ruled) {
       expect(hasKeystoneRule(name), `${name} has no rule`).toBe(true)
@@ -72,9 +73,54 @@ describe('rule coverage', () => {
     }
   })
 
+  it('carries rules for the 1.0 keystones, present in the tree once 1.0 data ships', () => {
+    // Shipped data is still the 0.5 tree, which lacks these nodes; the data bump
+    // (plan step 1) makes the presence assertion bite. Until then it must not
+    // pass vacuously for a name that IS in the tree but has no rule.
+    const oneZero = [
+      'Embrace the Night',
+      'Withering Disintegration',
+      'Indomitable Will',
+      'Arcane Archery',
+      'Trarthan Ingenuity',
+      'Emergency Aid',
+    ]
+    const treeIs10 = [...keystoneIds.keys()].includes('Withering Disintegration')
+    for (const name of oneZero) {
+      expect(hasKeystoneRule(name), `${name} has no rule`).toBe(true)
+      if (treeIs10) expect(keystoneIds.has(name), `${name} is not in the 1.0 tree data`).toBe(true)
+    }
+    expect(hasKeystoneRule('Dance with Death')).toBe(false)
+  })
+
+  it('records PoB support, and the notice carries it when not full', () => {
+    const effects = keystoneEffectsOf(
+      [{ name: 'Embrace the Night' }, { name: 'Trarthan Ingenuity' }, { name: 'Pain Attunement' }],
+      defense,
+    )
+    const by = Object.fromEntries(effects.notes.map((n) => [n.keystone, n.pobSupport]))
+    expect(by).toEqual({ 'Embrace the Night': 'none', 'Trarthan Ingenuity': 'partial', 'Pain Attunement': 'full' })
+  })
+
+  it('applies the 1.0 flag effects from the tree', () => {
+    const e = keystoneEffectsOf(
+      [{ name: 'Embrace the Night' }, { name: 'Withering Disintegration' }, { name: 'Arcane Archery' }],
+      defense,
+    )
+    expect(e.poolUnderstated).toBe(true)
+    expect(e.noDamageOverTime).toBe(true)
+    expect(e.offhandWandReduced).toBe(true)
+    expect(e.fromTree).toEqual(['Arcane Archery', 'Embrace the Night', 'Withering Disintegration'])
+  })
+
+  it('states the changed Unwavering Stance rule without the removed dodge restriction', () => {
+    const e = keystoneEffectsOf([{ name: 'Unwavering Stance' }], defense)
+    expect(e.notes[0]!.text).not.toMatch(/cannot dodge/i)
+  })
+
   it('leaves keystones without a rule alone rather than guessing', () => {
-    expect(hasKeystoneRule('Pain Attunement')).toBe(false)
-    const effects = keystoneEffectsOf([{ name: 'Pain Attunement' }], defense)
+    expect(hasKeystoneRule('Ghost Dance')).toBe(false)
+    const effects = keystoneEffectsOf([{ name: 'Ghost Dance' }], defense)
     expect(effects.notes).toEqual([])
     expect(effects.unverified).toEqual([])
     expect(effects.applied).toEqual([])

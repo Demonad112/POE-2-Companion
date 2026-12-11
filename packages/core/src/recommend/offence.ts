@@ -62,6 +62,8 @@ export interface OffenceContext {
    * between lines, so crit advice computed from this data's arithmetic is withheld. Omitted means trusted.
    */
   critTrusted?: boolean
+  /** Keystone corrections; Withering Disintegration (no damage over time) silences the DoT rule. */
+  keystones?: { noDamageOverTime?: boolean }
 }
 
 /**
@@ -326,6 +328,7 @@ export function critInvestmentRule(ctx: OffenceContext): Recommendation[] {
 // Rule: the build ticks rather than hits, so hit-scaling advice misleads.
 // ---------------------------------------------------------------------------
 export function dotArchetypeRule(ctx: OffenceContext): Recommendation[] {
+  if (ctx.keystones?.noDamageOverTime) return []
   const skill = ctx.dps.primary
   if (!skill) return []
   const share = dotShare(skill)
