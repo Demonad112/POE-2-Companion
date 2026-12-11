@@ -575,8 +575,9 @@ function idleWeaponSetRule(ctx: Context): Recommendation[] {
   const idle = inactiveSetNodes(ctx.passives)
   if (!idle.length) return []
 
-  const inactiveSet = ctx.passives.activeSet === 2 ? 1 : 2
-  const inactiveItems = ctx.items.filter((i) => i.weaponSet === inactiveSet)
+  const inactiveSets = ([1, 2, 3] as const).filter((s) => s !== ctx.passives.activeSet)
+  const inactiveSet = inactiveSets.join(' and ')
+  const inactiveItems = ctx.items.filter((i) => i.weaponSet !== undefined && i.weaponSet !== ctx.passives.activeSet)
 
   const evidence: Evidence[] = [
     {

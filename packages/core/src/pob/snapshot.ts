@@ -91,6 +91,8 @@ export interface PobItemSet {
   id: number | null
   title: string | null
   useSecondWeaponSet: boolean | null
+  /** PoB2 1.0 `weaponSet` attribute (1 | 2 | 3); null on older codes. */
+  weaponSet: 1 | 2 | 3 | null
   slots: PobItemSlot[]
 }
 
@@ -105,6 +107,8 @@ export interface PobSpec {
   /** `<WeaponSet1 nodes>`: nodes allocated only while weapon set 1 is live. */
   weaponSet1: number[]
   weaponSet2: number[]
+  /** `<WeaponSet3 nodes>` (PoE2 1.0). */
+  weaponSet3: number[]
   sockets: { nodeId: number; itemId: number }[]
 }
 
@@ -128,7 +132,7 @@ export interface PobSnapshot {
   minionStats: Record<string, number>
   buffs: PobBuffs | null
   skills: { activeSkillSet: number | null; sets: PobSkillSet[] }
-  items: { activeItemSet: number | null; useSecondWeaponSet: boolean | null; items: PobItem[]; sets: PobItemSet[] }
+  items: { activeItemSet: number | null; useSecondWeaponSet: boolean | null; weaponSet: 1 | 2 | 3 | null; items: PobItem[]; sets: PobItemSet[] }
   /** `activeSpec` is a 1-based index into `specs`. */
   tree: { activeSpec: number | null; specs: PobSpec[] }
   config: { activeConfigSet: number | null; sets: PobConfigSet[] }
@@ -169,6 +173,12 @@ function statNumber(raw: string | null): number | null {
   if (t === '') return null
   const n = Number(t)
   return Number.isNaN(n) ? null : n
+}
+
+/** PoB2 1.0 `weaponSet="N"` (1-3). Absent or out of range reads as null, so `useSecondWeaponSet` stays the fallback. */
+function weaponSetAttr(el: XmlElement | null | undefined): 1 | 2 | 3 | null {
+  const n = int(el, 'weaponSet')
+  return n === 1 || n === 2 || n === 3 ? n : null
 }
 
 function bool(el: XmlElement | null | undefined, name: string): boolean | null {
@@ -292,6 +302,7 @@ function readSpec(el: XmlElement): PobSpec {
     masteryEffects: readMasteryEffects(str(el, 'masteryEffects')),
     weaponSet1: idList(str(childNamed(el, 'WeaponSet1'), 'nodes')),
     weaponSet2: idList(str(childNamed(el, 'WeaponSet2'), 'nodes')),
+    weaponSet3: idList(str(childNamed(el, 'WeaponSet3'), 'nodes')),
     sockets,
   }
 }
@@ -354,11 +365,13 @@ export function readPobSnapshot(xml: string): PobSnapshot {
     items: {
       activeItemSet: int(itemsEl, 'activeItemSet'),
       useSecondWeaponSet: bool(itemsEl, 'useSecondWeaponSet'),
+      weaponSet: weaponSetAttr(itemsEl),
       items: childrenNamed(itemsEl, 'Item').flatMap((el) => readItem(el) ?? []),
       sets: childrenNamed(itemsEl, 'ItemSet').map((s) => ({
         id: int(s, 'id'),
         title: str(s, 'title'),
         useSecondWeaponSet: bool(s, 'useSecondWeaponSet'),
+        weaponSet: weaponSetAttr(s),
         slots: childrenNamed(s, 'Slot').flatMap((slot) => {
           const name = slot.attrs.name
           const itemId = int(slot, 'itemId')
@@ -403,13 +416,24 @@ export function activeConfigSet(snap: PobSnapshot): PobConfigSet | null {
   return sets.find((s) => s.id === id) ?? sets[0] ?? null
 }
 
+/** The live weapon set: the numeric `weaponSet` (PoE2 1.0) first, else `useSecondWeaponSet`, as PoB's `loadWeaponSet`. */
+export function liveWeaponSet(snap: PobSnapshot): 1 | 2 | 3 {
+  return snap.items.weaponSet ?? (snap.items.useSecondWeaponSet === true ? 2 : 1)
+}
+
+/** PoB's `weaponSetSlotName`: `Weapon 1` is `Weapon 1 Swap` in set 2 and `Weapon 1 Set 3` in set 3. */
+export function weaponSetSlotName(base: 'Weapon 1' | 'Weapon 2', set: 1 | 2 | 3): string {
+  return set === 3 ? `${base} Set 3` : set === 2 ? `${base} Swap` : base
+}
+
 export interface PobTreeSplit {
   /** Allocated whichever weapon set is live: `nodes` minus both weapon-set lists. */
   main: number[]
   weaponSet1: number[]
   weaponSet2: number[]
-  /** Which set is live: 2 when `useSecondWeaponSet` is true, else 1. */
-  liveSet: 1 | 2
+  weaponSet3: number[]
+  /** Which set is live: the numeric `weaponSet` when present, else 2 when `useSecondWeaponSet` is true, else 1. */
+  liveSet: 1 | 2 | 3
   /** True when the save did not say which set is live (set 1 is then PoB's default, not a reading). */
   liveSetAssumed: boolean
   /** `main` plus the live set's nodes: the tree PoB calculates with. */
@@ -420,17 +444,20 @@ export interface PobTreeSplit {
 export function splitTree(snap: PobSnapshot, spec: PobSpec | null = activeSpec(snap)): PobTreeSplit {
   const ws1 = spec?.weaponSet1 ?? []
   const ws2 = spec?.weaponSet2 ?? []
-  const inSet = new Set([...ws1, ...ws2])
+  const ws3 = spec?.weaponSet3 ?? []
+  const inSet = new Set([...ws1, ...ws2, ...ws3])
   const main = (spec?.nodes ?? []).filter((n) => !inSet.has(n))
   const flag = snap.items.useSecondWeaponSet
-  const liveSet: 1 | 2 = flag === true ? 2 : 1
-  const extra = liveSet === 2 ? ws2 : ws1
+  const numeric = snap.items.weaponSet
+  const liveSet: 1 | 2 | 3 = numeric ?? (flag === true ? 2 : 1)
+  const extra = liveSet === 3 ? ws3 : liveSet === 2 ? ws2 : ws1
   return {
     main,
     weaponSet1: ws1,
     weaponSet2: ws2,
+    weaponSet3: ws3,
     liveSet,
-    liveSetAssumed: flag === null,
+    liveSetAssumed: flag === null && numeric === null,
     live: [...new Set([...main, ...extra])].sort((a, b) => a - b),
   }
 }

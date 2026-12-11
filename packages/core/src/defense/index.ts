@@ -62,8 +62,8 @@ export interface DefenseSummary {
   /** Null when the payload did not report it. */
   energyShield: number | null
   /**
-   * Null when the payload did not report it. Parsed and shown, but not part of
-   * the defensive pool (ward is not a PoE2 pool; it is a base-name mechanic).
+   * Null when the payload did not report it. Runic Ward is a damage-absorbing
+   * pool from PoE2 1.0 (PoB2 0.25.0), summed first by `effectivePool`.
    */
   ward: number | null
   /** Null when the payload did not report it. Counts toward the pool only under Mind Over Matter. */
@@ -83,7 +83,7 @@ export interface DefenseSummary {
   /**
    * poe.ninja's evade chance, read as given. Null when the payload carries none:
    * never 0, which would read as "cannot evade". Not derived locally; see
-   * `evadeChance()` in constants.ts for why that formula is not used.
+   * `evadeChance()` in constants.ts for the what-if formula.
    */
   evadeChance: number | null
   /** Null when the payload did not report it. */

@@ -42,13 +42,14 @@ export interface PobSkillGroup {
   skills: string[]
   supports: string[]
   /** 1 or 2 when the export ties the group to a weapon set; null when it does not say. */
-  weaponSet: 1 | 2 | null
+  weaponSet: 1 | 2 | 3 | null
   weaponSetBasis: string | null
 }
 
 /** Weapon set a slot name belongs to, or null for a non-weapon slot. */
-function weaponSetOfSlot(slot: string): 1 | 2 | null {
+function weaponSetOfSlot(slot: string): 1 | 2 | 3 | null {
   if (!/^Weapon \d/.test(slot)) return null
+  if (/\bSet 3\b/i.test(slot)) return 3
   return /\bSwap\b/i.test(slot) ? 2 : 1
 }
 
@@ -57,7 +58,7 @@ export function readPobSkillGroups(source: PobSource): PobSkillGroup[] {
   const active = activeSkillSet(snap)
 
   // Item ids placed in each weapon slot of the item set PoB has active.
-  const setOfItem = new Map<number, { set: 1 | 2; slot: string }>()
+  const setOfItem = new Map<number, { set: 1 | 2 | 3; slot: string }>()
   for (const slot of activeItemSet(snap)?.slots ?? []) {
     const set = weaponSetOfSlot(slot.name)
     if (set && slot.itemId !== 0) setOfItem.set(slot.itemId, { set, slot: slot.name })
@@ -78,7 +79,7 @@ export function readPobSkillGroups(source: PobSource): PobSkillGroup[] {
             ? 'item'
             : 'other'
 
-      let weaponSet: 1 | 2 | null = null
+      let weaponSet: 1 | 2 | 3 | null = null
       let weaponSetBasis: string | null = null
       const bySlot = g.slot ? weaponSetOfSlot(g.slot) : null
       if (g.slot && bySlot) {
@@ -112,7 +113,7 @@ export function readPobSkillGroups(source: PobSource): PobSkillGroup[] {
 }
 
 /** Names of enabled skills the export ties to the given weapon set. Empty when none are tied to it. */
-export function pobSkillsInWeaponSet(groups: readonly PobSkillGroup[], set: 1 | 2): string[] {
+export function pobSkillsInWeaponSet(groups: readonly PobSkillGroup[], set: 1 | 2 | 3): string[] {
   const names = groups
     .filter((g) => g.enabled && g.activeSkillSet && g.weaponSet === set)
     .flatMap((g) => g.skills)
@@ -129,7 +130,7 @@ export function pobSkillsInWeaponSet(groups: readonly PobSkillGroup[], set: 1 | 
  */
 export function inactiveSetFromPob(report: InactiveSetReport, groups: readonly PobSkillGroup[]): InactiveSetReport {
   if (report.skills.status === 'known') return report
-  const names = pobSkillsInWeaponSet(groups, report.inactiveSet)
+  const names = [...new Set(report.inactiveSets.flatMap((set) => pobSkillsInWeaponSet(groups, set)))]
   if (names.length) return { ...report, skills: { status: 'known', names, source: 'pob-export', partial: true } }
   const live = groups.filter((g) => g.enabled && g.activeSkillSet)
   return {
@@ -137,7 +138,7 @@ export function inactiveSetFromPob(report: InactiveSetReport, groups: readonly P
     skills: {
       status: 'unknown',
       reason:
-        `Neither the payload nor the attached Path of Building export ties a skill to weapon set ${report.inactiveSet} ` +
+        `Neither the payload nor the attached Path of Building export ties a skill to weapon set ${report.inactiveSets.join(' or ')} ` +
         `(${live.length} skill group${live.length === 1 ? '' : 's'} read, none linked to a weapon slot), so skills in the inactive set cannot be listed.`,
     },
   }

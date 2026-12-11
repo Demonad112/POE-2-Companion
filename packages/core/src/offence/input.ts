@@ -11,7 +11,7 @@ import { parseModLine, type DamageType, type Mod } from './parse.js'
 import { zeroTypes, type TypeMap } from './conversion.js'
 import type { PassInput, PassSkill, Weapon } from './pass.js'
 import { typeExpressionMatches } from '../gems/catalog.js'
-import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, splitTree, type PobGem, type PobSnapshot } from '../pob/snapshot.js'
+import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, liveWeaponSet, splitTree, weaponSetSlotName, type PobGem, type PobSnapshot } from '../pob/snapshot.js'
 
 export interface BaseRow {
   type: string
@@ -73,7 +73,7 @@ const ENEMY_RESIST_KEYS = { lightning: 'enemyLightningResist', cold: 'enemyColdR
  * The enemy the code was calculated against: each field as the player typed it, else the placeholder PoB saved beside
  * it (the default it calculated with), else the game default. Armour Broken zeroes the armour, as PoB's config does.
  */
-export function enemyFromConfig(snap: PobSnapshot, fallback: Readonly<TypeMap> = DEFAULT_ENEMY_RESIST): { resist: TypeMap; armour: number; physicalReduction: number } {
+export function enemyFromConfig(snap: PobSnapshot, fallback: Readonly<TypeMap> = DEFAULT_ENEMY_RESIST): { resist: TypeMap; armour: number; physicalReduction: number; fullyBroken: boolean; criticalWeaknessStacks: number } {
   const set = activeConfigSet(snap)
   const read = (key: string): number | null => {
     const v = set?.inputs[key] ?? set?.placeholders[key]
@@ -81,8 +81,21 @@ export function enemyFromConfig(snap: PobSnapshot, fallback: Readonly<TypeMap> =
   }
   const resist: TypeMap = { ...fallback }
   for (const [t, key] of Object.entries(ENEMY_RESIST_KEYS) as [keyof typeof ENEMY_RESIST_KEYS, string][]) resist[t] = read(key) ?? fallback[t]
+  // PoB: Armour Broken with no stack count (or 0) is Fully Broken (armour overridden to 0); a count of N breaks N armour.
   const broken = set?.inputs.conditionEnemyArmourBroken === true
-  return { resist, armour: broken ? 0 : Math.max(0, read('enemyArmour') ?? 0), physicalReduction: read('enemyPhysicalReduction') ?? 0 }
+  const stacks = typeof set?.inputs.multiplierArmourBreak === 'number' ? set.inputs.multiplierArmourBreak : 0
+  const fullyBroken = broken && stacks < 1
+  const armour = Math.max(0, read('enemyArmour') ?? 0)
+  // Critical Weakness (PoE2 1.0): stacks default to 10 (the placeholder), clamped to 0-10.
+  const weak = set?.inputs.conditionEnemyCriticalWeakness === true
+  const stackInput = read('enemyCriticalWeaknessStacks')
+  return {
+    resist,
+    armour: fullyBroken ? 0 : broken ? Math.max(0, armour - stacks) : armour,
+    physicalReduction: read('enemyPhysicalReduction') ?? 0,
+    fullyBroken,
+    criticalWeaknessStacks: weak ? Math.min(10, Math.max(0, stackInput ?? 10)) : 0,
+  }
 }
 
 export interface SkillInput {
@@ -111,6 +124,10 @@ const CONFIG_CONDITIONS: Record<string, string> = {
   conditionFrozenEnemyRecently: 'frozenRecently',
   conditionIgnitedEnemyRecently: 'ignitedRecently',
   conditionBeenHitRecently: 'hitRecently',
+  // PoE2 1.0 combat-state conditions (PoB2 0.25.0 #2705/#2706).
+  conditionUsingLifeFlask: 'usedLifeFlask',
+  conditionUsingManaFlask: 'usedManaFlask',
+  conditionEnemyCriticalWeakness: 'enemyCriticalWeakness',
 }
 
 export function configConditions(snap: PobSnapshot): Set<string> {
@@ -119,6 +136,10 @@ export function configConditions(snap: PobSnapshot): Set<string> {
   for (const [id, key] of Object.entries(CONFIG_CONDITIONS)) if (inputs[id] === true) out.add(key)
   // PoB reads "if you've consumed a Power Charge recently" as a Removable-charge multiplier (limit 1): on when charges are used.
   if (inputs.usePowerCharges === true && inputs.overridePowerCharges !== 0) out.add('consumedPowerCharge')
+  if (inputs.useFrenzyCharges === true && inputs.overrideFrenzyCharges !== 0) out.add('consumedFrenzyCharge')
+  if (inputs.useEnduranceCharges === true && inputs.overrideEnduranceCharges !== 0) out.add('consumedEnduranceCharge')
+  // Either flask kind implies "used a flask" (PoB `implyCond = UsingFlask`).
+  if (out.has('usedLifeFlask') || out.has('usedManaFlask')) out.add('usedFlask')
   return out
 }
 
@@ -356,7 +377,7 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
     const id = itemSet?.slots.find((s) => s.name === name)?.itemId ?? 0
     return id > 0 ? itemById.get(id) : undefined
   }
-  const weaponSlot = snap.items.useSecondWeaponSet === true ? 'Weapon 1 Swap' : 'Weapon 1'
+  const weaponSlot = weaponSetSlotName('Weapon 1', liveWeaponSet(snap))
   const mainHand = slotItem(weaponSlot)
 
   const unreadShared: string[] = []
@@ -365,7 +386,7 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
   const lines: string[] = []
   // The off-hand: a quiver or shield is read like any other item; a second weapon's lines are local to it, so they
   // are reported, not applied.
-  const offHand = slotItem(snap.items.useSecondWeaponSet === true ? 'Weapon 2 Swap' : 'Weapon 2')
+  const offHand = slotItem(weaponSetSlotName('Weapon 2', liveWeaponSet(snap)))
   if (offHand) {
     if (findBase(offHand.raw, data.bases)?.weapon) {
       for (const line of itemLines(offHand.raw)) if (parseModLine(line)?.length !== 0) unreadShared.push(line)
@@ -421,6 +442,8 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
   const takenInc = conds.has('enemyShocked') && typeof shockEffect === 'number' ? shockEffect : 0
   // "while affected by Herald of X" is on when a Herald of X skill is enabled in a socket group.
   const heralds = activeSkillSet(snap)?.groups.filter((g) => g.enabled).flatMap((g) => g.gems.filter((x) => x.enabled).map((x) => x.nameSpec)) ?? []
+  // PoB: martial weapon when a weapon base sits in either weapon slot.
+  if (w.weapon || (offHand && findBase(offHand.raw, data.bases)?.weapon)) conds.add('martialWeapon')
   if (heralds.some((n) => /^Herald of /.test(n))) conds.add('herald')
   if (heralds.includes('Herald of Thunder')) conds.add('heraldThunder')
   if (heralds.includes('Herald of Ice')) conds.add('heraldIce')

@@ -13,7 +13,6 @@ import {
   ES_RECHARGE_DELAY_SECONDS,
   ES_RECHARGE_RATE,
   EVADE_CHANCE_MAX,
-  EVADE_CHANCE_MIN,
   MITIGATION_ORDER,
   RES_CAP_DEFAULT,
   RES_CAP_HARD,
@@ -23,6 +22,9 @@ import {
   esRechargeDelay,
   esRechargePerSecond,
   evadeChance,
+  deflectChance,
+  monsterHitChance,
+  DEFLECT_CHANCE_MAX,
 } from '../src/defense/constants.js'
 
 describe('caps', () => {
@@ -66,17 +68,35 @@ describe('armour is hit-size dependent', () => {
 })
 
 describe('evasion', () => {
-  it('follows 100 - (acc * 1.25 * 100) / (acc + eva * 0.3)', () => {
-    const evasion = 6490
-    const accuracy = 2114
-    const expected = 100 - (accuracy * 1.25 * 100) / (accuracy + evasion * 0.3)
-    expect(evadeChance(evasion, accuracy)).toBeCloseTo(expected, 6)
+  it('follows PoB monsterHitChance: hit = round(100 * (1 - 0.95E / (E + 4A)))', () => {
+    expect(monsterHitChance(6490, 2114)).toBe(59)
+    expect(evadeChance(6490, 2114)).toBe(41)
   })
 
-  it('clamps to the 5-100 window', () => {
-    expect(evadeChance(0, 100_000)).toBe(EVADE_CHANCE_MIN)
-    expect(evadeChance(1_000_000, 1)).toBeLessThanOrEqual(EVADE_CHANCE_MAX)
-    expect(evadeChance(100, 0)).toBe(EVADE_CHANCE_MAX)
+  it('reproduces the Athrynas fixture evade chance (41%)', () => {
+    expect(evadeChance(6490, 2114)).toBe(41)
+  })
+
+  it('clamps hit chance to [5, 100], so evade to [0, 95]', () => {
+    expect(evadeChance(0, 100_000)).toBe(0)
+    expect(evadeChance(1_000_000_000, 1)).toBe(EVADE_CHANCE_MAX)
+    expect(EVADE_CHANCE_MAX).toBe(95)
+    expect(evadeChance(100, -1)).toBe(EVADE_CHANCE_MAX)
+  })
+})
+
+describe('deflect', () => {
+  it('is 0 below 1 deflection rating', () => {
+    expect(deflectChance(0, 2114)).toBe(0)
+  })
+
+  it('follows PoB deflectChance and caps at 95', () => {
+    const acc = 2114
+    const d = 435
+    const expected = 100 - Math.round((acc / (acc + d * 0.12)) * 150 - 50)
+    expect(deflectChance(d, acc)).toBe(expected)
+    expect(deflectChance(1e9, acc)).toBe(DEFLECT_CHANCE_MAX)
+    expect(DEFLECT_CHANCE_MAX).toBe(95)
   })
 })
 

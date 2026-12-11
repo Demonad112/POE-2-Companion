@@ -35,12 +35,16 @@ export type ModKind =
   | 'skillLevel'
   /** `+value`% to the quality of every active skill gem (PoB's GemProperty quality). */
   | 'quality'
+  /** A boolean flag (PoB `flag(...)`), named by `Mod.flag`. Read by the pass, never summed. */
+  | 'flag'
 
-export type StatName = 'damage' | 'critChance' | 'critBonus' | 'speed' | 'added' | 'cooldownRecovery'
+export type StatName = 'damage' | 'critChance' | 'critBonus' | 'speed' | 'added' | 'cooldownRecovery' | 'fullyBrokenEffect'
 
 export interface Mod {
   kind: ModKind
   stat?: StatName
+  /** For `kind: 'flag'`: the PoB flag name. */
+  flag?: string
   value: number
   /** Upper bound of an `add`. */
   max?: number
@@ -78,7 +82,13 @@ const WEAPONS: Record<string, string> = {
 export const CONDITION_KEYS: [RegExp, string][] = [
   [/dealt a critical hit (?:in the past \w+ seconds?|recently)|you have crit recently|crit recently/i, 'critRecently'],
   [/dealt a non-critical hit recently|non-critical hit recently/i, 'nonCritRecently'],
-  [/consumed a power charge recently/i, 'consumedPowerCharge'],
+  [/consumed an? power charge (?:recently|in the past \d+ seconds?)/i, 'consumedPowerCharge'],
+  [/consumed an? frenzy charge (?:recently|in the past \d+ seconds?)/i, 'consumedFrenzyCharge'],
+  [/consumed an? endurance charge (?:recently|in the past \d+ seconds?)/i, 'consumedEnduranceCharge'],
+  [/used a life flask (?:recently|in the past \d+ seconds?)/i, 'usedLifeFlask'],
+  [/used a mana flask (?:recently|in the past \d+ seconds?)/i, 'usedManaFlask'],
+  [/used a flask (?:recently|in the past \d+ seconds?)/i, 'usedFlask'],
+  [/while wielding a martial weapon/i, 'martialWeapon'],
   [/chilled an enemy recently/i, 'chilledRecently'],
   [/shocked an enemy recently/i, 'shockedRecently'],
   [/frozen an enemy recently/i, 'frozenRecently'],
@@ -158,12 +168,27 @@ function statWords(words: string, text: string, kind: 'inc' | 'more', value: num
 export function parseModLine(raw: string): Mod[] | null {
   const text = raw.replace(/\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim()
   if (!text) return []
+  let m: RegExpExecArray | null
+
+  // PoE2 1.0 Fully Broken Armour (PoB2 0.25.0 CalcPerform:795): the hit-damage bonus is 25% scaled by "effect of Fully
+  // Broken Armour", and three flags widen which types it applies to. These lines mention "damage taken", which the
+  // defence filter below would drop unread, so they are matched first.
+  if ((m = /^(\d+(?:\.\d+)?)% (increased|reduced) effect of fully broken armour/i.exec(text)))
+    return [{ kind: 'inc', stat: 'fullyBrokenEffect', value: m[2]!.toLowerCase() === 'reduced' ? -Number(m[1]) : Number(m[1]), text }]
+  if (/^fully broken armour you inflict increases all damage taken from hits instead$/i.test(text))
+    return [{ kind: 'flag', flag: 'FullyBrokenArmourIncreasesAllDamageFromHits', value: 1, text }]
+  if (/^fully broken armour (?:effects also apply to|you inflict also increases) fire damage taken from hits$/i.test(text))
+    return [{ kind: 'flag', flag: 'ArmourBreakFireDamageTaken', value: 1, text }]
+  if (/^fully broken armour you inflict also increases cold and lightning damage taken from hits$/i.test(text))
+    return [
+      { kind: 'flag', flag: 'ArmourBreakColdDamageTaken', value: 1, text },
+      { kind: 'flag', flag: 'ArmourBreakLightningDamageTaken', value: 1, text },
+    ]
+
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []
   if (NOT_OFFENCE.test(text) && !/penetrat|as extra|^adds \d|level of all|^legacy of/i.test(text) && !/^\d+(?:\.\d+)?% (?:increased|reduced|more|less) .*(?:damage|critical|speed)/i.test(text)) return []
   if (/movement speed|projectile speed|minions?\b|totem|trap|\bmine\b|damage taken|recovery/i.test(text)) return []
-
-  let m: RegExpExecArray | null
 
   // Mageblood's offence legacies (PoB: CalcPerform `legacies`), at their base effect.
   if ((m = /^legacy of (diamond|silver|sulphur)$/i.exec(text))) {
