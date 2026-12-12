@@ -285,7 +285,13 @@ export function ImportBar({
   const recents = useLocalStore(recentCharacters)
   const [busyInfo, setBusyInfo] = useState<BusyInfo | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  // The field the user last typed in; focus returns to it when its error shows.
+  const lastFieldRef = useRef<HTMLElement | null>(null)
   const [fetching, setFetching] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (error) lastFieldRef.current?.focus()
+  }, [error])
 
   async function importUrl(e: React.FormEvent) {
     e.preventDefault()
@@ -385,8 +391,7 @@ export function ImportBar({
       onResult({ ok: true, kind: 'ninja', data: JSON.parse(text) })
     } catch {
       setError(
-        'That is neither valid JSON nor a Path of Building export code. Paste either the full response from ' +
-          'poe.ninja’s character model endpoint, or a Path of Building code copied with its Share button.',
+        'That isn’t a Path of Building code or a supported link.',
       )
     }
   }
@@ -439,9 +444,13 @@ export function ImportBar({
               type="url"
               inputMode="url"
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
+                onChange={(e) => setUrl(e.target.value)}
               placeholder="https://poe.ninja/poe2/profile/Account-1234/league/character/Name"
               aria-label="poe.ninja character URL"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? 'import-error' : undefined}
+              aria-busy={busy}
               className="flex-1"
             />
             <Button type="button" onClick={() => void pasteUrl()} disabled={busy}>
@@ -459,11 +468,15 @@ export function ImportBar({
               </label>
               <Textarea
                 value={paste}
+                onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
                 onChange={(e) => setPaste(e.target.value)}
                 id="import-paste"
                 rows={4}
                 placeholder="Path of Building code, a pobb.in or Maxroll link, or a character model JSON"
                 aria-label="Character model JSON or Path of Building code"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'import-error' : undefined}
+                aria-busy={busy}
                 className="font-mono"
               />
               <Button type="submit" variant="primary" disabled={busy} className="self-start">
@@ -476,12 +489,15 @@ export function ImportBar({
               </label>
               <Textarea
                 value={pobPaste}
+                onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
                 onChange={(e) => setPobPaste(e.target.value)}
                 id="import-paste-pob"
                 rows={4}
                 placeholder="Path of Building 2 code"
                 aria-label="Path of Building 2 code"
-                aria-describedby="import-pob-hint"
+                aria-describedby={error ? 'import-pob-hint import-error' : 'import-pob-hint'}
+                aria-invalid={error ? true : undefined}
+                aria-busy={busy}
                 className="font-mono"
               />
               <Segmented
@@ -583,7 +599,7 @@ export function ImportBar({
         ) : null}
 
         {error ? (
-          <p role="alert" className="mt-2 text-xs leading-relaxed text-danger">
+          <p id="import-error" role="alert" className="mt-2 text-xs leading-relaxed text-danger">
             {error}
           </p>
         ) : null}

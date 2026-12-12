@@ -80,6 +80,24 @@ test('a blocked import offers the paste box in one click, and a PoB code pasted 
   await expect(page.locator('.bc-top')).toContainText('From a Path of Building code')
 })
 
+test('a rejected paste marks its field invalid, links the error and returns focus to it', async ({ page }) => {
+  await page.goto('character/')
+  const box = page.getByLabel('Path of Building 2 code')
+  await box.fill('this is not a build code')
+  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  const alert = page.locator('#import-error')
+  await expect(alert).toContainText('Paste a Path of Building 2 code here')
+  await expect(box).toHaveAttribute('aria-invalid', 'true')
+  await expect(box).toHaveAttribute('aria-describedby', /import-error/)
+  await expect(box).toBeFocused()
+  const other = page.getByLabel('Character model JSON or Path of Building code')
+  await other.fill('{ nope')
+  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await expect(alert).toContainText('That isn’t a Path of Building code or a supported link.')
+  await expect(other).toHaveAttribute('aria-invalid', 'true')
+  await expect(other).toBeFocused()
+})
+
 test('the poe.ninja PoB code pasted with a name: seven tabs, holding-up rows, named resist fix, gear tiers', async ({ page }) => {
   await page.goto('character/')
   await expect(page.getByText("poe.ninja code: paste the PoB code from poe.ninja's character page", { exact: true })).toBeVisible()

@@ -79,7 +79,7 @@ test('a Path of Building code gets the full analysis, with what a code lacks nam
   await expect(gaps).not.toContainText('not read yet')
   await expect(gaps).toContainText('Stat attribution')
   // Next's route announcer is also role=alert, so check for the app's own error text.
-  await expect(page.getByText(/Could not analyse|neither valid JSON/)).toHaveCount(0)
+  await expect(page.getByText(/Could not analyse|neither valid JSON|isn’t a Path of Building code/)).toHaveCount(0)
 })
 
 test('a search string copies exactly as written, quotes included', async ({ page, context, browserName }) => {
