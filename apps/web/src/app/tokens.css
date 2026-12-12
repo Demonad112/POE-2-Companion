@@ -65,6 +65,12 @@
   --halo: 0 1px 12px #000, 0 0 3px #000b;
   --card-edge: var(--line);
   --card-highlight: inset 0 1px 0 #ffffff0b;
+  /* Card depth: a dark bottom edge and a warm-tinted drop shadow. */
+  --card-edge-bottom: inset 0 -1px 0 #00000059;
+  --card-drop: 0 2px 10px -2px color-mix(in srgb, #1b1204 60%, black);
+  /* Clear Home and hero cards read as holes in the sky; a light fill of --raised lifts them. Image layer (surfaces.css),
+     not a colour, so the sky dim cannot replace it. Never under damage colours: those are checked against --surface. */
+  --home-card-fill: color-mix(in srgb, var(--raised) 55%, transparent);
   --lift: var(--card-highlight);
   --lift-raised: var(--card-highlight), 0 16px 40px -14px color-mix(in srgb, black 75%, transparent);
   --lift-distance: 3px;

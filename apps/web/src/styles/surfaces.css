@@ -9,4 +9,8 @@
   [data-surface='data'] {
     background-image: linear-gradient(var(--data-fill), var(--data-fill));
   }
+  /* Clear cards on Home (not data panels): a light lift so they do not read as holes in the sky. */
+  .home-bento .card:not([data-surface='data'], details) {
+    background-image: linear-gradient(var(--home-card-fill), var(--home-card-fill));
+  }
 }

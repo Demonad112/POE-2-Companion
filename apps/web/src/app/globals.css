@@ -230,7 +230,7 @@ code,
     /* G3 (shadow only): no backdrop-filter at all. Even blur(0) makes every
        block its own compositor layer. */
     text-shadow: var(--halo);
-    box-shadow: var(--card-highlight), 0 2px 10px -2px color-mix(in srgb, black 55%, transparent);
+    box-shadow: var(--card-highlight), var(--card-edge-bottom), var(--card-drop);
     transition:
       transform 0.18s ease,
       border-color 0.18s ease,
@@ -241,6 +241,7 @@ code,
   @media (hover: hover) {
     .card:not(details):hover {
       border-color: var(--line-strong);
+      border-top-color: var(--accent-line);
     }
   }
   details.card[open] {

@@ -139,6 +139,25 @@
     border-color: var(--accent);
     filter: brightness(1.08);
   }
+  /* One sheen across the gold on hover and keyboard focus (hover-capable devices; off under reduced motion). */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, #ffffff40 50%, transparent 65%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+    .btn-primary:hover:not(:disabled)::after {
+      transform: translateX(120%);
+      transition: transform 0.6s ease;
+    }
+  }
   .btn-ghost {
     border-color: transparent;
     color: var(--ink-dim);
