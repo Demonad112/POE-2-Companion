@@ -89,7 +89,7 @@ export default function Home() {
     // 1.5 : 1 split; then the four tools as a 2x2 grid of equal cards (5 + 5).
     <div className="home-bento grid grid-cols-1 gap-5 sm:grid-cols-10">
       <div className="sm:col-span-10" data-compact-hide>
-        <StagePicker />
+        <StagePicker summaryOnly />
       </div>
 
       <section className="sm:col-span-10" data-compact-hide>

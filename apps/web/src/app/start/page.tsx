@@ -5,6 +5,7 @@ import { SourceFlag } from "@/components/shared/SourceFlag";
 import { GoToActButton } from "@/components/start/GoToActButton";
 import { START_CLASSES, START_CLASSES_SOURCE } from "@/data/startClasses";
 import Link from "next/link";
+import { StagePicker } from "@/components/start/StagePicker";
 
 export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class, pick an easy build, set up a loot filter, then start Act 1.");
 
@@ -66,6 +67,8 @@ export default function StartPage() {
         <p className="text-sm text-ink-dim">The Campaign page keeps your place act by act.</p>
         <div><GoToActButton /></div>
       </section>
+
+      <StagePicker />
     </div>
   );
 }

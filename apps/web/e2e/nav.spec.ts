@@ -84,16 +84,21 @@ for (const width of [280, 320, 390]) {
 
 test('the stage picker saves a stage, collapses, and can be changed', async ({ page }) => {
   await page.goto('')
+  // Home no longer asks: the picker lives on /start and Home only echoes a saved choice.
+  await expect(page.getByRole('heading', { name: 'Where are you right now?' })).toHaveCount(0)
+  await page.goto('start/')
   await page.getByRole('button', { name: /In the campaign/ }).click()
   await expect(page.getByTestId('stage-summary')).toContainText('In the campaign')
   await page.reload()
   await expect(page.getByTestId('stage-summary')).toContainText('In the campaign')
   await page.getByTestId('stage-summary').getByRole('button', { name: 'change' }).click()
   await expect(page.getByRole('heading', { name: 'Where are you right now?' })).toBeVisible()
+  await page.goto('')
+  await expect(page.getByRole('heading', { name: 'Where are you right now?' })).toHaveCount(0)
 })
 
 test('Brand new opens /start, and Go to Act 1 lands on the campaign', async ({ page }) => {
-  await page.goto('')
+  await page.goto('start/')
   await page.getByRole('link', { name: /I'm brand new/ }).click()
   await expect(page).toHaveURL(/start/)
   await expect(page.getByRole('heading', { name: '1. Pick a class' })).toBeVisible()
