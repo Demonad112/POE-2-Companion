@@ -9,4 +9,9 @@
   [data-surface='data'] {
     background-image: linear-gradient(var(--data-fill), var(--data-fill));
   }
+  /* Clear cards on Home (not data panels): a light lift so they do not read as holes in the sky. Not .lc-plate: it paints
+     damage colours, and chaos is only 3.03:1 on --surface, so it must not sit on anything lighter. */
+  .home-bento .card:not([data-surface='data'], details, .lc-plate) {
+    background-image: linear-gradient(var(--home-card-fill), var(--home-card-fill));
+  }
 }
