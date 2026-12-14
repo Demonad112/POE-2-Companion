@@ -131,6 +131,13 @@ export function parsePobItemText(raw: string, modRanges: PobItem['modRanges']): 
   let sockets = 0
   let implicitCount: number | null = null
   let selectedVariant: number | null = null
+  // `Base Type Id` as PoB2 (Item.lua) reads it: a plain id is the item's base, the first one wins; an
+  // `<n>=<id>` value is the id of base variant n (written for items with `Base Variant:` lines) and is used
+  // only when no plain id is given, picked by `Selected Base Variant` (default 1 once a base variant exists).
+  let plainBaseTypeId: string | null = null
+  const variantBaseTypeIds = new Map<number, string>()
+  let hasBaseVariants = false
+  let selectedBase: number | null = null
   const specs = new Map<string, string>()
   for (; i < lines.length; i++) {
     const l = lines[i]!.trim()
@@ -147,14 +154,22 @@ export function parsePobItemText(raw: string, modRanges: PobItem['modRanges']): 
     if (key === 'Rune') runes.push(value)
     else if (key === 'Sockets') sockets += value.split(/\s+/).filter(Boolean).length
     else if (key === 'Selected Variant') selectedVariant = Number(value)
-    else if (key !== 'Base Type Id' || !value.includes('=')) specs.set(key, value)
+    else if (key === 'Base Type Id') {
+      const indexed = /^(\d+)=(.+)$/.exec(value)
+      if (indexed) variantBaseTypeIds.set(Number(indexed[1]), indexed[2]!)
+      else plainBaseTypeId ??= value
+    } else {
+      if (key === 'Base Variant') hasBaseVariants = true
+      else if (key === 'Selected Base Variant') selectedBase = Number(value)
+      specs.set(key, value)
+    }
   }
 
   const ilvl = Number(specs.get('Item Level'))
-  const baseTypeId = specs.get('Base Type Id')
+  const baseTypeId = plainBaseTypeId ?? variantBaseTypeIds.get(selectedBase ?? (hasBaseVariants ? 1 : NaN))
   if (baseTypeId) data.baseTypeId = baseTypeId
   const ward = specs.get('Runic Ward')
-  if (ward && Number.isFinite(Number(ward))) data.properties = [{ name: 'Runic Ward', values: [[ward, 0]] }]
+  if (ward && Number.isFinite(Number(ward))) (data.properties ??= []).push({ name: 'Runic Ward', values: [[ward, 0]] })
   if (specs.has('Item Level') && Number.isFinite(ilvl)) data.ilvl = ilvl
   const levelReq = Number(specs.get('LevelReq'))
   if (specs.has('LevelReq') && Number.isFinite(levelReq) && levelReq > 0) data.requirements = [{ name: 'Level', values: [[String(levelReq), 0]] }]

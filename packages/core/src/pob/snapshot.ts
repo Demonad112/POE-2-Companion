@@ -58,7 +58,7 @@ export interface PobSocketGroup {
   label: string
   slot: string | null
   source: string | null
-  /** False only when PoB wrote `set1="false"`: the group is off in weapon set 1. */
+  /** On unless PoB wrote a value other than "true"; an absent `set3` follows `set1 && set2` (see `weaponSetFlags`). */
   set1: boolean
   set2: boolean
   set3: boolean
@@ -257,6 +257,18 @@ function readGem(el: XmlElement): PobGem {
   }
 }
 
+/**
+ * A socket group's weapon-set flags, decoded as PoB2's SkillsTab:LoadSocketGroup does: an absent `setN` is on,
+ * any written value other than "true" is off. A group saved before weapon set 3 existed (no `set3`) is on in
+ * set 3 only when it was on in both sets 1 and 2, so a legacy `set2="false"` group is set-1-only (PB-SET3).
+ */
+function weaponSetFlags(el: XmlElement): Pick<PobSocketGroup, 'set1' | 'set2' | 'set3'> {
+  const on = (name: string) => el.attrs[name] === undefined || el.attrs[name] === 'true'
+  const set1 = on('set1')
+  const set2 = on('set2')
+  return { set1, set2, set3: el.attrs.set3 !== undefined ? el.attrs.set3 === 'true' : set1 && set2 }
+}
+
 function readSocketGroup(el: XmlElement): PobSocketGroup {
   return {
     enabled: el.attrs.enabled !== 'false',
@@ -264,9 +276,7 @@ function readSocketGroup(el: XmlElement): PobSocketGroup {
     label: el.attrs.label ?? '',
     slot: strOrNil(el, 'slot'),
     source: strOrNil(el, 'source'),
-    set1: el.attrs.set1 !== 'false',
-    set2: el.attrs.set2 !== 'false',
-    set3: bool(el, 'set3') ?? (el.attrs.set1 !== 'false' && el.attrs.set2 !== 'false'),
+    ...weaponSetFlags(el),
     mainActiveSkill: int(el, 'mainActiveSkill'),
     gems: findAll(el, 'Gem').map(readGem),
   }
