@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyPobEngine, pobToCharModel, readPlayerStats, readPobSnapshotFromCode, type PobEngineResult } from '@poe2/core'
 import { browserEngineSuitable, BrowserEngineError, calcInBrowser, POB_CALC_DIR, type PobCalcModule } from '../src/lib/pobEngineBrowser'
 import { pickTransport } from '../src/lib/usePobEngine'
-import { releaseId, untar } from '../scripts/fetch-pob-calc.mjs'
+import { LEGACY_REPO, THIS_REPO, releaseId, repoForTag, untar } from '../scripts/fetch-pob-calc.mjs'
 
 const root = resolve(__dirname, '../../..')
 const refDir = resolve(root, 'packages/core/test/reference/ninja-default')
@@ -131,8 +131,16 @@ describe('which device runs the engine', () => {
 describe('fetch-pob-calc', () => {
   it('pins a full PoB2 commit and a well-formed release', () => {
     expect(lock.pinCommit).toMatch(/^[0-9a-f]{40}$/)
-    expect(lock.tag).toMatch(/^v\d+\.\d+\.\d+(-\d+)?$/)
+    expect(lock.tag).toMatch(/^(pob-calc-)?v\d+\.\d+\.\d+(-\d+)?$/)
+    expect(repoForTag(lock.tag)).toBe(lock.repo)
     expect(lock.sha256 === null || /^[0-9a-f]{64}$/.test(lock.sha256)).toBe(true)
+  })
+
+  it("takes pob-calc-v tags from this repo's releases and legacy v tags from disco-pob-calc", () => {
+    expect(repoForTag('pob-calc-v0.26.0-1')).toBe(THIS_REPO)
+    expect(repoForTag('v0.23.1-1')).toBe(LEGACY_REPO)
+    expect(repoForTag('pob-calc-v0.26.0')).toBe(null)
+    expect(repoForTag('latest')).toBe(null)
   })
 
   it('names the folder by the release hash', () => {

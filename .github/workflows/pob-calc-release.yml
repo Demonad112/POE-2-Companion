@@ -1,0 +1,56 @@
+name: pob-calc release
+
+# A tag pob-calc-vX.Y.Z-N (X.Y.Z = the PoB2 version in vendor/pob2/PIN.json, N = the engine build of it) rebuilds and
+# retests the browser engine and publishes pob-calc-<pinCommit>.tar.gz and its .sha256 as a GitHub Release of this
+# repo. apps/web/pob-calc.lock.json pins one by tag and sha256 (node apps/web/scripts/fetch-pob-calc.mjs --update <tag>).
+on:
+  push:
+    tags: ['pob-calc-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pob-calc-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: The tag names the pinned PoB2 version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./vendor/pob2/PIN.json').manifestVersion")
+          case "$TAG" in
+            "pob-calc-v$version-"[0-9]*) echo "$TAG builds PoB2 $version" ;;
+            *) echo "::error::tag $TAG does not match pob-calc-v$version-N (vendor/pob2/PIN.json manifestVersion $version)"; exit 1 ;;
+          esac
+  build:
+    needs: check-tag
+    uses: ./.github/workflows/pob-calc-build.yml
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: pob-calc-release
+          path: release
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        # A release made from the web UI (which creates the tag) already exists: attach the files to it.
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file <(cd release && echo "Browser PoB engine (packages/pob-calc). sha256:" && cat *.sha256)
+          fi

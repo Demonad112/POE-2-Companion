@@ -7,3 +7,8 @@ packages/data/generated/** linguist-generated
 *.expected.json text eol=lf
 # Vitest snapshots are written with LF; keep them LF on Windows too.
 *.snap text eol=lf
+# Browser PoB engine (packages/pob-calc): pristine third-party C sources, and oracle fixtures copied byte for byte.
+packages/pob-calc/third_party/** linguist-vendored -text
+packages/pob-calc/fixtures/oracle/** -text linguist-generated
+packages/pob-calc/fixtures/corpus/** linguist-generated
+packages/pob-calc/web/data/** linguist-generated
