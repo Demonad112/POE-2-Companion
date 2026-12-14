@@ -97,6 +97,12 @@
   .hero-ring {
     top: -2rem;
   }
+  /* Without the ember glow (F2) the 12px letter-spaced motto reads faint on a phone: a size up and a heavier cut. */
+  .hero-rule .hero-motto {
+    font-size: var(--fs-14);
+    font-weight: 600;
+    letter-spacing: 0.32em;
+  }
 }
 
 /* E2: the lead Up next card's bar of steps (NextStepCard lead). Gold metal for ticked steps, a gold outline for the
