@@ -3,6 +3,8 @@
  * percentages of the field (x across, y down). `stars` follows core's `HEALTH_CHECK_IDS` order; `extra` points carry
  * no check and may trail below the field, behind the verdict text. `lines` index into `[...stars, ...extra]`.
  *
+ * Duelist and Shadow (new in 1.0) have no drawing of their own yet and reuse the generic figure.
+ *
  * Any two stars are at least 22 apart across or 38 apart down, so their labels never collide on a phone
  * (test/constellationShapes.test.ts).
  */
@@ -17,6 +19,13 @@ export interface Shape {
   stars: readonly [Point, Point, Point, Point, Point, Point]
   extra: readonly Point[]
   lines: readonly (readonly [number, number])[]
+}
+
+const GENERIC: Shape = {
+  name: 'zigzag',
+  stars: [[8, 66], [28, 14], [44, 72], [60, 22], [78, 74], [92, 28]],
+  extra: [],
+  lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
 }
 
 export const SHAPES: Record<BaseClass | 'generic', Shape> = {
@@ -68,12 +77,9 @@ export const SHAPES: Record<BaseClass | 'generic', Shape> = {
     extra: [[20, 22]],
     lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
   },
-  generic: {
-    name: 'zigzag',
-    stars: [[8, 66], [28, 14], [44, 72], [60, 22], [78, 74], [92, 28]],
-    extra: [],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
-  },
+  generic: GENERIC,
+  duelist: GENERIC,
+  shadow: GENERIC,
 }
 
 /** Where up to `count` immunity sparks go: along the lines, clear of every star and its label. */

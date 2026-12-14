@@ -7,10 +7,6 @@
     "className": "Shadow",
     "updatedUtc": null
   },
-  "newerLine": {
-    "character": "1.0",
-    "data": "0.5"
-  },
   "defence": {
     "lowestMaximumHit": 3808,
     "lowestMaximumHitType": "chaos",
@@ -89,10 +85,9 @@
   ],
   "pobConfigInputCount": 22,
   "warnings": [
-    "This character is on the 1.0 league line and the game data is from 0.5. Crit chance and multiplier advice is left out, because crit rules can change between lines; other findings use the older data and may not apply.",
     "10 stats disagree between poe.ninja and the attached Path of Building export. See the reconciliation report before trusting those figures."
   ],
-  "importHash": "dc9b5d262a2313b1",
+  "importHash": "dc4a1d9c514fa589",
   "holdingUp": {
     "resistances": [
       {

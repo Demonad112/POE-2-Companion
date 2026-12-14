@@ -45,13 +45,17 @@ const audit = auditCharacter(model, tiers, pobStats)
 describe('jewels', () => {
   it('resolves jewel modifiers, which the item-domain filter used to drop', () => {
     // Jewel affixes are RePoE domain `misc`, not `item`. Filtering to `item`
-    // left them unresolvable and the jewels invisible. The rare Emerald's four
-    // modifiers resolve to tiers; the two unique Diamonds' lines are text-only.
+    // left them unresolvable and the jewels invisible. The rare Emerald's lightning
+    // and shock lines resolve to tiers; its "7% increased Damage with Quarterstaves"
+    // and "13% increased Critical Hit Chance for Attacks" are 0.5 rolls below the
+    // 1.0 ranges (9-12%, for one), so they stay text-only rather than guessed. The
+    // two unique Diamonds' lines are text-only.
     expect(audit.jewels).toHaveLength(3)
     expect(audit.jewels.map((j) => j.baseType).sort()).toEqual(['Diamond', 'Diamond', 'Emerald'])
     const emerald = audit.jewels.find((j) => j.baseType === 'Emerald')!
     expect(emerald.mods).toHaveLength(4)
-    for (const mod of emerald.mods) expect(mod.tier).not.toBeNull()
+    expect(emerald.mods.filter((m) => m.tier !== null).map((m) => m.id).sort()).toEqual(['JewelLightningDamage', 'JewelShockChance'])
+    for (const mod of emerald.mods.filter((m) => m.tier === null)) expect(mod.unresolved).toContain('does not match exactly one mod')
     for (const mod of audit.jewels.flatMap((j) => j.mods)) {
       expect(mod.text).not.toBe(mod.id)
     }
@@ -59,8 +63,9 @@ describe('jewels', () => {
 
   it('tiers a jewel against jewel spawn rules, not gear ones', () => {
     const emerald = audit.jewels.find((j) => j.baseType === 'Emerald')!
-    const quarterstaff = emerald.mods.filter((m) => m.id === 'JewelQuarterstaffDamage')
-    expect(quarterstaff.length).toBe(1)
+    const lightning = emerald.mods.filter((m) => m.id === 'JewelLightningDamage')
+    expect(lightning.length).toBe(1)
+    expect(tiers.canSpawn('JewelLightningDamage', tiers.tagsForBase('Emerald')!)).toBe(true)
     // JewelQuarterstaffDamage spawns on `dexjewel`, which an Emerald carries.
     expect(tiers.canSpawn('JewelQuarterstaffDamage', tiers.tagsForBase('Emerald')!)).toBe(true)
     // …and not on a bow, despite being a weapon-type damage line.

@@ -26,9 +26,9 @@ const resolved = resolveAllocation(tree, allocation)
 
 describe('tree data', () => {
   it('loads every node and edge', () => {
-    // PoB's own tree (the pinned PoB2 release v0.23.1, `npm run build:tree:pob`) without its decorative OnlyImage nodes.
-    expect(tree.size).toBe(4544)
-    expect([...tree.edgePairs()]).toHaveLength(5185)
+    // PoB's own tree (PoB2 v0.26.0, tree 1_0, `npm run data:build`) without its decorative OnlyImage nodes.
+    expect(tree.size).toBe(4987)
+    expect([...tree.edgePairs()]).toHaveLength(5695)
   })
 
   it('treats connections as undirected', () => {
@@ -42,21 +42,21 @@ describe('tree data', () => {
 
   it('classifies node kinds', () => {
     const all = [...tree.allNodes()]
-    expect(all.filter((n) => n.kind === NODE_KIND.notable)).toHaveLength(1192)
-    expect(all.filter((n) => n.kind === NODE_KIND.keystone)).toHaveLength(33)
-    // PoB's Socket nodes: the 12 plain sockets, the Sinister sockets and Zarokh's Gift.
-    expect(all.filter((n) => n.kind === NODE_KIND.jewel)).toHaveLength(18)
+    expect(all.filter((n) => n.kind === NODE_KIND.notable)).toHaveLength(1326)
+    expect(all.filter((n) => n.kind === NODE_KIND.keystone)).toHaveLength(38)
+    // PoB's Socket nodes: the 60 plain sockets of the 1.0 tree, the 5 Sinister sockets and Zarokh's Gift.
+    expect(all.filter((n) => n.kind === NODE_KIND.jewel)).toHaveLength(66)
     expect(all.filter((n) => n.kind === NODE_KIND.start)).toHaveLength(6)
   })
 
-  it("tags ascendancy nodes with PoB's ascendancy name, covering all 22 ascendancies", () => {
+  it("tags ascendancy nodes with PoB's ascendancy name, covering all 26 ascendancies", () => {
     // PoB names the ascendancy on every wheel node, and the graph is a single
     // connected component, so structure alone could not identify them.
     const ascendancyNodes = [...tree.allNodes()].filter((n) => n.ascendancy !== null)
-    expect(ascendancyNodes).toHaveLength(429)
-    expect(ascendancyNodes.filter((n) => n.isAscendancyClassNode)).toHaveLength(22)
-    expect(tree.ascendancies).toHaveLength(22)
-    expect(tree.ascendancies).toContain('Deadeye')
+    expect(ascendancyNodes).toHaveLength(506)
+    expect(ascendancyNodes.filter((n) => n.isAscendancyClassNode)).toHaveLength(26)
+    expect(tree.ascendancies).toHaveLength(26)
+    expect(tree.ascendancies).toEqual(expect.arrayContaining(['Deadeye', 'Master at Arms', 'Knight', 'Assassin', 'Infiltrator']))
     expect(tree.node(30)).toMatchObject({ name: 'Gathering Winds', ascendancy: 'Deadeye', kind: NODE_KIND.notable })
   })
 
@@ -66,44 +66,48 @@ describe('tree data', () => {
   })
 })
 
+// The main code is a 0.5 character (tree PassiveTree-0.5) read against the 1.0 tree: of its 123 allocated nodes, 10
+// are gone from the 1.0 tree, so 113 resolve and the tree check calls it stale (tree-version-check.test.ts).
+const REMOVED_IN_1_0 = [13407, 23040, 31692, 38493, 38537, 39369, 45702, 46197, 54983, 55621]
+
 describe('resolving the real allocation', () => {
-  it('resolves every allocated id — nothing is missing from the data set', () => {
-    expect(resolved.unresolvedIds).toEqual([])
-    expect(resolved.live).toHaveLength(123) // the main code allocates 123 nodes and no weapon-set nodes
+  it('resolves every allocated id the 1.0 tree still has, and lists the rest', () => {
+    expect(resolved.unresolvedIds).toEqual(REMOVED_IN_1_0)
+    expect(resolved.live).toHaveLength(113) // 123 allocated, no weapon-set nodes, 10 removed in 1.0
   })
 
   it('separates ascendancy from main-tree allocation', () => {
-    // 9 allocated Martial Artist wheel nodes; the other 114 are the main tree.
+    // 9 allocated Martial Artist wheel nodes; the other 104 resolved ones are the main tree.
     expect(resolved.ascendancy.map((n) => n.ascendancy)).toEqual(Array(9).fill('Martial Artist'))
     expect(resolved.mainTree).toHaveLength(resolved.live.length - resolved.ascendancy.length)
-    expect(resolved.mainTree).toHaveLength(114)
+    expect(resolved.mainTree).toHaveLength(104)
   })
 
   it('never sums the two weapon sets', () => {
     // The main code allocates no weapon-set nodes, so main is all of `live` and both sets are empty.
-    expect(resolved.main).toHaveLength(123)
+    expect(resolved.main).toHaveLength(113)
     expect(resolved.set1).toHaveLength(0)
     expect(resolved.set2).toHaveLength(0)
-    expect(resolved.live).toHaveLength(123)
+    expect(resolved.live).toHaveLength(113)
     // With two weapon sets stated, only the live one counts (inline variant of the main code's allocation).
     const withSets = resolveAllocation(
       tree,
       normalizePassives({
         ...model,
-        passiveSelection: resolved.main.map((n) => n.id).slice(0, 107),
-        passiveSelectionSet1: resolved.main.map((n) => n.id).slice(107, 115),
-        passiveSelectionSet2: resolved.main.map((n) => n.id).slice(115),
+        passiveSelection: resolved.main.map((n) => n.id).slice(0, 97),
+        passiveSelectionSet1: resolved.main.map((n) => n.id).slice(97, 105),
+        passiveSelectionSet2: resolved.main.map((n) => n.id).slice(105),
         useSecondWeaponSet: false,
       }),
     )
-    expect(withSets.main).toHaveLength(107)
+    expect(withSets.main).toHaveLength(97)
     expect(withSets.set1).toHaveLength(8)
     expect(withSets.set2).toHaveLength(8)
-    expect(withSets.live).toHaveLength(107 + 8)
+    expect(withSets.live).toHaveLength(97 + 8)
   })
 
   it('finds the allocated notables and keystones', () => {
-    expect(resolved.notables.length).toBe(39)
+    expect(resolved.notables.length).toBe(35) // 39 on the 0.5 tree
     // The main code allocates no keystone; poe.ninja's `keystones` list is absent from a code.
     expect(resolved.keystones).toHaveLength(0)
     expect(model.keystones).toBeUndefined()
@@ -112,17 +116,22 @@ describe('resolving the real allocation', () => {
   it('explains the allocation groups instead of warning about a broken tree', () => {
     // V1 emitted "disconnected tree" warnings constantly. The game forbids a genuinely broken tree, so the groups
     // are described rather than flagged. PB-11: the class start (Monk, 44683) is in the code's list and links the
-    // main tree to the Martial Artist wheel, so groups never cross the ascendancy boundary: the main tree (107, with
-    // the class start) and the wheel (9) are separate. The 7 single notables sit in the radius of Controlled
-    // Metamorphosis ("Passives in Radius can be Allocated without being connected to your tree"), so they are
-    // `detached` by design, not by missing data.
+    // main tree to the Martial Artist wheel, so groups never cross the ascendancy boundary.
+    // On the 0.5 tree this code was one main tree (107, with the class start), the wheel (9) and 7 single notables in
+    // Controlled Metamorphosis' radius. On the 1.0 tree the 10 removed nodes cut paths, so the main tree splits into
+    // a 37-node group with the class start and detached groups: stale data, flagged by the tree check, not a warning.
     expect(resolved.components.map((c) => [c.kind, c.nodes.length])).toEqual([
-      ['main-tree', 107],
+      ['main-tree', 37],
+      ['detached', 30],
+      ['detached', 12],
       ['ascendancy', 9],
-      ...Array(7).fill(['detached', 1]),
+      ['detached', 6],
+      ['detached', 6],
+      ['detached', 3],
+      ...Array(10).fill(['detached', 1]),
     ])
     expect(resolved.components[0]!.nodes.some((n) => n.id === 44683)).toBe(true)
-    expect(resolved.components[1]).toMatchObject({ kind: 'ascendancy', ascendancy: 'Martial Artist' })
+    expect(resolved.components.find((c) => c.kind === 'ascendancy')).toMatchObject({ kind: 'ascendancy', ascendancy: 'Martial Artist' })
 
     // Every allocated node belongs to exactly one group.
     const total = resolved.components.reduce((sum, c) => sum + c.nodes.length, 0)
@@ -162,7 +171,7 @@ describe('path finding', () => {
 describe('allocation coverage', () => {
   it('reports unresolved ids for every saved allocation, not only the live one', () => {
     const r = resolveAllocation(tree, { ...allocation, set2: [...allocation.set2, 999_999_999] })
-    expect(r.unresolvedIds).toEqual([])
+    expect(r.unresolvedIds).toEqual(REMOVED_IN_1_0)
     expect(r.unresolvedBySet.set2).toEqual([999_999_999])
   })
 
@@ -170,8 +179,9 @@ describe('allocation coverage', () => {
     // Fails when a committed code (test/reference/<name>/code.txt, the oracle's inputs) allocates more nodes than the
     // shipped tree data knows; a new code needs no edit here. A character known to need newer tree data is listed
     // with the most unresolved ids it may have; that number only ever goes down.
-    // DATA-1 closed: the tree is PoB's own, so the list is empty.
-    const KNOWN_DATA_GAPS: Record<string, number> = {}
+    // DATA-1 closed: the tree is PoB's own. The two 0.5 codes allocate 10 nodes each that the 1.0 tree removed; they
+    // move to legacy fixtures when the 1.0 reference code lands (pob-1-0 Batch 2).
+    const KNOWN_DATA_GAPS: Record<string, number> = { 'ninja-default/': 10, 'pob2-own/': 10 }
     const root = fileURLToPath(new URL('./reference/', import.meta.url))
     const codes = readdirSync(root, { withFileTypes: true })
       .filter((d) => d.isDirectory())

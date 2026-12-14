@@ -32,7 +32,7 @@
     {
       "slot": "Helmet",
       "item": "Hypnotic Keep",
-      "score": 79,
+      "score": 78.6,
       "grade": "A",
       "missing": null,
       "coverage": {
@@ -71,16 +71,14 @@
     {
       "slot": "Amulet",
       "item": "Demon Pendant",
-      "score": 45.5,
-      "grade": "C",
+      "score": 60.6,
+      "grade": "B",
       "missing": null,
       "coverage": {
-        "read": 4,
+        "read": 3,
         "total": 6
       },
-      "wasted": [
-        "off-profile: (25-28)% increased Cast Speed (whole line)"
-      ]
+      "wasted": []
     },
     {
       "slot": "Boots",
@@ -99,11 +97,11 @@
     {
       "slot": "Main Hand",
       "item": "Skull Song",
-      "score": 61.6,
-      "grade": "B",
-      "missing": null,
+      "score": null,
+      "grade": null,
+      "missing": "Only 2 of its 6 affix lines could be read from the code, too few to grade the item.",
       "coverage": {
-        "read": 5,
+        "read": 2,
         "total": 6
       },
       "wasted": []
@@ -111,7 +109,7 @@
     {
       "slot": "Ring 1",
       "item": "Behemoth Band",
-      "score": 66.4,
+      "score": 62.5,
       "grade": "B",
       "missing": null,
       "coverage": {
@@ -123,8 +121,8 @@
     {
       "slot": "Ring 2",
       "item": "Viper Whorl",
-      "score": 55.1,
-      "grade": "B",
+      "score": 52.3,
+      "grade": "C",
       "missing": null,
       "coverage": {
         "read": 6,
@@ -151,7 +149,6 @@
   "swaps": [
     "Body Armour: 43% lightning resistance on this line is over the cap. It could be +(24-27)% to Chaos Resistance (of Bameth, tier 1) instead.",
     "Boots: 36% cold resistance on this line is over the cap. It could be Gain Deflection Rating equal to (21-23)% of Evasion Rating (of Flexure, tier 1) instead.",
-    "Ring 2: 23% cold resistance on this line is over the cap. It could be Gain (41-53) Life per enemy killed (of Valour, tier 1) instead. Swapping it drops cold resistance 6% below the cap, so make that up elsewhere.",
-    "Amulet: (25-28)% increased Cast Speed does nothing for your build. It could be (35-38)% increased Critical Hit Chance (of Unmaking, tier 1) instead."
+    "Ring 2: 23% cold resistance on this line is over the cap. It could be Gain (41-53) Life per enemy killed (of Valour, tier 1) instead. Swapping it drops cold resistance 6% below the cap, so make that up elsewhere."
   ]
 }

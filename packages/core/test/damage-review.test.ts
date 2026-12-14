@@ -48,18 +48,25 @@ describe('typeExpressionMatches', () => {
 })
 
 describe('supportValue', () => {
-  const brutality = catalog.support('Brutality I')!
+  // 1.0 reworked Brutality I/II into "gain as Physical" with less elemental damage, stats core does not map yet
+  // (Batch 3), so the typed "more" case is Pure Brutality: 30% more Physical, no elemental or chaos damage.
+  const brutality = catalog.support('Pure Brutality')!
 
   it('weighs a typed "more" by the skill\'s own damage split', () => {
     const pure = supportValue(brutality, types('Attack', 'Damage'), [{ type: 'physical', percent: 100 }])
-    expect(pure.damage).toBeCloseTo(1.25)
+    expect(pure.damage).toBeCloseTo(1.3)
     // 60% physical: the 40% elemental is zeroed by Brutality's own flag.
     const mixed = supportValue(brutality, types('Attack', 'Damage'), [
       { type: 'physical', percent: 60 },
       { type: 'cold', percent: 40 },
     ])
-    expect(mixed.damage).toBeCloseTo(0.6 * 1.25)
+    expect(mixed.damage).toBeCloseTo(0.6 * 1.3)
     expect(mixed.dps).toBeLessThan(1)
+  })
+
+  it('values a support whose 1.0 stats are not mapped as no measured change, never a guess', () => {
+    const v = supportValue(catalog.support('Brutality I')!, types('Attack', 'Damage'), [{ type: 'physical', percent: 100 }])
+    expect(v.damage).toBe(1)
   })
 
   it('averages every-Nth-use effects', () => {

@@ -45,8 +45,8 @@ describe('checkTreeVersion', () => {
   it('is stale on a newer declared tree even when every allocated id is in the data', () => {
     // A new tree can reuse node ids with new stats: coverage alone would call this current.
     const someId = [...tree.allNodes()][0]!.id
-    const check = checkTreeVersion(tree, resolveAllocation(tree, { ...empty, live: [someId], main: [someId] }), 'PassiveTree-1.0')
-    expect(check).toEqual({ status: 'stale', treeName: tree.treeName, missing: [], declared: 'PassiveTree-1.0' })
+    const check = checkTreeVersion(tree, resolveAllocation(tree, { ...empty, live: [someId], main: [someId] }), 'PassiveTree-1.1')
+    expect(check).toEqual({ status: 'stale', treeName: tree.treeName, missing: [], declared: 'PassiveTree-1.1' })
   })
 
   it('stays an id-coverage check when no version is declared', () => {
@@ -56,16 +56,23 @@ describe('checkTreeVersion', () => {
 
   it('does not trust keystones from the tree for a character on a newer tree', async () => {
     const p = mainPayload()
-    const a = await analyzeCharacter({ ...p, charModel: { ...p.charModel, passiveTreeName: 'PassiveTree-1.0' } }, { tree })
+    const a = await analyzeCharacter({ ...p, charModel: { ...p.charModel, passiveTreeName: 'PassiveTree-1.1' } }, { tree })
     expect(a.treeCheck.status).toBe('stale')
-    expect(a.treeCheck.declared).toBe('PassiveTree-1.0')
+    expect(a.treeCheck.declared).toBe('PassiveTree-1.1')
     expect(a.keystones.fromTree).toEqual([])
-    expect(a.warnings.join(' ')).toMatch(/passive tree \(PassiveTree-1\.0\) is not the version this tree data covers/)
+    expect(a.warnings.join(' ')).toMatch(/passive tree \(PassiveTree-1\.1\) is not the version this tree data covers/)
   })
 
-  it('reads the main build as current: PoB\'s tree carries every node it allocates (DATA-1)', async () => {
+  it('reads the 0.5 main build as stale on the 1.0 data: older declared tree, and 10 allocated nodes 1.0 removed', async () => {
+    // DATA-1 still holds (PoB's tree carries every node a code on that tree allocates): this code is on PassiveTree-0.5.
     const a = await analyzeCharacter(mainPayload(), { tree })
-    expect(a.treeCheck).toEqual({ status: 'current', treeName: tree.treeName, missing: [] })
+    expect(a.treeCheck).toEqual({
+      status: 'stale',
+      treeName: tree.treeName,
+      declared: 'PassiveTree-0.5',
+      missing: [13407, 23040, 31692, 38493, 38537, 39369, 45702, 46197, 54983, 55621],
+    })
+    expect(a.keystones.fromTree).toEqual([])
   })
 
   it('is unchecked without tree data', async () => {

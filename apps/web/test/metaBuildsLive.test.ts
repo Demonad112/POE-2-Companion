@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { metaBuilds } from '@/data/metaBuilds'
+import { LIVE_PATCH } from '@/lib/constants'
 import { META_BUILDS, splitMetaBuilds } from '@/lib/metaBuildsLive'
 import { searchIndex } from '@/lib/searchIndex'
 import type { MetaBuild } from '@/lib/types'
@@ -39,9 +40,14 @@ describe('splitMetaBuilds', () => {
 })
 
 describe('defaults without LIVE_PATCH', () => {
-  it('shows every shipped build as current and indexes it for search', () => {
-    expect(META_BUILDS.current).toHaveLength(metaBuilds.length)
+  it('follows the shipped data\'s patch (1.0.0): every 0.5 build is demoted and left out of search', () => {
+    // LIVE_PATCH defaults to the data's patch, so shipping the 1.0 data moves the live line to 1.0 on its own.
+    expect(LIVE_PATCH).toBe('1.0.0')
+    const written05 = metaBuilds.filter((b) => b.source.asOfPatch.startsWith('0.5'))
+    expect(META_BUILDS.older).toEqual(expect.arrayContaining(written05))
+    expect(META_BUILDS.current.length + META_BUILDS.older.length).toBe(metaBuilds.length)
     const ids = new Set(searchIndex.map((e) => e.id))
-    for (const b of metaBuilds) expect(ids.has(b.id)).toBe(true)
+    for (const b of META_BUILDS.current) expect(ids.has(b.id)).toBe(true)
+    for (const b of META_BUILDS.older) expect(ids.has(b.id)).toBe(false)
   })
 })
