@@ -26,9 +26,7 @@ npx playwright test e2e/layout.spec.ts --project desktop --trace off   # from ap
 Gotchas:
 - `apps/web` resolves `@poe2/core` to its built `dist/`. Typechecking or testing web on a fresh checkout or after core changes needs `npm run build -w @poe2/core` first (root `typecheck` and web `prebuild` do this).
 - Web `typecheck` covers two projects: the Next app and `apps/web/worker` (`tsc -p worker`).
-- E2E import specs need the build made with `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid` (as CI does); without it, poe.ninja import is disabled and those specs time out.
-- If Playwright can't find its browser build, point it at an installed Chromium with `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome` (read by `playwright.config.ts`).
-- The e2e suite is long (~300 tests across `mobile` and `desktop` projects); run it in the background.
+- E2E gotchas and test conventions are in `apps/web/CLAUDE.md`; read it before running or writing e2e tests.
 
 ## Architecture
 
@@ -37,7 +35,7 @@ Gotchas:
 - **`apps/web`**: Next.js **static export**; all user state is in `localStorage`. Data JSON is fetched at runtime via hooks in `src/lib/use*.ts`. Hand-written guide content (bosses, atlas, roadmap, strategies, meta builds) lives in `src/data/*.ts`, each row carrying a `SourceRef` with `asOfPatch`.
 - **Browser PoB engine**: `scripts/fetch-pob-calc.mjs` downloads the release pinned in `apps/web/pob-calc.lock.json` at build time; `src/lib/usePobEngine.ts` runs it and core's `pob/engine.ts` applies the result. It refuses codes whose declared passive tree differs from the shipped data (`unsupportedTree`).
 - **Cloudflare Worker** (`apps/web/worker`, config `apps/web/wrangler.jsonc`): serves the static assets and only handles `/api/shares`, `/character/<id>` short links, the `/api/err` error beacon, the `/api/pob-link` build-site proxy, 404s, and a daily cron that purges expired shares and old counts. Uses D1 (`poe2-shares`, binding `DB`) and optional KV (`CACHE`); migrations are in `apps/web/migrations` and are applied by hand (`npx wrangler d1 migrations apply poe2-shares --remote`), not by deploys. Deployed by Workers Builds from `main`; check Worker changes with `npx wrangler deploy --dry-run --config apps/web/wrangler.jsonc`.
-- **Cloudflare resources** (for the Cloudflare MCP connector; ids are not secrets): Worker `poe2-companion` (Workers Builds trigger `644dbf85-0ad6-4214-b4a1-fdf10ec0d620`, build vars and deploy command live there, not in the repo), D1 `poe2-shares` `c32f66a9-4cb0-4bbe-bc51-9b9544912a33`, KV `poe2-cache` `25370931f834485598dc04b4384e9c4e`. The deploy command runs `d1 migrations apply` before `wrangler deploy`. Latest builds: `GET /accounts/{id}/builds/workers/515e3760beb8433b8eb69c7b35964333/builds` (Worker script tag; the trigger and script-name paths return 404 or an empty list). Build detail and logs: `/accounts/{id}/builds/builds/{uuid}` and `/logs`; keep each MCP call under 60 s (one status check per call, no long poll loops). Worker logs: `/workers/observability/telemetry/query`.
+- **Cloudflare resources**: ids, API paths and MCP call limits are in the `cloudflare-ops` skill.
 - **`tools/userscript`**: browser userscript, copied into the site by `scripts/copy-tools.mjs`.
 
 ### Patch and data versioning
@@ -51,11 +49,6 @@ Gotchas:
 - Core golden tests (`packages/core/test/golden.test.ts`) pin a stable projection of `analyze()` output for a reference character and patched variants. See `packages/core/test/golden/README.md`. To update after an intended change: `npx vitest run -u` in `packages/core`, review the diff, and commit the `*.expected.json` files with the change.
 - Real PoB codes used as oracle inputs live under `packages/core/test/reference/<name>/`.
 - Test names and comments use internal tracking codes (e.g. HG1, NI1, DATA-1, PB-5); search for the code to find related tests.
-
-### E2E Test Conventions
-
-- Do not anchor e2e waits on visual heading elements like the character-name heading. Use stable `data-testid` selectors instead.
-- After any UI change above the fold (headers, plates, banners), run the phone-viewport above-the-fold test before pushing.
 
 ## Agent skills
 
