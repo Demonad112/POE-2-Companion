@@ -11,6 +11,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { dataAge, headlineDps, mainSkillDps, sealNotes, toSnapshot, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
+import { Constellation } from './Constellation'
 import { Diamond, cap } from './dmg'
 import { useFirstView } from '@/hooks/useFirstView'
 import '@/styles/bars.css'
@@ -124,7 +125,7 @@ export function VerdictText({ text }: { text: string }) {
 const RES_SCALE = 90
 const RES_TYPES = ['fire', 'cold', 'lightning', 'chaos'] as const
 
-export function Showcase({ analysis, axes, children }: { analysis: Analysis; axes: AxesState; children?: ReactNode }) {
+export function Showcase({ analysis, axes, settled: final, children }: { analysis: Analysis; axes: AxesState; settled: boolean; children?: ReactNode }) {
   const { identity, defense, dps } = analysis
   const nowMs = useSyncExternalStore(subscribeNever, clientNow, serverNow)
   const age = nowMs === null ? null : dataAge(identity.updatedUtc, new Date(nowMs))
@@ -152,6 +153,7 @@ export function Showcase({ analysis, axes, children }: { analysis: Analysis; axe
   return (
     <div data-showcase>
       <section aria-labelledby="verdict-title" className="bc vp" data-verdict-plate data-axis={said?.axis ?? undefined}>
+        <Constellation analysis={analysis} defence={axes.defence} damage={axes.damage} damagePending={!axes.damageReady} settled={final} />
         <div className="vp-head">
           <div className="vp-say">
             {said ? (
