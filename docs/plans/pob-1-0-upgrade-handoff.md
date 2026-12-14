@@ -24,6 +24,12 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 - [ ] Batch 3: port the 0.26 mechanics from PoB's Calc*.lua into core's TypeScript, renamed and removed gems, hand tables, capability confirmation. Also: Brutality I/II 1.0 stats (`non_skill_base_all_damage_%_to_gain_as_physical`, `support_steel_infusion_elemental_damage_+%_final`) are unmapped; a "legacy roll" match for 0.5 rolls outside 1.0 ranges (today they are text only, drop out of the item score and skip dead-stat and upgrade advice); wire `gemLevelRequirements` in `app/character/page.tsx`; Duelist and Shadow constellation art.
 - [ ] Batch 4: Workers Builds patch-day variables (confirm first), non-PoB data, guide content.
 
+## Batch 2 progress
+
+- [Companion PR #53](https://github.com/Demonad112/POE-2-Companion/pull/53) reads the 0.26 save fields and validates all three weapon-set allocations. The full browser check still depends on the new engine pin and a public 1.0 code.
+- [Engine PR #33](https://github.com/Demonad112/disco-pob-calc/pull/33) pins PoB2 0.26.0, regenerates the extracted data and updates the legacy parity oracle. The native engine reproduced the legacy LuaJIT snapshot at this pin.
+- A public 1.0 PoB export and its source URL are still needed. The Cloud workspace could not reach the public build sites. Keep the legacy references while adding the new code and generating its oracles with `npm run pob2:oracle`.
+
 ## Where things are
 
 - Extractor source to port (read-only; clone with `git clone --depth 5 https://github.com/Demonad112/upgraded-disco-companion`):
