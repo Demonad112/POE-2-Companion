@@ -10,7 +10,7 @@
  */
 
 import { Fragment, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
-import { dataAge, headlineDps, mainSkillDps, toSnapshot, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
+import { dataAge, headlineDps, mainSkillDps, sealNotes, toSnapshot, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
 import { Diamond, cap } from './dmg'
 import { useFirstView } from '@/hooks/useFirstView'
 import '@/styles/bars.css'
@@ -34,25 +34,32 @@ export interface AxesState {
   damageReady: boolean
 }
 
-/** Three grades, each on its own: defence, gear, damage. No letter stands for the whole build. */
-function AxisChips({ defence, gear, gearState, damage }: AxesState) {
+/**
+ * The grade seals (B2): three rotated squares, Defence, Gear, Damage, each graded on its own (no overall letter). The
+ * grade's tone colours the letter and a 2px inner ring; the axis name and one short reason from core sit under it.
+ * They stamp in once on first view, in order; reduced motion shows them still (styles/buildcard.css).
+ */
+function GradeSeals({ defence, gear, gearState, damage }: AxesState) {
+  const seen = useFirstView<HTMLUListElement>()
+  const notes = sealNotes({ defence, gear, damage })
   const gearLetter = gear?.axis.grade ?? null
-  const chips = [
-    { id: 'defence', label: 'Defence', letter: defence.letter, note: null },
-    { id: 'gear', label: 'Gear', letter: gearLetter, note: gearState === 'ready' ? (gearLetter ? null : 'not graded') : 'grading…' },
-    { id: 'damage', label: 'Damage', letter: damage?.letter ?? null, note: damage ? null : 'no DPS in code' },
+  const seals = [
+    { id: 'defence', label: 'Defence', letter: defence.letter, tone: defence.grade ?? defence.range?.worst ?? null, note: notes.defence },
+    { id: 'gear', label: 'Gear', letter: gearLetter, tone: gearLetter, note: notes.gear ?? (gearState === 'loading' ? 'Grading your items…' : 'Not graded from this code') },
+    { id: 'damage', label: 'Damage', letter: damage?.letter ?? null, tone: damage?.grade ?? null, note: notes.damage ?? 'No main-skill DPS in this code' },
   ]
   return (
-    <ul className="grid grid-cols-3 gap-2" aria-label="Grades" data-axis-chips>
-      {chips.map((c) => (
-        <li key={c.id} data-chip={c.id} className="min-w-0 border border-line bg-sunken/65 px-2.5 py-2" style={{ borderLeft: `3px solid ${c.letter ? GRADE_TONE[c.letter] ?? 'var(--accent)' : 'var(--line)'}` }}>
-          <div className="label-metric">{c.label}</div>
-          <div className="flex items-baseline gap-2">
-            <span data-chip-letter aria-label={`${c.label} ${c.letter ?? c.note}`} className="font-display text-[length:var(--fs-22)] leading-none font-bold text-ink">
-              {c.letter ?? '—'}
-            </span>
-            {c.note ? <span className="truncate text-[length:var(--fs-11)] text-ink-mute">{c.note}</span> : null}
-          </div>
+    <ul ref={seen} className="seals" aria-label="Grades" data-axis-chips>
+      {seals.map((c, i) => (
+        <li key={c.id} data-seal={c.id} style={{ '--tone': c.tone ? GRADE_TONE[c.tone] ?? 'var(--accent)' : 'var(--line-strong)', '--i': i } as CSSProperties}>
+          <span className="seal" aria-hidden>
+            <span data-seal-letter>{c.letter ?? '—'}</span>
+          </span>
+          <span className="sr-only">{`${c.label} ${c.letter ?? 'not graded'}`}</span>
+          <span className="seal-name label-metric" aria-hidden>
+            {c.label}
+          </span>
+          <span className="seal-note">{c.note}</span>
         </li>
       ))}
     </ul>
@@ -165,7 +172,7 @@ export function Showcase({ analysis, axes, children }: { analysis: Analysis; axe
             <p className="vp-who">{who ? `${cap(who)}.` : 'Character.'}</p>
           </div>
           <div className="vp-seals">
-            <AxisChips {...axes} />
+            <GradeSeals {...axes} />
             <a href="#assessment" onClick={() => document.getElementById('assessment')?.setAttribute('open', '')} className="vp-why">
               Why these grades
             </a>
