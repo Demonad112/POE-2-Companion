@@ -42,6 +42,9 @@ describe('defenceHeadline (D1)', () => {
     expect(defenceHeadline({ ...defense, effectiveHealthPool: 5300 }, axis).gap?.text).toBe(
       'Your effective health pool is 5,300, about the size of the physical hit that kills you.',
     )
+    expect(defenceHeadline({ ...defense, effectiveHealthPool: 2600 }, axis).gap?.text).toBe(
+      'Your effective health pool is 2,600, smaller than the physical hit that kills you.',
+    )
   })
 
   it("uses poe.ninja's reported lowest hit when it names the same type", () => {

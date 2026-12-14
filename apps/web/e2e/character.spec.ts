@@ -197,9 +197,11 @@ test('on phones the defence grade sits under the verdict, above the hit chain (p
   const sealBox = (await seal.boundingBox())!
   expect(sealBox.y).toBeGreaterThanOrEqual(verdict.y + verdict.height - 1)
   const chain = head.locator('.df-chain')
-  if (await chain.count()) expect(sealBox.y + sealBox.height).toBeLessThanOrEqual((await chain.boundingBox())!.y + 1)
+  await expect(chain).toBeVisible()
+  expect(sealBox.y + sealBox.height).toBeLessThanOrEqual((await chain.boundingBox())!.y + 1)
   const gap = head.locator('[data-defence-gap]')
-  if (await gap.count()) expect(sealBox.y + sealBox.height).toBeLessThanOrEqual((await gap.boundingBox())!.y + 1)
+  await expect(gap).toBeVisible()
+  expect(sealBox.y + sealBox.height).toBeLessThanOrEqual((await gap.boundingBox())!.y + 1)
 })
 
 test('waystone survivability gives a verdict, four tier groups up to T16, and what to raise next', async ({ page }) => {

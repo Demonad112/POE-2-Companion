@@ -9,7 +9,7 @@ Node 22+. npm workspaces: `@poe2/core` (packages/core), `@poe2/data` (packages/d
 ```bash
 npm ci
 npm run dev                              # builds core, syncs data, then next dev
-npm run check                            # typecheck + lint + all unit tests (what CI's `check` job runs, minus coverage)
+npm run check                            # typecheck + lint + all unit tests (CI's `check` job also runs coverage and `npm audit --omit=dev --audit-level=high`)
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests against apps/web/out; build first
@@ -34,7 +34,7 @@ Gotchas:
 - **`packages/data/generated`**: pre-generated game data (passive tree, mods, bases, skills, atlas tree, …) with `version.json` naming the game patch and PoB2 commit it came from. It is produced by an extractor that lives outside this repo; `apps/web/scripts/sync-data.mjs` only copies it into the site.
 - **`apps/web`**: Next.js **static export**; all user state is in `localStorage`. Data JSON is fetched at runtime via hooks in `src/lib/use*.ts`. Hand-written guide content (bosses, atlas, roadmap, strategies, meta builds) lives in `src/data/*.ts`, each row carrying a `SourceRef` with `asOfPatch`.
 - **Browser PoB engine**: `scripts/fetch-pob-calc.mjs` downloads the release pinned in `apps/web/pob-calc.lock.json` at build time; `src/lib/usePobEngine.ts` runs it and core's `pob/engine.ts` applies the result. It refuses codes whose declared passive tree differs from the shipped data (`unsupportedTree`).
-- **Cloudflare Worker** (`apps/web/worker`, config `apps/web/wrangler.jsonc`): serves the static assets and only handles `/api/shares`, `/character/<id>` short links, the `/api/err` error beacon, the `/api/pob-link` build-site proxy, 404s, and a daily cron that purges expired shares and old counts. Uses D1 (`poe2-shares`, binding `DB`) and optional KV (`CACHE`); migrations are in `apps/web/migrations`; the Workers Builds deploy command applies them to production before `wrangler deploy`, and the preview DB `poe2-shares-preview` gets each new migration by hand (README "Build and deploy"). Deployed by Workers Builds from `main`; check Worker changes with `npx wrangler deploy --dry-run --config apps/web/wrangler.jsonc`.
+- **Cloudflare Worker** (`apps/web/worker`): see `apps/web/AGENTS.md`.
 - **`tools/userscript`**: browser userscript, copied into the site by `scripts/copy-tools.mjs`.
 
 ### Patch and data versioning
