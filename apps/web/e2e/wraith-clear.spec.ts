@@ -38,7 +38,8 @@ for (const width of [1440, 1024, 800, 390, 360]) {
 
     await page.goto('')
     await expect(page.locator('.wraith-launcher')).toBeVisible({ timeout: 15_000 })
-    expect(await covered(page)).toEqual([])
+    // Polled: the figure is placed under the patch banner by a ResizeObserver, a frame or more after it first shows.
+    await expect.poll(() => covered(page)).toEqual([])
 
     await page.goto('character/')
     await page.getByRole('button', { name: 'My own config', exact: true }).click()
@@ -47,6 +48,6 @@ for (const width of [1440, 1024, 800, 390, 360]) {
     await openTab(page, 'overview')
     await expect(page.locator('[data-showcase]')).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('.wraith-launcher')).toBeVisible()
-    expect(await covered(page)).toEqual([])
+    await expect.poll(() => covered(page)).toEqual([])
   })
 }
