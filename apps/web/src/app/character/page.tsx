@@ -502,6 +502,7 @@ export default function Home() {
             catalogState={catalogState}
             analysisOptions={analysisOptions}
             fixesReady={stage !== 'card'}
+            settled={stage === 'full'}
             tab={tab}
             target={target}
             onTab={selectTab}

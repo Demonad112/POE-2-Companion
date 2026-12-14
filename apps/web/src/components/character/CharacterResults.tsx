@@ -75,7 +75,8 @@ function OverviewPanel({
   outlineInput,
   expandFindings,
   fixesReady,
-}: PanelProps & { sourceUrl: string | null; pobCode: string | null; expandFindings: boolean; fixesReady: boolean }) {
+  settled,
+}: PanelProps & { sourceUrl: string | null; pobCode: string | null; expandFindings: boolean; fixesReady: boolean; settled: boolean }) {
   const returning = changedFor(a, history.snapshots).available
   const { proDetail } = usePrefs()
   const { review, ready } = useGearReview(a, tiersState, catalogState)
@@ -91,7 +92,7 @@ function OverviewPanel({
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
   return (
     <Panel id="overview" title="Overview">
-      <Showcase analysis={a} axes={{ defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady }}>
+      <Showcase analysis={a} axes={{ defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady }} settled={settled}>
         {pobCode || outlineInput?.code ? (
           <CopyLink url={sourceUrl} code={pobCode ?? outlineInput?.code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} />
         ) : null}
@@ -138,6 +139,7 @@ export function CharacterResults({
   catalogState,
   analysisOptions,
   fixesReady,
+  settled,
   tab,
   target,
   onTab,
@@ -155,6 +157,8 @@ export function CharacterResults({
   analysisOptions: AnalyzeOptions
   /** False until the full analysis has run: the steps are written once, from it, so a skeleton holds their place. */
   fixesReady: boolean
+  /** True once the analysis is final: only then are the health checks recorded. */
+  settled: boolean
   tab: TabId
   /** The hash id to scroll to once the tab's panel is mounted (an alias or an element inside a panel). */
   target: string | null
@@ -191,7 +195,7 @@ export function CharacterResults({
     <>
     <OneZeroNotice analysis={a} />
     <CharacterTabs tabs={TABS} active={tab} onSelect={onTab}>
-      {tab === 'overview' ? <OverviewPanel {...props} outlineInput={outlineInput} sourceUrl={sourceUrl} pobCode={pobCode} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
+      {tab === 'overview' ? <OverviewPanel {...props} outlineInput={outlineInput} sourceUrl={sourceUrl} pobCode={pobCode} expandFindings={target === 'findings'} fixesReady={fixesReady} settled={settled} /> : null}
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
       {tab === 'damage' ? <DamageTab {...props} outlineInput={outlineInput} /> : null}
