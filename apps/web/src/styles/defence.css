@@ -121,6 +121,59 @@
   text-align: center;
 }
 
+/* Narrow plates: the seal column would wrap under the chain and the gap bar, far down a phone screen. The plate is a
+   size container; when it is too narrow for the seal to sit beside the verdict (the verdict column's 480px basis, the
+   40px gap and the seal's 180px), the verdict column's blocks join the head's own flow (display: contents) and the
+   seal takes the second place, straight under the verdict sentence: seal on the left, its name and note beside it. */
+.df-head {
+  container: df-head / inline-size;
+}
+@container df-head (max-width: 699.98px) {
+  .df-head .vp-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .df-head .vp-say {
+    display: contents;
+  }
+  .df-head .vp-say > * {
+    order: 2;
+  }
+  .df-head .vp-say > .vp-verdict {
+    order: 0;
+  }
+  .df-seal {
+    order: 1;
+    flex: none;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 2px;
+    text-align: start;
+  }
+  .df-seal .seal {
+    grid-row: 1 / span 2;
+    /* The rotated square's corners need (√2 − 1) / 2 of its side on every edge, sideways too. */
+    margin: calc(var(--size) * 0.21);
+  }
+  .df-seal .seal-name {
+    align-self: end;
+  }
+  .df-seal .seal-note {
+    align-self: start;
+    text-wrap: pretty;
+  }
+  .df-seal:not(:has(.seal-note)) .seal-name {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
 .df-tips {
   margin: 16px 0 0;
   padding: 0;

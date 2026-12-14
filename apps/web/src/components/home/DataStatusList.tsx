@@ -2,25 +2,27 @@ import Link from "next/link";
 import { DATA_STATUS, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
 
 function Row({ row }: { row: DataStatusRow }) {
+  // A quiet line per part: the state as a small toned word (never colour alone), the part, and its note on the line
+  // under it. No chip frames and no middle-dot joins, so the panel stays a level below Up next (DESIGN.md).
   const body = (
     <>
-      <span className="chip shrink-0 border-accent-line text-accent" data-state={row.state}>
+      <span className="ds-state" data-state={row.state}>
         {STATE_LABEL[row.state]}
       </span>
       <span className="min-w-0">
-        <span className="text-ink">{row.label}</span>
-        {row.note ? <span className="hidden text-ink-dim sm:inline"> · {row.note}</span> : null}
+        <span className="ds-label">{row.label}</span>
+        {row.note ? <span className="ds-note">{row.note}</span> : null}
       </span>
     </>
   );
   return (
     <li>
       {row.href ? (
-        <Link href={row.href} className="flex items-baseline gap-3 py-1.5 hover:text-accent">
+        <Link href={row.href} className="ds-row">
           {body}
         </Link>
       ) : (
-        <div className="flex items-baseline gap-3 py-1.5">{body}</div>
+        <div className="ds-row">{body}</div>
       )}
     </li>
   );
@@ -34,7 +36,7 @@ export function DataStatusList({ heading = "What works right now", note = null }
         {heading}
       </h2>
       {note ? <p className="mt-1 text-sm text-ink-dim" data-status-note>{note}</p> : null}
-      <ul className="mt-3 hidden text-sm sm:block">
+      <ul className="ds-list mt-4 hidden sm:grid">
         {DATA_STATUS.map((row) => (
           <Row key={row.id} row={row} />
         ))}
