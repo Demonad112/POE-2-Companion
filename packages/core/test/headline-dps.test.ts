@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { headlineDps, mainSkillDps } from '../src/dps/index.js'
+import { headlineDps, mainSkillDps, skillsFromPobCalc } from '../src/dps/index.js'
 import { analyzeCharacter } from '../src/analyze.js'
 import { pobToCharModel } from '../src/pob/to-model.js'
 import { readPobSnapshotFromCode } from '../src/pob/export.js'
@@ -40,5 +40,16 @@ describe('mainSkillDps', () => {
     expect(mainSkillDps(a.dps)).toBe(Math.round(snap.playerStats.TotalDPS!))
     expect(toSnapshot(a, '').dps).toBe(mainSkillDps(a.dps))
     expect(TARGET_STATS.find((t) => t.stat === 'dps')!.read(a)).toBe(mainSkillDps(a.dps))
+  })
+})
+
+describe('skillsFromPobCalc', () => {
+  it("is true once any skill carries PoB's engine figure", () => {
+    expect(skillsFromPobCalc({ skills: [{ provenance: 'pob-export' }, { provenance: 'pob-calc' }] as never })).toBe(true)
+  })
+
+  it('is false for the code or poe.ninja alone, a split from PoB included', () => {
+    expect(skillsFromPobCalc({ skills: [{ provenance: 'pob-export', splitProvenance: 'pob-calc' }] as never })).toBe(false)
+    expect(skillsFromPobCalc(null)).toBe(false)
   })
 })

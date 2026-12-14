@@ -50,4 +50,19 @@ describe('Damage tab skill panels (Phase C)', () => {
     expect(html).toContain('Gold bars: the code carries no damage split for that skill.')
     expect(html).toContain('others calculated by PoB')
   })
+
+  it('sets the percentage over a small segment too, for CSS to hide where it does not fit (C1)', () => {
+    expect(html).toMatch(/data-minor="" data-seg="physical"><span class="dm-seg-pct">5.3%<\/span>/)
+    expect(html).toMatch(/data-minor="" data-seg="fire"><span class="dm-seg-pct">5%<\/span>/)
+  })
+
+  it("points a primary without a split at the est. mix only while that mix is shown", () => {
+    const bare = skill('Storm Wave', 420111, [])
+    const one = { ...dps, skills: [bare], hitSkills: [bare], primary: bare } as DpsSummary
+    const without = renderToStaticMarkup(createElement(DpsMatrix, { dps: one }))
+    expect(without).toContain('The code carries no damage split for this skill.')
+    expect(without).not.toContain('est. mix')
+    const withMix = renderToStaticMarkup(createElement(DpsMatrix, { dps: one, estMixBelow: true }))
+    expect(withMix).toContain('see the ≈ est. mix under Damage per skill.')
+  })
 })
