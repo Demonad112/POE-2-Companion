@@ -92,6 +92,7 @@
 }
 .dm-seg[data-minor] {
   padding-left: 2px;
+  container-type: inline-size;
 }
 .dm-seg-pct {
   font-family: var(--font-label);
@@ -99,6 +100,13 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+}
+/* A small segment's percentage stays over it only where it fits whole (about 7.3% at 16px); on a phone it is too
+   narrow and the note under the bar carries the figure. */
+@container (max-width: 44px) {
+  .dm-seg[data-minor] .dm-seg-pct {
+    display: none;
+  }
 }
 .dm-seg-name {
   display: flex;

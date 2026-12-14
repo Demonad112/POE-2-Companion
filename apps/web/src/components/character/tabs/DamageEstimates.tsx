@@ -6,10 +6,14 @@
  * skill (the self-check). When the main skill is off by more than 25% the estimates are hidden, with the Full DPS
  * steps instead, and "show anyway" reveals them labelled unreliable. Under own/none config (`exactOnly`) no estimate
  * is made: only the main skill and the code's Full DPS rows are listed (success criterion 4).
+ *
+ * The report is read by `useSkillEstimates` in the tab, so the primary skill's panel can tell whether the main skill's
+ * "≈ est. mix" is on screen before it points at it. Once Path of Building's engine has calculated the skills, the card
+ * above lists each one at PoB's numbers, and this list steps aside (`listSkills` false): only its gem-link findings stay.
  */
 
 import { useEffect, useState } from 'react'
-import { SupportCatalog, activeSkillSet, estimateOffence, linkCheck, readPobSnapshotFromCode, type OffenceData, type PobSkillData, type SelfCheckReport } from '@poe2/core'
+import { SupportCatalog, activeSkillSet, estimateOffence, linkCheck, readPobSnapshotFromCode, type OffenceData, type PobSkillData, type PobSnapshot, type SelfCheckReport } from '@poe2/core'
 import { Empty, fmt } from '@/components/ui'
 import { loadDataFile } from '@/lib/useDataFile'
 
@@ -29,27 +33,71 @@ async function loadOffenceData(): Promise<{ data: OffenceData; catalog: SupportC
   } }
 }
 
-export function DamageEstimates({ code, exactOnly = false }: { code: string | null; exactOnly?: boolean }) {
-  const [showAnyway, setShowAnyway] = useState(false)
-  const [state, setState] = useState<{ status: 'loading' } | { status: 'error' } | { status: 'ready'; data: OffenceData; catalog: SupportCatalog; snap: Awaited<ReturnType<typeof readPobSnapshotFromCode>> }>({ status: 'loading' })
+type Loaded = { data: OffenceData; catalog: SupportCatalog; snap: PobSnapshot }
+
+export type SkillEstimates =
+  | { status: 'none' }
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; report: SelfCheckReport; links: ReturnType<typeof linkCheck>['findings']; showAnyway: () => void }
+
+/**
+ * The mini-calc's report for a pasted code. "Show anyway" is held per code, so a new code starts from loading with it
+ * off; under own/none config (`exactOnly`) no estimate is made.
+ */
+export function useSkillEstimates(code: string | null, exactOnly: boolean): SkillEstimates {
+  const [loaded, setLoaded] = useState<{ code: string; result: Loaded | 'error' } | null>(null)
+  const [anywayFor, setAnywayFor] = useState<string | null>(null)
 
   useEffect(() => {
     if (!code) return
     let live = true
     Promise.all([readPobSnapshotFromCode(code), loadOffenceData()]).then(
-      ([snap, { data, catalog }]) => live && setState({ status: 'ready', data, catalog, snap }),
-      () => live && setState({ status: 'error' }),
+      ([snap, { data, catalog }]) => live && setLoaded({ code, result: { data, catalog, snap } }),
+      () => live && setLoaded({ code, result: 'error' }),
     )
     return () => {
       live = false
     }
   }, [code])
 
-  if (!code) return null
-  if (state.status === 'loading') return <p className="text-sm text-ink-dim" data-estimates="loading">Reading every skill…</p>
-  if (state.status === 'error') return <Empty>Skill estimates could not be read from this code.</Empty>
-  const report: SelfCheckReport = estimateOffence(state.snap, state.data, { showAnyway, exactOnly })
-  const links = linkCheck(activeSkillSet(state.snap)?.groups ?? [], state.catalog).findings
+  if (!code) return { status: 'none' }
+  if (loaded?.code !== code) return { status: 'loading' }
+  if (loaded.result === 'error') return { status: 'error' }
+  const { snap, data, catalog } = loaded.result
+  return {
+    status: 'ready',
+    report: estimateOffence(snap, data, { showAnyway: anywayFor === code, exactOnly }),
+    links: linkCheck(activeSkillSet(snap)?.groups ?? [], catalog).findings,
+    showAnyway: () => setAnywayFor(code),
+  }
+}
+
+function LinkFindings({ links }: { links: Extract<SkillEstimates, { status: 'ready' }>['links'] }) {
+  return (
+    <ul className="mt-3 space-y-1" aria-label="Gem links to fix" data-link-check>
+      {links.map((f) => (
+        <li key={`${f.group}-${f.support}`} className="text-sm leading-relaxed text-ink">{f.text}</li>
+      ))}
+    </ul>
+  )
+}
+
+export function DamageEstimates({ estimates: est, listSkills = true }: { estimates: SkillEstimates; listSkills?: boolean }) {
+  if (est.status === 'none') return null
+  if (!listSkills) {
+    // PoB's engine has listed every skill above; only the gem-link findings are this section's own.
+    if (est.status !== 'ready' || !est.links.length) return null
+    return (
+      <section className="card p-4 sm:p-5" data-estimates="superseded" aria-labelledby="gem-links-title">
+        <h3 id="gem-links-title" className="h3">Gem links to fix</h3>
+        <LinkFindings links={est.links} />
+      </section>
+    )
+  }
+  if (est.status === 'loading') return <p className="text-sm text-ink-dim" data-estimates="loading">Reading every skill…</p>
+  if (est.status === 'error') return <Empty>Skill estimates could not be read from this code.</Empty>
+  const { report, links } = est
   return (
     <section className="card p-4 sm:p-5" data-estimates={report.state} aria-labelledby="skill-estimates-title">
       <h3 id="skill-estimates-title" className="h3">Damage per skill</h3>
@@ -75,17 +123,11 @@ export function DamageEstimates({ code, exactOnly = false }: { code: string | nu
           </li>
         ))}
       </ul>
-      {links.length ? (
-        <ul className="mt-3 space-y-1" aria-label="Gem links to fix" data-link-check>
-          {links.map((f) => (
-            <li key={`${f.group}-${f.support}`} className="text-sm leading-relaxed text-ink">{f.text}</li>
-          ))}
-        </ul>
-      ) : null}
+      {links.length ? <LinkFindings links={links} /> : null}
       {report.fullDpsHint ? (
         <div className="mt-3 text-xs leading-relaxed text-ink-dim" data-full-dps-hint>
           <p>{report.fullDpsHint}</p>
-          {report.state === 'hidden' ? <button type="button" className="mt-1 underline" onClick={() => setShowAnyway(true)}>Show anyway</button> : null}
+          {report.state === 'hidden' ? <button type="button" className="mt-1 underline" onClick={est.showAnyway}>Show anyway</button> : null}
         </div>
       ) : null}
     </section>
