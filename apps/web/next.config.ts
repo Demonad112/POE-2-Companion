@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { NextConfig } from 'next'
 
@@ -37,17 +37,19 @@ const basePath = isCI && repo ? `/${repo}` : ''
  * The service worker keys its caches on this, so a deploy that regenerates any
  * of them installs a new worker and drops the old copies. With a hand-set
  * version, returning visitors kept stale data until someone remembered to bump
- * it. All of them are served cache-first by public/sw.js, so the fingerprint is
- * what stops an old patch being served. Keep this list in step with
- * scripts/sync-data.mjs.
+ * it. The same value is the `?v=` on every data URL, which _headers serves as
+ * immutable for a year.
+ *
+ * It hashes public/*.json as shipped rather than a list of sources, so a new
+ * file or one built from code (trade-map.json) cannot be left out. predev and
+ * prebuild run scripts/sync-data.mjs first, so the copies are there.
  */
 const dataVersion = (() => {
   const hash = createHash('sha1')
-  for (const file of ['passive-tree.json', 'mod-tiers.json', 'monster-stats.json', 'atlas-tree.json', 'bases.json', 'pob-skills.json']) {
-    hash.update(readFileSync(join(__dirname, '..', '..', 'packages', 'data', 'generated', file)))
+  const dir = join(__dirname, 'public')
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    hash.update(file).update(readFileSync(join(dir, file)))
   }
-  // trade2-stats.json sits beside generated/ (recorded by hand) and feeds trade2-stats.json and trade-map.json.
-  hash.update(readFileSync(join(__dirname, '..', '..', 'packages', 'data', 'trade2-stats.json')))
   return hash.digest('hex').slice(0, 12)
 })()
 

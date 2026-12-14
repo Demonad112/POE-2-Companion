@@ -9,6 +9,10 @@ const KNOWN = new Set<string>()
 const pages: Array<[string, string]> = [
   ['home', ''],
   ['character', `character/?import=${encodeURIComponent(PROFILE_URL)}`],
+  ['character empty', 'character/'],
+  ['start', 'start/'],
+  ['campaign', 'campaign/'],
+  ['builds', 'builds/'],
   ['checklist', 'checklist/'],
   ['atlas', 'atlas/'],
   ['dashboard', 'dashboard/'],
@@ -23,6 +27,8 @@ for (const [name, path] of pages) {
     if (name === 'character') {
       await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
     }
+    // The build cards render on the client; scan them, not the empty fallback.
+    if (name === 'builds') await expect(page.getByTestId('build-card').first()).toBeVisible()
     // The wraith loads after idle; scan it too.
     await page.getByRole('button', { name: /^Companion/ }).waitFor()
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
@@ -59,6 +65,7 @@ for (const [name, path] of pages) {
     if (name === 'character') {
       await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
     }
+    if (name === 'builds') await expect(page.getByTestId('build-card').first()).toBeVisible()
     await expect(page.locator('header.site-header')).toHaveCount(1)
     const results = await new AxeBuilder({ page }).withRules(LANDMARK_RULES).analyze()
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])

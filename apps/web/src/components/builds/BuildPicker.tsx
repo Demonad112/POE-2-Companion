@@ -31,7 +31,7 @@ function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onU
   return (
     <li className="card flex flex-col gap-3 p-4" data-testid="build-card">
       <div>
-        <h3 className="text-lg font-semibold text-ink">{b.name}</h3>
+        <h2 className="text-lg font-semibold text-ink">{b.name}</h2>
         <p className="text-sm text-ink-dim">{b.ascendancy ? `${b.className} · ${b.ascendancy}` : b.className}</p>
       </div>
       <dl className="grid grid-cols-3 gap-2 text-sm">
