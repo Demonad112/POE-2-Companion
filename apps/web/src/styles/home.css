@@ -124,3 +124,8 @@
     gap: 2px;
   }
 }
+
+/* E2: the lead card carries the gold thread edge on every side, so it reads first under the hero (critique). */
+.home-next > .card {
+  border-color: var(--accent-line);
+}
