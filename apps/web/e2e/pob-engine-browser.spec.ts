@@ -39,8 +39,11 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   await expect(page.locator('#panel-damage')).toContainText('others calculated by PoB')
   // A group the code carries no figure for, at PoB's own number (groups.oracle.json, LuaJIT: TotalDPS 129,453.38).
   await expect(page.locator('#panel-damage').locator('.drow').filter({ hasText: 'Hollow Resonance' })).toContainText('129,453 if used continuously')
+  // Each skill is listed once: with PoB's numbers on the card, the "≈ est." list steps aside.
+  await expect(page.locator('#panel-damage [data-skill-row]')).toHaveCount(0)
+  await expect(page.locator('#panel-damage')).not.toContainText('≈ est. mix')
   // C1 / IMG-2: PoB's split for the primary skill draws as the engraved trough, its segments coloured by type. (The code
-  // and the poe.ninja fixture carry no split, so this is the e2e that sees the tall bar.)
+  // carries no split; damage-split.spec sees the bar from a poe.ninja split on both projects.)
   const split = page.locator('[data-primary-split] .etrough')
   await expect(split).toBeAttached()
   await expect(page.locator('[data-primary-skill]')).toContainText('Split from PoB calc.')
