@@ -18,8 +18,41 @@
 :root[data-returning] .home-last {
   min-height: 378px;
 }
-/* UXS2-3: an empty slot (first visit) would still add one flex gap above "Up next". */
-:root:not([data-returning]) .home-last:empty {
+/* E2: first visit (no saved character). The last-character slot stays empty, so it leaves the grid, Progress takes
+   the whole row and sets its two gauges side by side. */
+:root:not([data-returning]) .home-main {
+  display: none;
+}
+@media (min-width: 1024px) {
+  :root:not([data-returning]) .home-progress {
+    grid-column: span 10 / span 10;
+  }
+}
+@media (min-width: 640px) {
+  :root:not([data-returning]) .home-progress .progress-gauges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* E1: the still astrolabe ring behind the hero, under every block on the page (z-index -1 inside #fx-root, above the
+   sky). The hero clips it sideways so a phone never scrolls horizontally. */
+.hero-wrap {
+  overflow-x: clip;
+}
+.hero-ring {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -3.75rem;
+  width: min(760px, 140vw);
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  pointer-events: none;
+  stroke: var(--astro-brass);
+  opacity: 0.45;
+}
+:root[data-theme='light'] .hero-ring {
   display: none;
 }
 
@@ -48,13 +81,57 @@
   letter-spacing: 0.14em;
 }
 
-/* Phone: eyebrow, title and the count row only. */
+/* The pitch reads as body text over the sky: full ink for contrast, with the hero's dark halo. */
+.hero-pitch {
+  color: var(--ink);
+}
+
+/* Phone: the data date steps out; the pitch and both buttons stay (E1). */
 @media (max-width: 720px) {
-  .hero-more,
-  .hero-rule .triad {
+  .hero-date {
     display: none;
   }
   .hero-rule {
     padding-block: 0;
   }
+  .hero-ring {
+    top: -2rem;
+  }
+  /* Without the ember glow (F2) the 12px letter-spaced motto reads faint on a phone: a size up and a heavier cut. */
+  .hero-rule .hero-motto {
+    font-size: var(--fs-14);
+    font-weight: 600;
+    letter-spacing: 0.32em;
+  }
+}
+
+/* E2: the lead Up next card's bar of steps (NextStepCard lead). Gold metal for ticked steps, a gold outline for the
+   step up next, a dark well for the rest. */
+.step-bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+.step-bar > span {
+  flex: 1;
+  min-width: 0;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.step-bar > span[data-state='done'] {
+  background: var(--gold-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.step-bar > span[data-state='next'] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+@media (max-width: 720px) {
+  .step-bar {
+    gap: 2px;
+  }
+}
+
+/* E2: the lead card carries the gold thread edge on every side, so it reads first under the hero (critique). */
+.home-next > .card {
+  border-color: var(--accent-line);
 }

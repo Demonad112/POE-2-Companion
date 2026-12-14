@@ -163,8 +163,9 @@
     animation: none;
   }
 
-  /* Hero: the headline and copy rise in, the triad's diamonds pop and its line draws, once on load. Transform and
-     opacity only. `backwards` holds the start state during the delay; the resting state is the plain styles. */
+  /* Hero: the headline and copy rise in, the divider's diamond pops and its two lines draw out from it, once on
+     load. Transform, scale and opacity only. `backwards` holds the start state during the delay; the resting state is
+     the plain styles. */
   /* Not 0: Chrome skips opacity-0 text for LCP, so the big phone title would count only once the rise ends. */
   @keyframes hero-rise {
     from {
@@ -172,10 +173,11 @@
       transform: translateY(8px);
     }
   }
+  /* The diamond is turned with `rotate`, so this scales it without touching the turn. */
   @keyframes hero-pop {
     from {
       opacity: 0;
-      transform: rotate(45deg) scale(0);
+      transform: scale(0);
     }
   }
   @keyframes hero-draw {
@@ -198,18 +200,14 @@
   [data-draw-in] > ul {
     animation-delay: 0.55s;
   }
-  [data-draw-in] .triad > i {
+  [data-draw-in] .hero-gem > i {
     animation: hero-pop 0.5s ease-out 0.35s backwards;
   }
-  [data-draw-in] .triad > i:nth-child(2) {
-    animation-delay: 0.45s;
-  }
-  [data-draw-in] .triad > i:nth-child(3) {
-    animation-delay: 0.55s;
-  }
-  [data-draw-in] .triad > span {
-    transform-origin: left center;
-    animation: hero-draw 0.8s ease-out 0.6s backwards;
+  /* Each line's inner end (its right edge before the ::after flip) is next to the diamond. */
+  [data-draw-in] .hero-gem::before,
+  [data-draw-in] .hero-gem::after {
+    transform-origin: right center;
+    animation: hero-draw 0.8s ease-out 0.45s backwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -221,8 +219,9 @@
     [data-draw-in] > h1,
     [data-draw-in] > p,
     [data-draw-in] > ul,
-    [data-draw-in] .triad > i,
-    [data-draw-in] .triad > span {
+    [data-draw-in] .hero-gem > i,
+    [data-draw-in] .hero-gem::before,
+    [data-draw-in] .hero-gem::after {
       animation: none;
     }
   }

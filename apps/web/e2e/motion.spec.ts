@@ -1,8 +1,8 @@
 import { expect, openList, test } from './fixtures'
 
 /** W15-2: card-hover pulse and hero draw-in. Both are CSS, so the tests read computed animation names. */
-const animationOf = (loc: ReturnType<import('@playwright/test').Page['locator']>) =>
-  loc.evaluate((el) => getComputedStyle(el).animationName)
+const animationOf = (loc: ReturnType<import('@playwright/test').Page['locator']>, pseudo?: '::before' | '::after') =>
+  loc.evaluate((el, p) => getComputedStyle(el, p).animationName, pseudo ?? null)
 
 test.describe('motion allowed', () => {
   test('hero draws in once on load', async ({ page }) => {
@@ -10,8 +10,10 @@ test.describe('motion allowed', () => {
     const hero = page.locator('[data-draw-in]')
     await expect(hero).toHaveCount(1)
     expect(await animationOf(hero.locator('h1'))).toBe('hero-rise')
-    expect(await animationOf(hero.locator('.triad > span'))).toBe('hero-draw')
-    expect(await animationOf(hero.locator('.triad > i').first())).toBe('hero-pop')
+    // E1: the diamond divider pops and its two lines draw out from it.
+    expect(await animationOf(hero.locator('.hero-gem > i'))).toBe('hero-pop')
+    expect(await animationOf(hero.locator('.hero-gem'), '::before')).toBe('hero-draw')
+    expect(await animationOf(hero.locator('.hero-gem'), '::after')).toBe('hero-draw')
   })
 
   test('tool cards carry the pulse hook and square corners', async ({ page }) => {
@@ -41,9 +43,10 @@ test.describe('reduced motion', () => {
 
   test('hero is static', async ({ page }) => {
     const hero = page.locator('[data-draw-in]')
-    for (const sel of ['.hero-pill', 'h1', 'p', 'ul', '.triad > i', '.triad > span']) {
+    for (const sel of ['.hero-pill', 'h1', 'p', 'ul', '.hero-gem > i']) {
       expect(await animationOf(hero.locator(sel).first()), sel).toBe('none')
     }
+    expect(await animationOf(hero.locator('.hero-gem'), '::before')).toBe('none')
   })
 
   test('tool cards do not pulse on focus', async ({ page }) => {

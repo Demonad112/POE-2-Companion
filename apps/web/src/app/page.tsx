@@ -8,7 +8,7 @@ import { StagePicker } from "@/components/start/StagePicker";
 import { HeroCollapse } from "@/components/start/HeroCollapse";
 import { StageNextStep } from "@/components/start/StageNextStep";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
-import { Triad } from "@/components/layout/Triad";
+import { HeroRing } from "@/components/home/HeroRing";
 import { DataStatusList } from "@/components/home/DataStatusList";
 import { LastCharacterCard } from "@/components/home/LastCharacterCard";
 import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
@@ -87,16 +87,19 @@ export default function Home() {
   const updated = dataUpdated();
   const story = patchStory(LIVE_PATCH, CURRENT_PATCH);
   return (
-    // 10-column grid: hero across the top; Up next (6) beside Progress (4), a
-    // 1.5 : 1 split; then the four tools as a 2x2 grid of equal cards (5 + 5).
+    // 10-column grid: the centred hero, then Up next across the full width (E2), then the last character (6) beside
+    // Progress (4); then the four tools as a 2x2 grid of equal cards (5 + 5).
     <div className="home-bento grid grid-cols-1 gap-5 sm:grid-cols-10">
       <div className="sm:col-span-10" data-compact-hide>
         <StagePicker summaryOnly />
       </div>
 
-      <section className="sm:col-span-10" data-compact-hide>
+      <section className="hero-wrap sm:col-span-10" data-compact-hide>
         <HeroCollapse>
+        {/* E1: the live site's centred hero over a still astrolabe ring. Order: patch chip, title, motto, diamond
+            divider, counts, pitch, data date, the two buttons. */}
         <div data-draw-in className="hero-rule flex flex-col items-center gap-3 py-2 sm:py-6">
+          <HeroRing />
           <span className="hero-pill hero-extra border border-accent-line px-2.5 py-1.5 font-semibold tracking-wider text-accent uppercase">
             Patch {story.heroPatch} · {LEAGUE_LABEL}
           </span>
@@ -121,32 +124,34 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <p className="hero-more hero-extra max-w-2xl text-base text-ink-dim sm:text-lg">
+          <p className="hero-pitch hero-extra max-w-2xl text-base text-balance sm:text-lg">
             Your {story.heroPatch} endgame guide: what to do next and why, in a line or two.
           </p>
           {updated ? (
-            <p className="hero-more hero-extra label-metric -mt-2">
+            <p className="hero-date hero-extra label-metric -mt-1">
               Data updated <time dateTime={updated} className="tabular text-ink-dim">{updated}</time>
             </p>
           ) : null}
-          <div className="hero-extra"><Triad /></div>
+          {/* First-time visitors: one primary action and one secondary. Hidden once a character is saved (home.css). */}
+          <div className="home-start hero-extra pt-2">
+            <Link href="/character" className="btn btn-primary">Analyse my character</Link>
+            <Link href="/checklist" className="btn btn-secondary">Open the checklist</Link>
+          </div>
         </div>
         </HeroCollapse>
       </section>
 
-      {/* First-time visitors: one primary action and one secondary. Hidden once a character is saved (home.css). */}
-      <div className="home-start hero-extra sm:col-span-10" data-compact-hide>
-        <Link href="/character" className="btn btn-primary">Analyse my character</Link>
-        <Link href="/checklist" className="btn btn-secondary">Open the checklist</Link>
-      </div>
-
-      <div className="home-main flex min-w-0 flex-col gap-5 sm:col-span-10 lg:col-span-6 [&>section]:flex-1" data-compact-keep>
-        <div className="home-last" data-compact-hide>
-          <LastCharacterCard />
-        </div>
+      {/* E2: Up next leads under the hero, across the full width. */}
+      <div className="home-next sm:col-span-10" data-compact-keep data-testid="home-next">
         <StageNextStep steps={stepSummaries()} />
       </div>
-      <div className="min-w-0 sm:col-span-10 lg:col-span-4" data-compact-keep>
+
+      <div className="home-main flex min-w-0 flex-col gap-5 sm:col-span-10 lg:col-span-6 [&>*]:flex-1" data-compact-hide>
+        <div className="home-last">
+          <LastCharacterCard />
+        </div>
+      </div>
+      <div className="home-progress min-w-0 sm:col-span-10 lg:col-span-4" data-compact-keep>
         <ProgressSummary stepIds={totals.stepIds} atlasIds={totals.atlasIds} />
       </div>
       <div className="sm:col-span-10" data-compact-hide>
