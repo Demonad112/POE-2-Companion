@@ -44,6 +44,11 @@ export interface CheckedSkill {
   unread: string[]
   /** The estimated mix (≈ est.), shown only while the estimates are: null when hidden or not estimated. */
   mix: DamageMixShare[] | null
+  /**
+   * Every socket group running this skill, `group` first. More than one when the same skill is set up twice (a copy on
+   * the other weapon set, a spare group); the row then stands for all of them (A1). Absent means `[group]`.
+   */
+  groups?: number[]
 }
 
 export interface SelfCheckReport {
@@ -82,4 +87,28 @@ export function applySelfCheck(rows: readonly RawEstimate[], mainGroup: number, 
     return { ...base, value: null, label: null }
   })
   return { state, ratio, errorPct, mainGroup, mainEstimate: est, skills, fullDpsHint: state === 'hidden' && !opts.showAnyway ? FULL_DPS_HINT : null }
+}
+
+/**
+ * One row per skill name (A1). A skill set up in several groups keeps one row, chosen in this order: the main group,
+ * a code number (Full DPS row, no label), an estimate, nothing; the larger value breaks a tie. The figures are not
+ * added: two groups of one skill are alternatives (weapon sets, spare copies), not two sources of damage. The row
+ * lists every group it stands for in `groups`, in the order they appear.
+ */
+export function mergeSameSkill(skills: readonly CheckedSkill[], mainGroup: number): CheckedSkill[] {
+  const rank = (k: CheckedSkill) => (k.group === mainGroup ? 3 : k.value === null ? 0 : k.label === null ? 2 : 1)
+  const byName = new Map<string, CheckedSkill[]>()
+  for (const k of skills) byName.set(k.name, [...(byName.get(k.name) ?? []), k])
+  const out: CheckedSkill[] = []
+  for (const k of skills) {
+    const same = byName.get(k.name)!
+    if (same.length === 1) {
+      out.push(k)
+      continue
+    }
+    if (same[0] !== k) continue
+    const best = [...same].sort((a, b) => rank(b) - rank(a) || (b.value ?? 0) - (a.value ?? 0))[0]!
+    out.push({ ...best, groups: [best.group, ...same.map((x) => x.group).filter((g) => g !== best.group)] })
+  }
+  return out
 }

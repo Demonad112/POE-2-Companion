@@ -43,6 +43,9 @@ test('poe.ninja config: the other skills carry calibrated estimates', async ({ p
   const list = page.locator('[data-estimates="calibrated"]')
   await expect(list).toBeVisible({ timeout: 30_000 })
   await expect(list.locator('[data-provenance="estimate"]').first()).toBeVisible()
+  // A1: a skill set up in two groups (Hollow Resonance in 4 and 17) is one row that says so.
+  await expect(list.locator('[data-skill-row="Hollow Resonance"]')).toHaveCount(1)
+  await expect(list.locator('[data-skill-row="Hollow Resonance"] [data-skill-groups]')).toHaveText('2 groups')
 })
 
 test('past 25% the estimates hide behind the Full DPS steps until "Show anyway"', async ({ page }) => {
