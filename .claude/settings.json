@@ -1,18 +1,22 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run check)",
-      "Bash(npm run typecheck)",
-      "Bash(npm run lint)",
-      "Bash(npm test)",
-      "Bash(npm run build *)",
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(npm ci *)",
       "Bash(npx vitest *)",
-      "PowerShell(npm run check)",
-      "PowerShell(npm run typecheck)",
-      "PowerShell(npm run lint)",
-      "PowerShell(npm test)",
-      "PowerShell(npm run build *)",
-      "PowerShell(npx vitest *)"
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(npx playwright test *)",
+      "Bash(npx wrangler deploy --dry-run *)",
+      "PowerShell(npm run *)",
+      "PowerShell(npm test *)",
+      "PowerShell(npm ci *)",
+      "PowerShell(npx vitest *)",
+      "PowerShell(npx tsc *)",
+      "PowerShell(npx eslint *)",
+      "PowerShell(npx playwright test *)",
+      "PowerShell(npx wrangler deploy --dry-run *)"
     ]
   },
   "hooks": {

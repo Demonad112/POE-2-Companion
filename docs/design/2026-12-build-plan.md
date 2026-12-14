@@ -17,7 +17,7 @@ Work on one branch, `variant/20261211-gilded-build`, cut from `main` after PR #2
 | # | Task | Done when |
 | --- | --- | --- |
 | A1 | Each skill appears once in the per-skill damage list. Merge groups of the same skill in `@poe2/core` (no analysis logic in the web app) and show "2 groups" on the merged row. | The reference build lists Hollow Resonance and Hollow Focus once each; a core test covers the merge; goldens updated with the cause. |
-| A2 | One main-skill DPS figure everywhere. Overview tile, "Why these grades" and the Damage tab read the same value through one formatter. Find why 420,111 and 420,815 differ and use the value the code carries (provenance rules in CLAUDE.md). | The same number shows on all three; a test pins it. |
+| A2 | One main-skill DPS figure everywhere. Overview tile, "Why these grades" and the Damage tab read the same value through one formatter. Find why 420,111 and 420,815 differ and use the value the code carries (provenance rules in AGENTS.md). | The same number shows on all three; a test pins it. |
 | A3 | One patch story on Home. Hero copy comes from `NEXT_PUBLIC_LIVE_PATCH`; the readiness panel is titled "Getting ready for 1.0" and says the site runs the live patch's data until the switch. | No screen shows 0.5.5 and 1.0 as the current patch at once. |
 | A4 | The wraith never covers content. It docks in empty margin or the header (`components/companion`). | At 1440, 1024, 390 and 360px wide nothing it covers is text or a control (screenshots). |
 
