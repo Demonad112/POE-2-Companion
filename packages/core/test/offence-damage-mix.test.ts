@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { damageMixOf } from '../src/offence/index.js'
-import { applySelfCheck, type RawEstimate } from '../src/offence/self-check.js'
+import { applySelfCheck, mainMixOf, type RawEstimate } from '../src/offence/self-check.js'
 
 describe('damageMixOf', () => {
   it('splits the average hit by damage type, largest first, dropping zero types', () => {
@@ -37,5 +37,26 @@ describe('applySelfCheck with a mix', () => {
   it('drops every mix when the estimates are hidden', () => {
     const r = applySelfCheck(rows, 1, 300)
     expect(r.skills.every((s) => s.mix === null)).toBe(true)
+  })
+})
+
+describe('mainMixOf', () => {
+  const rows: RawEstimate[] = [
+    { group: 1, name: 'Main', estimate: 100, reason: null, unread: [], mix: [{ type: 'cold', percent: 100 }] },
+    { group: 2, name: 'Other', estimate: 50, reason: null, unread: [], mix: [{ type: 'fire', percent: 100 }] },
+  ]
+
+  it("is the main skill's mix while the estimates are shown", () => {
+    expect(mainMixOf(applySelfCheck(rows, 1, 110))).toEqual([{ type: 'cold', percent: 100 }])
+  })
+
+  it('is null when the estimates are hidden, so nothing points at a mix that is not on screen', () => {
+    expect(mainMixOf(applySelfCheck(rows, 1, 300))).toBeNull()
+    expect(mainMixOf(applySelfCheck(rows, 1, 300, { showAnyway: true }))).toEqual([{ type: 'cold', percent: 100 }])
+  })
+
+  it('is null when the main skill was not estimated or the list holds exact rows only', () => {
+    expect(mainMixOf(applySelfCheck([{ ...rows[0]!, estimate: null, mix: null }, rows[1]!], 1, 110))).toBeNull()
+    expect(mainMixOf({ mainGroup: 1, skills: [{ group: 1, name: 'Main', value: 110, label: null, reason: null, unread: [], mix: null }] })).toBeNull()
   })
 })

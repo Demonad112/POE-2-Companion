@@ -18,6 +18,13 @@ export const useRatesPayloadJson = (): string =>
     maxBuffer: 64 * 1024 * 1024,
   })
 
+/** The same character with poe.ninja's damage split on Storm Wave, so the Damage tab draws its split bar (C1). */
+export const splitPayloadJson = (): string =>
+  execFileSync(process.execPath, [resolve('e2e/lib/main-payload.mjs'), '--split'], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
+
 export const mainPayload = JSON.parse(mainPayloadJson) as { type: string; charModel: Record<string, unknown> & { pathOfBuildingExport: string } }
 
 /** The reference character's PoB code (ninja-default: poe.ninja's export with its default config), as pasted into a code box. */

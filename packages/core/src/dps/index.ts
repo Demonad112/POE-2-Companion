@@ -38,6 +38,14 @@ export function mainSkillDps(dps: Pick<DpsSummary, 'primary'> | null | undefined
   return h ? Math.round(h.value) : null
 }
 
+/**
+ * Whether Path of Building's engine calculated any skill (provenance `pob-calc`). Then the Damage card already lists
+ * every skill once at PoB's own numbers, so the mini-calc's "≈ est." list would only repeat them with rougher figures.
+ */
+export function skillsFromPobCalc(dps: Pick<DpsSummary, 'skills'> | null | undefined): boolean {
+  return (dps?.skills ?? []).some((s) => s.provenance === 'pob-calc')
+}
+
 export interface SkillDamage {
   name: string
   /** Hit DPS. 0 for buffs/heralds, which carry only damage over time. */

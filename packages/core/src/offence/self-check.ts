@@ -67,6 +67,15 @@ export interface SelfCheckReport {
 export const FULL_DPS_HINT =
   'To see every skill’s damage, tick “Include in Full DPS” on each skill in PoB2, press Generate, and paste the new code.'
 
+/**
+ * The ≈ est. mix the list shows for the main skill: its row's mix while the estimates are shown, else null (hidden past
+ * the tolerance, not estimated, or `exactOnly`). The primary skill's panel points at it only when this is set.
+ */
+export function mainMixOf(report: Pick<SelfCheckReport, 'skills' | 'mainGroup'>): DamageMixShare[] | null {
+  const main = report.skills.find((k) => k.group === report.mainGroup)
+  return main && main.value !== null && main.mix?.length ? main.mix : null
+}
+
 export function applySelfCheck(rows: readonly RawEstimate[], mainGroup: number, codeDps: number, opts: { showAnyway?: boolean } = {}): SelfCheckReport {
   const main = rows.find((r) => r.group === mainGroup)
   const est = main?.estimate ?? null
