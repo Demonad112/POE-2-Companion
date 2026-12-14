@@ -6,7 +6,7 @@
  * reason; the method and the long reasons sit behind Pro detail.
  */
 
-import type { DamageAxis, DefenceAxis, GearReview, SlotScore, StatSwap } from '@poe2/core'
+import type { DefenceAxis, GearReview, SlotScore, StatSwap } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
 import { Tag } from '@/components/ui'
 
@@ -23,50 +23,6 @@ function Letter({ letter, label }: { letter: string; label: string }) {
     >
       {letter}
     </span>
-  )
-}
-
-/** The three axes side by side: defence, gear, damage. Each is graded on its own. */
-export function AxisSummary({ defence, gear, gearState, damage = null }: { defence: DefenceAxis; gear: GearReview | null; gearState: 'ready' | 'loading' | 'closed'; damage?: DamageAxis | null }) {
-  const graded = gearState === 'ready' && gear?.axis.grade ? gear.axis.grade : null
-  const gearLine = graded
-    ? `${gear!.axis.graded} of ${gear!.axis.total} items graded. The Gear tab says which line to change first.`
-    : gearState === 'ready'
-      ? 'No item could be graded from this code.'
-      : 'Grading your items…'
-  return (
-    <ul className="grid gap-3 sm:grid-cols-3" aria-label="Grades" data-axis-summary>
-      <li className="flex min-w-0 gap-3" data-axis="defence">
-        <Letter letter={defence.letter} label="Defence" />
-        <div className="min-w-0">
-          <div className="label-metric">Defence</div>
-          <p className="text-xs leading-relaxed text-ink-dim">{defence.sentence}</p>
-        </div>
-      </li>
-      <li className="flex min-w-0 gap-3" data-axis="gear">
-        <Letter letter={graded ?? '—'} label="Gear" />
-        <div className="min-w-0">
-          <div className="label-metric">Gear</div>
-          <p className="text-xs leading-relaxed text-ink-dim">{gearLine}</p>
-        </div>
-      </li>
-      <li className="flex min-w-0 gap-3" data-axis="damage">
-        <Letter letter={damage?.letter ?? '—'} label="Damage" />
-        <div className="min-w-0">
-          <div className="label-metric">Damage</div>
-          <p className="text-xs leading-relaxed text-ink-dim">
-            {damage ? damage.sentence : 'Not graded: this code carries no main-skill damage figure.'}
-            {damage ? <ProOnly> ({damage.label})</ProOnly> : null}
-          </p>
-          {damage ? (
-            <p className="mt-0.5 text-[length:var(--fs-11)] leading-relaxed text-ink-mute" data-damage-bands>
-              Base rare time to kill:{' '}
-              {damage.bands.map((b, i) => `${b.grade} ${b.maxTtk === null ? `over ${damage.bands[i - 1]!.maxTtk}` : `≤ ${b.maxTtk}`} s`).join(' · ')}.
-            </p>
-          ) : null}
-        </div>
-      </li>
-    </ul>
   )
 }
 

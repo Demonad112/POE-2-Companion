@@ -18,12 +18,15 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('B')
   await expect(page.locator('[data-seal="defence"]')).toContainText('84% of the rubric')
   await expect(page.locator('[data-seal="damage"]')).toContainText('A rare dies in 0.5 s')
-  await expect(page.locator('[data-axis="defence"] [data-axis-letter]')).toHaveText('A')
-  // Damage: time to kill a base rare from the code's own TotalDPS (186,706 on this code), graded against the bands shown under it.
-  await expect(page.locator('[data-axis="damage"] [data-axis-letter]')).toHaveText('B')
-  await expect(page.locator('[data-axis="damage"]')).toContainText('A base rare at tier 16 dies in 0.5 s')
-  await expect(page.locator('[data-axis="damage"] [data-damage-bands]')).toContainText('S ≤ 0.2 s · A ≤ 0.4 s · B ≤ 0.8 s · C ≤ 1.6 s · D over 1.6 s')
-  await expect(page.locator('[data-axis="damage"]')).not.toContainText('project judgement')
+  // B4: "Why these grades" shows the working, from core: the defence score against the rubric, holding up, gaps,
+  // and what a damage grade means (time to kill a base rare from the code's own TotalDPS, 186,706 here).
+  const why = page.locator('#assessment')
+  await expect(why.locator('[data-defence-score]')).toContainText('84%')
+  await expect(why.locator('[data-defence-score]')).toContainText('A from 70%')
+  await expect(why.locator('[data-holding-up] li').first()).toBeVisible()
+  await expect(why.locator('[data-gaps] li').first()).toBeVisible()
+  await expect(why.locator('[data-damage-bands]')).toContainText('S at 0.2 s or less, A at 0.4 s or less, B at 0.8 s or less, C at 1.6 s or less, D slower than 1.6 s')
+  await expect(why).not.toContainText('project judgement')
 
   // Batch 3.5: the plain-words summary and at most three next steps, the first being the top defence tip.
   await expect(page.locator('#verdict-title')).toHaveText(/\.$/)

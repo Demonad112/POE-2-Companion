@@ -111,6 +111,14 @@
   .seal {
     --size: 88px;
   }
+  /* A rotated 88px square spans 124px corner to corner: give each seal its diagonal plus a gap. */
+  .vp-seals {
+    flex: 0 0 440px;
+    max-width: none;
+  }
+  .seals {
+    gap: 24px;
+  }
 }
 .seal > span {
   transform: rotate(-45deg);
@@ -286,4 +294,18 @@
 [data-next-steps] .chip[data-cost="free"] {
   color: var(--good);
   border-color: color-mix(in srgb, var(--good) 55%, transparent);
+}
+
+/* B4: Next steps and "Why these grades" side by side from 981px (7 : 5), stacked below. */
+.overview-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--card-gap, 20px);
+}
+.overview-pair > [data-next-steps] {
+  flex: 7 1 520px;
+}
+.overview-pair > #assessment {
+  flex: 5 1 340px;
 }

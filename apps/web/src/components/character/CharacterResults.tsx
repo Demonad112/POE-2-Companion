@@ -99,33 +99,29 @@ function OverviewPanel({
       </Showcase>
       <FreshnessLine analysis={a} />
       {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}
-      <NextSteps
-        steps={steps}
-        report={a.recommendations}
-        league={a.identity.league}
-        expand={expandFindings}
-        pending={!stepsReady}
-        all={
-          <>
-            {/* Pro detail opens every finding's measured reasoning, cost and evidence by default. */}
-            <div className="mb-2 flex justify-end">
-              <ProToggle />
-            </div>
-            <Recommendations report={a.recommendations} />
-            <div className="mt-3">
-              <EasyWins analysis={a} tiersState={tiersState} proDetail={proDetail} />
-            </div>
-          </>
-        }
-      />
-      <BuildScore
-        assessment={a.assessment}
-        keystones={a.keystones}
-        axis={defAxis}
-        gear={review}
-        gearState={gearState}
-        damage={damage}
-      />
+      {/* B4: the fixes and the working behind the grades side by side on desktop (7 : 5), stacked on phones. */}
+      <div className="overview-pair">
+        <NextSteps
+          steps={steps}
+          report={a.recommendations}
+          league={a.identity.league}
+          expand={expandFindings}
+          pending={!stepsReady}
+          all={
+            <>
+              {/* Pro detail opens every finding's measured reasoning, cost and evidence by default. */}
+              <div className="mb-2 flex justify-end">
+                <ProToggle />
+              </div>
+              <Recommendations report={a.recommendations} />
+              <div className="mt-3">
+                <EasyWins analysis={a} tiersState={tiersState} proDetail={proDetail} />
+              </div>
+            </>
+          }
+        />
+        <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null} />
+      </div>
       <CouldntCheck analysis={a} />
     </Panel>
   )
