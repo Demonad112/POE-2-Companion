@@ -34,6 +34,8 @@ const SLOT_ID: Readonly<Record<string, number>> = Object.freeze({
   'Weapon 2 Swap': 16,
   'Weapon 1 Set 3': 17,
   'Weapon 2 Set 3': 18,
+  "Prospero's Coin 1": 19,
+  "Prospero's Coin 2": 20,
 })
 
 const FLASK_SLOT = /^(?:Flask|Charm) \d+$/
@@ -145,10 +147,14 @@ export function parsePobItemText(raw: string, modRanges: PobItem['modRanges']): 
     if (key === 'Rune') runes.push(value)
     else if (key === 'Sockets') sockets += value.split(/\s+/).filter(Boolean).length
     else if (key === 'Selected Variant') selectedVariant = Number(value)
-    else specs.set(key, value)
+    else if (key !== 'Base Type Id' || !value.includes('=')) specs.set(key, value)
   }
 
   const ilvl = Number(specs.get('Item Level'))
+  const baseTypeId = specs.get('Base Type Id')
+  if (baseTypeId) data.baseTypeId = baseTypeId
+  const ward = specs.get('Runic Ward') ?? specs.get('Ward')
+  if (ward && Number.isFinite(Number(ward))) data.properties = [{ name: 'Runic Ward', values: [[ward, 0]] }]
   if (specs.has('Item Level') && Number.isFinite(ilvl)) data.ilvl = ilvl
   const levelReq = Number(specs.get('LevelReq'))
   if (specs.has('LevelReq') && Number.isFinite(levelReq) && levelReq > 0) data.requirements = [{ name: 'Level', values: [[String(levelReq), 0]] }]

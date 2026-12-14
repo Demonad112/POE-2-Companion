@@ -33,7 +33,7 @@ import { readPlayerStats, readPobSnapshotFromCode } from './export.js'
 import { parseFullDpsLabel } from './full-dps.js'
 import { snapshotItems } from './items.js'
 import { isActiveGem, readPobMainSkill } from './main-skill.js'
-import { activeSkillSet, activeSpec, splitTree, type PobGem, type PobSnapshot } from './snapshot.js'
+import { activeItemSet, activeSkillSet, activeSpec, savedWeaponSet, splitTree, type PobGem, type PobSnapshot } from './snapshot.js'
 
 function num(stats: Record<string, number>, key: string): number | undefined {
   const value = stats[key]
@@ -237,8 +237,13 @@ export function snapshotToCharModel(snap: PobSnapshot, code?: string): CharModel
   if (tree.weaponSet1.length) model.passiveSelectionSet1 = tree.weaponSet1
   if (tree.weaponSet2.length) model.passiveSelectionSet2 = tree.weaponSet2
   if (tree.weaponSet3.length) model.passiveSelectionSet3 = tree.weaponSet3
-  if (snap.items.useSecondWeaponSet !== null) model.useSecondWeaponSet = snap.items.useSecondWeaponSet
-  if (snap.items.weaponSet !== null) model.weaponSet = snap.items.weaponSet
+  if (spec?.variantOverrides.length) model.passiveVariantOverrides = spec.variantOverrides
+  const itemSet = activeItemSet(snap)
+  const { weaponSet, useSecondWeaponSet } = savedWeaponSet(snap)
+  if (useSecondWeaponSet !== null) model.useSecondWeaponSet = useSecondWeaponSet
+  if (weaponSet !== null) model.weaponSet = weaponSet
+  const runes = itemSet?.runeSlots.filter((slot) => slot.runeName !== 'None')
+  if (runes?.length) model.characterRunes = runes
   const gear = snapshotItems(snap)
   if (gear.items.length) model.items = gear.items
   if (gear.flasks.length) model.flasks = gear.flasks

@@ -5,7 +5,7 @@
  * `missing` with its reason. Nothing here is calculated beyond a unit change (a multiplier shown as a percentage).
  */
 
-import { withLeechRateTotal } from '../pob/export.js'
+import { withPobStatAliases } from '../pob/export.js'
 import type { DamageSplit, SkillDamage } from '../dps/index.js'
 import type { ItemAnalysis } from '../gear/analyze.js'
 import type { Provenance } from '../model/types.js'
@@ -64,7 +64,7 @@ const NOT_SAVED = 'the code does not carry this stat'
 
 export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): CharacterOutline {
   const mode: OutlineConfigMode = opts.box === 'ninja' ? 'ninja' : (opts.config ?? 'ninja')
-  const stats = withLeechRateTotal({ ...snap.playerStats })
+  const stats = withPobStatAliases({ ...snap.playerStats })
   const all: OutlineField<unknown>[] = []
   const track = <F extends OutlineField<unknown>>(f: F): F => {
     all.push(f)

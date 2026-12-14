@@ -6,6 +6,7 @@ import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, readPobSnap
 import { passiveTreeNameOf, snapshotToCharModel } from '../src/pob/to-model.js'
 import { parseFullDpsLabel } from '../src/pob/full-dps.js'
 import { readPobConfig, readPobInputs } from '../src/pob/config.js'
+import { readPlayerStats } from '../src/pob/export.js'
 import { readPobMainSkill } from '../src/pob/main-skill.js'
 import { readPobSkillGroups } from '../src/pob/skill-groups.js'
 import { normalizePassives } from '../src/model/passives.js'
@@ -143,6 +144,7 @@ describe('readPobSnapshot', () => {
       source: null,
       set1: true,
       set2: false,
+      set3: false,
       mainActiveSkill: null,
       gems: [
         { nameSpec: 'Fireball', skillId: 'Fireball', gemId: 'g1', variantId: 'v1', level: 20, quality: 20, corruptLevel: null, enabled: true, count: 1 },
@@ -165,6 +167,7 @@ describe('readPobSnapshot', () => {
       title: 'Endgame',
       useSecondWeaponSet: true,
       weaponSet: null,
+      runeSlots: [],
       slots: [
         { name: 'Weapon 1', itemId: 4, active: false },
         { name: 'Weapon 1 Swap', itemId: 3, active: false },
@@ -189,6 +192,7 @@ describe('readPobSnapshot', () => {
       weaponSet2: [13, 14],
       weaponSet3: [],
       sockets: [{ nodeId: 10, itemId: 3 }],
+      variantOverrides: [],
     })
   })
 
@@ -253,6 +257,40 @@ describe('splitTree and snapshotToCharModel', () => {
     expect(splitTree(snap).liveSet).toBe(2)
     expect(activeWeaponSet({ useSecondWeaponSet: true })).toBe(2)
     expect(activeWeaponSet({})).toBe(1)
+  })
+
+  it('reads 0.26 socket groups, item fields, passive variants and renamed stats', () => {
+    const snapshot = readPobSnapshot(`<PathOfBuilding2>
+      <Build mainSocketGroup="1"><PlayerStat stat="Darkness" value="200"/>
+      <PlayerStat stat="Nightguard" value="180"/><PlayerStat stat="ReservedDarkness" value="20"/>
+      <PlayerStat stat="sharedGuardAbsorb" value="400"/><PlayerStat stat="WardRegenRecovery" value="12"/>
+      <PlayerStat stat="DecayInflictedTotal" value="71"/></Build>
+      <Skills><SkillSet id="1">
+        <Skill removed="true"><Gem nameSpec="Removed"/></Skill>
+        <Skill set1="false" set2="false" set3="true"><Gem nameSpec="Spark"/></Skill>
+      </SkillSet></Skills>
+      <Items weaponSet="1"><Item id="1">Rarity: NORMAL
+Coin
+Base Type Id: Metadata/Items/Coin
+Runic Ward: 15
+Implicits: 0</Item>
+      <ItemSet weaponSet="3"><Slot name="Prospero's Coin 1" itemId="1"/>
+      <RuneSlot slotName="Helmet Rune #1" runeName="Iron Rune"/>
+      <RuneSlot slotName="Boots Rune #1" runeName="None"/></ItemSet></Items>
+      <Tree><Spec treeVersion="1_0"><Overrides><VariantOverride nodeId="42" effectId="18"/></Overrides></Spec></Tree>
+    </PathOfBuilding2>`)
+    expect(readPobMainSkill(snapshot)).toEqual({ group: 1, name: 'Spark' })
+    expect(readPobSkillGroups(snapshot)).toMatchObject([{ index: 1, weaponSet: 3 }])
+    expect(splitTree(snapshot).liveSet).toBe(3)
+    expect(readPlayerStats(snapshot)).toMatchObject({
+      Nightguard: 180, ReservedNightguard: 20, sharedGuardAbsorb: 400, WardRegenRecovery: 12, DecayInflictedTotal: 71,
+    })
+    expect(snapshotToCharModel(snapshot)).toMatchObject({
+      weaponSet: 3,
+      characterRunes: [{ slotName: 'Helmet Rune #1', runeName: 'Iron Rune' }],
+      passiveVariantOverrides: [{ nodeId: 42, effectId: 18 }],
+      items: [{ itemSlot: 19, itemData: { baseTypeId: 'Metadata/Items/Coin', properties: [{ name: 'Runic Ward', values: [['15', 0]] }] } }],
+    })
   })
 
   it('fills the model from the snapshot, every FullDPS row a skill', () => {
