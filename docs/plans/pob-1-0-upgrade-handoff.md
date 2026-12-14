@@ -10,16 +10,16 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 | Engine lock (`apps/web/pob-calc.lock.json`) | `v0.23.1-1` / `7d6f530` | `v0.26.0-1` / `3d6df1a` |
 | `disco-pob-calc` `main` | `vendor/pob2` at v0.25.0 `9a094f8`, latest tag `v0.23.1-1` | `3d6df1a`, tag `v0.26.0-1` |
 | Extractor | in `Demonad112/upgraded-disco-companion` | ported to this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`) |
-| 1.0 reference code | none (`packages/core/test/reference/pob2-1-0/` holds a README) | the user's code, pasted at the start of Batch 2 |
+| 1.0 reference code | none (`packages/core/test/reference/pob2-1-0/` holds a README) | a public 1.0 code in Batch 2; the user's code added later as a second fixture |
 | `ONE_ZERO_CONFIRMED` | empty | confirmed checks only |
 | PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream v0.26.0 | no change needed |
 
 ## Batches
 
-- [x] Batch 0: plan and this handoff.
+- [x] Batch 0: plan and this handoff (revised 2026-12-14: TypeScript core stays the calculator, PoB2 is the only source, stay MIT, build without the user's code).
 - [ ] Batch 1: extractor in-repo, regenerate PoB-derived data at 0.26.0, core tables follow data, engine gated on `pinCommit === pobCommit`.
-- [ ] Batch 2: engine bump and `v0.26.0-1` tag (Claude may push the tag), 1.0 fixtures from the user's code, 1.0 decode deltas.
-- [ ] Batch 3: 0.26 mechanics in core, renamed and removed gems, hand tables, capability confirmation.
+- [ ] Batch 2: public 1.0 fixture as PoB answer key, engine bump and `v0.26.0-1` tag (Claude may push the tag), 1.0 decode deltas.
+- [ ] Batch 3: port 0.26 mechanics from PoB's Calc*.lua into core's TypeScript, renamed and removed gems, hand tables, capability confirmation.
 - [ ] Batch 4: Workers Builds patch-day variables (confirm first), non-PoB data, guide content.
 
 ## Where things are
@@ -33,6 +33,8 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 - PoB 0.23.1 → 0.26.0 deltas: the plan's "PoB delta" section. PoB changelog: `changelog.txt` in the fork, sections 0.24.0 to 0.26.0.
 
 ## Gotchas
+
+- poe2brain (attached for reference) is GPL-3.0-only. This repo is MIT: never copy its code or bundled data. PoB2 (MIT) is the only source.
 
 - The PoB fork checkout in a session is shallow (60 commits). To diff against the old pin: `git fetch origin 7d6f530cbdab20389ff8bc6ba97a37ac27f74e41 --depth=1`, then `git diff 7d6f530cbdab20389ff8bc6ba97a37ac27f74e41 HEAD -- <path>`. `--shallow-exclude` fails through the proxy.
 - `gh api` only reaches repos attached to the session. Attach `disco-pob-calc` with `add_repo` before reading its releases or pushing. Plain `git clone` of public repos works without attaching.
