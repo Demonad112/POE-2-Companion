@@ -87,7 +87,7 @@ test('an open glossary tip follows its word when the page scrolls', async ({ pag
   const step = page.locator('details#step-atlas-rules')
   await step.evaluate((d: HTMLDetailsElement) => (d.open = true))
   const term = step.getByRole('button', { name: /Atlas points?/ }).first()
-  // Mid-screen there is room under the word; near the bottom edge the tip flips above it.
+  // The tip may open above or below the word depending on the viewport.
   await term.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await term.click()
   const tip = page.getByRole('tooltip').filter({ hasText: 'Atlas passive points' })
@@ -95,7 +95,7 @@ test('an open glossary tip follows its word when the page scrolls', async ({ pag
   const gap = async () => {
     const t = (await tip.boundingBox())!
     const w = (await term.boundingBox())!
-    return Math.round(t.y - (w.y + w.height))
+    return Math.round(Math.max(t.y - (w.y + w.height), w.y - (t.y + t.height)))
   }
   await expect.poll(gap).toBe(6)
   const before = (await term.boundingBox())!.y

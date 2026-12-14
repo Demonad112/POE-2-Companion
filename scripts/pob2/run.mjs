@@ -12,13 +12,18 @@
 // The code is decoded here with @poe2/core (PoB's headless Inflate is a stub), so build core first.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const FIXTURES = join(ROOT, 'packages', 'core', 'test', 'reference');
 const SPEC_FIXTURES = join(ROOT, 'tools', 'pob2', 'spec', '.fixtures');
 const PIN = join(ROOT, 'vendor', 'pob2', 'PIN.json');
+const legacyOracles = JSON.parse(readFileSync(join(FIXTURES, 'legacy-oracles.json'), 'utf8'));
+
+export function legacyOraclePin(codeFile) {
+  return legacyOracles[basename(dirname(codeFile))];
+}
 
 /** JSON with object keys sorted at every level, 2-space indent, trailing newline: byte-stable oracle files. */
 export function canonicalJson(value) {
@@ -148,7 +153,7 @@ function groupsText(file, data) {
 
 async function oracle(check) {
   const runner = pickRunner();
-  const codes = referenceCodes();
+  const codes = referenceCodes().filter((file) => !legacyOraclePin(file));
   if (!codes.length) throw new Error(`no code.txt under ${relative(ROOT, FIXTURES)}/<name>/`);
   const stale = [];
   for (const file of codes) {

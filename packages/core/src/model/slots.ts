@@ -41,6 +41,8 @@ export const SLOTS: Readonly<Record<number, SlotDef>> = Object.freeze({
   // PoE2 1.0 third weapon set (PoB2 `Weapon 1 Set 3` / `Weapon 2 Set 3`). Ids are this codebase's own, not poe.ninja's.
   17: { id: 17, label: 'Main Hand', weaponSet: 3 },
   18: { id: 18, label: 'Off Hand', weaponSet: 3 },
+  19: { id: 19, label: "Prospero's Coin 1" },
+  20: { id: 20, label: "Prospero's Coin 2" },
 })
 
 /** Slot ids belonging to each weapon set. */

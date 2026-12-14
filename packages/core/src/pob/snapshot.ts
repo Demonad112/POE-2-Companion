@@ -58,9 +58,10 @@ export interface PobSocketGroup {
   label: string
   slot: string | null
   source: string | null
-  /** False only when PoB wrote `set1="false"`: the group is off in weapon set 1. */
+  /** On unless PoB wrote a value other than "true"; an absent `set3` follows `set1 && set2` (see `weaponSetFlags`). */
   set1: boolean
   set2: boolean
+  set3: boolean
   /** 1-based index into the group's active gems; null when PoB wrote `nil` (the first). */
   mainActiveSkill: number | null
   gems: PobGem[]
@@ -94,6 +95,7 @@ export interface PobItemSet {
   /** PoB2 1.0 `weaponSet` attribute (1 | 2 | 3); null on older codes. */
   weaponSet: 1 | 2 | 3 | null
   slots: PobItemSlot[]
+  runeSlots: { slotName: string; runeName: string }[]
 }
 
 export interface PobSpec {
@@ -110,6 +112,7 @@ export interface PobSpec {
   /** `<WeaponSet3 nodes>` (PoE2 1.0). */
   weaponSet3: number[]
   sockets: { nodeId: number; itemId: number }[]
+  variantOverrides: { nodeId: number; effectId: number }[]
 }
 
 export interface PobConfigSet {
@@ -254,6 +257,18 @@ function readGem(el: XmlElement): PobGem {
   }
 }
 
+/**
+ * A socket group's weapon-set flags, decoded as PoB2's SkillsTab:LoadSocketGroup does: an absent `setN` is on,
+ * any written value other than "true" is off. A group saved before weapon set 3 existed (no `set3`) is on in
+ * set 3 only when it was on in both sets 1 and 2, so a legacy `set2="false"` group is set-1-only (PB-SET3).
+ */
+function weaponSetFlags(el: XmlElement): Pick<PobSocketGroup, 'set1' | 'set2' | 'set3'> {
+  const on = (name: string) => el.attrs[name] === undefined || el.attrs[name] === 'true'
+  const set1 = on('set1')
+  const set2 = on('set2')
+  return { set1, set2, set3: el.attrs.set3 !== undefined ? el.attrs.set3 === 'true' : set1 && set2 }
+}
+
 function readSocketGroup(el: XmlElement): PobSocketGroup {
   return {
     enabled: el.attrs.enabled !== 'false',
@@ -261,8 +276,7 @@ function readSocketGroup(el: XmlElement): PobSocketGroup {
     label: el.attrs.label ?? '',
     slot: strOrNil(el, 'slot'),
     source: strOrNil(el, 'source'),
-    set1: el.attrs.set1 !== 'false',
-    set2: el.attrs.set2 !== 'false',
+    ...weaponSetFlags(el),
     mainActiveSkill: int(el, 'mainActiveSkill'),
     gems: findAll(el, 'Gem').map(readGem),
   }
@@ -293,6 +307,11 @@ function readSpec(el: XmlElement): PobSpec {
     const itemId = int(s, 'itemId')
     if (nodeId !== null && itemId !== null) sockets.push({ nodeId, itemId })
   }
+  const variantOverrides = childrenNamed(childNamed(el, 'Overrides'), 'VariantOverride').flatMap((override) => {
+    const nodeId = int(override, 'nodeId')
+    const effectId = int(override, 'effectId')
+    return nodeId !== null && effectId !== null ? [{ nodeId, effectId }] : []
+  })
   return {
     title: str(el, 'title'),
     treeVersion: strOrNil(el, 'treeVersion'),
@@ -304,6 +323,7 @@ function readSpec(el: XmlElement): PobSpec {
     weaponSet2: idList(str(childNamed(el, 'WeaponSet2'), 'nodes')),
     weaponSet3: idList(str(childNamed(el, 'WeaponSet3'), 'nodes')),
     sockets,
+    variantOverrides,
   }
 }
 
@@ -359,7 +379,7 @@ export function readPobSnapshot(xml: string): PobSnapshot {
       sets: skillSets.map((s) => ({
         id: int(s, 'id'),
         title: str(s, 'title'),
-        groups: childrenNamed(s, 'Skill').map(readSocketGroup),
+        groups: childrenNamed(s, 'Skill').filter((group) => group.attrs.removed !== 'true').map(readSocketGroup),
       })),
     },
     items: {
@@ -372,6 +392,9 @@ export function readPobSnapshot(xml: string): PobSnapshot {
         title: str(s, 'title'),
         useSecondWeaponSet: bool(s, 'useSecondWeaponSet'),
         weaponSet: weaponSetAttr(s),
+        runeSlots: childrenNamed(s, 'RuneSlot').flatMap(({ attrs: { slotName, runeName } }) =>
+          slotName && runeName ? [{ slotName, runeName }] : [],
+        ),
         slots: childrenNamed(s, 'Slot').flatMap((slot) => {
           const name = slot.attrs.name
           const itemId = int(slot, 'itemId')
@@ -417,8 +440,17 @@ export function activeConfigSet(snap: PobSnapshot): PobConfigSet | null {
 }
 
 /** The live weapon set: the numeric `weaponSet` (PoE2 1.0) first, else `useSecondWeaponSet`, as PoB's `loadWeaponSet`. */
+export function savedWeaponSet(snap: PobSnapshot): Pick<PobItemSet, 'weaponSet' | 'useSecondWeaponSet'> {
+  const set = activeItemSet(snap)
+  return {
+    weaponSet: set?.weaponSet ?? snap.items.weaponSet,
+    useSecondWeaponSet: set?.useSecondWeaponSet ?? snap.items.useSecondWeaponSet,
+  }
+}
+
 export function liveWeaponSet(snap: PobSnapshot): 1 | 2 | 3 {
-  return snap.items.weaponSet ?? (snap.items.useSecondWeaponSet === true ? 2 : 1)
+  const { weaponSet, useSecondWeaponSet } = savedWeaponSet(snap)
+  return weaponSet ?? (useSecondWeaponSet === true ? 2 : 1)
 }
 
 /** PoB's `weaponSetSlotName`: `Weapon 1` is `Weapon 1 Swap` in set 2 and `Weapon 1 Set 3` in set 3. */
@@ -447,9 +479,8 @@ export function splitTree(snap: PobSnapshot, spec: PobSpec | null = activeSpec(s
   const ws3 = spec?.weaponSet3 ?? []
   const inSet = new Set([...ws1, ...ws2, ...ws3])
   const main = (spec?.nodes ?? []).filter((n) => !inSet.has(n))
-  const flag = snap.items.useSecondWeaponSet
-  const numeric = snap.items.weaponSet
-  const liveSet: 1 | 2 | 3 = numeric ?? (flag === true ? 2 : 1)
+  const { weaponSet, useSecondWeaponSet } = savedWeaponSet(snap)
+  const liveSet = liveWeaponSet(snap)
   const extra = liveSet === 3 ? ws3 : liveSet === 2 ? ws2 : ws1
   return {
     main,
@@ -457,7 +488,7 @@ export function splitTree(snap: PobSnapshot, spec: PobSpec | null = activeSpec(s
     weaponSet2: ws2,
     weaponSet3: ws3,
     liveSet,
-    liveSetAssumed: flag === null && numeric === null,
+    liveSetAssumed: weaponSet === null && useSecondWeaponSet === null,
     live: [...new Set([...main, ...extra])].sort((a, b) => a - b),
   }
 }

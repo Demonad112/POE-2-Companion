@@ -19,7 +19,8 @@ interface Oracle {
 }
 
 const root = fileURLToPath(new URL('./reference/', import.meta.url))
-const pin = { commit: (JSON.parse(readFileSync(fileURLToPath(new URL('../../../apps/web/pob-calc.lock.json', import.meta.url)), 'utf8')) as { pinCommit: string }).pinCommit }
+const pin = JSON.parse(readFileSync(fileURLToPath(new URL('../../../vendor/pob2/PIN.json', import.meta.url)), 'utf8')) as { commit: string }
+const legacyPins = JSON.parse(readFileSync(`${root}legacy-oracles.json`, 'utf8')) as Record<string, string>
 const refs = readdirSync(root, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(`${root}${d.name}/code.txt`))
   .map((d) => d.name)
@@ -28,7 +29,7 @@ const num = (v: number | string) => (typeof v === 'number' ? v : v === 'inf' ? I
 
 describe('PoB2 oracle reproduces the reference codes', () => {
   it('has at least one reference code', () => {
-    expect(refs).toContain('ninja-default')
+    expect(refs).toContain('pob2-1-0')
   })
 
   for (const name of refs) {
@@ -40,7 +41,7 @@ describe('PoB2 oracle reproduces the reference codes', () => {
 
       it('was made by PoB at the pinned commit and loaded', () => {
         expect(oracle.loadError).toBeNull()
-        expect(oracle.pinCommit).toBe(pin.commit)
+        expect(oracle.pinCommit).toBe(legacyPins[name] ?? pin.commit)
       })
 
       it('reads every PlayerStat, FullDPSSkill and MinionStat row the code carries', () => {

@@ -12,7 +12,7 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 | Extractor | **done**: in this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`), PIN `3d6df1a` | ported to this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`) |
 | Oracle-era data for accuracy tests | `packages/core/test/reference/oracle-data-7d6f530/` (0.5 data, gzipped) | deleted once the oracles run on the 1.0 engine |
 | Live line on the site | 1.0 (`LIVE_PATCH` defaults to the data's 1.0.0): 0.5 meta builds demoted | unchanged; Batch 4 sets `NEXT_PUBLIC_LEAGUES` |
-| 1.0 reference code | none (`packages/core/test/reference/pob2-1-0/` holds a README) | a public 1.0 code in Batch 2; the user's code added later as a second fixture |
+| 1.0 reference code | owner's shared 1.0 Shadow build with PoB2 0.26.0 oracles | run against the published browser engine |
 | `ONE_ZERO_CONFIRMED` | empty | confirmed checks only |
 | PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream v0.26.0 | no change needed |
 
@@ -23,6 +23,13 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 - [ ] Batch 2: engine bump and `v0.26.0-1` tag (Claude may push the tag), a public 1.0 fixture as the PoB answer key, 1.0 decode deltas. Also: delete `test/reference/oracle-data-7d6f530/` and point `offence-accuracy.test.ts` back at `packages/data/generated` (its guard test fails when the lock moves); drop `KNOWN_DATA_GAPS` in `tree.test.ts` once the 0.5 codes are legacy fixtures; un-skip the full-engine e2e test.
 - [ ] Batch 3: port the 0.26 mechanics from PoB's Calc*.lua into core's TypeScript, renamed and removed gems, hand tables, capability confirmation. Also: Brutality I/II 1.0 stats (`non_skill_base_all_damage_%_to_gain_as_physical`, `support_steel_infusion_elemental_damage_+%_final`) are unmapped; a "legacy roll" match for 0.5 rolls outside 1.0 ranges (today they are text only, drop out of the item score and skip dead-stat and upgrade advice); wire `gemLevelRequirements` in `app/character/page.tsx`; Duelist and Shadow constellation art.
 - [ ] Batch 4: Workers Builds patch-day variables (confirm first), non-PoB data, guide content.
+
+## Batch 2 progress
+
+- [Companion PR #53](https://github.com/Demonad112/POE-2-Companion/pull/53) reads the 0.26 save fields, validates all three weapon-set allocations and includes the owner's shared Shadow export. PoB2 0.26.0 reproduced all 117 exported PlayerStats. The reference fixture supplies the full browser check once the new engine release is pinned.
+- [Engine PR #33](https://github.com/Demonad112/disco-pob-calc/pull/33) pins PoB2 0.26.0, regenerates the extracted data and corpus and updates the legacy parity oracle. The native engine matched the LuaJIT legacy snapshot and all 21 skill-group rows.
+- The engine CI failed five upstream specs at `3d6df1a`: Fox Idol bonding, two Darkness Enthroned import checks, Corrupting Blood, and Flame Breath. Resolve the engine release blocker before marking either draft ready. [Engine CI](https://github.com/Demonad112/disco-pob-calc/actions/runs/49371647550) · [Upstream CI](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/actions/runs/49241882798)
+- The 0.5 accuracy tests still use their original build, data and oracle pins. The 1.0 fixture follows `vendor/pob2/PIN.json` and is regenerated with `npm run pob2:oracle`. Pin the released engine and run the full browser test before merging.
 
 ## Where things are
 

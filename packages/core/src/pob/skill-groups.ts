@@ -93,6 +93,13 @@ export function readPobSkillGroups(source: PobSource): PobSkillGroup[] {
           weaponSetBasis = `Granted by the item in ${placed.slot}.`
         }
       }
+      if (weaponSet === null) {
+        const enabledSets = ([1, 2, 3] as const).filter((n) => g[`set${n}`])
+        if (enabledSets.length === 1) {
+          weaponSet = enabledSets[0]!
+          weaponSetBasis = `The export enables this group in weapon set ${weaponSet} only.`
+        }
+      }
 
       groups.push({
         index: i + 1,

@@ -191,7 +191,7 @@ export function snapshotOf(source: PobSource): PobSnapshot {
 export function readPlayerStats(source: PobSource): Record<string, number> {
   const out: Record<string, number> = {}
   for (const [key, value] of Object.entries(snapshotOf(source).playerStats)) if (Number.isFinite(value)) out[key] = value
-  return withLeechRateTotal(out)
+  return withPobStatAliases(out)
 }
 
 /**
@@ -206,4 +206,13 @@ export function withLeechRateTotal(stats: Record<string, number>): Record<string
     if (old !== undefined && stats[`${res}LeechRateTotal`] === undefined) stats[`${res}LeechRateTotal`] = old
   }
   return stats
+}
+
+/** Preserve older stat names while giving callers a consistent name across PoB2 versions. */
+export function withPobStatAliases(stats: Record<string, number>): Record<string, number> {
+  for (const [legacy, current] of [['Darkness', 'Nightguard'], ['ReservedDarkness', 'ReservedNightguard']] as const) {
+    const value = stats[legacy]
+    if (value !== undefined && stats[current] === undefined) stats[current] = value
+  }
+  return withLeechRateTotal(stats)
 }

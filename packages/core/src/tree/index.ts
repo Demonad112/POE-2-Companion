@@ -184,6 +184,7 @@ export interface ResolvedAllocation {
   main: TreeNode[]
   set1: TreeNode[]
   set2: TreeNode[]
+  set3: TreeNode[]
   /** Allocated on the ascendancy wheels. */
   ascendancy: TreeNode[]
   /** Allocated on the main tree, excluding ascendancy. */
@@ -201,7 +202,7 @@ export interface ResolvedAllocation {
    * The same, per saved allocation. `unresolvedIds` covers the live allocation
    * only; a missing node in the other weapon set would otherwise vanish.
    */
-  unresolvedBySet: { main: number[]; set1: number[]; set2: number[] }
+  unresolvedBySet: { main: number[]; set1: number[]; set2: number[]; set3: number[] }
   /**
    * Connected groups within the live allocation, largest first.
    *
@@ -284,6 +285,7 @@ export function resolveAllocation(tree: PassiveTree, allocation: PassiveAllocati
   const main = resolve(tree, allocation.main)
   const set1 = resolve(tree, allocation.set1)
   const set2 = resolve(tree, allocation.set2)
+  const set3 = resolve(tree, allocation.set3 ?? [])
 
   const ascendancy = live.found.filter((n) => n.ascendancy !== null)
   const mainTree = live.found.filter((n) => n.ascendancy === null)
@@ -293,13 +295,14 @@ export function resolveAllocation(tree: PassiveTree, allocation: PassiveAllocati
     main: main.found,
     set1: set1.found,
     set2: set2.found,
+    set3: set3.found,
     ascendancy,
     mainTree,
     notables: live.found.filter((n) => n.kind === NODE_KIND.notable),
     keystones: live.found.filter((n) => n.kind === NODE_KIND.keystone),
     jewelSockets: live.found.filter((n) => n.kind === NODE_KIND.jewel),
     unresolvedIds: live.missing,
-    unresolvedBySet: { main: main.missing, set1: set1.missing, set2: set2.missing },
+    unresolvedBySet: { main: main.missing, set1: set1.missing, set2: set2.missing, set3: set3.missing },
     components: findComponents(tree, allocation.live),
   }
 }
@@ -338,6 +341,7 @@ export function checkTreeVersion(tree: PassiveTree, resolved: ResolvedAllocation
       ...resolved.unresolvedBySet.main,
       ...resolved.unresolvedBySet.set1,
       ...resolved.unresolvedBySet.set2,
+      ...resolved.unresolvedBySet.set3,
     ]),
   ].sort((a, b) => a - b)
   const mismatch = !!declared && treeVersionOf(declared) !== treeVersionOf(tree.treeName)

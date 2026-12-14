@@ -38,6 +38,28 @@ describe('resolveRange', () => {
 })
 
 describe('parsePobItemText', () => {
+  // PB-BASEID: `Base Type Id` as PoB2's Item.lua reads and writes it.
+  it('reads Base Type Id like PoB2: plain id first, else the selected base variant’s `<n>=<id>` (PB-BASEID)', () => {
+    const item = (...spec: string[]) => parsePobItemText(['Rarity: NORMAL', 'Ring', ...spec, 'Implicits: 0'].join('\n'), [])!
+    expect(item('Base Type Id: Metadata/Items/Rings/Ring1').baseTypeId).toBe('Metadata/Items/Rings/Ring1')
+    expect(item('Base Type Id: Metadata/A', 'Base Type Id: Metadata/B').baseTypeId).toBe('Metadata/A')
+    const variants = ['Base Variant: Ruby Ring', 'Base Variant: Sapphire Ring', 'Base Type Id: 1=Metadata/Ruby', 'Base Type Id: 2=Metadata/Sapphire']
+    expect(item(...variants).baseTypeId).toBe('Metadata/Ruby')
+    expect(item(...variants, 'Selected Base Variant: 2').baseTypeId).toBe('Metadata/Sapphire')
+    expect(item(...variants, 'Selected Base Variant: 3').baseTypeId).toBeUndefined()
+    expect(item(...variants, 'Base Type Id: Metadata/Plain').baseTypeId).toBe('Metadata/Plain')
+    // An indexed id with no base variants to select is not the item's base.
+    expect(item('Base Type Id: 1=Metadata/Ruby').baseTypeId).toBeUndefined()
+    // Only `<digits>=` is an index: any other id containing `=` is a plain id.
+    expect(item('Base Type Id: Metadata/x=y').baseTypeId).toBe('Metadata/x=y')
+  })
+
+  it('adds Runic Ward to the item’s properties, only when it is a number', () => {
+    const item = (spec: string) => parsePobItemText(['Rarity: NORMAL', 'Coin', spec, 'Implicits: 0'].join('\n'), [])!
+    expect(item('Runic Ward: 15').properties).toEqual([{ name: 'Runic Ward', values: [['15', 0]] }])
+    expect(item('Runic Ward: lots').properties).toBeUndefined()
+  })
+
   it('reads a rare: names, ilvl, requirement, sockets, runes, implicit/explicit split, corruption', () => {
     const item = parsePobItemText(
       [

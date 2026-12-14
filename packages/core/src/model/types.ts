@@ -114,6 +114,7 @@ export interface NinjaItemData {
   name?: string
   typeLine?: string
   baseType?: string
+  baseTypeId?: string
   ilvl?: number
   frameType?: number
   frameTypeId?: string
@@ -286,6 +287,10 @@ export interface CharModel {
   passiveSelectionSet1?: number[]
   passiveSelectionSet2?: number[]
   passiveSelectionSet3?: number[]
+  /** Multiple-choice passive effects read from the active PoB tree. */
+  passiveVariantOverrides?: { nodeId: number; effectId: number }[]
+  /** Character rune slots read from the active PoB item set. */
+  characterRunes?: { slotName: string; runeName: string }[]
   passiveCounts?: NinjaPassiveCounts
   /** Which weapon set is live. Slots 15/16 are inactive when false. */
   useSecondWeaponSet?: boolean
