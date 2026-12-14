@@ -1,6 +1,6 @@
 # Handoff: mod stat ids from pinned PoB2, drop RePoE
 
-Status: not started. Stack it on `claude/pob-1-0-1` (#50); once #50 is merged, base it on `main`. Path of Exile 2 data only.
+Status: **done 2026-12-14 on `claude/pob-1-0-1`** except step 5 (#51 `pob2-data` job still sets `REPOE_MODS` and excludes `mod-tiers.json`/`bases.json`). See `pob-1-0-batch1-handoff.md`.
 
 ## Goal
 
