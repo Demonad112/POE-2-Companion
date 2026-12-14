@@ -22,7 +22,7 @@ export function ProgressSummary({ stepIds, atlasIds }: { stepIds: string[]; atla
         <h2 className="text-base">Progress</h2>
         <span className="text-xs text-ink-mute">Saved in this browser</span>
       </div>
-      <div className="grid gap-6">
+      <div className="progress-gauges grid gap-6">
         <Gauge done={stepsDone} total={stepIds.length} label="Checklist" />
         <Gauge done={atlasDone} total={atlasIds.length} label="Atlas allocation" />
       </div>

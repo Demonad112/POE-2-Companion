@@ -14,8 +14,10 @@ export function StageNextStep({ steps }: { steps: StepSummary[] }) {
   if (playerStage === "new") {
     return (
       <section className="card h-full p-6">
-        <h2 className="font-semibold text-ink">Your next step</h2>
-        <p className="mt-1 text-sm text-ink-dim">Pick a class, pick an easy build, set up a loot filter.</p>
+        <h2 className="title-sentence text-2xl text-ink sm:text-4xl">
+          <span className="text-accent">Next:</span> pick a class and an easy build.
+        </h2>
+        <p className="mt-2 text-base text-ink-dim">Then set up a loot filter before you start Act 1.</p>
         <Link href="/start" className="btn btn-primary mt-4 inline-flex">Open Start here</Link>
       </section>
     );
@@ -23,13 +25,12 @@ export function StageNextStep({ steps }: { steps: StepSummary[] }) {
   if (playerStage === "campaign") {
     return (
       <section className="card h-full p-6">
-        <h2 className="font-semibold text-ink">Your next step</h2>
-        <p className="mt-1 text-sm text-ink-dim">
-          {currentAct ? `Act ${currentAct} checklist.` : "Open the campaign checklist for your act."}
-        </p>
+        <h2 className="title-sentence text-2xl text-ink sm:text-4xl">
+          <span className="text-accent">Next:</span> {currentAct ? `the Act ${currentAct} checklist.` : "the campaign checklist for your act."}
+        </h2>
         <Link href="/campaign" className="btn btn-primary mt-4 inline-flex">Open Campaign</Link>
       </section>
     );
   }
-  return <NextStepCard steps={steps} />;
+  return <NextStepCard steps={steps} lead />;
 }
