@@ -9,12 +9,25 @@
     },
     "reasons": [
       "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
-      "7 tiers below the top, across its lines",
+      "8 tiers below the top, across its lines",
       "1 line with resistance over the cap"
     ]
   },
   {
     "rank": 2,
+    "slot": "Ring 1",
+    "base": "Amethyst Ring",
+    "closes": {
+      "lightning": 2,
+      "chaos": 6
+    },
+    "reasons": [
+      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
+      "7 tiers below the top, across its lines"
+    ]
+  },
+  {
+    "rank": 3,
     "slot": "Boots",
     "base": "Runeforged Quickslip Shoes",
     "closes": {
@@ -28,19 +41,6 @@
     ]
   },
   {
-    "rank": 3,
-    "slot": "Ring 1",
-    "base": "Amethyst Ring",
-    "closes": {
-      "lightning": 2,
-      "chaos": 6
-    },
-    "reasons": [
-      "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
-      "5 tiers below the top, across its lines"
-    ]
-  },
-  {
     "rank": 4,
     "slot": "Helmet",
     "base": "Runeforged Brigand Mask",
@@ -50,7 +50,7 @@
     },
     "reasons": [
       "a replacement can close 2% lightning and 6% chaos of your resistance shortfall",
-      "4 tiers below the top, across its lines",
+      "5 tiers below the top, across its lines",
       "corrupted — it can only be replaced, not crafted on"
     ]
   },
@@ -98,8 +98,7 @@
     "base": "Skullcrusher Quarterstaff",
     "closes": {},
     "reasons": [
-      "1 line can only improve on a higher item-level base",
-      "8 tiers below the top, across its lines"
+      "2 tiers below the top, across its lines"
     ]
   }
 ]

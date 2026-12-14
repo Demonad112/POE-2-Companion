@@ -2,9 +2,10 @@
  * Gear analysis against the main build (the owner's PoB code, items read through text-mods).
  *
  * Every number asserted here was read off the build's items and the published
- * affix data, not chosen to make the code pass. The quarterstaff really is item
- * level 80; `LocalAddedLightningDamageTwoHand9`'s top tier really does require 81;
- * that gap really is why its lightning damage cannot be improved without a new base.
+ * affix data, not chosen to make the code pass. The code is a 0.5 character read
+ * against the 1.0 affix data, so some of its rolls (the staff's phys and cold) fit
+ * no 1.0 tier and stay unresolved. The boots really are item level 82, and
+ * `ColdResist7`'s top tier really does require 82 in the 1.0 data.
  */
 
 import { readFileSync } from 'node:fs'
@@ -30,6 +31,7 @@ const items = normalizeItems(model)
 const analysed = items.map((i) => analyzeItem(i, tiers, analysis.defense))
 
 const staff = analysed.find((i) => i.slotId === 7)!
+const boots = analysed.find((i) => i.slotId === 5)!
 
 describe('affix ladders', () => {
   it('resolves ladders per item class, not globally', () => {
@@ -73,48 +75,52 @@ describe('affix ladders', () => {
 })
 
 describe('the real quarterstaff', () => {
+  // The code is a 0.5 character read against the 1.0 affix data. 1.0 lowered the two-hand physical and cold ladders,
+  // so the staff's 0.5 rolls "Adds 32 to 75 Physical Damage" and "Adds 78 to 107 Cold Damage" fit no 1.0 tier, while
+  // "Adds 8 to 284 Lightning Damage" fits the 1.0 top tier, LocalAddedLightningDamageTwoHand10 (1-18 to 283-328).
   it('reads mods from resolved ids, matched from the code\'s text', () => {
-    const phys = staff.mods.find((m) => m.id === 'LocalAddedPhysicalDamageTwoHand8')!
-    expect(phys.kind).toBe('prefix')
-    expect(phys.affix).toBe('Tempered')
-    expect(phys.rolled[0]).toMatchObject({ id: 'local_minimum_added_physical_damage', value: 32 })
-    expect(phys.unresolved).toBeNull()
+    const lightning = staff.mods.find((m) => m.id === 'LocalAddedLightningDamageTwoHand10')!
+    expect(lightning.kind).toBe('prefix')
+    expect(lightning.affix).toBe('Vapourising')
+    expect(lightning.rolled[0]).toMatchObject({ id: 'local_minimum_added_lightning_damage', value: 8 })
+    expect(lightning.unresolved).toBeNull()
+  })
+
+  it('leaves a legacy roll outside every 1.0 tier unresolved, never guessed', () => {
+    const phys = staff.mods.find((m) => m.text === 'Adds 32 to 75 Physical Damage')!
+    expect(phys.id).toBeNull()
+    expect(phys.tier).toBeNull()
+    expect(phys.unresolved).toContain('does not match exactly one mod')
   })
 
   it('tiers against the weapon ladder', () => {
-    const phys = staff.mods.find((m) => m.id === 'LocalAddedPhysicalDamageTwoHand8')!
-    expect(phys).toMatchObject({ tier: 2, tiers: 9, ilvlRequired: 65 })
-  })
-
-  it('separates upgrades reachable on this item from those needing a better base', () => {
-    expect(staff.itemLevel).toBe(80)
-
-    // T1 added lightning damage needs ilvl 81. The staff is 80: a new base is required.
-    const lightning = staff.mods.find((m) => m.id === 'LocalAddedLightningDamageTwoHand9')!
-    expect(lightning.upgrades[0]).toMatchObject({ tier: 1, ilvl: 81, reachableOnThisItem: false })
-
-    // T1 added physical damage needs ilvl 75. The staff is 80: achievable right now.
-    const phys = staff.mods.find((m) => m.id === 'LocalAddedPhysicalDamageTwoHand8')!
-    expect(phys.upgrades[0]).toMatchObject({ tier: 1, ilvl: 75, reachableOnThisItem: true })
-  })
-
-  it('reports rune lines without pretending they have tiers', () => {
-    const runes = staff.mods.filter((m) => m.source === 'rune')
-    expect(runes.length).toBeGreaterThan(0)
-    for (const rune of runes) {
-      expect(rune.tier).toBeNull()
-      expect(rune.unresolved).toContain('no mod id')
-    }
+    const lightning = staff.mods.find((m) => m.id === 'LocalAddedLightningDamageTwoHand10')!
+    expect(lightning).toMatchObject({ tier: 1, tiers: 10, ilvlRequired: 81 })
+    expect(lightning.upgrades).toEqual([])
   })
 
   it('scores roll quality inside the tier range', () => {
-    const phys = staff.mods.find((m) => m.id === 'LocalAddedPhysicalDamageTwoHand8')!
-    const roll = phys.rolled[0]!
+    const lightning = staff.mods.find((m) => m.id === 'LocalAddedLightningDamageTwoHand10')!
+    const roll = lightning.rolled[0]!
     expect(roll.min).not.toBeNull()
     expect(roll.value).toBeGreaterThanOrEqual(roll.min!)
     expect(roll.value).toBeLessThanOrEqual(roll.max!)
     expect(roll.quality).toBeGreaterThanOrEqual(0)
     expect(roll.quality).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('the real boots', () => {
+  it('separates upgrades reachable on this item from those needing a better base', () => {
+    expect(boots.itemLevel).toBe(82)
+    // T1 cold resistance needs ilvl 82. The boots are 82: achievable right now.
+    const cold = boots.mods.find((m) => m.id === 'ColdResist7')!
+    expect(cold.upgrades[0]).toMatchObject({ tier: 1, ilvl: 82, reachableOnThisItem: true })
+
+    // The same boots at item level 75 cannot hold it: a new base is required.
+    const boots75 = analyzeItem({ ...items.find((i) => i.slotId === 5)!, itemLevel: 75 }, tiers, analysis.defense)
+    const cold75 = boots75.mods.find((m) => m.id === 'ColdResist7')!
+    expect(cold75.upgrades[0]).toMatchObject({ tier: 1, ilvl: 82, reachableOnThisItem: false })
   })
 })
 
@@ -258,8 +264,18 @@ describe('tier upgrades', () => {
     for (const mod of needsBetterBase) {
       expect(mod.upgrades.every((u) => !u.reachableOnThisItem)).toBe(true)
     }
-    // The quarterstaff's added lightning damage is the textbook needs-a-better-base case.
-    expect(needsBetterBase.some((m) => m.id === 'LocalAddedLightningDamageTwoHand9')).toBe(true)
+    // On 1.0 data the main build has no needs-a-better-base line: the staff's lightning is already top tier, its phys
+    // and cold are legacy rolls with no tier, and every other item is at item level 82 or more.
+    expect(needsBetterBase).toEqual([])
+    expect(onThisItem.some((m) => m.id === 'ColdResist7')).toBe(true)
+  })
+
+  it('needs a better base when no better tier fits the item level', () => {
+    // The boots at item level 75: cold resistance's only better tier (82) is out of reach.
+    const boots75 = analyzeItem({ ...items.find((i) => i.slotId === 5)!, itemLevel: 75 }, tiers, analysis.defense)
+    const { onThisItem, needsBetterBase } = findTierUpgrades([boots75])
+    expect(needsBetterBase.map((m) => m.id)).toContain('ColdResist7')
+    expect(onThisItem.map((m) => m.id)).not.toContain('ColdResist7')
   })
 
   it('leaves corrupted items alone, since their affixes cannot change', () => {

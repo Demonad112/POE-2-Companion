@@ -25,11 +25,11 @@ describe.each(['ninja-default', 'pob2-own'])('gearReview on %s', async (name) =>
 
   it('grades the gear axis as the mean of the graded slots, and counts the ungraded ones', () => {
     const graded = review.report.slots.filter((s) => s.score !== null)
-    expect(review.axis.graded).toBe(7)
+    expect(review.axis.graded).toBe(6) // 7 on 0.5 data: the staff's legacy rolls leave it ungraded on 1.0
     expect(review.axis.total).toBe(9)
     const mean = Math.round((graded.reduce((n, s) => n + s.score!, 0) / graded.length) * 10) / 10
     expect(review.axis.score).toBe(mean)
-    expect(review.axis).toMatchObject({ score: 56.6, grade: 'B' })
+    expect(review.axis).toMatchObject({ score: 57.2, grade: 'B' })
   })
 
   it('offers at most five swaps, each with up to three options', () => {

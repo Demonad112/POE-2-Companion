@@ -51,9 +51,9 @@ export function staleReason(a: Pick<Analysis, 'treeCheck' | 'newerLine'>): strin
   }
   if (a.treeCheck.status === 'stale') {
     const why = a.treeCheck.declared
-      ? `its passive tree (${a.treeCheck.declared}) is newer than the data (${a.treeCheck.treeName})`
-      : `${a.treeCheck.missing.length} of its passive nodes are not in the data (${a.treeCheck.treeName})`
-    return `This character is newer than the data here: ${why}. Affixes and their tiers can change with it, so planned items would be wrong. The builder is off until the data is updated.`
+      ? `This character uses ${a.treeCheck.declared} and the data here uses ${a.treeCheck.treeName}.`
+      : `The data here (${a.treeCheck.treeName}) is missing ${a.treeCheck.missing.length} of this character's passive nodes.`
+    return `${why} The item builder needs matching game data because affixes and their tiers can change between patches.`
   }
   return null
 }
@@ -496,7 +496,9 @@ function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | nu
   const why = !pobCode
     ? 'Damage is unknown: this character has no PoB code, and damage is only calculated from one.'
     : status.status === 'unsupported'
-      ? 'Damage is unknown: the code’s passive tree is newer than the engine’s.'
+      ? 'Damage is unknown: the code’s passive tree is not the engine’s.'
+      : status.status === 'mismatch'
+        ? 'Damage is unknown: the PoB engine is being updated to the site’s data.'
       : status.status === 'off'
         ? 'Damage is unknown: the PoB engine isn’t available on this device.'
         : status.status === 'error'

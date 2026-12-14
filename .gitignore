@@ -37,3 +37,8 @@ apps/web/test-results/
 apps/web/playwright-report/
 
 .env*
+
+# PoB2 source for the data extractor, fetched by `npm run pob2:sync`; only the pin is committed.
+/vendor/pob2/*
+!/vendor/pob2/PIN.json
+tools/pob2/spec/.fixtures/

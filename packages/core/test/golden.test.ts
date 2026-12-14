@@ -43,9 +43,10 @@ function applyPatch(base: Record<string, unknown>, ops: Op[]): Record<string, un
   return doc
 }
 
-// The shipped data's version as the web app passes it, for variants that need the data's league line (0.4).
+// The shipped data's version as the web app passes it (packages/data/generated/version.json), for variants that need
+// the data's league line (0.4).
 const SHIPPED_DATA: AnalyzeOptions = {
-  dataVersion: { dataRevision: '0.5.5@7d6f530', gameVersion: '0.5.5', extractedAt: '2026-07-28', source: 'PathOfBuilding-PoE2@7d6f530' },
+  dataVersion: { dataRevision: '1.0.0@3d6df1a', gameVersion: '1.0.0', extractedAt: '2026-12-14', source: 'PathOfBuilding-PoE2@3d6df1a' },
 }
 
 const VARIANTS: { name: string; patch: string | null; options?: AnalyzeOptions }[] = [

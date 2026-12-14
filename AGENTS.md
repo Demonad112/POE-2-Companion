@@ -13,6 +13,7 @@ npm run check                            # typecheck + lint + all unit tests (CI
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests against apps/web/out; build first
+npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
 ```
 
 Single tests:
@@ -31,7 +32,8 @@ Gotchas:
 ## Architecture
 
 - **`packages/core`**: the analysis engine, pure TypeScript with no I/O. `src/analyze.ts` is the single entry point: it takes a character model (from a PoB code via `src/pob/`, or poe.ninja via `src/ninja/`) plus game data, and returns the whole report (defence, DPS, gear, gems, recommendations, reconciliation, warnings). **The web app must contain no analysis logic of its own**: put it in core and render the result.
-- **`packages/data/generated`**: pre-generated game data (passive tree, mods, bases, skills, atlas tree, …) with `version.json` naming the game patch and PoB2 commit it came from. It is produced by an extractor that lives outside this repo; `apps/web/scripts/sync-data.mjs` only copies it into the site.
+- **`packages/data/generated`**: pre-generated game data (passive tree, mods, bases, skills, atlas tree, …) with `version.json` naming the game patch and PoB2 commit it came from. `apps/web/scripts/sync-data.mjs` only copies it into the site. Never edit it by hand.
+- **PoB2 data extractor** (in this repo): `npm run pob2:sync -- --commit <sha>` fetches PoB2 into `vendor/pob2/` (gitignored; only `vendor/pob2/PIN.json` is committed) and `npm run pob2:verify` checks it against the pin. `npm run data:build` runs the Lua exporters (`tools/pob2/export/*.lua`, via `scripts/pob2/run.mjs`) and the builders in `packages/data/scripts/` to rewrite `mod-tiers`, `bases`, `pob-skills`, `skill-levels`, `passive-tree` and `version.json`. It needs LuaJIT with lua-utf8 (`scripts/pob2/install-luajit.sh`, built from source; distro LuaJIT cannot parse PoB's `+=`) or Docker with PIN.json's `testsImage`. Mod stat ids come from PoB2 alone (`tools/pob2/export/mod_stats.lua`: trade hashes reversed through `stat_descriptions.lua`, checked by PoB's StatDescriber); a mod they don't determine gets `stats: []` and is listed in `unresolvedStatIds`, never guessed. No RePoE. `npm run pob2:oracle` regenerates the reference oracles (needs a built core). Non-PoB data (atlas tree, monster stats, `mods`/`skills`/`mod-bases`, monk gloves) is still built outside this repo.
 - **`apps/web`**: Next.js **static export**; all user state is in `localStorage`. Data JSON is fetched at runtime via hooks in `src/lib/use*.ts`. Hand-written guide content (bosses, atlas, roadmap, strategies, meta builds) lives in `src/data/*.ts`, each row carrying a `SourceRef` with `asOfPatch`.
 - **Browser PoB engine**: `scripts/fetch-pob-calc.mjs` downloads the release pinned in `apps/web/pob-calc.lock.json` at build time; `src/lib/usePobEngine.ts` runs it and core's `pob/engine.ts` applies the result. It refuses codes whose declared passive tree differs from the shipped data (`unsupportedTree`).
 - **Cloudflare Worker** (`apps/web/worker`): see `apps/web/AGENTS.md`.
@@ -41,7 +43,8 @@ Gotchas:
 
 - `NEXT_PUBLIC_*` variables are inlined at build time, so changing one needs a rebuild. `NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES` and `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` (in `apps/web/src/lib/constants.ts`; see README) are the patch-day switches.
 - The tree check in `core/src/tree/index.ts` (`checkTreeVersion`) marks a character stale if node ids are missing **or** the character's declared tree version differs from the data's `treeName`. When it is stale, keystones aren't trusted from the tree. Keep that gate whenever the tree data is touched.
-- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook is `docs/cloudflare-roadmap.md` §1.
+- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook is `docs/cloudflare-roadmap.md` §1; the 1.0 upgrade's state is in `docs/plans/pob-1-0-upgrade-handoff.md`.
+- The browser engine runs only while `pob-calc.lock.json` `pinCommit` equals `version.json` `pobCommit` (`engineMatchesData` in `apps/web/src/lib/pobEngineBrowser.ts`): moving the data to a new PoB2 turns it off until the engine is re-pinned.
 
 ### Tests
 

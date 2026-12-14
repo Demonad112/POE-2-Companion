@@ -29,6 +29,8 @@ export interface BaseRaw {
   req: Record<string, number>
   /** False for hidden bases and ones the game never drops or sells. */
   obtainable: boolean
+  /** Every GGG metadata id sharing this display name, PoB's default first; absent when the name is unique. */
+  ids?: string[]
 }
 
 export interface BaseData {
@@ -36,6 +38,8 @@ export interface BaseData {
   generatedFrom: string
   gameVersion?: string
   bases: Record<string, BaseRaw>
+  /** Pre-1.0 base name -> its 1.0 name (PoB's `data.renamedBases`), so an older item still resolves. */
+  renamed?: Record<string, string>
 }
 
 export class BaseCatalog {
@@ -49,8 +53,12 @@ export class BaseCatalog {
     return Object.keys(this.data.bases).length
   }
 
+  /** The base by its display name, or by a pre-1.0 name PoB renamed (`renamed`). */
   get(name: string): BaseRaw | null {
-    return this.data.bases[name] ?? null
+    const own = this.data.bases[name]
+    if (own) return own
+    const renamedTo = this.data.renamed?.[name]
+    return (renamedTo && this.data.bases[renamedTo]) || null
   }
 
   /** Every base name in the catalogue. */

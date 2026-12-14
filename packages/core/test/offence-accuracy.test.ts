@@ -3,6 +3,9 @@
  * TotalDPS, and the per-skill estimates are compared with PoB's `groups.oracle.json`. The error is reported, and
  * asserted ≤ 25% after calibration for the skills in `CALIBRATED_OK` (the ones measured within it today); the rest
  * are listed with their error so a regression or an improvement shows in the diff.
+ *
+ * The PoB numbers come from the 0.5 codes and oracles, computed by PoB2 at the engine lock's commit, so the game data
+ * here is the data at that commit (helpers/oracle-data.ts), not the shipped 1.0 data.
  */
 
 import { readFileSync } from 'node:fs'
@@ -13,9 +16,18 @@ import { estimateOffence } from '../src/offence/index.js'
 import { buildSkillInputs } from '../src/offence/input.js'
 import { calcPass } from '../src/offence/pass.js'
 import type { OffenceData } from '../src/offence/input.js'
+import { ORACLE_DATA_COMMIT, oracleData } from './helpers/oracle-data.js'
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
-const gen = (f: string) => JSON.parse(readFileSync(here(`../../data/generated/${f}`), 'utf8'))
+const gen = (f: string) => oracleData(f)
+
+describe('oracle data', () => {
+  it('is the data of the PoB2 commit the oracles were computed with (the engine lock)', () => {
+    const lock = JSON.parse(readFileSync(here('../../../apps/web/pob-calc.lock.json'), 'utf8')) as { pinCommit: string }
+    expect(oracleData('version.json').pobCommit).toBe(ORACLE_DATA_COMMIT)
+    expect(lock.pinCommit).toBe(ORACLE_DATA_COMMIT)
+  })
+})
 
 function data(): OffenceData {
   const ps = gen('pob-skills.json')

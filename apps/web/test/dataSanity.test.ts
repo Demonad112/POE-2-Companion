@@ -24,6 +24,7 @@ interface ModTiers {
   baseTags: Record<string, string[]>;
   baseClass: Record<string, string>;
   mods: Record<string, { t: string; lvl: number; stats: [string, number, number][]; spawn?: [string, number][] }>;
+  unresolvedStatIds?: string[];
 }
 
 describe("mod-tiers.json", () => {
@@ -37,10 +38,16 @@ describe("mod-tiers.json", () => {
   it("has a full affix list", () => {
     expect(Object.keys(tiers.mods).length).toBeGreaterThan(2400);
     expect(Object.keys(tiers.mods).length).toBeLessThan(3600);
+    // A mod no source gave stat ids for has `stats: []` and is listed in unresolvedStatIds (never guessed).
+    const unresolved = new Set(tiers.unresolvedStatIds ?? []);
     const bad = Object.entries(tiers.mods).filter(
-      ([, m]) => !m.stats.length || m.stats.some(([id, min, max]) => !id || !(min <= max)) || !(m.lvl >= 1),
+      ([id, m]) =>
+        (!m.stats.length && !unresolved.has(id)) || m.stats.some(([sid, min, max]) => !sid || !(min <= max)) || !(m.lvl >= 1),
     );
     expect(bad.map(([id]) => id)).toEqual([]);
+    for (const id of unresolved) expect(tiers.mods[id]?.stats, id).toEqual([]);
+    // Most mods must still join on a stat id: a source outage must not silently empty the table.
+    expect(unresolved.size).toBeLessThan(Object.keys(tiers.mods).length * 0.1);
   });
 
   // The workbench and replacement planner need prefixes AND suffixes that can
@@ -83,6 +90,7 @@ describe("passive-tree.json", () => {
     nodeCount: number;
     edgeCount: number;
     classStarts: Record<string, string>;
+    classes: { name: string; startNodeId: number; ascendancies: string[] }[];
     ascendancies: unknown[];
     nodes: Record<string, unknown>;
   }>("passive-tree.json");
@@ -91,9 +99,18 @@ describe("passive-tree.json", () => {
     expect(Object.keys(tree.nodes)).toHaveLength(tree.nodeCount);
     expect(tree.nodeCount).toBeGreaterThan(4000);
     expect(tree.edgeCount).toBeGreaterThan(4500);
-    expect(Object.values(tree.classStarts).sort()).toEqual(["Druid", "Mercenary", "Monk", "Ranger", "Sorceress", "Warrior"]);
+    // PoE2 1.0: ten classes on six start nodes (two classes share each of four).
+    expect(tree.classes.map((c) => c.name).sort()).toEqual(
+      ["Druid", "Duelist", "Huntress", "Mercenary", "Monk", "Ranger", "Shadow", "Sorceress", "Warrior", "Witch"],
+    );
+    for (const c of tree.classes) expect(tree.nodes[c.startNodeId], c.name).toBeDefined();
     for (const id of Object.keys(tree.classStarts)) expect(tree.nodes[id]).toBeDefined();
-    expect(tree.ascendancies.length).toBeGreaterThanOrEqual(19);
+    expect(new Set(tree.classes.map((c) => c.startNodeId)).size).toBe(Object.keys(tree.classStarts).length);
+    // Every ascendancy wheel in the tree belongs to a class. PoB's classes table also lists Abyssal Lich, which has no
+    // wheel of its own in the 1.0 tree (it is the Lich wheel), so it is the one class ascendancy the nodes never name.
+    const fromClasses = tree.classes.flatMap((c) => c.ascendancies);
+    expect(fromClasses).toEqual(expect.arrayContaining(tree.ascendancies as string[]));
+    expect(fromClasses.filter((a) => !(tree.ascendancies as string[]).includes(a))).toEqual(["Abyssal Lich"]);
   });
 });
 

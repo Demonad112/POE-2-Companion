@@ -1,19 +1,25 @@
 /**
  * Which base class a character belongs to, from the name in `model.class`: an ascendancy, or the base class itself
- * before one is chosen. The pairs are the `classes` table of PoB2's `TreeData/0_5/tree.json` at the commit in
- * `packages/data/generated/version.json`. A name not listed here is null, never a guess.
+ * before one is chosen. The pairs are the `classes` table of `packages/data/generated/passive-tree.json` (PoB2's
+ * `TreeData/<treeName>/tree.json` at the commit in `version.json`), in its order. Core does no I/O, so the table is
+ * written out here; `test/class-table.test.ts` fails when it drifts from the data. A name not listed is null, never a guess.
  */
 
 const ASCENDANCIES = {
-  ranger: ['Deadeye', 'Pathfinder'],
-  huntress: ['Amazon', 'Spirit Walker', 'Ritualist'],
-  warrior: ['Titan', 'Warbringer', 'Smith of Kitava'],
-  mercenary: ['Tactician', 'Witchhunter', 'Gemling Legionnaire'],
-  druid: ['Oracle', 'Shaman'],
   witch: ['Infernalist', 'Blood Mage', 'Lich', 'Abyssal Lich'],
+  ranger: ['Deadeye', 'Pathfinder'],
+  duelist: ['Master at Arms', 'Knight'],
+  shadow: ['Assassin', 'Infiltrator'],
+  warrior: ['Titan', 'Warbringer', 'Smith of Kitava'],
   sorceress: ['Stormweaver', 'Chronomancer', 'Disciple of Varashta'],
+  huntress: ['Amazon', 'Spirit Walker', 'Ritualist'],
+  mercenary: ['Tactician', 'Witchhunter', 'Gemling Legionnaire'],
   monk: ['Martial Artist', 'Invoker', 'Acolyte of Chayula'],
+  druid: ['Oracle', 'Shaman'],
 } as const
+
+/** Each base class with its ascendancies, for checking against the tree data. */
+export const CLASS_ASCENDANCIES: Readonly<Record<BaseClass, readonly string[]>> = ASCENDANCIES
 
 export type BaseClass = keyof typeof ASCENDANCIES
 

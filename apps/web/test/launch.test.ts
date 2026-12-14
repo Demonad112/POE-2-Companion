@@ -68,4 +68,10 @@ describe("1.0 import notice", () => {
   it("does not claim 1.0 for another tree", () => {
     expect(unsupportedNotice("PassiveTree-0.6", "PassiveTree-0.5")).not.toContain("1.0 character");
   });
+  it("calls an older league's tree older, not newer", () => {
+    const t = unsupportedNotice("PassiveTree-0.5", "PassiveTree-1.0");
+    expect(t).toContain("older passive tree");
+    expect(t).not.toContain("1.0 character");
+    expect(t).not.toContain("until the data update");
+  });
 });

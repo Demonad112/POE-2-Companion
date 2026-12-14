@@ -1,7 +1,8 @@
 /**
  * "Which item to replace first" on the main build with breakdowns. The Viper Whorl
- * ring holds up cold and lightning (see replace.test.ts); other items have lines
- * that only a higher item-level base can improve.
+ * ring holds up cold and lightning (see replace.test.ts). On the 1.0 data no item
+ * has a line that only a higher item-level base can improve, so the ceiling case is
+ * an inline variant (the boots at item level 75).
  */
 
 import { readFileSync } from 'node:fs'
@@ -59,7 +60,13 @@ describe('rankReplacements', () => {
   it('puts items at their base\'s ceiling first', () => {
     const counts = ranking.ranked.map((r) => r.needsNewBase.length)
     expect(counts).toEqual([...counts].sort((a, b) => b - a))
-    expect(ranking.ranked[0]!.needsNewBase.length).toBeGreaterThan(0)
+    // The boots at item level 75 cannot hold T1 cold resistance (82): they rank first.
+    const lowBoots = analysed.map((i) => (i.slotLabel === 'Boots' ? analyzeItem({ ...items.find((x) => x.slotId === i.slotId)!, itemLevel: 75 }, tiers, analysis.defense) : i))
+    const capped = rankReplacements(lowBoots, analysis.defense, analysis.attribution)
+    const cappedCounts = capped.ranked.map((r) => r.needsNewBase.length)
+    expect(cappedCounts).toEqual([...cappedCounts].sort((a, b) => b - a))
+    expect(capped.ranked[0]).toMatchObject({ slotLabel: 'Boots' })
+    expect(capped.ranked[0]!.needsNewBase.length).toBeGreaterThan(0)
   })
 
   it('charges only new shortfalls to an item', () => {

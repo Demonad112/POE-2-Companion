@@ -17,8 +17,16 @@
     "//typecheck": "The core must be BUILT first: apps/web resolves @poe2/core to its dist/, so typechecking the web app before that exists fails with 40 cascading errors.",
     "typecheck": "npm run build --workspace @poe2/core && npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "check": "npm run typecheck && npm run lint && npm test",
-    "dev": "npm run dev --workspace @poe2/web"
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:scripts",
+    "dev": "npm run dev --workspace @poe2/web",
+    "test:scripts": "node --test scripts/pob2/*.test.mjs",
+    "//pob2": "PoB2-derived data extractor (docs/plans/pob-1-0-upgrade.md). vendor/pob2 is fetched by pob2:sync (gitignored except PIN.json); the Lua tools need LuaJIT (scripts/pob2/install-luajit.sh) or Docker.",
+    "pob2:sync": "node scripts/pob2/sync.mjs",
+    "pob2:verify": "node scripts/pob2/verify.mjs",
+    "pob2:oracle": "node scripts/pob2/run.mjs --oracle",
+    "pob2:spec": "node scripts/pob2/run.mjs --spec",
+    "pob2:run": "node scripts/pob2/run.mjs",
+    "data:build": "node packages/data/scripts/build-mod-tiers-pob.mjs && node packages/data/scripts/build-pob-skills.mjs && node packages/data/scripts/build-skill-levels.mjs && node packages/data/scripts/build-tree-pob.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.3",
