@@ -157,40 +157,14 @@ code,
   scrollbar-color: var(--line) transparent;
 }
 
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-/* Skeletons: analysis takes seconds and must never feel frozen. */
+/* Skeletons: still blocks in the shape of what lands (DESIGN.md: loading placeholders never animate). */
 .skeleton {
   position: relative;
-  overflow: hidden;
   background: var(--surface-raised);
 }
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--ink) 6%, transparent),
-    transparent
-  );
-  animation: shimmer 1.6s infinite;
-}
 
-/* Reduced motion: nothing lifts, pulses or shimmers. */
+/* Reduced motion: nothing lifts or pulses. */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
-    animation: none;
-  }
-  .animate-pulse {
-    animation: none;
-  }
   .card:hover {
     transform: none;
   }
@@ -775,12 +749,11 @@ main [id] {
     pointer-events: none;
     transition:
       top 0.18s ease,
-      background-color 0.18s ease,
-      box-shadow 0.18s ease;
+      background-color 0.18s ease;
   }
+  /* Fills gold on hover, no glow (DESIGN.md: no colour glow on ornaments). */
   .thread-card:hover .thread-diamond {
     background: var(--accent);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -878,7 +851,7 @@ details.drow[open] .chev {
   letter-spacing: 0.42em;
   font-size: var(--fs-12);
   color: var(--ember);
-  text-shadow: 0 0 10px color-mix(in srgb, var(--ember) 55%, transparent), 0 1px 2px #000;
+  text-shadow: 0 1px 2px #000;
 }
 @media (min-width: 640px) {
   .hero-motto {
