@@ -56,17 +56,21 @@ test('a hand-off with extras (userscript 1.2.0) still imports, and its extras ar
 
 test("the userscript's event loads a code-only hand-off into a page that is already open", async ({ page }) => {
   await page.goto('character/')
-  await expect(page.getByRole('heading', { name: /Character/ }).first()).toBeVisible()
-  await page.evaluate(
-    ([key, code]) => {
-      localStorage.setItem(key, JSON.stringify({ v: 1, code, at: Date.now() }))
-      window.dispatchEvent(new CustomEvent('poe2-ninja-handoff'))
-    },
-    [LS_KEY, currentCode] as const,
-  )
+  // The static HTML shows before React attaches the listener, so send until the page takes the entry. The listener
+  // removes it synchronously, so a left-over entry means nobody was listening yet.
+  await expect(async () => {
+    const left = await page.evaluate(
+      ([key, code]) => {
+        localStorage.setItem(key, JSON.stringify({ v: 1, code, at: Date.now() }))
+        window.dispatchEvent(new CustomEvent('poe2-ninja-handoff'))
+        return localStorage.getItem(key)
+      },
+      [LS_KEY, currentCode] as const,
+    )
+    expect(left).toBeNull()
+  }).toPass({ timeout: 15_000 })
   // Code alone imports like the #pob= link: a PoB code on poe.ninja's baseline, which offers the same share link.
   await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible({ timeout: 30_000 })
-  expect(await page.evaluate((k) => localStorage.getItem(k), LS_KEY)).toBeNull()
 })
 
 test('an old hand-off says to press the button again instead of loading', async ({ page }) => {
