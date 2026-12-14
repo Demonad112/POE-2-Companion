@@ -1,12 +1,12 @@
 'use client'
 
 /**
- * Batch 2.4 on the site: the defence axis with its beginner tips, the gear axis with the per-slot table and stat
+ * Batch 2.4 on the site: the gear axis with the per-slot table and stat
  * swaps, and each resistance's over-cap shared across items. Default text is action first, one
  * reason; the method and the long reasons sit behind Pro detail.
  */
 
-import type { DefenceAxis, GearReview, SlotScore, StatSwap } from '@poe2/core'
+import type { GearReview, SlotScore, StatSwap } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
 import { Tag } from '@/components/ui'
 
@@ -23,38 +23,6 @@ function Letter({ letter, label }: { letter: string; label: string }) {
     >
       {letter}
     </span>
-  )
-}
-
-/** Defence tab: the grade and up to three things to fix, most urgent first. */
-export function DefenceAxisCard({ axis }: { axis: DefenceAxis }) {
-  return (
-    <section id="defence-axis" aria-labelledby="defence-axis-title" className="card p-4 sm:p-5" data-defence-axis>
-      <div className="flex items-center gap-3">
-        <Letter letter={axis.letter} label="Defence grade" />
-        <h3 id="defence-axis-title" className="h3">
-          Defence grade
-        </h3>
-      </div>
-      {axis.tips.length ? (
-        <ol className="mt-3 space-y-1.5" aria-label="Fix these first">
-          {axis.tips.map((t) => (
-            <li key={`${t.kind}-${t.type}`} className="text-sm leading-relaxed text-ink" data-defence-tip={t.kind}>
-              {t.text}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-3 text-sm text-ink">{axis.sentence}</p>
-      )}
-      <ProOnly>
-        <p className="mt-3 text-xs leading-relaxed text-ink-mute">
-          {axis.score !== null
-            ? `Defence scores ${Math.round(axis.score * 100)}% on the build grade's rubric: largest hit survived, elemental and chaos resistance. S is 85% or more, A 70%, B 55%, C 40%.`
-            : `Defence scores between ${Math.round(axis.range!.min * 100)}% and ${Math.round(axis.range!.max * 100)}%. ${axis.missing ?? ''}`}
-        </p>
-      </ProOnly>
-    </section>
   )
 }
 

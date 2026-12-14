@@ -103,7 +103,7 @@ function Figure({ value, delay }: { value: number | null; delay: number }) {
 }
 
 /** The verdict with each figure in it set in tabular mono (Three Voices: serif words, mono figures). */
-function VerdictText({ text }: { text: string }) {
+export function VerdictText({ text }: { text: string }) {
   const parts = text.split(/(\d[\d,.]*\d|\d)/)
   return (
     <>

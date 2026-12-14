@@ -20,7 +20,7 @@ const at = (f: number): CSSProperties => ({ '--at': Math.max(0, Math.min(1, f)) 
 /** Resistance tracks are drawn to a 0–90% scale so values above the cap stay visible. */
 const RES_SCALE = 90
 
-function Meter({ r }: { r: DefenseSummary['resistances'][number] }) {
+function Meter({ r, spare }: { r: DefenseSummary['resistances'][number]; spare: boolean }) {
   const pos = (v: number) => `${(Math.max(0, Math.min(RES_SCALE, v)) / RES_SCALE) * 100}%`
   const color = DMG_VAR[r.type] ?? 'var(--ink-dim)'
   // A resistance is drawn only when both its value and its cap were reported.
@@ -79,8 +79,16 @@ function Meter({ r }: { r: DefenseSummary['resistances'][number] }) {
         <span className={`eplate tabular text-sm ${under ? 'text-danger' : over ? 'text-accent' : 'text-ink'}`}>
           {known ? `${value}%` : 'unknown'}
         </span>
-        {!known ? <Tag>unknown</Tag> : under ? <Tag tone="danger">{r.underCap} under</Tag> : <Tag tone="good">OK</Tag>}
-        {over ? <span className="tabular font-mono text-[length:var(--fs-11)] text-ink-mute">{r.overCap} over cap</span> : null}
+        {/* Over the cap is "spare" only when the max hits agree (HG1-10, `spareResistances`); otherwise it just says so. */}
+        {!known ? (
+          <Tag>unknown</Tag>
+        ) : under ? (
+          <Tag tone="danger">{r.underCap} under</Tag>
+        ) : over ? (
+          spare ? <Tag tone="good">{r.overCap} spare</Tag> : <Tag>{r.overCap} over cap</Tag>
+        ) : (
+          <Tag tone="good">Capped</Tag>
+        )}
       </span>
     </li>
   )
@@ -100,14 +108,14 @@ function ResistanceMeters({ d }: { d: DefenseSummary }) {
       <h3 className="h3">Resistances</h3>
       <ul ref={seen} className="mt-4 mb-4 space-y-4">
         {d.resistances.map((r) => (
-          <Meter key={r.type} r={r} />
+          <Meter key={r.type} r={r} spare={spare.some((x) => x.type === r.type)} />
         ))}
       </ul>
       <div className={PAIR_FOOTER}>
         <p className="text-xs leading-relaxed text-ink-dim">
           <span className="label-field">Spare to trade</span>{' '}
           {spare.length ? (
-            <span className="tabular font-mono">{spare.map((r) => `${cap(r.type)} +${r.overCap}`).join(' · ')}</span>
+            <span className="tabular font-mono">{spare.map((r) => `${cap(r.type)} +${r.overCap}`).join(', ')}</span>
           ) : (
             'none, nothing is over its cap'
           )}
@@ -142,8 +150,8 @@ function LargestHit({ d }: { d: DefenseSummary }) {
           const note =
             r && r.value !== null && r.underCap !== null
               ? r.underCap > 0
-                ? `${r.value}/${r.max}% · ${r.underCap} under cap`
-                : `${r.value}/${r.max}%${r.overCap ? ` · ${r.overCap} over cap` : ''}`
+                ? `${r.value}/${r.max}%, ${r.underCap} under cap`
+                : `${r.value}/${r.max}%${r.overCap ? `, ${r.overCap} over cap` : ''}`
               : h.type === 'physical' && d.physicalDamageReduction !== null
                 ? `${d.physicalDamageReduction}% reduction from armour`
                 : null
@@ -213,7 +221,7 @@ function Pools({ d }: { d: DefenseSummary }) {
         />
         <PoolTile label="Deflection" value={fmt(d.deflectionRating)} hint={
             d.deflectChance !== null && d.deflectEffect !== null
-              ? `${fmt(d.deflectChance)}% · ${fmt(d.deflectEffect)}% effect`
+              ? `${fmt(d.deflectChance)}%, ${fmt(d.deflectEffect)}% effect`
               : d.deflectChance !== null
                 ? `${fmt(d.deflectChance)}% deflect chance`
                 : undefined
