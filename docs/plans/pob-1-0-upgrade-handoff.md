@@ -19,7 +19,7 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 ## Batches
 
 - [x] Batch 0: plan and handoff. The TypeScript core stays the calculator, PoB2 is the only PoB data source, and the repo stays MIT.
-- [x] Batch 1: extractor in-repo, regenerate PoB-derived data at 0.26.0, pin core class tables against generated data, derive mod stat ids from PoB2, gate the browser engine on `pinCommit === pobCommit` (draft PR #50, pending merge).
+- [x] Batch 1: extractor in-repo, regenerate PoB-derived data at 0.26.0, pin core class tables against generated data, derive mod stat ids from PoB2, gate the browser engine on `pinCommit === pobCommit` (PR #50).
 - [ ] Batch 2: engine bump and `v0.26.0-1` tag (Claude may push the tag), a public 1.0 fixture as the PoB answer key, 1.0 decode deltas. Also: delete `test/reference/oracle-data-7d6f530/` and point `offence-accuracy.test.ts` back at `packages/data/generated` (its guard test fails when the lock moves); drop `KNOWN_DATA_GAPS` in `tree.test.ts` once the 0.5 codes are legacy fixtures; un-skip the full-engine e2e test.
 - [ ] Batch 3: port the 0.26 mechanics from PoB's Calc*.lua into core's TypeScript, renamed and removed gems, hand tables, capability confirmation. Also: Brutality I/II 1.0 stats (`non_skill_base_all_damage_%_to_gain_as_physical`, `support_steel_infusion_elemental_damage_+%_final`) are unmapped; a "legacy roll" match for 0.5 rolls outside 1.0 ranges (today they are text only, drop out of the item score and skip dead-stat and upgrade advice); wire `gemLevelRequirements` in `app/character/page.tsx`; Duelist and Shadow constellation art.
 - [ ] Batch 4: Workers Builds patch-day variables (confirm first), non-PoB data, guide content.
@@ -50,6 +50,7 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 - PoB's `classes` table lists Abyssal Lich under Witch, but no tree node names it (it uses the Lich wheel): 27 class ascendancies, 26 wheels.
 - Oracles and `offence-accuracy` follow the engine lock, not PIN.json, until Batch 2.
 - Mod stat ids come from pinned PoB2. The exporter leaves 68 mods with `stats: []` and logs their reasons during `npm run data:build`. This includes 21 flat life-regen mods whose displayed per-second text loses precision.
+- The build verifies the vendored files against the pin before exporting. Exported hybrid stat groups follow PoB's displayed line order, and legacy base names use their canonical base's spawn tags.
 - PoB's StatDescriber prints signed decimal ranges with `%d`. The exporter permits a same-shape render specifically for that truncation. Export scripts run from `vendor/pob2/src`; load other exporters from `L.pob.root`.
 - If a PoB checkout has the pinned commit, copy the files listed in `vendor/pob2/PIN.json` from that revision and run `npm run pob2:verify` to avoid a full sync.
 - After #50 merges, retarget #51 to `main` and let its `pob2-data` job compare the full generated directory. See `drop-repoe-handoff.md`.

@@ -38,7 +38,7 @@ export interface GemLevelRow {
   corruptLevel: number
   /** `level + corruptLevel`, never below 1: the level PoB calculates with. */
   effectiveLevel: number
-  /** The character level the gem's effective level needs (`levelRequirement`), or null when not known. */
+  /** The character level the gem's base level needs (`levelRequirement`), or null when not known. */
   requiredLevel: number | null
   /** True when the gem needs a higher character level than the character has (by `requiredLevel` when known). */
   aboveCharacter: boolean
@@ -57,8 +57,9 @@ export function auditGemLevels(
       if (!gem.enabled || gem.level === null) continue
       const corruptLevel = gem.corruptLevel ?? 0
       const effectiveLevel = Math.max(gem.level + corruptLevel, 1)
-      const requiredLevel = requiredCharacterLevel(requirements, gem.nameSpec, effectiveLevel)
-      const aboveCharacter = characterLevel !== null && (requiredLevel !== null ? requiredLevel > characterLevel : effectiveLevel > characterLevel)
+      // PoB's SkillsTab checks the listed gem level. CalcSetup applies corruption to the calculation level.
+      const requiredLevel = requiredCharacterLevel(requirements, gem.nameSpec, gem.level)
+      const aboveCharacter = characterLevel !== null && (requiredLevel ?? gem.level) > characterLevel
       if (corruptLevel === 0 && !aboveCharacter) continue
       out.push({ name: gem.nameSpec, level: gem.level, corruptLevel, effectiveLevel, requiredLevel, aboveCharacter })
     }

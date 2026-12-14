@@ -109,13 +109,14 @@ describe('row 9: gem levels', () => {
     const rows = auditGemLevels(groups, 15)
     expect(rows.find((r) => r.name === 'Quarterstaff Strike')!.aboveCharacter).toBe(true)
   })
-  it('uses the gem level’s own levelRequirement when the table covers the gem', () => {
+  it('uses the unmodified gem level for requirements in either corruption direction', () => {
     // Synthetic table: gem level 19 needs character level 70, so a level-75 character is not under it.
     const reqs = { 'Quarterstaff Strike': Array.from({ length: 20 }, (_, i) => (i === 18 ? 70 : 90)) }
     const at75 = auditGemLevels(groups, 75, reqs).find((r) => r.name === 'Quarterstaff Strike')!
-    expect(at75).toMatchObject({ effectiveLevel: 19, requiredLevel: 70, aboveCharacter: false })
-    const at60 = auditGemLevels(groups, 60, reqs).find((r) => r.name === 'Quarterstaff Strike')!
-    expect(at60).toMatchObject({ requiredLevel: 70, aboveCharacter: true })
+    expect(at75).toMatchObject({ effectiveLevel: 19, requiredLevel: 90, aboveCharacter: true })
+    const plusOne = readPobSnapshot(XML.replace('level="20" quality="0" corruptLevel="-1"', 'level="19" quality="0" corruptLevel="1"')).skills.sets[0]!.groups
+    const boosted = auditGemLevels(plusOne, 75, reqs).find((r) => r.name === 'Quarterstaff Strike')!
+    expect(boosted).toMatchObject({ effectiveLevel: 20, requiredLevel: 70, aboveCharacter: false })
   })
   it('reads requirements from skill-levels rows and treats 0 or a missing gem as unknown', () => {
     const reqs = gemLevelRequirementsOf({ A: { levels: [[1, 0, 0, 1, 1], [1, 0, 0, 1, 3]] }, B: { levels: [[1, 0], [1, 0, 0, 1, 0]] } })

@@ -161,6 +161,15 @@ for (const [name, b] of Object.entries(exportedBases.bases)) {
   }
 }
 
+// The text matcher looks up the raw base name, including names from older builds.
+const renamed = exportedBases.renamed ?? {}
+for (const [oldName, name] of Object.entries(renamed)) {
+  const base = exportedBases.bases[name]
+  if (!base?.type) throw new Error(`PoB base alias ${oldName} points to missing base ${name}`)
+  baseTags[oldName] = baseTags[name]
+  baseClass[oldName] = baseClass[name]
+}
+
 // --- write -------------------------------------------------------------------
 
 if (noGroup.length) {
@@ -192,7 +201,7 @@ const basesJson = JSON.stringify({
   gameVersion: GAME_PATCH,
   bases,
   /** Pre-1.0 base name -> its 1.0 name (PoB data.renamedBases), so an older item still resolves. */
-  renamed: exportedBases.renamed ?? {},
+  renamed,
 })
 writeFileSync(join(outDir, 'bases.json'), basesJson)
 writeDataVersion(outDir)

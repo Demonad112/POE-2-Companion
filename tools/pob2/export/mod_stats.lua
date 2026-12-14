@@ -343,7 +343,7 @@ function M.resolve(mod)
 		hashes[#hashes + 1] = h
 	end
 	table.sort(hashes)
-	local out, seen = {}, {}
+	local out, seen, groups = {}, {}, {}
 	for _, h in ipairs(hashes) do
 		local list = idx[h]
 		if not list then
@@ -370,12 +370,20 @@ function M.resolve(mod)
 			return nil, n > 1 and ("tradeHash " .. h .. " gives different stats from two descriptions") or why
 		end
 		local _, a = next(answers)
-		-- Stat-description order within each entry, entries in hash order.
+		local group = { line = line, stats = {} }
+		groups[#groups + 1] = group
 		for _, stat in ipairs(a.entry.stats) do
 			local v = a.stats[stat]
-			if v and not seen[stat] then
-				seen[stat] = true
-				out[#out + 1] = { stat, v[1], v[2] }
+			if v then
+				local row = { stat, v[1], v[2] }
+				group.stats[#group.stats + 1] = row
+				local previous = seen[stat]
+				if not previous then
+					seen[stat] = row
+					out[#out + 1] = row
+				elseif previous[2] ~= row[2] or previous[3] ~= row[3] then
+					return nil, "trade hashes disagree on " .. stat
+				end
 			end
 		end
 	end
@@ -396,7 +404,33 @@ function M.resolve(mod)
 	if got ~= wanted and not (wanted:find("[%+%-]%(%-?%d+%.%d") and shape(got) == shape(wanted)) then
 		return nil, "render differs: " .. got
 	end
-	return out
+	if #groups == 1 then
+		return out
+	end
+	-- The matcher uses the stat array's order to recognize hybrids whose later lines look like standalone mods.
+	local text = "\\n" .. table.concat(want, "\\n") .. "\\n"
+	local occupied = {}
+	for _, group in ipairs(groups) do
+		local needle = "\\n" .. group.line .. "\\n"
+		local pos = text:find(needle, 1, true)
+		if not pos or occupied[pos] or text:find(needle, pos + 1, true) then
+			return nil, "trade hashes do not determine displayed stat order"
+		end
+		occupied[pos] = true
+		group.position = pos
+	end
+	table.sort(groups, function(a, b) return a.position < b.position end)
+	local ordered = {}
+	seen = {}
+	for _, group in ipairs(groups) do
+		for _, row in ipairs(group.stats) do
+			if not seen[row[1]] then
+				seen[row[1]] = true
+				ordered[#ordered + 1] = row
+			end
+		end
+	end
+	return ordered
 end
 
 return M
