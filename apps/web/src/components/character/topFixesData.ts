@@ -101,14 +101,19 @@ export function damageLever(report: RecommendationReport): string | null {
   return f ? splitAction(f.action).lead : null
 }
 
+/** The cost kind of that same finding, so the damage step carries its chip (B3). */
+export function damageLeverCost(report: RecommendationReport): Recommendation['cost']['kind'] | null {
+  return report.recommendations.find((r) => r.category === 'damage')?.cost.kind ?? null
+}
+
 const FINDING_AREA: Partial<Record<RecommendationCategory, StepFinding['area']>> = { survivability: 'defence', damage: 'damage', gear: 'gear', efficiency: 'gear' }
 
-/** The engine's findings in rank order, as the step picker's fill-ins. Questions are not steps. */
+/** The engine's findings in rank order, as the step picker's fill-ins (each with its `cost.kind`). Questions are not steps. */
 export function stepFindings(report: RecommendationReport): StepFinding[] {
   return report.recommendations.flatMap((r) => {
     const area = FINDING_AREA[r.category]
     if (!area) return []
-    const f: StepFinding = { id: r.id, area, text: splitAction(r.action).lead.replace(/[.]*$/, '.') }
+    const f: StepFinding = { id: r.id, area, text: splitAction(r.action).lead.replace(/[.]*$/, '.'), cost: r.cost.kind }
     if (r.impact?.stat) f.stat = r.impact.stat
     return [f]
   })

@@ -69,4 +69,22 @@ describe('nextSteps', () => {
     expect(steps.map((s) => s.text)).toEqual(['chaos res', 'Fill the empty affix slots.', 'Raise accuracy to 100%.'])
     expect(steps[1]!.findingId).toBe('c')
   })
+  it('prices each step from what is behind it, and leaves an unpriced step without a cost (B3)', () => {
+    const d = { tips: [{ kind: 'weak-hit', type: 'physical', text: 'phys hits' }, { kind: 'chaos-gap', type: 'chaos', text: 'chaos res' }] } as never
+    const findings = [
+      { id: 'r', area: 'defence', text: 'Raise chaos.', stat: 'chaosResistance', cost: 'gear' },
+      { id: 'u', area: 'gear', text: 'Unpriced.', cost: 'unknown' },
+    ] as never
+    const swaps = [{ sentence: 's', plain: 'Swap the spare line.', costKind: 'currency' }] as never
+    const steps = nextSteps({ defence: d, swaps, damage: damage(90), findings })
+    expect(steps.map((s) => [s.text, s.cost])).toEqual([
+      ['phys hits', undefined],
+      ['Swap the spare line.', 'currency'],
+      ['chaos res', 'gear'],
+    ])
+    const lever = nextSteps({ defence: defence([]), swaps: [], damage: damage(40), damageLever: 'Allocate the free passive.', damageLeverCost: 'free' })
+    expect(lever[0]).toMatchObject({ area: 'damage', cost: 'free' })
+    const unknown = nextSteps({ defence: defence([]), swaps: [], damage: null, findings: [{ id: 'u', area: 'gear', text: 'Unpriced.', cost: 'unknown' }] as never })
+    expect(unknown[0]).not.toHaveProperty('cost')
+  })
 })

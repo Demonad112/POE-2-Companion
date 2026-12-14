@@ -48,6 +48,8 @@ export interface StatSwap {
   belowCapAfter: { type: ResistanceState['type']; points: number }[]
   candidates: SwapCandidate[]
   cost: string
+  /** The swap's cost on the findings' scale: a recraft spends currency; a corrupted item needs a replacement (gear). */
+  costKind: 'currency' | 'gear'
   /** One or two sentences for the reader. */
   sentence: string
   /** The same advice without the affix name and tier, for the Overview (those sit behind Pro detail there). */
@@ -139,6 +141,7 @@ export function findStatSwaps(input: StatSwapInput): StatSwap[] {
       cost: item.corrupted
         ? 'This item is corrupted, so its lines cannot be changed. The swap needs a replacement item.'
         : `Recraft one ${mod.kind} on ${slot.name}; the rest of the item stays.`,
+      costKind: item.corrupted ? 'gear' : 'currency',
       sentence: sentenceFor(slot.slotLabel, w, first, belowCapAfter),
       plain: sentenceFor(slot.slotLabel, w, first, belowCapAfter, false),
     })

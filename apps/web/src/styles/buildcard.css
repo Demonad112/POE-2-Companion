@@ -278,3 +278,12 @@
 [data-next-steps] {
   padding: 14px;
 }
+
+/* B3: a step's cost chip (DESIGN.md "Ranked fix"). Ash by default; a free fix reads in Verdigris, the reason it leads. */
+[data-next-steps] .chip[data-cost] {
+  color: var(--ink-dim);
+}
+[data-next-steps] .chip[data-cost="free"] {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 55%, transparent);
+}

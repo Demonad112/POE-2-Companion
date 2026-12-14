@@ -8,6 +8,7 @@ import type { DamageAxis } from '../score/damage-axis.js'
 import type { DefenceAxis, DefenceTip } from '../score/defence-axis.js'
 import type { SkillDamage } from '../dps/index.js'
 import type { StatSwap } from './swaps.js'
+import type { CostKind } from '../recommend/types.js'
 
 export interface NextStep {
   area: 'defence' | 'gear' | 'damage' | 'clear'
@@ -16,6 +17,11 @@ export interface NextStep {
   tip?: { kind: DefenceTip['kind']; type: DefenceTip['type'] }
   /** For a step drawn from a ranked finding: its id, so the web can find it for the trade search. */
   findingId?: string
+  /**
+   * What the step costs, from the finding behind it (`Recommendation.cost.kind`) or the swap's own cost (B3). Absent
+   * when nothing behind the step prices it or its cost is `unknown`: the web then shows no chip.
+   */
+  cost?: Exclude<CostKind, 'unknown'>
 }
 
 export const NEXT_STEP_LIMIT = 3
@@ -39,6 +45,8 @@ export interface StepFinding {
   text: string
   /** The stat it moves, when it has one (`chaosResistance`): a finding on a stat a defence tip already names is skipped. */
   stat?: string
+  /** The finding's `cost.kind`. */
+  cost?: CostKind
 }
 
 /**
@@ -49,15 +57,20 @@ export interface StepFinding {
  */
 export function nextSteps(i: {
   defence: Pick<DefenceAxis, 'tips'> | null
-  swaps: readonly Pick<StatSwap, 'sentence' | 'plain'>[]
+  swaps: readonly (Pick<StatSwap, 'sentence' | 'plain'> & { costKind?: StatSwap['costKind'] })[]
   damage: Pick<DamageAxis, 'score'> | null
   damageLever?: string | null
+  /** The cost kind of the damage finding the lever comes from. */
+  damageLeverCost?: CostKind | null
   findings?: readonly StepFinding[]
 }): NextStep[] {
+  const known = (k: CostKind | null | undefined): { cost?: Exclude<CostKind, 'unknown'> } => (k && k !== 'unknown' ? { cost: k } : {})
+  // A resistance tip is priced by the finding that raises the same resistance; a weak-hit tip has no one finding behind it.
+  const tipCost = (t: DefenceTip) => (t.kind === 'weak-hit' ? {} : known(i.findings?.find((f) => f.stat === `${t.type}Resistance`)?.cost))
   // A weak hit type whose resistance is short is one fix, and the resistance is the concrete one (it has a trade search).
   const all = i.defence?.tips ?? []
   const tips = all.filter((t) => !(t.kind === 'weak-hit' && all.some((g) => g.kind !== 'weak-hit' && g.type === t.type)))
-  const defenceStep = (t: DefenceTip): NextStep => ({ area: 'defence', text: t.text, tip: { kind: t.kind, type: t.type } })
+  const defenceStep = (t: DefenceTip): NextStep => ({ area: 'defence', text: t.text, tip: { kind: t.kind, type: t.type }, ...tipCost(t) })
   const steps: NextStep[] = []
   const has = (text: string) => steps.some((s) => s.text === text)
   const tipTypes = () => new Set(steps.flatMap((s) => (s.tip ? [s.tip.type] : [])))
@@ -66,13 +79,13 @@ export function nextSteps(i: {
     if (!full() && !has(s.text)) steps.push(s)
   }
   if (tips[0]) push(defenceStep(tips[0]))
-  if (i.swaps[0]) push({ area: 'gear', text: i.swaps[0].plain })
-  if (i.damage && i.damage.score < DAMAGE_STEP_BELOW && i.damageLever) push({ area: 'damage', text: `Raise damage: ${i.damageLever}` })
+  if (i.swaps[0]) push({ area: 'gear', text: i.swaps[0].plain, ...known(i.swaps[0].costKind) })
+  if (i.damage && i.damage.score < DAMAGE_STEP_BELOW && i.damageLever) push({ area: 'damage', text: `Raise damage: ${i.damageLever}`, ...known(i.damageLeverCost) })
   for (const t of tips.slice(1)) if (!tipTypes().has(t.type)) push(defenceStep(t))
   const named = new Set(tips.map((t) => `${t.type}Resistance`))
   for (const f of i.findings ?? []) {
     if (f.area === 'defence' || (f.stat && named.has(f.stat))) continue
-    push({ area: f.area, text: f.text, findingId: f.id })
+    push({ area: f.area, text: f.text, findingId: f.id, ...known(f.cost) })
   }
   for (const t of tips.slice(1)) push(defenceStep(t))
   if (!steps.length) return [{ area: 'clear', text: 'Nothing urgent. Keep levelling and check again after your next upgrade.' }]
