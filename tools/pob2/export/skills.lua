@@ -33,7 +33,11 @@ local function idsIn(file)
 			ids[#ids + 1] = id
 		end,
 	})
-	LoadModule("Data/Skills/" .. file, into, stub, stub, stub)
+	-- PoB 0.26 skill files return a function(skills, mod, flag, skill) (Data.lua calls it); 0.23 files filled `...` directly.
+	local chunk = LoadModule("Data/Skills/" .. file, into, stub, stub, stub)
+	if type(chunk) == "function" then
+		chunk(into, stub, stub, stub)
+	end
 	return ids
 end
 
