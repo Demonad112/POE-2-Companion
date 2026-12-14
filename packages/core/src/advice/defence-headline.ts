@@ -57,6 +57,7 @@ export function defenceSealNote(axis: Pick<DefenceAxis, 'score' | 'grade' | 'ran
 
 function gapText(hit: number, pool: number, type: DamageType): string {
   const ratio = pool / hit
+  if (ratio < 0.95) return `Your effective health pool is ${num(pool)}, smaller than the ${type} hit that kills you.`
   if (ratio < 1.05) return `Your effective health pool is ${num(pool)}, about the size of the ${type} hit that kills you.`
   const times = ratio < 10 ? ratio.toFixed(1) : num(ratio)
   return `Your effective health pool is ${num(pool)}, ${times} times the ${type} hit that kills you.`
