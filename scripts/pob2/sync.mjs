@@ -1,4 +1,6 @@
-// npm run pob2:sync -- [--commit <sha>] [--tests-image <ref@sha256:…>]   (default: head of the fork's dev branch)
+// npm run pob2:sync -- [--commit <sha> | --pinned] [--tests-image <ref@sha256:…>] [--force]
+//   (default: head of the fork's dev branch; --pinned: the commit in vendor/pob2/PIN.json, what CI uses)
+// A no-op when vendor/pob2 already verifies against PIN.json for the requested commit; --force fetches anyway.
 // Shallow-fetches Demonad112/PathOfBuilding-PoE2, copies the calc-relevant subset byte-identical into vendor/pob2/
 // and writes vendor/pob2/PIN.json. This is the only writer of vendor/pob2. Never commits to the fork.
 import { execFileSync } from 'node:child_process';
@@ -7,30 +9,49 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   BRANCH, PIN_NAME, REPO_URL, VENDOR_DIR, hashFiles, isTestsImageRef, isVendored, latestTreeVersion,
-  manifestVersion,
+  manifestVersion, syncUpToDate,
 } from './lib.mjs';
 
 const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : undefined;
 };
-const wanted = arg('--commit');
+const readPin = () => {
+  try {
+    return JSON.parse(readFileSync(join(VENDOR_DIR, PIN_NAME), 'utf8'));
+  } catch {
+    return undefined;
+  }
+};
+const flag = (name) => process.argv.includes(name);
+const pin0 = readPin();
+let wanted = arg('--commit');
+if (flag('--pinned')) {
+  if (wanted !== undefined) {
+    console.error('--pinned and --commit are exclusive.');
+    process.exit(2);
+  }
+  wanted = pin0?.commit;
+  if (!wanted) {
+    console.error(`--pinned needs vendor/pob2/${PIN_NAME} with a commit.`);
+    process.exit(2);
+  }
+}
 if (wanted !== undefined && !/^[0-9a-f]{7,40}$/i.test(wanted)) {
   console.error('--commit needs a hex sha (7-40 chars).');
   process.exit(2);
 }
 // PoB's tests Docker image (LuaJIT + luautf8 + busted), pinned by digest. Kept across syncs; --tests-image replaces it.
-let testsImage = arg('--tests-image');
-if (testsImage === undefined) {
-  try {
-    testsImage = JSON.parse(readFileSync(join(VENDOR_DIR, PIN_NAME), 'utf8')).testsImage;
-  } catch {
-    testsImage = undefined;
-  }
-}
+const requestedImage = arg('--tests-image');
+const testsImage = requestedImage ?? pin0?.testsImage;
 if (!isTestsImageRef(testsImage)) {
   console.error('PIN.json needs testsImage as <image>@sha256:<64 hex>; pass --tests-image.');
   process.exit(2);
+}
+
+if (!flag('--force') && syncUpToDate(VENDOR_DIR, pin0, wanted, requestedImage)) {
+  console.log(`pob2:sync up to date: vendor/pob2 verifies against PIN ${pin0.commit.slice(0, 9)}; nothing fetched (--force to refetch)`);
+  process.exit(0);
 }
 
 const git = (cwd, ...args) =>

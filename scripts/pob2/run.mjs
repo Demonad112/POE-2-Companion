@@ -177,7 +177,13 @@ async function oracle(check) {
 }
 
 async function spec() {
-  const runner = pickRunner();
+  let runner = pickRunner();
+  const hasBusted = runner === 'luajit' && spawnSync('busted', ['--version'], { stdio: 'ignore' }).status === 0;
+  // A local LuaJIT without busted (scripts/pob2/install-luajit.sh could not install it): run the specs in the tests image.
+  if (runner === 'luajit' && !hasBusted && !process.env.POB2_RUNNER) {
+    console.error('pob2:spec: busted not found locally, using the tests image via Docker.');
+    runner = 'docker';
+  }
   rmSync(SPEC_FIXTURES, { recursive: true, force: true });
   mkdirSync(SPEC_FIXTURES, { recursive: true });
   const names = [];
@@ -188,8 +194,8 @@ async function spec() {
   }
   writeFileSync(join(SPEC_FIXTURES, 'index.txt'), names.join('\n') + '\n');
   const { cmd, args, env } = luaCommand(runner, ['busted', '--lua=luajit', 'tools/pob2/spec']);
-  if (runner === 'luajit' && spawnSync('busted', ['--version'], { stdio: 'ignore' }).status !== 0) {
-    console.error('busted not installed (scripts/pob2/install-luajit.sh); the specs run in CI (pob2-oracle).');
+  if (runner === 'luajit' && !hasBusted) {
+    console.error('busted not installed: run scripts/pob2/install-luajit.sh, or drop POB2_RUNNER=luajit to use Docker.');
     process.exit(1);
   }
   const r = spawnSync(cmd, args, { cwd: ROOT, env, stdio: 'inherit' });
