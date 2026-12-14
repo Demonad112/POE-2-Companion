@@ -69,7 +69,7 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 ### Domain docs
 
-Single-context: one root `CONTEXT.md` and `docs/adr/`, shared across all workspaces. See `docs/agents/domain.md`.
+Single-context: one root `CONTEXT.md` and `docs/adr/`, shared across all workspaces and created when needed (they may not exist yet). See `docs/agents/domain.md`.
 
 ## PR Workflow
 
