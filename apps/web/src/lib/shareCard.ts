@@ -1,5 +1,5 @@
 import { characterName } from './characterName'
-import { mainSkillDps, type Analysis, type SkillDamage, type SnapshotDiff } from '@poe2/core'
+import { baseClassOf, mainSkillDps, type Analysis, type BaseClass, type HealthCheck, type HealthCheckId, type HealthStatus, type ProvenImmunity, type SkillDamage, type SnapshotDiff } from '@poe2/core'
 
 /** Damage types in the order the ring and the split bar draw them. */
 const RING_ORDER = ['physical', 'fire', 'cold', 'lightning', 'chaos'] as const
@@ -37,6 +37,44 @@ export function shareDeltas(diff: SnapshotDiff | null | undefined, n = 3): Share
   })
 }
 
+/** The health checks the card draws as the constellation, and the immunities proven for the character. */
+export interface CardHealth {
+  checks: readonly HealthCheck[]
+  immunities: readonly ProvenImmunity[]
+}
+
+export interface CardConstellation {
+  base: BaseClass | 'generic'
+  stars: { id: HealthCheckId; label: string; status: HealthStatus }[]
+  /** Proven ailment immunities, by name. */
+  immune: string[]
+}
+
+const STAR_LABEL: Record<HealthCheckId, string> = {
+  fire: 'Fire',
+  cold: 'Cold',
+  lightning: 'Lightning',
+  chaos: 'Chaos',
+  'largest-hit': 'Largest hit',
+  damage: 'Damage',
+}
+
+export function cardConstellation(className: string | null | undefined, health: CardHealth | null | undefined): CardConstellation | null {
+  if (!health || !health.checks.length) return null
+  return {
+    base: baseClassOf(className) ?? 'generic',
+    stars: health.checks.map((c) => ({ id: c.id, label: STAR_LABEL[c.id], status: c.status })),
+    immune: health.immunities.map((i) => i.ailment),
+  }
+}
+
+/** One line for the card's alt text: how many checks are fine, need work and are unknown. */
+export function constellationSummary(c: CardConstellation | null): string {
+  if (!c) return ''
+  const n = (st: HealthStatus) => c.stars.filter((x) => x.status === st).length
+  return ` ${n('fine')} of ${c.stars.length} health checks fine, ${n('needs-work')} need work, ${n('unknown')} unknown.`
+}
+
 /** Everything the share card prints, read straight off the analysis (nothing computed beyond picking and ordering). */
 export interface ShareCardData {
   name: string
@@ -55,9 +93,16 @@ export interface ShareCardData {
   ring: RingSlice[]
   /** "Since last import" moves; empty without history. */
   deltas: ShareDelta[]
+  /** The constellation (see CONTEXT.md); null when the health checks were not given. */
+  constellation: CardConstellation | null
 }
 
-export function shareCardData(a: Analysis, grade: ShareCardData['grade'], diff: SnapshotDiff | null = null): ShareCardData {
+export function shareCardData(
+  a: Analysis,
+  grade: ShareCardData['grade'],
+  diff: SnapshotDiff | null = null,
+  health: CardHealth | null = null,
+): ShareCardData {
   const { identity, defense, dps } = a
   const weakest = [...defense.maxHits].sort((x, y) => x.value - y.value)[0]
   return {
@@ -84,6 +129,7 @@ export function shareCardData(a: Analysis, grade: ShareCardData['grade'], diff: 
     dps: dps.primary && mainSkillDps(dps) !== null ? { value: mainSkillDps(dps)!, skill: dps.primary.name } : null,
     ring: ringSplit(dps.primary),
     deltas: shareDeltas(diff),
+    constellation: cardConstellation(identity.className, health),
   }
 }
 
