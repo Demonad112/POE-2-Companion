@@ -46,7 +46,7 @@ test('diffAgainstPin reports mismatched, missing and extra files', () => {
 
 test('vendor/pob2 matches its PIN once synced (verify.mjs), and PIN.json alone is well-formed', () => {
   // Only PIN.json is committed; vendor/pob2 is fetched by npm run pob2:sync. Unsynced, verify must say so and fail.
-  const vendor = fileURLToPath(new URL('../../vendor/pob2/', import.meta.url));
+  const vendor = fileURLToPath(new URL('../../vendor/pob2', import.meta.url));
   const pin = JSON.parse(readFileSync(join(vendor, 'PIN.json'), 'utf8'));
   assert.match(pin.commit, /^[0-9a-f]{40}$/);
   assert.ok(Object.keys(pin.files).length > 500);
