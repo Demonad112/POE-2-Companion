@@ -36,7 +36,7 @@ const RANK: Record<Grade, number> = { D: 0, C: 1, B: 2, A: 3, S: 4 }
 const ORDER: VerdictAxis[] = ['defence', 'damage', 'gear']
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const num = (n: number) => Math.round(n).toLocaleString('en-US')
-const secs = (s: number) => (s < 10 ? s.toFixed(1) : num(s))
+const secs = (s: number) => (s < 0.1 ? 'under 0.1' : s < 10 ? s.toFixed(1) : num(s))
 
 /** Each graded axis as a grade and a 0–100 score; ungraded axes are left out. */
 function graded(i: VerdictInput): { axis: VerdictAxis; grade: Grade; score: number }[] {
@@ -63,7 +63,8 @@ function defenceVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
     const hit = i.defense.maxHits.find((h) => h.type === tip.type)
     const at = hit && hit.value > 0 ? `, at ${num(hit.value)}` : ''
     // The tip leads with the same hit; the line under the verdict keeps only its fix.
-    const fix = tip.text.slice(tip.text.indexOf('. ') + 2)
+    const cut = tip.text.indexOf('. ')
+    const fix = cut === -1 ? '' : tip.text.slice(cut + 2)
     return { text: `${cap(tip.type)} hits kill you first${at}.`, detail: fix || tip.text }
   }
   const r = i.defense.resistances.find((x) => x.type === tip.type)
@@ -89,7 +90,7 @@ function gearVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
     return { text, detail: c ? `Recraft that line as ${c.text ?? c.modId}.${drop}` : null }
   }
   const low = (i.gear?.report.slots ?? []).filter((s) => s.score !== null).sort((a, b) => a.score! - b.score!)[0]
-  if (low?.grade) return { text: `Your ${low.slotLabel.toLowerCase()} is your weakest item, at ${low.grade}.`, detail: null }
+  if (low?.grade) return { text: `Your weakest item is your ${low.slotLabel.toLowerCase()}, at ${low.grade}.`, detail: null }
   return { text: 'Your gear has no wasted lines.', detail: null }
 }
 

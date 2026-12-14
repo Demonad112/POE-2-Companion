@@ -55,6 +55,7 @@
 }
 .vp-who {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--fs-14);
   color: var(--ink-mute);
 }
@@ -303,9 +304,15 @@
   align-items: flex-start;
   gap: var(--card-gap, 20px);
 }
-.overview-pair > [data-next-steps] {
-  flex: 7 1 520px;
-}
+.overview-pair > [data-next-steps],
 .overview-pair > #assessment {
-  flex: 5 1 340px;
+  flex: 1 1 100%;
+}
+@media (min-width: 981px) {
+  .overview-pair > [data-next-steps] {
+    flex: 7 1 0;
+  }
+  .overview-pair > #assessment {
+    flex: 5 1 0;
+  }
 }

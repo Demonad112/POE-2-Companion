@@ -73,8 +73,13 @@ describe('verdict (B1)', () => {
   })
 
   it('falls back to the lowest-graded item when gear has no swap, and to an honest line when nothing is graded', () => {
-    expect(verdict({ defence: null, defense, gear: gear(50, 'C', []), damage: null }).text).toBe('Your gloves is your weakest item, at C.')
+    expect(verdict({ defence: null, defense, gear: gear(50, 'C', []), damage: null }).text).toBe('Your weakest item is your gloves, at C.')
     expect(verdict({ defence: null, defense, gear: null, damage: null })).toEqual({ axis: null, text: 'Not enough in this code to grade the build.', detail: null })
+  })
+
+  it('never reads a very fast kill as 0.0 s', () => {
+    expect(verdict({ defence: def(0.84, 'A'), defense, gear: null, damage: damage(30, 'D', 0.03) }).text).toBe('A tier 16 rare takes you under 0.1 s to kill.')
+    expect(sealNotes({ defence: null, gear: null, damage: damage(100, 'S', 0.03) }).damage).toBe('A rare dies in under 0.1 s')
   })
 
   it('skips an ungraded gear axis', () => {

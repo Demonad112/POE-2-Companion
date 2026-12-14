@@ -45,7 +45,7 @@ function GradeSeals({ defence, gear, gearState, damage }: AxesState) {
   const gearLetter = gear?.axis.grade ?? null
   const seals = [
     { id: 'defence', label: 'Defence', letter: defence.letter, tone: defence.grade ?? defence.range?.worst ?? null, note: notes.defence },
-    { id: 'gear', label: 'Gear', letter: gearLetter, tone: gearLetter, note: notes.gear ?? (gearState === 'loading' ? 'Grading your items…' : 'Not graded from this code') },
+    { id: 'gear', label: 'Gear', letter: gearLetter, tone: gearLetter, note: notes.gear ?? (gearState === 'loading' ? 'Grading your items…' : gear ? 'No item could be graded' : 'Not graded') },
     { id: 'damage', label: 'Damage', letter: damage?.letter ?? null, tone: damage?.grade ?? null, note: notes.damage ?? 'No main-skill DPS in this code' },
   ]
   return (
