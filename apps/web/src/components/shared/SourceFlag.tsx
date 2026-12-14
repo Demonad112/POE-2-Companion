@@ -4,7 +4,7 @@ import { LIVE_PATCH } from "@/lib/constants";
 import { lineLabel, predatesLine } from "@/lib/patch";
 
 const STYLES: Record<string, string> = {
-  unverified: "bg-accent/20 text-[var(--warn)] border-accent/40",
+  unverified: "bg-accent/10 text-[var(--warn)] border-accent/40",
   conflicting: "bg-danger/20 text-[var(--danger)] border-danger/40",
 };
 
