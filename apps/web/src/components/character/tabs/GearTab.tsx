@@ -8,7 +8,7 @@ import { InactiveBondedNote } from '../FreshnessLine'
 import { Panel } from './Panel'
 import type { PanelProps } from './types'
 
-export default function GearTab({ analysis: a, tiersState, catalogState }: PanelProps) {
+export default function GearTab({ analysis: a, tiersState, catalogState, pobCode }: PanelProps) {
   const { review, ready } = useGearReview(a, tiersState, catalogState)
   return (
     <Panel id="gear" title="Gear">
@@ -22,6 +22,7 @@ export default function GearTab({ analysis: a, tiersState, catalogState }: Panel
         attribution={a.attribution}
         state={tiersState}
         league={a.identity.league}
+        pobCode={pobCode ?? null}
       />
     </Panel>
   )

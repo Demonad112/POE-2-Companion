@@ -160,7 +160,7 @@ export function CharacterResults({
   target: string | null
   onTab: (id: TabId) => void
 }) {
-  const props: PanelProps = { analysis: a, history, tiersState, treeState, catalogState, analysisOptions }
+  const props: PanelProps = { analysis: a, history, tiersState, treeState, catalogState, analysisOptions, pobCode: pobCode ?? outlineInput?.code ?? null }
 
   useEffect(() => {
     const ric = typeof window.requestIdleCallback === 'function'
