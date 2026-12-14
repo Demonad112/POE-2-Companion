@@ -76,8 +76,9 @@ test('a blocked import offers the paste box in one click, and a PoB code pasted 
   await expect(box).toBeFocused()
   await box.fill(code)
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  await expect(page.locator('#showcase-title')).toContainText(/^A .+ using /, { timeout: 30_000 })
-  await expect(page.locator('.bc-top')).toContainText('From a Path of Building code')
+  // B1: the verdict plate leads with one sentence from core's verdict(), the class and level under it.
+  await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  await expect(page.locator('.bc-source')).toContainText('From a Path of Building code')
 })
 
 test('a rejected paste marks its field invalid, links the error and returns focus to it', async ({ page }) => {

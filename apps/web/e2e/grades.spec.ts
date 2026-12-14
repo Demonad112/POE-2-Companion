@@ -24,7 +24,7 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await expect(page.locator('[data-axis="damage"]')).not.toContainText('project judgement')
 
   // Batch 3.5: the plain-words summary and at most three next steps, the first being the top defence tip.
-  await expect(page.locator('#showcase-title')).toContainText('using')
+  await expect(page.locator('#verdict-title')).toHaveText(/\.$/)
   const steps = page.locator('[data-next-steps] li[data-step-area]')
   await expect(steps.first()).toBeVisible({ timeout: 30_000 })
   expect(await steps.count()).toBeLessThanOrEqual(3)
