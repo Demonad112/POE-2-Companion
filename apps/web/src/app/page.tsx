@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CURRENT_PATCH, LEAGUE_LABEL } from "@/lib/constants";
+import { CURRENT_PATCH, LEAGUE_LABEL, LIVE_PATCH } from "@/lib/constants";
+import { patchStory } from "@/lib/patch";
 import { TIER_LIST_PATCH } from "@/data/strategies";
 import { ProgressSummary } from "@/components/home/ProgressSummary";
 import { StagePicker } from "@/components/start/StagePicker";
@@ -84,6 +85,7 @@ const heroCounts = () =>
 export default function Home() {
   const totals = progressTotals();
   const updated = dataUpdated();
+  const story = patchStory(LIVE_PATCH, CURRENT_PATCH);
   return (
     // 10-column grid: hero across the top; Up next (6) beside Progress (4), a
     // 1.5 : 1 split; then the four tools as a 2x2 grid of equal cards (5 + 5).
@@ -96,7 +98,7 @@ export default function Home() {
         <HeroCollapse>
         <div data-draw-in className="hero-rule flex flex-col items-center gap-3 py-2 sm:py-6">
           <span className="hero-pill hero-extra border border-accent-line px-2.5 py-1.5 font-semibold tracking-wider text-accent uppercase">
-            Patch {CURRENT_PATCH} · {LEAGUE_LABEL}
+            Patch {story.heroPatch} · {LEAGUE_LABEL}
           </span>
           <h1 className="hero-title text-4xl text-balance sm:text-6xl">
             <span className="text-gradient-gold">Path of Exile 2</span>
@@ -120,7 +122,7 @@ export default function Home() {
             ))}
           </ul>
           <p className="hero-more hero-extra max-w-2xl text-base text-ink-dim sm:text-lg">
-            Your {CURRENT_PATCH} endgame guide: what to do next and why, in a line or two.
+            Your {story.heroPatch} endgame guide: what to do next and why, in a line or two.
           </p>
           {updated ? (
             <p className="hero-more hero-extra label-metric -mt-2">
@@ -148,7 +150,7 @@ export default function Home() {
         <ProgressSummary stepIds={totals.stepIds} atlasIds={totals.atlasIds} />
       </div>
       <div className="sm:col-span-10" data-compact-hide>
-        <DataStatusList />
+        <DataStatusList heading={story.statusHeading} note={story.statusNote} />
       </div>
       <div className="sm:col-span-10">
         <CompactAlerts />

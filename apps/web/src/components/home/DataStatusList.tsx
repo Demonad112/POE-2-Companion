@@ -26,13 +26,14 @@ function Row({ row }: { row: DataStatusRow }) {
   );
 }
 
-/** "What works on day one": the full list from sm up; phones get the count line and the What's new link. */
-export function DataStatusList({ heading = "What works on day one" }: { heading?: string }) {
+/** The readiness list: the full list from sm up; phones get the count line and the What's new link. `note` says which data the site runs on. */
+export function DataStatusList({ heading = "What works right now", note = null }: { heading?: string; note?: string | null }) {
   return (
     <section aria-labelledby="data-status-h" className="card" data-surface="data">
       <h2 id="data-status-h" className="text-base text-ink">
         {heading}
       </h2>
+      {note ? <p className="mt-1 text-sm text-ink-dim" data-status-note>{note}</p> : null}
       <ul className="mt-3 hidden text-sm sm:block">
         {DATA_STATUS.map((row) => (
           <Row key={row.id} row={row} />

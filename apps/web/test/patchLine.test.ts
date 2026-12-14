@@ -5,7 +5,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { lineLabel, patchLine, predatesLine } from '@/lib/patch'
+import { lineLabel, patchLine, patchStory, predatesLine } from '@/lib/patch'
 import { SourceFlag } from '@/components/shared/SourceFlag'
 import type { SourceRef } from '@/lib/types'
 
@@ -42,5 +42,25 @@ describe('SourceFlag', () => {
     const html = renderToStaticMarkup(createElement(SourceFlag, { source: row('0.5.5'), livePatch: '1.0.0' }))
     expect(html).toContain('Written for 0.5')
     expect(html).toContain('not yet re-checked for 1.0.0')
+  })
+})
+
+describe('patchStory (A3)', () => {
+  it('before 1.0: getting ready, on the live patch data', () => {
+    expect(patchStory('0.5.5', '0.5.5')).toEqual({
+      heroPatch: '0.5.5',
+      statusHeading: 'Getting ready for 1.0',
+      statusNote: 'This site runs on 0.5.5 data until 1.0 launches.',
+    })
+  })
+  it('1.0 live, data still 0.5.5: the hero says 1.0 and the list says the data lags', () => {
+    expect(patchStory('1.0.0', '0.5.5')).toEqual({
+      heroPatch: '1.0.0',
+      statusHeading: 'What works on 1.0 so far',
+      statusNote: 'Game data is still from 0.5.5 until the 1.0 update lands.',
+    })
+  })
+  it('live and data on one line: no note', () => {
+    expect(patchStory('1.0.1', '1.0.0')).toEqual({ heroPatch: '1.0.1', statusHeading: 'What works right now', statusNote: null })
   })
 })

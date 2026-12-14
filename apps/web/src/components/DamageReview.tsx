@@ -17,6 +17,7 @@
 import { useMemo, useState } from 'react'
 import {
   analyzeItem,
+  headlineDps,
   highestSocketedTier,
   parseAllSetups,
   reviewDamage,
@@ -159,7 +160,7 @@ export function DamageReview({
             >
               {damaging.map((s) => (
                 <option key={s.name} value={s.name}>
-                  {s.name} — {Math.round(s.totalDps).toLocaleString()} dps
+                  {s.name} — {Math.round(headlineDps(s)?.value ?? 0).toLocaleString()} dps
                 </option>
               ))}
             </Select>

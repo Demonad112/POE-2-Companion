@@ -8,7 +8,7 @@
 import type { PobSnapshot } from '../pob/snapshot.js'
 import { buildSkillInputs, type OffenceData } from './input.js'
 import { calcPass } from './pass.js'
-import { FULL_DPS_HINT, applySelfCheck, type DamageMixShare, type RawEstimate, type SelfCheckReport } from './self-check.js'
+import { FULL_DPS_HINT, applySelfCheck, mergeSameSkill, type DamageMixShare, type RawEstimate, type SelfCheckReport } from './self-check.js'
 import type { PassOutput } from './pass.js'
 import { matchFullDps } from '../pob/full-dps.js'
 
@@ -44,7 +44,7 @@ export function estimateOffence(snap: PobSnapshot, data: OffenceData, opts: { sh
       const value = s.group === main && codeDps > 0 ? codeDps : rowOf(s.group, s.name)
       return value === undefined ? [] : [{ group: s.group, name: s.name, value, label: null, reason: null, unread: [], mix: null }]
     })
-    return { state: 'exact', ratio: null, errorPct: null, mainGroup: main, mainEstimate: null, skills, fullDpsHint: FULL_DPS_HINT }
+    return { state: 'exact', ratio: null, errorPct: null, mainGroup: main, mainEstimate: null, skills: mergeSameSkill(skills, main), fullDpsHint: FULL_DPS_HINT }
   }
   const rows: RawEstimate[] = inputs.map((s) => {
     const out = s.input ? calcPass(s.input) : null
@@ -60,9 +60,12 @@ export function estimateOffence(snap: PobSnapshot, data: OffenceData, opts: { sh
   const report = applySelfCheck(rows, main, snap.playerStats.TotalDPS ?? 0, opts)
   return {
     ...report,
-    skills: report.skills.map((k) => {
-      const row = k.group === report.mainGroup ? undefined : rowOf(k.group, k.name)
-      return row === undefined ? k : { ...k, value: row, label: null }
-    }),
+    skills: mergeSameSkill(
+      report.skills.map((k) => {
+        const row = k.group === report.mainGroup ? undefined : rowOf(k.group, k.name)
+        return row === undefined ? k : { ...k, value: row, label: null }
+      }),
+      report.mainGroup,
+    ),
   }
 }

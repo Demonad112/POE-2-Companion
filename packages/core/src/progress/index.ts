@@ -16,6 +16,7 @@
  */
 
 import type { Analysis } from '../analyze.js'
+import { mainSkillDps } from '../dps/index.js'
 import { stripModMarkup } from '../gear/analyze.js'
 import { effectivePool, NO_KEYSTONE_EFFECTS, type KeystoneEffects } from '../keystones/index.js'
 import { isHealthy } from '../thresholds.js'
@@ -124,7 +125,7 @@ export function toSnapshot(
     cold: res('cold'),
     lightning: res('lightning'),
     chaos: res('chaos'),
-    dps: dps.primary ? Math.round(dps.primary.totalDps) : null,
+    dps: mainSkillDps(dps),
     weakestHit: hits.length ? Math.min(...hits) : null,
     passives: passives.counts.passives ?? passives.mainSelectionLength,
     manaBeforeLife: keystones.notes.some((n) => n.keystone === 'Mind Over Matter'),

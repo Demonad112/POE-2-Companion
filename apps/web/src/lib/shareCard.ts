@@ -1,5 +1,5 @@
 import { characterName } from './characterName'
-import type { Analysis, SkillDamage, SnapshotDiff } from '@poe2/core'
+import { mainSkillDps, type Analysis, type SkillDamage, type SnapshotDiff } from '@poe2/core'
 
 /** Damage types in the order the ring and the split bar draw them. */
 const RING_ORDER = ['physical', 'fire', 'cold', 'lightning', 'chaos'] as const
@@ -74,14 +74,14 @@ export function shareCardData(a: Analysis, grade: ShareCardData['grade'], diff: 
     vitals: [
       { label: 'Life', value: defense.life },
       { label: 'Energy shield', value: defense.energyShield },
-      { label: 'Main skill DPS', value: dps.primary?.totalDps ?? null, caption: dps.primary?.name },
+      { label: 'Main skill DPS', value: mainSkillDps(dps), caption: dps.primary?.name },
       { label: 'Spirit', value: defense.spirit !== null && defense.spirit > 0 ? defense.spirit : null },
     ],
     findings: a.recommendations.recommendations
       .filter((r) => r.category !== 'question')
       .slice(0, 3)
       .map((r) => r.action),
-    dps: dps.primary ? { value: dps.primary.totalDps, skill: dps.primary.name } : null,
+    dps: dps.primary && mainSkillDps(dps) !== null ? { value: mainSkillDps(dps)!, skill: dps.primary.name } : null,
     ring: ringSplit(dps.primary),
     deltas: shareDeltas(diff),
   }

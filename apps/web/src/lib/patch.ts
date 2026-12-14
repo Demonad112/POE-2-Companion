@@ -23,3 +23,27 @@ export function lineLabel(patch: string): string {
   const p = patchLine(patch)
   return p ? `${p[0]}.${p[1]}` : patch
 }
+
+/** The league line the readiness list is written against. */
+const NEXT_LINE = '1.0'
+
+/**
+ * Home's one patch story (A3): the hero names the live patch, and the readiness list says how the shipped data relates
+ * to it, so no screen calls two patches current at once.
+ *   before 1.0 is live    → "Getting ready for 1.0", running the live patch's data until the switch;
+ *   live ahead of the data → "What works on 1.0 so far", the data still from the older patch;
+ *   live and data agree   → "What works right now", no note.
+ */
+export function patchStory(live: string, data: string): { heroPatch: string; statusHeading: string; statusNote: string | null } {
+  if (predatesLine(live, NEXT_LINE)) {
+    return { heroPatch: live, statusHeading: `Getting ready for ${NEXT_LINE}`, statusNote: `This site runs on ${live} data until ${NEXT_LINE} launches.` }
+  }
+  if (predatesLine(data, live)) {
+    return {
+      heroPatch: live,
+      statusHeading: `What works on ${lineLabel(live)} so far`,
+      statusNote: `Game data is still from ${data} until the ${lineLabel(live)} update lands.`,
+    }
+  }
+  return { heroPatch: live, statusHeading: 'What works right now', statusNote: null }
+}

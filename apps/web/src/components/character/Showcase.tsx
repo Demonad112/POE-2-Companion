@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
-import { buildSummary, dataAge, headlineDps, toSnapshot, type Analysis, type DamageAxis } from '@poe2/core'
+import { buildSummary, dataAge, headlineDps, mainSkillDps, toSnapshot, type Analysis, type DamageAxis } from '@poe2/core'
 import { Tag } from '@/components/ui'
 import { ProOnly } from '@/components/shared/ProToggle'
 import { DMG_VAR, cap } from './dmg'
@@ -59,11 +59,9 @@ function AxisChips({ defence, gear, gearState, damage }: { defence: string | nul
 /** Opens the "Why this grade" disclosure before the fragment link scrolls to it. */
 const openAssessment = () => document.getElementById('assessment')?.setAttribute('open', '')
 
-/** Compact figure: 225,652 -> 225.7k, 1,477 -> 1,477. Same cut-offs as the home card. */
-function compact(n: number): string {
-  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`
-  if (Math.abs(n) >= 10_000) return `${(n / 1000).toFixed(1)}k`
-  return n.toLocaleString(undefined, { maximumFractionDigits: 0 })
+/** A tile figure as text: the whole number, as "Why these grades" and the Damage tab show it (A2). */
+function whole(n: number): string {
+  return Math.round(n).toLocaleString()
 }
 
 /**
@@ -79,20 +77,20 @@ function Figure({ value, delay }: { value: number | null; delay: number }) {
     const start = performance.now() + delay
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / 480))
-      el.textContent = compact(value * (0.8 + 0.2 * (1 - (1 - t) ** 3)))
+      el.textContent = whole(value * (0.8 + 0.2 * (1 - (1 - t) ** 3)))
       if (t < 1) raf = requestAnimationFrame(tick)
-      else el.textContent = compact(value)
+      else el.textContent = whole(value)
     }
     raf = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(raf)
-      el.textContent = compact(value)
+      el.textContent = whole(value)
     }
   }, [value, delay])
   if (value === null) return <span className="bc-val" data-missing>not reported</span>
   return (
-    <span ref={ref} className="bc-val tabular" data-value={value} title={value.toLocaleString()}>
-      {compact(value)}
+    <span ref={ref} className="bc-val tabular" data-value={value}>
+      {whole(value)}
     </span>
   )
 }
@@ -113,7 +111,7 @@ export function Showcase({ analysis, axes, children }: { analysis: Analysis; axe
   const title = identity.name || summary || 'Unnamed character'
   const hitType = defense.lowestMaximumHitType
   const tiles: { label: string; value: number | null; tone: string; sub?: string }[] = [
-    { label: 'Main skill DPS', value: headline ? Math.round(headline.value) : null, tone: 'var(--accent)', sub: headline?.includesDot ? 'incl. damage over time' : skill?.dominantType ? cap(skill.dominantType) : undefined },
+    { label: 'Main skill DPS', value: mainSkillDps(dps), tone: 'var(--accent)', sub: headline?.includesDot ? 'incl. damage over time' : skill?.dominantType ? cap(skill.dominantType) : undefined },
     { label: 'Killed by', value: snap.weakestHit && snap.weakestHit > 0 ? snap.weakestHit : null, tone: 'var(--dmg-physical)', sub: hitType ? cap(hitType) : undefined },
     { label: 'Life', value: snap.life && snap.life > 0 ? snap.life : null, tone: 'var(--dmg-fire)' },
     { label: 'Energy shield', value: snap.energyShield && snap.energyShield > 0 ? snap.energyShield : null, tone: 'var(--dmg-cold)' },

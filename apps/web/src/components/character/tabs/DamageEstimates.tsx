@@ -57,7 +57,10 @@ export function DamageEstimates({ code, exactOnly = false }: { code: string | nu
         {report.skills.map((s) => (
           <li key={s.group} className="flex items-start justify-between gap-3 border-b border-line/60 py-1.5 last:border-b-0" data-skill-row={s.name} data-main={s.group === report.mainGroup || undefined}>
             <div className="min-w-0">
-              <div className="text-sm text-ink">{s.name}</div>
+              <div className="text-sm text-ink">
+                {s.name}
+                {s.groups && s.groups.length > 1 ? <span className="ml-2 text-xs text-ink-mute" data-skill-groups={s.groups.length}>{s.groups.length} groups</span> : null}
+              </div>
               {s.value === null && s.reason ? <p className="text-xs leading-relaxed text-ink-mute">{s.reason}</p> : null}
               {s.value !== null && s.mix?.length ? (
                 <p className="tabular text-xs leading-relaxed text-ink-mute" data-damage-mix data-provenance="estimate">
