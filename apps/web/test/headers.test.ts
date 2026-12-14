@@ -22,11 +22,13 @@ describe('Cloudflare _headers', () => {
     expect(connect).toContain('https://cloudflareinsights.com')
   })
 
-  // WQA1-1: inline scripts are allowed by hash only; scripts/csp-hashes.mjs appends the hashes to out/_headers at build.
-  it("does not allow 'unsafe-inline' scripts", () => {
+  // WQA1-1: inline scripts run by hash only, through the <meta> CSP scripts/csp-hashes.mjs gives each page
+  // (cspHashes.test.ts). The header must leave them to it: a hash here would switch 'unsafe-inline' off.
+  it('leaves inline script hashes to the per-page <meta>', () => {
     const scriptSrc = /script-src ([^;]+)/.exec(csp ?? '')?.[1].split(/\s+/) ?? []
     expect(scriptSrc).toContain("'self'")
-    expect(scriptSrc).not.toContain("'unsafe-inline'")
+    expect(scriptSrc).toContain("'unsafe-inline'")
+    expect(scriptSrc.filter((s) => /^'(sha\d+|nonce)-/.test(s))).toEqual([])
   })
 
   // The browser PoB engine (src/lib/pobEngineBrowser.ts) compiles its WebAssembly; without this Chromium refuses it.

@@ -30,8 +30,8 @@ const limiterFor = (env: Env, route: LimitedRoute): Limiter | undefined =>
 /** How long `daily_counts` rows (error counts, proxy fetch counts) are kept. */
 const COUNTS_KEEP_DAYS = 30
 
-// The `/*` block of the built _headers (CSP with this build's inline-script hashes included), so Worker responses carry
-// the same security headers as static ones: Cloudflare does not apply _headers to responses a Worker generates.
+// The `/*` block of the built _headers, so Worker responses carry the same security headers as static ones: Cloudflare
+// does not apply _headers to responses a Worker generates.
 const securityHeaders = parseSecurityHeaders(headersFile)
 
 const cap = (raw: string | undefined, fallback: number) => Number(raw ?? fallback) || fallback

@@ -1,11 +1,18 @@
-// WQA1-1: drop 'unsafe-inline' from script-src. Next inlines its flight payload per page and the layout inlines four
-// bootstrap scripts, so after `next build` this hashes every inline <script> in out/**/*.html and appends the
-// sha256 sources to script-src in out/_headers. Fails the build if a page has no scripts or the header is missing.
+// WQA1-1: inline scripts run by hash only. Next inlines its flight payload per page and the layout inlines five
+// bootstrap scripts, so after `next build` this gives each out/**/*.html a <meta> CSP listing the sha256 of its own
+// inline scripts. The hashes are not in _headers because Cloudflare ignores any line there over 2,000 characters,
+// which would drop the whole policy. A browser enforces the header and the <meta> together, so the header's
+// 'unsafe-inline' lets nothing through that the <meta> does not. Fails the build if a page has no inline scripts or no
+// <meta charset>, if the header is not as expected, or if any _headers line is over the limit.
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const out = resolve(import.meta.dirname, '..', 'out')
+/** https://developers.cloudflare.com/workers/static-assets/headers/ */
+const MAX_HEADER_LINE = 2000
+
+// The argument is for test/cspHashes.test.ts.
+const out = resolve(process.argv[2] ?? join(import.meta.dirname, '..', 'out'))
 
 function* htmlFiles(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -16,25 +23,38 @@ function* htmlFiles(dir) {
   }
 }
 
-const hashes = new Set()
+const headersPath = join(out, '_headers')
+let next = readFileSync(headersPath, 'utf8')
+// The directive may list hosts after 'self' (Cloudflare Web Analytics); each page's <meta> takes the same ones.
+const directive = /script-src 'self'[^;]*(?=;)/.exec(next)?.[0]
+if (!directive) throw new Error("csp-hashes: script-src 'self' not found in out/_headers")
+const sources = directive.split(/\s+/)
+// A hash or nonce in the header would switch its 'unsafe-inline' off and block every page's scripts.
+if (!sources.includes("'unsafe-inline'") || sources.some((t) => /^'(sha\d+|nonce)-/.test(t))) {
+  throw new Error("csp-hashes: the _headers script-src needs 'unsafe-inline' and no hash or nonce")
+}
+const pageSources = sources.filter((t) => t !== "'unsafe-inline'")
+
+const CHARSET = /<meta charset="utf-8"\s*\/?>/i
+const EARLIER = /<meta http-equiv="Content-Security-Policy" content="[^"]*"\/>/g
+let pages = 0
 for (const file of htmlFiles(out)) {
-  const html = readFileSync(file, 'utf8')
-  let n = 0
+  const html = readFileSync(file, 'utf8').replace(EARLIER, '')
+  const hashes = new Set()
   for (const m of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
-    n++
     hashes.add(`'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
   }
-  if (n === 0) throw new Error(`csp-hashes: no inline scripts found in ${file}`)
+  if (hashes.size === 0) throw new Error(`csp-hashes: no inline scripts found in ${file}`)
+  // The policy must come before the first script, and after the charset, which has to stay in the first 1024 bytes.
+  const charset = CHARSET.exec(html)
+  if (!charset || html.slice(0, charset.index).includes('<script')) {
+    throw new Error(`csp-hashes: no <meta charset> before the scripts in ${file}`)
+  }
+  const at = charset.index + charset[0].length
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${[...pageSources, ...hashes].join(' ')}"/>`
+  writeFileSync(file, html.slice(0, at) + meta + html.slice(at))
+  pages++
 }
-
-const headersPath = join(out, '_headers')
-const headers = readFileSync(headersPath, 'utf8')
-// The directive may list hosts after 'self' (Cloudflare Web Analytics); hashes from an earlier run are replaced.
-const re = /script-src 'self'[^;]*(?=;)/
-const directive = re.exec(headers)?.[0]
-if (!directive) throw new Error("csp-hashes: script-src 'self' not found in out/_headers")
-const kept = directive.split(/\s+/).filter((t) => !t.startsWith("'sha256-"))
-let next = headers.replace(re, [...kept, ...[...hashes].sort()].join(' '))
 
 /** Adds `base`'s origin to connect-src. `name` is the env var it came from, for the error message. */
 function allowOrigin(name, base, label) {
@@ -62,5 +82,8 @@ if (shareBase) allowOrigin('NEXT_PUBLIC_SHARE_API_BASE', shareBase, 'share API')
 // The poe.ninja / build-site proxy (src/lib/proxy.ts). Unset by default, so imports that need it are off.
 const proxyBase = absolute(process.env.NEXT_PUBLIC_NINJA_PROXY_BASE)
 if (proxyBase) allowOrigin('NEXT_PUBLIC_NINJA_PROXY_BASE', proxyBase, 'import proxy')
+
+const long = next.split('\n').find((l) => l.length > MAX_HEADER_LINE)
+if (long) throw new Error(`csp-hashes: a _headers line is ${long.length} characters, over Cloudflare's ${MAX_HEADER_LINE}: ${long.slice(0, 80)}`)
 writeFileSync(headersPath, next)
-console.log(`csp-hashes: ${hashes.size} inline script hashes written to out/_headers`)
+console.log(`csp-hashes: inline script hashes written to ${pages} pages`)
