@@ -1,236 +1,318 @@
-/* Build card (PX3): the first screen after an import. Component variables are defined here from
-   existing :root tokens; nothing is added to tokens.css. Square corners, solid data fill. */
+/* Verdict plate (B1, DESIGN.md "Verdict plate"): the first screen after an import. Opaque Vault, Steel top edge,
+   raised lift; the verdict leads, the grades sit beside it, the figures step down a level under a gold hairline.
+   Square corners; figures in tabular mono. */
 .bc {
-  --bc-fill: var(--surface);
-  --bc-rule: var(--accent);
-  --bc-edge: var(--line-strong);
-  --bc-gap: 10px;
   position: relative;
-  border: 1px solid var(--accent-line);
-  background: var(--bc-fill);
-  box-shadow: var(--lift-raised), inset 0 0 0 1px #000;
-  padding: 12px;
-  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top-color: var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--lift-raised);
+  padding: 20px;
 }
-.bc-top {
-  font-family: var(--font-label);
-  font-size: var(--fs-11);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
+@media (min-width: 981px) {
+  .bc {
+    padding: 36px 40px 28px;
+  }
 }
-.bc-top {
-  color: var(--accent);
-  min-width: 0;
-  margin-bottom: 2px;
-}
-.bc-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.bc-name {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-family: var(--font-heading);
-  font-size: var(--fs-22);
-  line-height: 1.05;
-  font-weight: 700;
-  letter-spacing: var(--heading-tracking);
-  text-transform: uppercase;
-}
-.bc-level {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 40px;
-  height: 40px;
-  padding-inline: 4px;
-  border: 1px solid var(--accent-line);
-  border-top: 2px solid var(--bc-rule);
-  background: var(--sunken);
-  font-family: var(--font-heading);
-  font-size: var(--fs-22);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
-}
-.bc-level small {
-  display: block;
-  font-family: var(--font-label);
-  font-size: var(--fs-11);
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  color: var(--ink-mute);
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-.bc-skill {
+.vp-head {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 2px;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: var(--fs-14);
+  gap: 20px 40px;
+}
+.vp-say {
+  flex: 999 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vp-verdict {
+  margin: 0;
+  font-size: var(--fs-22);
+  line-height: 1.15;
   color: var(--ink);
-  min-width: 0;
-}
-.bc-skill i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  background: var(--c, var(--accent));
-  box-shadow: 0 0 8px -1px var(--c, var(--accent));
-}
-.bc-age {
-  margin-left: auto;
-  font-family: var(--font-label);
-  font-size: var(--fs-12);
-  color: var(--ink-mute);
-}
-.bc-skill span {
-  min-width: 0;
   overflow-wrap: anywhere;
 }
-.bc-note {
-  margin-top: 6px;
+@media (min-width: 621px) {
+  .vp-verdict {
+    font-size: var(--fs-36);
+    line-height: 1.1;
+  }
+}
+.vp-fig {
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.vp-detail {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--fs-16);
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+.vp-who {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-14);
+  color: var(--ink-mute);
+}
+/* Holds the verdict's place while the gear and damage grades settle. Still: no shimmer. */
+.vp-wait {
+  height: 2.4em;
+  max-width: 28ch;
+  background: var(--raised);
+}
+.vp-seals {
+  flex: 1 1 300px;
+  max-width: 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Grade seals (B2, DESIGN.md "Grade seal"): an 88px rotated square (64px on phones), Steel edge, gold inner hairline,
+   Pit fill; the tone colours the letter and a 2px inner ring, never a side strip. */
+.seals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seals li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+.seal {
+  --size: 64px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  /* The diagonal of the rotated square needs room: (√2 − 1) / 2 of the side on each edge. */
+  margin: calc(var(--size) * 0.21) 0 calc(var(--size) * 0.21 + 8px);
+  transform: rotate(45deg);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    inset 0 0 0 4px var(--sunken),
+    inset 0 0 0 5px var(--accent-line),
+    inset 0 0 0 8px var(--sunken),
+    inset 0 0 0 10px var(--tone);
+}
+@media (min-width: 981px) {
+  .seal {
+    --size: 88px;
+  }
+  /* A rotated 88px square spans 124px corner to corner: give each seal its diagonal plus a gap. */
+  .vp-seals {
+    flex: 0 0 440px;
+    max-width: none;
+  }
+  .seals {
+    gap: 24px;
+  }
+}
+.seal > span {
+  transform: rotate(-45deg);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: var(--fs-36);
+  line-height: 1;
+  color: var(--tone);
+}
+.seal-name {
+  color: var(--ink-dim);
+}
+.seal-note {
   font-size: var(--fs-12);
   line-height: 1.4;
-  color: var(--ink-dim);
+  color: var(--ink-mute);
+  text-wrap: balance;
+}
+/* Stamp in once on first view, in order: scale 1.08 to 1 over 320ms with the system ease. Reduced motion: still. */
+@media (prefers-reduced-motion: no-preference) {
+  .seal {
+    animation: seal-stamp var(--motion-morph) var(--motion-ease) calc(var(--i, 0) * 120ms) both;
+  }
+  [data-io]:not([data-seen]) .seal {
+    animation-play-state: paused;
+  }
+}
+@keyframes seal-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(45deg) scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+.vp-why {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-14);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vp-rule {
+  margin: 20px 0 0;
 }
 .bc-tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 12px;
+  margin: 20px 0 0;
 }
 @media (min-width: 640px) {
   .bc-tiles {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .bc-tile {
   min-width: 0;
-  padding: 5px 10px 6px;
-  border: 1px solid var(--bc-edge);
-  border-top: 2px solid var(--bc-rule);
-  background: var(--bc-fill);
-  box-shadow: inset 0 0 14px -6px color-mix(in srgb, var(--c, var(--accent)) 55%, transparent);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--sunken);
 }
 .bc-tile dt {
   font-family: var(--font-label);
   font-size: var(--fs-11);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--ink-mute);
 }
 .bc-tile dd {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 8px;
-  margin: 0;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
 }
 .bc-val {
   display: block;
-  margin-top: 3px;
-  font-family: var(--font-heading);
+  font-family: var(--font-label);
   font-size: var(--fs-22);
-  line-height: 1.05;
-  font-weight: 700;
+  line-height: 1.1;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--c, var(--ink));
 }
 .bc-val[data-missing] {
-  font-family: var(--font-label);
   font-size: var(--fs-12);
-  font-weight: 400;
-  line-height: 26px;
+  line-height: 24px;
   color: var(--ink-mute);
 }
 .bc-sub {
-  font-family: var(--font-label);
-  font-size: var(--fs-11);
+  font-size: var(--fs-12);
   color: var(--ink-mute);
+  overflow-wrap: anywhere;
 }
 .bc-res {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin: 8px 0 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
+@media (min-width: 640px) {
+  .bc-res {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .bc-res li {
-  padding: 3px 6px 4px;
-  border: 1px solid var(--line);
-  border-bottom: 2px solid var(--c);
-  background: var(--sunken);
-  font-family: var(--font-label);
-  font-size: var(--fs-11);
-  color: var(--ink-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
 }
-.bc-res b {
-  display: block;
-  margin-top: 1px;
-  font-size: var(--fs-14);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
+.bc-res-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--font-label);
+  font-size: var(--fs-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
 }
-.bc-res li[data-short] b {
-  color: var(--warn);
+.bc-res b {
+  font-size: var(--fs-14);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
 }
 .bc-res em {
   font-style: normal;
-  font-weight: 400;
   color: var(--ink-mute);
+}
+.bc-res li[data-short] b,
+.bc-res-short {
+  color: var(--warn);
 }
 .bc-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--accent-line);
+  gap: 8px 12px;
+  margin-top: 20px;
 }
-
-/* Motion: once per import. Every number is in the DOM from the first paint; reduced motion gets the final state. */
-@media (prefers-reduced-motion: no-preference) {
-  .bc {
-    animation: bc-edge 320ms ease-out both;
-  }
-  .bc::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--accent) 16%, transparent) 50%, transparent 65%);
-    transform: translateX(-120%);
-    animation: bc-sheen 900ms ease-out 600ms 1 both;
-  }
+.bc-source {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--ink-mute);
 }
-@keyframes bc-edge {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes bc-sheen {
-  to {
-    transform: translateX(120%);
+@media (min-width: 981px) {
+  .bc-source {
+    text-align: right;
   }
 }
 
 /* The Next 3 steps card sits right under the build card: a tighter pad keeps its heading on the first phone screen. */
 [data-next-steps] {
   padding: 14px;
+}
+
+/* B3: a step's cost chip (DESIGN.md "Ranked fix"). Ash by default; a free fix reads in Verdigris, the reason it leads. */
+[data-next-steps] .chip[data-cost] {
+  color: var(--ink-dim);
+}
+[data-next-steps] .chip[data-cost="free"] {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 55%, transparent);
+}
+
+/* B4: Next steps and "Why these grades" side by side from 981px (7 : 5), stacked below. */
+.overview-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--card-gap, 20px);
+}
+.overview-pair > [data-next-steps],
+.overview-pair > #assessment {
+  flex: 1 1 100%;
+}
+@media (min-width: 981px) {
+  .overview-pair > [data-next-steps] {
+    flex: 7 1 0;
+  }
+  .overview-pair > #assessment {
+    flex: 5 1 0;
+  }
 }

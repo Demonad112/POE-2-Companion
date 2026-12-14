@@ -12,8 +12,9 @@ test('a pobb.in link in the poe.ninja box fetches the code and analyses it', asy
   await page.goto('character/')
   await page.getByLabel('Character model JSON or Path of Building code').fill('https://pobb.in/_f7tT-Q58NvD')
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  await expect(page.locator('#showcase-title')).toContainText(/^A .+ using /, { timeout: 30_000 })
-  await expect(page.locator('.bc-top')).toContainText('From a Path of Building code')
+  // B1: the verdict plate leads with one sentence from core's verdict(), the class and level under it.
+  await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  await expect(page.locator('.bc-source')).toContainText('From a Path of Building code')
   expect(calls).toHaveLength(1)
   expect(calls[0]).toContain('site=pobbin&id=_f7tT-Q58NvD')
 })

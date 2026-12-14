@@ -25,7 +25,7 @@ import { CouldntCheck } from './CouldntCheck'
 import { ShareCard } from './ShareCard'
 import { Showcase } from './Showcase'
 import { NextSteps } from './NextSteps'
-import { damageLever, stepFindings } from './topFixesData'
+import { damageLever, damageLeverCost, stepFindings } from './topFixesData'
 import type { OutlineInput } from './CharacterSheet'
 import { Panel } from './tabs/Panel'
 import type { PanelProps } from './tabs/types'
@@ -82,7 +82,7 @@ function OverviewPanel({
   const { axis: damage, ready: damageReady } = useDamageAxis(a)
   const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense), [a])
   const steps = useMemo(
-    () => nextSteps({ defence: defAxis, swaps: review?.swaps ?? [], damage, damageLever: damageLever(a.recommendations), findings: stepFindings(a.recommendations) }),
+    () => nextSteps({ defence: defAxis, swaps: review?.swaps ?? [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations) }),
     [a, defAxis, review, damage],
   )
   // Gear is graded on load: "grading…" until the affix data and the gem data are in (or either failed, then it is not graded).
@@ -91,7 +91,7 @@ function OverviewPanel({
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
   return (
     <Panel id="overview" title="Overview">
-      <Showcase analysis={a} axes={{ gear: ready ? review?.axis.grade ?? null : null, gearState, damage }}>
+      <Showcase analysis={a} axes={{ defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady }}>
         {pobCode || outlineInput?.code ? (
           <CopyLink url={sourceUrl} code={pobCode ?? outlineInput?.code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} />
         ) : null}
@@ -99,33 +99,29 @@ function OverviewPanel({
       </Showcase>
       <FreshnessLine analysis={a} />
       {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}
-      <NextSteps
-        steps={steps}
-        report={a.recommendations}
-        league={a.identity.league}
-        expand={expandFindings}
-        pending={!stepsReady}
-        all={
-          <>
-            {/* Pro detail opens every finding's measured reasoning, cost and evidence by default. */}
-            <div className="mb-2 flex justify-end">
-              <ProToggle />
-            </div>
-            <Recommendations report={a.recommendations} />
-            <div className="mt-3">
-              <EasyWins analysis={a} tiersState={tiersState} proDetail={proDetail} />
-            </div>
-          </>
-        }
-      />
-      <BuildScore
-        assessment={a.assessment}
-        keystones={a.keystones}
-        axis={defAxis}
-        gear={review}
-        gearState={gearState}
-        damage={damage}
-      />
+      {/* B4: the fixes and the working behind the grades side by side on desktop (7 : 5), stacked on phones. */}
+      <div className="overview-pair">
+        <NextSteps
+          steps={steps}
+          report={a.recommendations}
+          league={a.identity.league}
+          expand={expandFindings}
+          pending={!stepsReady}
+          all={
+            <>
+              {/* Pro detail opens every finding's measured reasoning, cost and evidence by default. */}
+              <div className="mb-2 flex justify-end">
+                <ProToggle />
+              </div>
+              <Recommendations report={a.recommendations} />
+              <div className="mt-3">
+                <EasyWins analysis={a} tiersState={tiersState} proDetail={proDetail} />
+              </div>
+            </>
+          }
+        />
+        <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null} />
+      </div>
       <CouldntCheck analysis={a} />
     </Panel>
   )

@@ -6,7 +6,7 @@ const PANEL_IDS = ['overview', 'sheet', 'defences', 'damage', 'gear', 'progress'
 
 test('?import= analyses the character and records it for the home page', async ({ page }) => {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   // The recent-character chip lives in the collapsed "Load another character".
   await page.getByText('Load another character').click()
   // Re-import chips are poe.ninja URLs, so they sit on the URL tab (paste is the default while NP1-1 holds).
@@ -39,7 +39,7 @@ test('a typed import collapses the box for its length, so the skeleton sits wher
   await expect(page.getByText('Load another character')).toBeVisible()
   await expect(page.locator('.skeleton').first()).toBeVisible()
 
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await expect(box).not.toHaveAttribute('open')
 })
 
@@ -76,8 +76,9 @@ test('a blocked import offers the paste box in one click, and a PoB code pasted 
   await expect(box).toBeFocused()
   await box.fill(code)
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  await expect(page.locator('#showcase-title')).toContainText(/^A .+ using /, { timeout: 30_000 })
-  await expect(page.locator('.bc-top')).toContainText('From a Path of Building code')
+  // B1: the verdict plate leads with one sentence from core's verdict(), the class and level under it.
+  await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  await expect(page.locator('.bc-source')).toContainText('From a Path of Building code')
 })
 
 test('a rejected paste marks its field invalid, links the error and returns focus to it', async ({ page }) => {
@@ -104,7 +105,7 @@ test('the poe.ninja PoB code pasted with a name: seven tabs, holding-up rows, na
   await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
   await page.getByLabel('Character name (optional)').fill('Main')
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
 
   // A resistance fix names the item to change (the reference code is 22% short on chaos).
   const fixes = page.locator('[data-next-steps]:not([data-pending])')
@@ -142,7 +143,7 @@ test('the per-use DPS line fits a 390 px screen when a skill has use rates (CP-2
   await page.route('**/api/character**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body }))
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'damage')
   const line = page.getByText(/^66,832 per use · 129,453 if used continuously$/)
   await expect(line).toBeVisible({ timeout: 15_000 })
@@ -154,7 +155,7 @@ test('the per-use DPS line fits a 390 px screen when a skill has use rates (CP-2
 
 test('gear lists only what can be improved, each with a weighted-sum trade search', async ({ page }) => {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'gear')
   const gear = page.locator('section#gear')
   await expect(gear.getByText('Checking gear…')).toHaveCount(0, { timeout: 15_000 })
@@ -174,7 +175,7 @@ test('gear lists only what can be improved, each with a weighted-sum trade searc
 
 test('the defences checklist lists resistances and never reads missing ailment proof as a fail', async ({ page }) => {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'defences')
   // The full checklist is collapsed under the resist chip row.
   await page.locator('#defence-checklist-disclosure > summary').click()
@@ -186,7 +187,7 @@ test('the defences checklist lists resistances and never reads missing ailment p
 
 test('waystone survivability gives a verdict, four tier groups up to T16, and what to raise next', async ({ page }) => {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'defences')
   const block = page.getByRole('region', { name: 'Survivability by waystone tier' })
   await expect(block.getByTestId('headroom-verdict')).toHaveText(/Run T16\.\s*Best: T16/, { timeout: 15_000 })
@@ -208,7 +209,7 @@ test('waystone survivability gives a verdict, four tier groups up to T16, and wh
 
 test('only the open tab is mounted: one tabpanel, and the other tabs’ sections are not in the DOM', async ({ page }) => {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('tablist', { name: 'Character sections' })).toBeVisible()
   await expect(page.locator('[role=tabpanel][id^="panel-"]')).toHaveCount(1)
   await expect(page.locator('#panel-overview')).toBeVisible()
@@ -230,7 +231,7 @@ test('only the open tab is mounted: one tabpanel, and the other tabs’ sections
 
 test('clicking a tab moves the open tab into the URL hash', async ({ page }) => {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await page.getByRole('tab', { name: /^Gear/ }).click()
   await expect(page).toHaveURL(/#gear$/)
   await expect(page.getByRole('tab', { name: /^Gear/ })).toHaveAttribute('aria-selected', 'true')
@@ -266,21 +267,16 @@ test('the only trade label in Next steps is "Find on trade", one per row', async
   expect(other).toEqual([])
 })
 
-test('phone first screen: the Next 3 steps heading sits above the fold after import', async ({ page, isMobile }) => {
+test('phone first screen: the verdict and the three grade seals sit above the fold after import (B1)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone first screen only')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(importUrl)
-  // The pending and final cards share this id and the pending one is swapped out
-  // once the fixes pass lands, so measure only the settled card.
-  const heading = page.locator('[data-next-steps]:not([data-pending]) #next-steps-title')
-  await expect(heading).toBeVisible({ timeout: 30_000 })
-  await expect
-    .poll(async () => {
-      const box = await heading.boundingBox()
-      return box ? box.y + box.height : null
-    })
-    .not.toBeNull()
-  const box = (await heading.boundingBox())!
+  // The verdict plate leads on phones (canvas "Phone overview"): the verdict once every axis has settled, then the seals.
+  const verdict = page.locator('#verdict-title:not(.sr-only)')
+  await expect(verdict).toBeVisible({ timeout: 30_000 })
+  const seals = page.locator('[data-verdict-plate] .seals')
+  await expect(seals).toBeVisible()
+  const box = (await seals.boundingBox())!
   expect(box.y + box.height).toBeLessThan(844)
 })
 

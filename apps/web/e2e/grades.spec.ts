@@ -12,19 +12,24 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
 
-  // Overview: three chips, each graded on its own (no single stamp). Gear is graded on load, not "—".
-  await expect(page.locator('[data-chip="defence"] [data-chip-letter]')).toHaveText('A', { timeout: 30_000 })
-  await expect(page.locator('[data-chip="gear"] [data-chip-letter]')).toHaveText(/^[SABCD]$/, { timeout: 30_000 })
-  await expect(page.locator('[data-chip="damage"] [data-chip-letter]')).toHaveText('B')
-  await expect(page.locator('[data-axis="defence"] [data-axis-letter]')).toHaveText('A')
-  // Damage: time to kill a base rare from the code's own TotalDPS (186,706 on this code), graded against the bands shown under it.
-  await expect(page.locator('[data-axis="damage"] [data-axis-letter]')).toHaveText('B')
-  await expect(page.locator('[data-axis="damage"]')).toContainText('A base rare at tier 16 dies in 0.5 s')
-  await expect(page.locator('[data-axis="damage"] [data-damage-bands]')).toContainText('S ≤ 0.2 s · A ≤ 0.4 s · B ≤ 0.8 s · C ≤ 1.6 s · D over 1.6 s')
-  await expect(page.locator('[data-axis="damage"]')).not.toContainText('project judgement')
+  // Overview: three seals, each graded on its own (no overall letter, B2). Gear is graded on load, not "—".
+  await expect(page.locator('[data-seal="defence"] [data-seal-letter]')).toHaveText('A', { timeout: 30_000 })
+  await expect(page.locator('[data-seal="gear"] [data-seal-letter]')).toHaveText(/^[SABCD]$/, { timeout: 30_000 })
+  await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('B')
+  await expect(page.locator('[data-seal="defence"]')).toContainText('84% of the rubric')
+  await expect(page.locator('[data-seal="damage"]')).toContainText('A rare dies in 0.5 s')
+  // B4: "Why these grades" shows the working, from core: the defence score against the rubric, holding up, gaps,
+  // and what a damage grade means (time to kill a base rare from the code's own TotalDPS, 186,706 here).
+  const why = page.locator('#assessment')
+  await expect(why.locator('[data-defence-score]')).toContainText('84%')
+  await expect(why.locator('[data-defence-score]')).toContainText('A from 70%')
+  await expect(why.locator('[data-holding-up] li').first()).toBeVisible()
+  await expect(why.locator('[data-gaps] li').first()).toBeVisible()
+  await expect(why.locator('[data-damage-bands]')).toContainText('S at 0.2 s or less, A at 0.4 s or less, B at 0.8 s or less, C at 1.6 s or less, D slower than 1.6 s')
+  await expect(why).not.toContainText('project judgement')
 
   // Batch 3.5: the plain-words summary and at most three next steps, the first being the top defence tip.
-  await expect(page.locator('#showcase-title')).toContainText('using')
+  await expect(page.locator('#verdict-title')).toHaveText(/\.$/)
   const steps = page.locator('[data-next-steps] li[data-step-area]')
   await expect(steps.first()).toBeVisible({ timeout: 30_000 })
   expect(await steps.count()).toBeLessThanOrEqual(3)
@@ -53,4 +58,20 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
 
   await openTab(page, 'sheet')
   await expect(page.locator('[data-over-cap="cold"]')).toHaveText('Cold is 59% over the cap: Boots 36%, Ring 2 23%.')
+})
+
+test('the grade seals stamp in once, and stand still under reduced motion (B2)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('character/')
+  await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  const seal = page.locator('[data-seal="defence"] .seal')
+  await expect(seal).toBeVisible({ timeout: 30_000 })
+  expect(await seal.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  expect(await seal.evaluate((el) => getComputedStyle(el).animationName)).toBe('seal-stamp')
+  expect(await seal.evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe('1')
+  // No side strip on any grade.
+  const strips = await page.locator('[data-seal]').evaluateAll((els) => els.map((e) => getComputedStyle(e).borderLeftWidth))
+  expect(strips.every((w) => w === '0px')).toBe(true)
 })

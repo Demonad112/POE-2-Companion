@@ -5,7 +5,7 @@ const importUrl = `character/?import=${encodeURIComponent(PROFILE_URL)}`
 
 async function importCharacter(page: import('@playwright/test').Page) {
   await page.goto(importUrl)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
 }
 
 test('"Copy link" on a poe.ninja import copies a #pob= link that carries the build, not a refetch', async ({ page }) => {
@@ -23,7 +23,7 @@ test('"Copy link" on a poe.ninja import copies a #pob= link that carries the bui
     [JSON.stringify({ v: 1, code: currentCode, charModel: mainPayload.charModel, url: PROFILE_URL })] as const,
   )
   await page.goto('character/#handoff')
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Copy link' }).click()
   await expect(page.getByText('Link copied')).toBeVisible()
   const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied)
@@ -82,7 +82,7 @@ test('two imported characters can be compared', async ({ page }) => {
     localStorage.setItem(recentsKey, JSON.stringify(recents))
   })
   await page.reload()
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'progress')
   const panel = page.locator('details#compare')
   await panel.locator('summary').click()
