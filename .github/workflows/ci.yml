@@ -40,6 +40,9 @@ jobs:
         run: |
           npm run test:coverage --workspace @poe2/core
           npm run test --workspace @poe2/web
+      - name: Extractor script tests (no Lua)
+        # scripts/pob2/*.test.mjs: PIN.json, version.json stamping, oracle files. The Lua side needs npm run pob2:sync.
+        run: npm run test:scripts
   e2e:
     # Four parallel shards: the smoke suite is most of the wall time, and each shard builds the site itself.
     runs-on: ubuntu-latest

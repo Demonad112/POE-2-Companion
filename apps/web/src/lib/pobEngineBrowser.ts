@@ -12,6 +12,7 @@
 
 import { parsePobEngineResult, type PobEngineResult } from '@poe2/core'
 import lockJson from '../../pob-calc.lock.json'
+import dataVersion from '../../../../packages/data/generated/version.json'
 import { BASE_PATH } from './basePath'
 
 /** `sha256` is null until a release is pinned, so its JSON type would be `null` alone. */
@@ -24,6 +25,20 @@ const sha = typeof lock.sha256 === 'string' && /^[0-9a-f]{64}$/.test(lock.sha256
  * `scripts/fetch-pob-calc.mjs` `releaseId`.
  */
 export const POB_CALC_DIR = `${BASE_PATH}/pob-calc/${sha ? sha.slice(0, 16) : 'unpinned'}/`
+
+/** The PoB2 commit the pinned engine release runs (`pob-calc.lock.json` `pinCommit`). */
+export const ENGINE_POB_COMMIT: string = lock.pinCommit
+/** The PoB2 commit the shipped data was extracted from (`generated/version.json` `pobCommit`). */
+export const DATA_POB_COMMIT: string | null = (dataVersion as { pobCommit?: string }).pobCommit ?? null
+
+/**
+ * True when the engine and the data come from the same PoB2 commit. When they differ (the data moved to a new PoB
+ * release before the engine did), the engine stays off: it would calculate a code against another PoB's tree, items
+ * and formulas than the analysis around it, and its numbers would be shown as authoritative. Exported for tests.
+ */
+export function engineMatchesData(engine: string = ENGINE_POB_COMMIT, data: string | null = DATA_POB_COMMIT): boolean {
+  return typeof data === 'string' && data.length > 0 && engine === data
+}
 
 /** False when the build has no engine files: no release pinned, unless a local tarball was unpacked (dev, e2e). */
 export const POB_CALC_AVAILABLE = sha !== null || process.env.NEXT_PUBLIC_POB_CALC_LOCAL === '1'

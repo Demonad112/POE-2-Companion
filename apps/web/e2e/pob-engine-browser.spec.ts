@@ -4,8 +4,11 @@ import { mainCode } from './main-payload'
 import { expect, openTab, test } from './fixtures'
 
 /** Same condition as POB_CALC_AVAILABLE in src/lib/pobEngineBrowser.ts: a pinned release (sha256) or a local engine. */
-const lock = JSON.parse(readFileSync(resolve('pob-calc.lock.json'), 'utf8')) as { sha256: string | null }
+const lock = JSON.parse(readFileSync(resolve('pob-calc.lock.json'), 'utf8')) as { sha256: string | null; pinCommit: string }
 const engineShipped = lock.sha256 !== null || process.env.NEXT_PUBLIC_POB_CALC_LOCAL === '1'
+/** Same condition as engineMatchesData in src/lib/pobEngineBrowser.ts: the engine runs the data's PoB2 commit. */
+const data = JSON.parse(readFileSync(resolve('../../packages/data/generated/version.json'), 'utf8')) as { pobCommit: string }
+const engineMatchesData = lock.pinCommit === data.pobCommit
 
 /**
  * The browser PoB engine (src/lib/pobEngineBrowser.ts): PoB2 in WebAssembly calculates every skill group of a pasted
@@ -17,10 +20,24 @@ const engineShipped = lock.sha256 !== null || process.env.NEXT_PUBLIC_POB_CALC_L
  */
 test.use({ pobEngine: true })
 
+test('the engine stays off, and says why, while it runs another PoB2 release than the data', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only (memory)')
+  test.skip(engineMatchesData, 'the engine runs the data’s PoB2 commit: the next test covers it')
+  await page.goto('character/')
+  await page.getByLabel('Path of Building 2 code').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await openTab(page, 'damage')
+  const status = page.locator('#panel-damage [role="status"]').filter({ hasText: 'Path of Building' })
+  await expect(status).toContainText('newer Path of Building release than the engine', { timeout: 30_000 })
+  await expect(page.locator('#panel-damage')).not.toContainText('others calculated by PoB')
+})
+
 test('a pasted code gets every skill group from PoB in the browser', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop only (memory)')
   // Without engine files the page never starts the engine, so there is no status line to wait for.
   test.skip(!engineShipped, 'this build ships no browser engine (no release pinned in pob-calc.lock.json)')
+  // Batch 2 of docs/plans/pob-1-0-upgrade.md re-pins the engine to the data's PoB2; until then the test above runs.
+  test.skip(!engineMatchesData, 'the engine runs another PoB2 commit than the data: it stays off (test above)')
   test.setTimeout(150_000)
   await page.goto('character/')
 

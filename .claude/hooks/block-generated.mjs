@@ -9,7 +9,7 @@ const file = String(event?.tool_input?.file_path ?? '').replace(/\\/g, '/')
 const generated = /(^|\/)packages\/data\/generated\//.test(file)
 const lock = /(^|\/)package-lock\.json$/.test(file)
 if (generated) {
-  process.stderr.write(`Blocked: ${file} is produced by the external extractor; regenerate it (docs/cloudflare-roadmap.md §1) instead of editing by hand.`)
+  process.stderr.write(`Blocked: ${file} is generated; regenerate it with npm run pob2:sync and npm run data:build (AGENTS.md, PoB2 data extractor) instead of editing by hand.`)
   process.exit(2)
 }
 if (lock) {

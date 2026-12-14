@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { unwrapCharModel } from '../src/analyze.js'
 import { recommend } from '../src/recommend/index.js'
-import { auditGemLevels } from '../src/gear/gem-levels.js'
+import { auditGemLevels, gemLevelRequirementsOf, requiredCharacterLevel } from '../src/gear/gem-levels.js'
 import { checkItemRequirements, requirementRecommendation } from '../src/gear/requirements.js'
 import { BaseCatalog, type BaseData } from '../src/gear/bases.js'
 import { normalizeItems } from '../src/model/slots.js'
@@ -108,6 +108,22 @@ describe('row 9: gem levels', () => {
   it('flags a gem level above the character level', () => {
     const rows = auditGemLevels(groups, 15)
     expect(rows.find((r) => r.name === 'Quarterstaff Strike')!.aboveCharacter).toBe(true)
+  })
+  it('uses the gem level’s own levelRequirement when the table covers the gem', () => {
+    // Synthetic table: gem level 19 needs character level 70, so a level-75 character is not under it.
+    const reqs = { 'Quarterstaff Strike': Array.from({ length: 20 }, (_, i) => (i === 18 ? 70 : 90)) }
+    const at75 = auditGemLevels(groups, 75, reqs).find((r) => r.name === 'Quarterstaff Strike')!
+    expect(at75).toMatchObject({ effectiveLevel: 19, requiredLevel: 70, aboveCharacter: false })
+    const at60 = auditGemLevels(groups, 60, reqs).find((r) => r.name === 'Quarterstaff Strike')!
+    expect(at60).toMatchObject({ requiredLevel: 70, aboveCharacter: true })
+  })
+  it('reads requirements from skill-levels rows and treats 0 or a missing gem as unknown', () => {
+    const reqs = gemLevelRequirementsOf({ A: { levels: [[1, 0, 0, 1, 1], [1, 0, 0, 1, 3]] }, B: { levels: [[1, 0], [1, 0, 0, 1, 0]] } })
+    expect(reqs).toEqual({ A: [1, 3] })
+    expect(requiredCharacterLevel(reqs, 'A', 2)).toBe(3)
+    expect(requiredCharacterLevel(reqs, 'A', 9)).toBe(3)
+    expect(requiredCharacterLevel(reqs, 'B', 1)).toBeNull()
+    expect(requiredCharacterLevel(undefined, 'A', 1)).toBeNull()
   })
 })
 

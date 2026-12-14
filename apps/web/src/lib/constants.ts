@@ -4,7 +4,7 @@ import dataVersion from "../../../../packages/data/generated/version.json";
 /** The game patch the shipped data was extracted from (generated/version.json), so the label cannot drift from the data. */
 /** The shipped data version, echoed in each analysis stamp (GF1 item 9). Null if version.json is malformed. */
 export const SHIPPED_DATA_VERSION = readDataVersion(dataVersion);
-export const CURRENT_PATCH: string = (dataVersion as { gameVersion?: string }).gameVersion ?? "0.5.5";
+export const CURRENT_PATCH: string = (dataVersion as { gameVersion?: string }).gameVersion ?? "1.0.0";
 /**
  * The patch players are on. Defaults to the data's patch; set `NEXT_PUBLIC_LIVE_PATCH` (e.g. `1.0.0`) when a new
  * league line launches before the content is re-checked, and every row written for an older line is labelled.
