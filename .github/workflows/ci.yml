@@ -8,6 +8,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     # Docs-only PRs skip CI. If a ruleset ever makes these checks required, drop this: skipped checks would block merging.
     paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -43,6 +44,89 @@ jobs:
       - name: Extractor script tests (no Lua)
         # scripts/pob2/*.test.mjs: PIN.json, version.json stamping, oracle files. The Lua side needs npm run pob2:sync.
         run: npm run test:scripts
+  changes:
+    # Decides whether pob2-data runs. Plain git, no third-party action: the filter is a handful of path prefixes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pob2: ${{ steps.filter.outputs.pob2 }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Keep in step with the job's own inputs. ci.yml is in the list so an edit to the job exercises it.
+          paths=(vendor/pob2/PIN.json tools/pob2 scripts/pob2 packages/data/scripts packages/data/generated package.json package-lock.json .github/workflows/ci.yml)
+          run=true
+          case "$EVENT" in
+            pull_request)
+              # The checkout is the merge commit: its first parent is the base, so this is exactly the PR's change.
+              if git diff --quiet HEAD^1 HEAD -- "${paths[@]}"; then run=false; fi ;;
+            push)
+              if git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- "${paths[@]}"; then run=false; fi ;;
+          esac
+          echo "pob2=$run" >> "$GITHUB_OUTPUT"
+          echo "pob2-data runs: $run ($EVENT)"
+  pob2-data:
+    # Reproducibility check: re-extracts the PoB2-derived data from the pinned PoB2 inside PoB's tests image, runs the
+    # Lua specs there, and fails if packages/data/generated differs from what is committed. Not a required check yet.
+    needs: changes
+    if: needs.changes.outputs.pob2 == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Lua tools run in the tests image (digest in vendor/pob2/PIN.json), never in a LuaJIT built on the runner.
+      POB2_RUNNER: docker
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Restore PoB2 source
+        id: pob2-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: vendor/pob2
+          key: pob2-${{ hashFiles('vendor/pob2/PIN.json') }}
+      - name: Sync PoB2 (no-op on a cache hit)
+        run: npm run pob2:sync -- --pinned
+      - name: Verify PoB2 against PIN.json
+        run: npm run pob2:verify
+      - name: Save PoB2 source
+        # Saved right after verify, not at job end: a red later step must not cost the next run another 8-15 minute sync.
+        if: steps.pob2-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: vendor/pob2
+          # The key restore computed: sync may rewrite PIN.json, and a re-hash here would save under a key no restore asks for.
+          key: ${{ steps.pob2-cache.outputs.cache-primary-key }}
+      - name: Build @poe2/core (the spec runner decodes the reference codes with it)
+        run: npm run build --workspace @poe2/core
+      - name: Rebuild the generated data (tests image)
+        run: npm run data:build
+      - name: Lua specs (tests image)
+        run: npm run pob2:spec
+      - name: Generated data must match what is committed
+        run: |
+          paths=(packages/data/generated)
+          if ! git diff --exit-code -- "${paths[@]}"; then
+            echo '::error title=pob2-data::packages/data/generated is not reproducible from the pinned PoB2. Diff stat:'
+            git diff --stat -- "${paths[@]}"
+            exit 1
+          fi
+      - name: Upload the regenerated data
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: regenerated-data
+          path: packages/data/generated
+          retention-days: 7
   e2e:
     # Four parallel shards: the smoke suite is most of the wall time, and each shard builds the site itself.
     runs-on: ubuntu-latest

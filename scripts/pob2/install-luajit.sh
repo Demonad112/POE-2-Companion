@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # Session-only LuaJIT + lua-utf8 (Lua 5.1 ABI) + busted for running PoB2 headless (tools/pob2/snapshot.lua).
 # Idempotent; makes no environment change (nothing is saved to the cloud environment or its setup script).
-# If it fails, rely on CI: the pob2-oracle job runs the same tools in PoB's tests image (vendor/pob2/PIN.json).
+# If it fails, `npm run pob2:spec` and the other Lua tools fall back to Docker with PoB's tests image
+# (vendor/pob2/PIN.json); CI's pob2-data job runs them there.
+#
+# busted: `luarocks install busted` fetches its dependencies (lua-term, ...) as github.com/<owner>/<repo>/archive/*.tar.gz.
+# Cloud sessions' proxy answers those with 403 (only attached repos are reachable), so luarocks fails there. That is
+# not a Lua 5.1 ABI problem (busted is pure Lua; luasystem is built for 5.1, which LuaJIT shares). Fallback: Debian's
+# lua-busted (same 2.2.0) with LUA_PATH/LUA_CPATH pointed at its 5.1 dirs, behind a /usr/local/bin/busted wrapper.
 #
 # LuaJIT is built from source at the commit PoB's Dockerfile pins: PoB2 uses compound assignment (`x += 1`), which
 # distro LuaJIT packages (2023 builds) cannot parse. luautf8 and busted match the versions in that image.
@@ -16,7 +22,16 @@ ok() {
     luajit -e 'local a = 1; a += 1; assert(a == 2); require("lua-utf8")' >/dev/null 2>&1
 }
 
-if ok && command -v busted >/dev/null 2>&1; then
+# busted must run on LuaJIT (a distro busted on the system Lua would pass `command -v` but fail on PoB's specs).
+busted_ok() {
+  command -v busted >/dev/null 2>&1 || return 1
+  local d; d="$(mktemp -d)"
+  echo 'describe("x", function() it("y", function() assert.is_true(require("lua-utf8") ~= nil) end) end)' >"$d/x_spec.lua"
+  busted --lua=luajit "$d" >/dev/null 2>&1; local rc=$?
+  rm -rf "$d"; return $rc
+}
+
+if ok && busted_ok; then
   echo "luajit + lua-utf8 + busted: already installed"; exit 0
 fi
 
@@ -41,10 +56,24 @@ fi
 INC=/usr/local/include/luajit-2.1
 rock() { $SUDO luarocks --lua-version=5.1 --lua-dir=/usr/local LUA_INCDIR="$INC" install "$@" >/dev/null; }
 luajit -e 'require("lua-utf8")' >/dev/null 2>&1 || rock luautf8 "$LUAUTF8"
-command -v busted >/dev/null 2>&1 || rock busted "$BUSTED" || echo "busted: install failed (specs run in CI)"
+busted_apt() {
+  # The toolchain step above skips apt-get update when its tools are already present.
+  $SUDO apt-get update -qq && $SUDO apt-get install -y -qq lua-busted lua-luassert lua-system >/dev/null || return 1
+  MULTIARCH=$(gcc -print-multiarch 2>/dev/null || echo x86_64-linux-gnu)
+  $SUDO tee /usr/local/bin/busted >/dev/null <<WRAP
+#!/bin/sh
+# Debian lua-busted on LuaJIT (written by scripts/pob2/install-luajit.sh)
+export LUA_PATH="/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua;;"
+export LUA_CPATH="/usr/lib/$MULTIARCH/lua/5.1/?.so;;"
+exec luajit /usr/bin/busted "\$@"
+WRAP
+  $SUDO chmod +x /usr/local/bin/busted
+}
+busted_ok || rock busted "$BUSTED" || busted_apt ||
+  echo "busted: install failed; npm run pob2:spec will use the tests image via Docker"
 
 if ok; then
   echo "luajit + lua-utf8: ok ($(luajit -v | cut -d' ' -f1-2))"
 else
-  echo "luajit + lua-utf8 not usable; rely on CI (pob2-oracle)"; exit 1
+  echo "luajit + lua-utf8 not usable; the Lua tools will use the tests image via Docker"; exit 1
 fi
