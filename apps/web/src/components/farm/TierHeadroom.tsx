@@ -7,7 +7,7 @@ import { Accordion } from "@/components/shared/Accordion";
 
 const Headroom = dynamic(() => import("@/components/Headroom").then((m) => m.Headroom), {
   ssr: false,
-  loading: () => <section data-surface="data" className="card h-48 animate-pulse" aria-label="Loading tier planner" />,
+  loading: () => <section data-surface="data" className="card h-48" aria-label="Loading tier planner" />,
 });
 
 /**
