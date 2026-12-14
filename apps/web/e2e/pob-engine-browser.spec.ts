@@ -9,6 +9,7 @@ const engineShipped = lock.sha256 !== null || process.env.NEXT_PUBLIC_POB_CALC_L
 /** Same condition as engineMatchesData in src/lib/pobEngineBrowser.ts: the engine runs the data's PoB2 commit. */
 const data = JSON.parse(readFileSync(resolve('../../packages/data/generated/version.json'), 'utf8')) as { pobCommit: string }
 const engineMatchesData = lock.pinCommit === data.pobCommit
+const currentReference = readFileSync(resolve('../../packages/core/test/reference/pob2-1-0/code.txt'), 'utf8').trim()
 
 /**
  * The browser PoB engine (src/lib/pobEngineBrowser.ts): PoB2 in WebAssembly calculates every skill group of a pasted
@@ -42,21 +43,23 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   test.setTimeout(150_000)
   await page.goto('character/')
 
-  await page.getByLabel('Path of Building 2 code').fill(mainCode)
+  await page.getByLabel('Path of Building 2 code').fill(currentReference)
   await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
   await openTab(page, 'damage')
 
   const status = page.locator('#panel-damage [role="status"]').filter({ hasText: 'Path of Building' })
   await expect(status).toBeVisible({ timeout: 30_000 })
   await expect(status).toContainText(/calculated \d+ more skills? from your code/, { timeout: 120_000 })
-  // The reference code is reproduced by PoB 0.23.1 exactly (disco-pob-calc parity): every stat the code carries.
+  // The browser engine must agree with the 1.0 reference export.
   const text = (await status.textContent()) ?? ''
   const m = /reproduces (\d+) of the code’s (\d+) stats/.exec(text)
   expect(m, text).not.toBeNull()
   expect(Number(m![1])).toBe(Number(m![2]))
   await expect(page.locator('#panel-damage')).toContainText('others calculated by PoB')
-  // A group the code carries no figure for, at PoB's own number (groups.oracle.json, LuaJIT: TotalDPS 129,453.38).
-  await expect(page.locator('#panel-damage').locator('.drow').filter({ hasText: 'Hollow Resonance' })).toContainText('129,453 if used continuously')
+  // The export only carries damage for the selected trap. LuaJIT reports 26.08 DPS for Dagger Stab.
+  const dagger = page.locator('#panel-damage [data-skill="Dagger Stab"]')
+  await expect(dagger).toHaveCount(1)
+  await expect(dagger.locator('.dm-row-value')).toHaveText('26')
   // Each skill is listed once: with PoB's numbers on the card, the "≈ est." list steps aside.
   await expect(page.locator('#panel-damage [data-skill-row]')).toHaveCount(0)
   await expect(page.locator('#panel-damage')).not.toContainText('≈ est. mix')

@@ -4,8 +4,7 @@
  * asserted ≤ 25% after calibration for the skills in `CALIBRATED_OK` (the ones measured within it today); the rest
  * are listed with their error so a regression or an improvement shows in the diff.
  *
- * The PoB numbers come from the 0.5 codes and oracles, computed by PoB2 at the engine lock's commit, so the game data
- * here is the data at that commit (helpers/oracle-data.ts), not the shipped 1.0 data.
+ * These historical accuracy checks use the 0.5 codes, oracles and game data at the same PoB2 commit.
  */
 
 import { readFileSync } from 'node:fs'
@@ -22,10 +21,10 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 const gen = (f: string) => oracleData(f)
 
 describe('oracle data', () => {
-  it('is the data of the PoB2 commit the oracles were computed with (the engine lock)', () => {
-    const lock = JSON.parse(readFileSync(here('../../../apps/web/pob-calc.lock.json'), 'utf8')) as { pinCommit: string }
+  it('is the data of the PoB2 commit the legacy oracles were computed with', () => {
+    const legacyPins = JSON.parse(readFileSync(here('./reference/legacy-oracles.json'), 'utf8')) as Record<string, string>
     expect(oracleData('version.json').pobCommit).toBe(ORACLE_DATA_COMMIT)
-    expect(lock.pinCommit).toBe(ORACLE_DATA_COMMIT)
+    expect(legacyPins).toMatchObject({ 'ninja-default': ORACLE_DATA_COMMIT, 'pob2-own': ORACLE_DATA_COMMIT })
   })
 })
 

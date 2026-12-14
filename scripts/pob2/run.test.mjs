@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { isTestsImageRef } from './lib.mjs';
-import { FIXTURES, ROOT, canonicalJson, groupsOraclePath, oraclePath, pickRunner, referenceCodes } from './run.mjs';
+import { FIXTURES, ROOT, canonicalJson, groupsOraclePath, legacyOraclePin, oraclePath, pickRunner, referenceCodes } from './run.mjs';
 
 test('canonicalJson sorts keys at every level and keeps array order', () => {
   const text = canonicalJson({ b: 1, a: { d: [3, { z: 1, y: 2 }], c: null } });
@@ -67,10 +67,8 @@ test('PIN.json pins PoB tests image by digest', () => {
   assert.equal(isTestsImageRef(`ghcr.io/x/y@sha256:${'a'.repeat(63)}`), false);
 });
 
-test('every reference code has a canonical oracle from the engine\'s PoB commit', () => {
-  // The oracles are the browser engine's parity reference, so they move with apps/web/pob-calc.lock.json (Batch 2 of
-  // docs/plans/pob-1-0-upgrade.md re-pins both), not with the data's vendor/pob2/PIN.json.
-  const lock = JSON.parse(readFileSync(join(ROOT, 'apps', 'web', 'pob-calc.lock.json'), 'utf8'));
+test('every reference code has a canonical oracle from its PoB pin', () => {
+  const pin = JSON.parse(readFileSync(join(ROOT, 'vendor', 'pob2', 'PIN.json'), 'utf8'));
   const codes = referenceCodes(FIXTURES);
   assert.ok(codes.length > 0, 'no fixtures under packages/core/test/reference/<name>/');
   for (const code of codes) {
@@ -78,7 +76,7 @@ test('every reference code has a canonical oracle from the engine\'s PoB commit'
     const oracle = JSON.parse(text);
     assert.equal(text, canonicalJson(oracle), `${oraclePath(code)} is not canonical: run npm run pob2:oracle`);
     assert.equal(oracle.loadError, null, code);
-    assert.equal(oracle.pinCommit, lock.pinCommit, `${oraclePath(code)} is not from the engine's PoB ${lock.pinCommit}: run npm run pob2:oracle at that commit`);
+    assert.equal(oracle.pinCommit, legacyOraclePin(code) ?? pin.commit, `${oraclePath(code)} has an unexpected PoB pin`);
     assert.equal(typeof oracle.pobVersion, 'string', code);
     assert.equal(typeof oracle.stats.Life, 'number', code);
   }

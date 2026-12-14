@@ -46,7 +46,9 @@ const groupsPath = (file: string) => file.replace(/code\.txt$/, 'groups.oracle.j
  * export index → PoB index of the group it computes them from. PoB2 0.23.1 (the release the code was written by)
  * folds none on ninja-default: every group is computed from its own index. A change here means PoB's merge rules changed.
  */
-const FOLDED: Record<number, number> = {}
+const FOLDED: Record<string, Record<number, number>> = {
+  'reference/pob2-1-0/code.txt': { 2: 3 }, // The two exported Shrapnel Trap groups share one PoB group.
+}
 
 const label = (file: string) => file.replace(/^.*\/test\//, '')
 
@@ -106,7 +108,7 @@ describe('PoB2 groups oracle (CP-7)', () => {
           if (pobGroup === kept + 1) kept++
           else folded[g] = pobGroup
         }
-        expect(folded).toEqual(FOLDED)
+        expect(folded).toEqual(FOLDED[label(file)] ?? {})
       })
     })
   }
