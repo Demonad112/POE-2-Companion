@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import type { Analysis, AnalyzeOptions } from '@poe2/core'
-import { defenceAxis, nextSteps } from '@poe2/core'
+import { defenceAxis, healthChecks, nextSteps, provenImmunities } from '@poe2/core'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { ProToggle } from '@/components/shared/ProToggle'
 import { BuildScore } from '@/components/BuildScore'
@@ -81,6 +81,13 @@ function OverviewPanel({
   const { review, ready } = useGearReview(a, tiersState, catalogState)
   const { axis: damage, ready: damageReady } = useDamageAxis(a)
   const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense), [a])
+  const health = useMemo(
+    () => ({
+      checks: healthChecks({ analysis: a, defence: defAxis, damage, damagePending: !damageReady, damageLever: damageLever(a.recommendations) }),
+      immunities: provenImmunities(a),
+    }),
+    [a, defAxis, damage, damageReady],
+  )
   const steps = useMemo(
     () => nextSteps({ defence: defAxis, swaps: review?.swaps ?? [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations) }),
     [a, defAxis, review, damage],
@@ -95,7 +102,7 @@ function OverviewPanel({
         {pobCode || outlineInput?.code ? (
           <CopyLink url={sourceUrl} code={pobCode ?? outlineInput?.code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} />
         ) : null}
-        <ShareCard analysis={a} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code: pobCode ?? outlineInput?.code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
+        <ShareCard analysis={a} health={health} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code: pobCode ?? outlineInput?.code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
       </Showcase>
       <FreshnessLine analysis={a} />
       {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}

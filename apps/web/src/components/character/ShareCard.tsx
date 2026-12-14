@@ -12,7 +12,7 @@ import type { Analysis, SnapshotDiff } from '@poe2/core'
 import { gradeText } from '@/lib/grade'
 import { fmt } from '@/components/ui'
 import { Button } from '@/components/shared/controls'
-import { shareCardData, shareCardFileName } from '@/lib/shareCard'
+import { constellationSummary, shareCardData, shareCardFileName, type CardHealth } from '@/lib/shareCard'
 import type { CardSize } from './shareCardDraw'
 
 const DIMS: Record<CardSize, { w: number; h: number; label: string }> = {
@@ -24,18 +24,21 @@ export function ShareCard({
   analysis,
   shareLink,
   diff = null,
+  health = null,
 }: {
   analysis: Analysis
   /** Builds the link the share sheet carries (null: none). */
   shareLink: (href: string) => string | null
   diff?: SnapshotDiff | null
+  /** The health checks to draw as the constellation (none: the card leaves it out). */
+  health?: CardHealth | null
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [card, setCard] = useState<{ blob: Blob; url: string; size: CardSize } | null>(null)
   const [size, setSize] = useState<CardSize>('landscape')
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const data = shareCardData(analysis, gradeText(analysis), diff)
+  const data = shareCardData(analysis, gradeText(analysis), diff, health)
   const fileName = shareCardFileName(data.name).replace(/\.png$/, (card?.size ?? size) === 'portrait' ? '-portrait.png' : '.png')
   const dims = DIMS[card?.size ?? size]
 
@@ -114,7 +117,7 @@ export function ShareCard({
             height={dims.h}
             alt={`Share card for ${data.name}: grade ${data.grade?.letter ?? 'unknown'}${
               data.killer ? `, killed first by a ${fmt(data.killer.value)} ${data.killer.type} hit` : ''
-            }.`}
+            }.${constellationSummary(data.constellation)}`}
             className="mt-4 h-auto w-full border border-line"
             style={card.size === 'portrait' ? { width: 'auto', maxHeight: '60vh', marginInline: 'auto' } : undefined}
           />

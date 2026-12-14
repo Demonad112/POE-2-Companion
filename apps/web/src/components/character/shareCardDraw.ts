@@ -6,6 +6,7 @@
 
 import { fmt, fmtCompact } from '@/components/ui'
 import { CURRENT_PATCH } from '@/lib/constants'
+import { SHAPES, sparkPoints } from '@/lib/constellationShapes'
 import { cutAtWord, type ShareCardData } from '@/lib/shareCard'
 
 export type CardSize = 'landscape' | 'portrait'
@@ -18,17 +19,6 @@ const SIZES: Record<CardSize, { w: number; h: number; label: string }> = {
 /** Read a token off :root, so the card follows tokens.css. */
 function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
-}
-
-/** A small fixed-seed PRNG: the same character always gets the same sky. */
-function rng(seed: string) {
-  let h = 2166136261
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
-  return () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507)
-    h = Math.imul(h ^ (h >>> 13), 3266489909)
-    return ((h ^= h >>> 16) >>> 0) / 4294967296
-  }
 }
 
 /** Shrink a line to fit, then cut it at a word boundary with an ellipsis if even the smallest size is too wide. */
@@ -49,6 +39,8 @@ interface Layout {
   subY: number
   stamp: { x: number; y: number; s: number }
   ring: { x: number; y: number; s: number }
+  /** The constellation's field, under the ring. */
+  cst: { x: number; y: number; w: number; h: number }
   killer: { x: number; y: number; w: number }
   vitals: { x: number; y: number; w: number; h: number }
   deltas: { x: number; y: number; w: number }
@@ -66,16 +58,18 @@ function layout(size: CardSize, w: number, h: number): Layout {
       namePx: [96, 52],
       subY: 256,
       stamp: { x: w - pad - 168, y: 104, s: 168 },
-      ring: { x: (w - 520) / 2, y: 300, s: 520 },
-      killer: { x: pad, y: 912, w: w - pad * 2 },
-      vitals: { x: pad, y: 1052, w: w - pad * 2, h: 100 },
+      ring: { x: (w - 400) / 2, y: 290, s: 400 },
+      cst: { x: (w - 600) / 2, y: 752, w: 600, h: 190 },
+      killer: { x: pad, y: 952, w: w - pad * 2 },
+      vitals: { x: pad, y: 1072, w: w - pad * 2, h: 90 },
       deltas: { x: pad, y: 1206, w: w - pad * 2 },
       footerY: h - 54,
     }
   }
   const pad = 64
-  const ringS = 300
-  const left = w - pad * 2 - ringS - 48
+  const ringS = 250
+  const col = 340
+  const left = w - pad * 2 - col - 40
   return {
     pad,
     eyebrowY: 86,
@@ -84,7 +78,8 @@ function layout(size: CardSize, w: number, h: number): Layout {
     namePx: [80, 44],
     subY: 198,
     stamp: { x: pad, y: 230, s: 116 },
-    ring: { x: w - pad - ringS, y: 118, s: ringS },
+    ring: { x: w - pad - col + (col - ringS) / 2, y: 92, s: ringS },
+    cst: { x: w - pad - col, y: 398, w: col, h: 150 },
     killer: { x: pad + 148, y: 230, w: left - 148 },
     vitals: { x: pad, y: 374, w: left, h: 84 },
     deltas: { x: pad, y: 500, w: left },
@@ -139,15 +134,6 @@ export async function drawCard(d: ShareCardData, host: string, size: CardSize): 
   glow.addColorStop(1, `${c.accent}00`)
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, W, H)
-
-  // The constellation: a seeded field of gold stars, as on the site.
-  const r = rng(d.name)
-  for (let i = 0; i < (size === 'portrait' ? 220 : 140); i++) {
-    const a = 0.12 + r() * 0.5
-    ctx.fillStyle = r() < 0.7 ? `rgba(227,179,65,${a})` : `rgba(243,238,228,${a * 0.8})`
-    const s = r() < 0.92 ? 1.2 : 2.2
-    ctx.fillRect(r() * W, r() * H, s, s)
-  }
 
   // Frame: a hairline with gold corner ticks (square, like every card on the site).
   ctx.strokeStyle = c.lineStrong
@@ -303,6 +289,85 @@ export async function drawCard(d: ShareCardData, host: string, size: CardSize): 
         cx,
         y + s + Math.round(34 * k),
       )
+    }
+    ctx.textAlign = 'left'
+  }
+
+  // The constellation: the health checks as stars in the class figure. Bright star = fine, dim point = needs work,
+  // hollow ring = unknown; every star is named, so the status never rests on colour alone.
+  if (d.constellation) {
+    const { x, y, w, h } = L.cst
+    const cs = d.constellation
+    const shape = SHAPES[cs.base]
+    const pts = [...shape.stars, ...shape.extra]
+    const lab = Math.round(14 * k)
+    const fh = h - lab * 2 - 14
+    const px = (p: readonly [number, number]): [number, number] => [x + (p[0] / 100) * w, y + 8 + (p[1] / 100) * fh]
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(x - 20, y - 4, w + 40, fh + 8 + lab * 2)
+    ctx.clip()
+    ctx.strokeStyle = `${c.accent}59`
+    ctx.lineWidth = 1
+    for (const [a, b] of shape.lines) {
+      const [x1, y1] = px(pts[a]!)
+      const [x2, y2] = px(pts[b]!)
+      ctx.beginPath()
+      ctx.moveTo(x1, y1)
+      ctx.lineTo(x2, y2)
+      ctx.stroke()
+    }
+    ctx.fillStyle = c.dim
+    for (const sp of sparkPoints(shape, cs.immune.length)) {
+      const [sx, sy] = px(sp)
+      ctx.fillRect(sx - 2, sy - 2, 4, 4)
+    }
+    ctx.textAlign = 'center'
+    cs.stars.forEach((st, i) => {
+      const [sx, sy] = px(shape.stars[i]!)
+      if (st.status === 'fine') {
+        const r = 9 * k
+        ctx.fillStyle = c.accent
+        ctx.shadowColor = c.accent
+        ctx.shadowBlur = 12
+        ctx.beginPath()
+        for (let j = 0; j < 8; j++) {
+          const rad = j % 2 ? r * 0.38 : r
+          const ang = (j * Math.PI) / 4 - Math.PI / 2
+          ctx.lineTo(sx + Math.cos(ang) * rad, sy + Math.sin(ang) * rad)
+        }
+        ctx.closePath()
+        ctx.fill()
+        ctx.shadowBlur = 0
+      } else if (st.status === 'needs-work') {
+        ctx.fillStyle = c.danger
+        ctx.globalAlpha = 0.7
+        ctx.beginPath()
+        ctx.arc(sx, sy, 4 * k, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.globalAlpha = 1
+      } else {
+        ctx.fillStyle = c.page
+        ctx.strokeStyle = c.mute
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        ctx.arc(sx, sy, 5.5 * k, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+      }
+      ctx.font = `500 ${lab}px ${sans}`
+      ctx.fillStyle = st.status === 'fine' ? c.ink : c.mute
+      // A label must not run off the card edge or onto its neighbour.
+      const lw = ctx.measureText(st.label).width
+      const lx = Math.min(Math.max(sx, x - 20 + lw / 2), x + w + 20 - lw / 2)
+      ctx.fillText(st.label, lx, sy + 12 * k + lab)
+    })
+    ctx.restore()
+    if (cs.immune.length) {
+      ctx.fillStyle = c.mute
+      ctx.font = `400 ${Math.round(13 * k)}px ${sans}`
+      ctx.textAlign = 'center'
+      ctx.fillText(fit(ctx, `Proven immune to ${cs.immune.join(', ')}`, w + 40, (p) => `400 ${p}px ${sans}`, Math.round(13 * k), 10), x + w / 2, y + h - 2)
     }
     ctx.textAlign = 'left'
   }

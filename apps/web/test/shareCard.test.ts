@@ -141,3 +141,34 @@ describe('share card v2 data', () => {
     expect(shareDeltas(null)).toEqual([])
   })
 })
+
+describe('share card constellation', () => {
+  const check = (id: string, status: string) => ({ id, status, value: null, problem: '', nextStep: null })
+  const health = {
+    checks: [check('fire', 'fine'), check('cold', 'needs-work'), check('lightning', 'unknown'), check('chaos', 'fine'), check('largest-hit', 'fine'), check('damage', 'needs-work')],
+    immunities: [{ ailment: 'Freeze', sources: ['Ring'] }],
+  } as never
+
+  it('draws nothing without health checks', () => {
+    expect(shareCardData(analysis(), null).constellation).toBeNull()
+    expect(shareCardData(analysis(), null, null, { checks: [], immunities: [] }).constellation).toBeNull()
+  })
+
+  it('carries each check status, the class figure and proven immunities', () => {
+    const c = shareCardData(analysis(), null, null, health).constellation!
+    expect(c.base).toBe('monk')
+    expect(c.stars.map((s) => `${s.label}:${s.status}`)).toEqual(['Fire:fine', 'Cold:needs-work', 'Lightning:unknown', 'Chaos:fine', 'Largest hit:fine', 'Damage:needs-work'])
+    expect(c.immune).toEqual(['Freeze'])
+  })
+
+  it('falls back to the generic figure for an unlisted class', () => {
+    const a = analysis({ identity: { name: 'X', className: 'Unheard Of' } })
+    expect(shareCardData(a, null, null, health).constellation!.base).toBe('generic')
+  })
+
+  it('summarises the counts for the alt text', async () => {
+    const { constellationSummary } = await import('@/lib/shareCard')
+    expect(constellationSummary(shareCardData(analysis(), null, null, health).constellation)).toBe(' 3 of 6 health checks fine, 2 need work, 1 unknown.')
+    expect(constellationSummary(null)).toBe('')
+  })
+})
