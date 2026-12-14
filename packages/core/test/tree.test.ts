@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { PassiveTree, NODE_KIND, pathToNode, resolveAllocation, type PassiveTreeData } from '../src/tree/index.js'
+import { PassiveTree, NODE_KIND, checkTreeVersion, pathToNode, resolveAllocation, type PassiveTreeData } from '../src/tree/index.js'
 import { normalizePassives } from '../src/model/passives.js'
 import { unwrapCharModel } from '../src/analyze.js'
 import { pobToCharModel } from '../src/pob/to-model.js'
@@ -170,18 +170,14 @@ describe('path finding', () => {
 
 describe('allocation coverage', () => {
   it('reports unresolved ids for every saved allocation, not only the live one', () => {
-    const r = resolveAllocation(tree, { ...allocation, set2: [...allocation.set2, 999_999_999] })
+    const r = resolveAllocation(tree, { ...allocation, set2: [...allocation.set2, 999_999_999], set3: [999_999_998] })
     expect(r.unresolvedIds).toEqual(REMOVED_IN_1_0)
     expect(r.unresolvedBySet.set2).toEqual([999_999_999])
+    expect(r.unresolvedBySet.set3).toEqual([999_999_998])
+    expect(checkTreeVersion(tree, r).missing).toContain(999_999_998)
   })
 
-  it('has no unresolved ids in any committed PoB code beyond the known data gaps', async () => {
-    // Fails when a committed code (test/reference/<name>/code.txt, the oracle's inputs) allocates more nodes than the
-    // shipped tree data knows; a new code needs no edit here. A character known to need newer tree data is listed
-    // with the most unresolved ids it may have; that number only ever goes down.
-    // DATA-1 closed: the tree is PoB's own. The two 0.5 codes allocate 10 nodes each that the 1.0 tree removed; they
-    // move to legacy fixtures when the 1.0 reference code lands (pob-1-0 Batch 2).
-    const KNOWN_DATA_GAPS: Record<string, number> = { 'ninja-default/': 10, 'pob2-own/': 10 }
+  it('resolves current reference allocations and flags legacy trees as stale', async () => {
     const root = fileURLToPath(new URL('./reference/', import.meta.url))
     const codes = readdirSync(root, { withFileTypes: true })
       .filter((d) => d.isDirectory())
@@ -189,10 +185,12 @@ describe('allocation coverage', () => {
     expect(codes.length).toBeGreaterThan(0)
     for (const file of codes) {
       const m = await pobToCharModel(readFileSync(root + file, 'utf8').trim())
-      const r = resolveAllocation(tree, normalizePassives(m))
-      const unresolved = new Set([...r.unresolvedIds, ...r.unresolvedBySet.main, ...r.unresolvedBySet.set1, ...r.unresolvedBySet.set2])
-      const allowed = Object.entries(KNOWN_DATA_GAPS).find(([key]) => file.toLowerCase().startsWith(key))?.[1] ?? 0
-      expect({ file, unresolved: [...unresolved].slice(0, Math.max(0, unresolved.size - allowed)) }).toEqual({ file, unresolved: [] })
+      const check = checkTreeVersion(tree, resolveAllocation(tree, normalizePassives(m)), m.passiveTreeName)
+      if (check.declared) {
+        expect(check.status, file).toBe('stale')
+        continue
+      }
+      expect(check.missing, file).toEqual([])
     }
   })
 })
