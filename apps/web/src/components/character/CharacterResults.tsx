@@ -91,7 +91,7 @@ function OverviewPanel({
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
   return (
     <Panel id="overview" title="Overview">
-      <Showcase analysis={a} axes={{ defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady }}>
+      <Showcase analysis={a} settled={fixesReady} axes={{ defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady }}>
         {pobCode || outlineInput?.code ? (
           <CopyLink url={sourceUrl} code={pobCode ?? outlineInput?.code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} />
         ) : null}
