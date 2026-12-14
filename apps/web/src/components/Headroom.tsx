@@ -123,7 +123,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
     return (
       <section data-surface="data" className="card" aria-label={TITLE}>
         {head}
-        <div className="mt-4 h-40 animate-pulse bg-sunken" />
+        <div className="mt-4 h-40 bg-sunken" />
       </section>
     )
   }

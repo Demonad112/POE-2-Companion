@@ -122,7 +122,7 @@ export function DamageReview({
   if (catalogState.status === 'idle' || catalogState.status === 'loading') {
     return (
       <Panel title="Damage review" subtitle="Loading Path of Building's support-gem data…" bare={bare}>
-        <div className="h-24 animate-pulse bg-surface-sunken" />
+        <div className="h-24 bg-surface-sunken" />
       </Panel>
     )
   }
