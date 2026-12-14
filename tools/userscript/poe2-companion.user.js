@@ -82,6 +82,8 @@
     16: 'Off Hand',
     17: 'Main Hand',
     18: 'Off Hand',
+    19: "Prospero's Coin 1",
+    20: "Prospero's Coin 2",
   }
   var SLOT_WEAPON_SET = { 6: 1, 7: 1, 15: 2, 16: 2, 17: 3, 18: 3 }
   var SLOT_ORDER = [7, 6, 15, 16, 1, 3, 2, 5, 4, 8, 9, 11]
