@@ -1,6 +1,6 @@
 # Handoff: mod stat ids from pinned PoB2, drop RePoE
 
-Status: **done 2026-12-14 on `claude/pob-1-0-1`** except step 5 (#51 `pob2-data` job still sets `REPOE_MODS` and excludes `mod-tiers.json`/`bases.json`). See `pob-1-0-batch1-handoff.md`.
+Status: **done 2026-12-14 on `claude/pob-1-0-1`** except the CI portion of step 5 (#51 `pob2-data` job still sets `REPOE_MODS` and excludes `mod-tiers.json`/`bases.json`). See `pob-1-0-batch1-handoff.md`.
 
 ## Goal
 
