@@ -18,7 +18,7 @@ npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests against apps/w
 Single tests:
 
 ```bash
-npx vitest run test/tree-version-check.test.ts          # from packages/core or apps/web
+npx vitest run test/tree-version-check.test.ts          # from packages/core
 npx vitest run -t "name substring"
 npx playwright test e2e/layout.spec.ts --project desktop --trace off   # from apps/web
 ```
@@ -66,8 +66,8 @@ Single-context: one root `CONTEXT.md` and `docs/adr/`, shared across all workspa
 
 ## PR Workflow
 
-- When asked to "merge when green", subscribe to PR activity, keep monitoring CI, and merge each PR as soon as its checks pass. Do not end the session with green-pending PRs unmerged without telling the user what is left.
-- Before pushing UI changes, run the e2e suite locally so CI failures do not delay the merge.
+- When asked to "merge when green", merge each PR as soon as its checks pass. Wait without polling: run `gh pr checks --watch` in the background, or use a scheduled check-in or PR auto-fix. Do not end the session with green-pending PRs unmerged without telling the user what is left.
+- UI changes need a green e2e run before merging. CI runs the suite on every PR; run it locally only on a machine that can take it (see `apps/web/CLAUDE.md`).
 
 ## Handoff Docs
 

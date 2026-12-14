@@ -18,6 +18,8 @@ The base scenario and the code golden read the owner's real build; the other fiv
 
 Review the diff first. If it is intended: `npx vitest run -u` in `packages/core`, then commit the changed `*.expected.json` files with the change that caused them.
 
+The `*.expected.json` files are kept LF on every platform (`.gitattributes`), since the test compares bytes. A Windows clone made before that rule may still have CRLF copies and fail every golden test; re-check them out once with `git checkout -- packages/core/test/golden/`.
+
 ## Adding a real character
 
 Commit its PoB code under `../reference/<name>/` (the oracle's inputs) and add a case to `../golden.test.ts`. The expected file is written on the first run.
