@@ -9,7 +9,10 @@
 
 import type { EquippedItem, ItemAnalysis, ReplacementPriority } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
+import { BUILDER_SLOTS } from '@poe2/core'
 import { tierSummary } from './gearImprovements'
+
+const BUILDABLE = new Set(BUILDER_SLOTS.map((b) => b.slotId))
 
 /** Slots the grid shows, in the order unranked tiles follow the ranked ones (the old paper-doll reading order). */
 const SLOT_ORDER = [7, 15, 1, 4, 3, 6, 16, 8, 9, 2, 11, 5]
@@ -49,11 +52,14 @@ export function GearSlotGrid({
   rows,
   analyses,
   onPick,
+  onBuild,
 }: {
   items: EquippedItem[]
   rows: ReplacementPriority[]
   analyses: Map<number, ItemAnalysis>
   onPick: (slotId: number) => void
+  /** Opens the item builder; armour and jewellery tiles open it, every other tile keeps `onPick`. */
+  onBuild?: (slotId: number) => void
 }) {
   const placed = gridOrder(items, rows)
   if (!placed.length) return null
@@ -81,7 +87,11 @@ export function GearSlotGrid({
           )
           return (
             <li key={i.slotId}>
-              {ranked ? (
+              {onBuild && BUILDABLE.has(i.slotId) ? (
+                <button type="button" className="relic-slot" data-top={(ranked && n < 2) || undefined} style={style} aria-haspopup="dialog" data-testid={`relic-slot-${i.slotId}`} onClick={() => onBuild(i.slotId)}>
+                  {inner}
+                </button>
+              ) : ranked ? (
                 <button type="button" className="relic-slot" data-top={n < 2 || undefined} style={style} onClick={() => onPick(i.slotId)}>
                   {inner}
                 </button>

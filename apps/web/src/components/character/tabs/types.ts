@@ -15,4 +15,6 @@ export interface PanelProps {
   analysisOptions: AnalyzeOptions
   /** The paste behind the character (code, box, config toggle). Only the Sheet tab reads it. */
   outlineInput?: OutlineInput | null
+  /** The PoB code behind the character, when it has one: the item builder writes edited items into it for the engine. */
+  pobCode?: string | null
 }

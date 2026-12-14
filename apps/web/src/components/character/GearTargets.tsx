@@ -30,6 +30,7 @@ import { useTradeMap } from './TopFixes'
 import { MapIcon } from '@/components/icons'
 import { GearSlotGrid } from './GearSlotGrid'
 import { GearFitLine, VetoNotes } from './GearFitReadout'
+import { ItemBuilder } from './ItemBuilder'
 
 const tierTone = (t: number | null) => (t !== null && t <= 3 ? 'text-ink' : 'text-ink-mute')
 
@@ -175,7 +176,9 @@ export function GearTargets({
   state,
   league,
   analysis,
+  pobCode = null,
 }: {
+  pobCode?: string | null
   analysis?: Analysis
   items: EquippedItem[]
   defense: DefenseSummary
@@ -203,6 +206,7 @@ export function GearTargets({
   const map = useTradeMap(!!ranked?.length && Object.keys(gaps).length + (ranked?.length ?? 0) > 0)
   const linkFor = map ? (r: ReplacementPriority) => weightedTradeLink(r, gaps, map, league || TRADE_LEAGUE, rollable(r.baseType)) : null
   const rows = ranked ? shownRows(ranked, gaps, linkFor) : null
+  const [building, setBuilding] = useState<number | null>(null)
   const [opened, setOpened] = useState<Record<number, boolean>>({})
   const firstSlot = rows?.[0]?.slotId
   const isOpen = (id: number) => opened[id] ?? id === firstSlot
@@ -259,9 +263,12 @@ export function GearTargets({
         ) : null}
       </header>
       {rows ? (
-        <GearSlotGrid items={items} rows={rows} analyses={analyses} onPick={pick} />
+        <GearSlotGrid items={items} rows={rows} analyses={analyses} onPick={pick} onBuild={analysis ? setBuilding : undefined} />
       ) : null}
       {body}
+      {analysis && building !== null ? (
+        <ItemBuilder analysis={analysis} slotId={building} tiersState={state} pobCode={pobCode} league={league} onClose={() => setBuilding(null)} />
+      ) : null}
     </section>
   )
 }
