@@ -29,7 +29,7 @@ async function importCharacter(page: Page) {
   await page.getByRole('button', { name: 'Analyse', exact: true }).click()
   // The name heading is on Overview; a second import keeps the tab from the URL hash.
   await openTab(page, 'overview')
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   // The mod text is fetched when a tab that shows it (Gear, Damage, Advanced) opens, not on import.
   await openTab(page, 'advanced')
   // The tab body is a lazy chunk: wait for it, or the details below mount after they are opened.

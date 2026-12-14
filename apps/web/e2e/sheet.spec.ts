@@ -91,7 +91,7 @@ test('Pro detail adds roll ranges, tiers and the raw PlayerStats', async ({ page
 
 test('a poe.ninja URL import has no code, so the sheet says so', async ({ page }) => {
   await page.goto(`character/?import=${encodeURIComponent('https://poe.ninja/poe2/profile/Demonad112-2589/runesofaldur/character/Main')}`)
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'sheet')
   await expect(page.getByTestId('sheet-needs-code')).toBeVisible()
 })

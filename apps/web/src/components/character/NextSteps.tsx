@@ -13,6 +13,9 @@ import { TRADE_LEAGUE } from '@/lib/constants'
 import { useTradeMap } from './TopFixes'
 import { findingForStep, stepAnchor, tradeLinkFor } from './topFixesData'
 
+/** B3: the step's cost from core (`NextStep.cost`, read from the finding's `cost.kind`). No chip when it is unknown. */
+const COST_CHIP: Record<NonNullable<NextStep['cost']>, string> = { free: 'Free', passive: 'Passive', gear: 'Gear', currency: 'Currency' }
+
 export function NextSteps({
   steps,
   report,
@@ -59,8 +62,16 @@ export function NextSteps({
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm leading-snug font-medium text-ink">{s.text}</p>
-                  {details ? (
+                  {details || s.cost ? (
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      {s.cost ? (
+                        <span className="chip" data-cost={s.cost}>
+                          <span className="sr-only">Cost: </span>
+                          {COST_CHIP[s.cost]}
+                        </span>
+                      ) : null}
+                      {details ? (
+                        <>
                       <a href={details} className="btn btn-secondary btn-sm" aria-label={`Details: ${s.text}`}>
                         Details
                       </a>
@@ -73,6 +84,8 @@ export function NextSteps({
                       >
                         Find on trade
                       </a>
+                        </>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
