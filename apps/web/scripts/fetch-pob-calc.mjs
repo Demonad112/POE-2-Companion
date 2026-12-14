@@ -1,11 +1,13 @@
 /**
- * Put PoB2's browser calc engine (Demonad112/disco-pob-calc) into public/pob-calc/<release id>/ so the static export
- * serves it from the site's own origin (browsers start module workers only from the page's origin).
+ * Put PoB2's browser calc engine (packages/pob-calc, released from this repo) into public/pob-calc/<release id>/ so the
+ * static export serves it from the site's own origin (browsers start module workers only from the page's origin).
  *
  *   node scripts/fetch-pob-calc.mjs              download the release pinned in pob-calc.lock.json, verify, unpack
  *   node scripts/fetch-pob-calc.mjs --check      only check the lock is well formed (no network)
  *   node scripts/fetch-pob-calc.mjs --update <tag> [pinCommit]   pin <tag> (built from pinCommit, default the lock's):
- *     read its published .sha256 and write the lock
+ *     read its published .sha256 and write the lock. A pob-calc-vX.Y.Z-N tag is a release of this repo
+ *     (.github/workflows/pob-calc-release.yml) and sets the lock's repo to it; a vX.Y.Z-N tag is a release of the
+ *     engine's old home, Demonad112/disco-pob-calc.
  *   POB_CALC_LOCAL=<file.tar.gz> node scripts/fetch-pob-calc.mjs   unpack a local tarball instead (dev, e2e; build
  *     with NEXT_PUBLIC_POB_CALC_LOCAL=1 so the page uses it when no release is pinned)
  *
@@ -36,7 +38,16 @@ const CACHE = join(repoRoot, 'node_modules', '.cache', 'pob-calc')
 const lock = JSON.parse(readFileSync(LOCK, 'utf8'))
 const tarName = (pin) => `pob-calc-${pin}.tar.gz`
 export const releaseId = (sha) => (sha ? sha.slice(0, 16) : 'unpinned')
-const releaseUrl = (tag, file) => `https://github.com/${lock.repo}/releases/download/${encodeURIComponent(tag)}/${file}`
+/** The repo whose GitHub Releases hold the engine: this repo since the engine moved into packages/pob-calc. */
+export const THIS_REPO = 'Demonad112/POE-2-Companion'
+export const LEGACY_REPO = 'Demonad112/disco-pob-calc'
+/** The repo a release tag belongs to: pob-calc-vX.Y.Z-N is this repo's, vX.Y.Z-N disco-pob-calc's. */
+export function repoForTag(tag) {
+  if (/^pob-calc-v\d+\.\d+\.\d+-\d+$/.test(tag)) return THIS_REPO
+  if (/^v\d+\.\d+\.\d+-\d+$/.test(tag)) return LEGACY_REPO
+  return null
+}
+const releaseUrl = (repo, tag, file) => `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${file}`
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
 const fail = (msg) => {
   console.error(`fetch-pob-calc: ${msg}`)
@@ -44,6 +55,7 @@ const fail = (msg) => {
 }
 
 function checkPin() {
+  if (lock.repo !== THIS_REPO && lock.repo !== LEGACY_REPO) fail(`pob-calc.lock.json repo must be ${THIS_REPO} or ${LEGACY_REPO} (got "${lock.repo}")`)
   if (!/^[0-9a-f]{40}$/.test(lock.pinCommit ?? '')) fail(`pob-calc.lock.json pinCommit must be a 40-hex PoB2 commit (got "${lock.pinCommit}")`)
   if (!(lock.sha256 === null || /^[0-9a-f]{64}$/.test(lock.sha256))) fail(`pob-calc.lock.json sha256 must be null or 64 hex digits`)
 }
@@ -97,13 +109,15 @@ async function get(url) {
 }
 
 async function update(tag, pin = lock.pinCommit) {
-  if (!tag) fail('--update needs a release tag, e.g. v0.23.1-1')
+  if (!tag) fail('--update needs a release tag, e.g. pob-calc-v0.26.0-1')
+  const repo = repoForTag(tag)
+  if (!repo) fail(`--update needs a pob-calc-vX.Y.Z-N tag of ${THIS_REPO} (or a legacy vX.Y.Z-N tag of ${LEGACY_REPO}), got "${tag}"`)
   if (!/^[0-9a-f]{40}$/.test(pin ?? '')) fail(`--update needs a 40-hex PoB2 commit (got "${pin}")`)
   const name = tarName(pin)
-  const line = (await get(releaseUrl(tag, `${name}.sha256`))).toString('utf8').trim()
+  const line = (await get(releaseUrl(repo, tag, `${name}.sha256`))).toString('utf8').trim()
   const [hash, file] = line.split(/\s+/)
   if (!/^[0-9a-f]{64}$/.test(hash ?? '') || file !== name) fail(`release ${tag} has no ${name}.sha256 for PoB2 ${pin.slice(0, 7)} (got "${line}")`)
-  const next = { ...lock, tag, pinCommit: pin, sha256: hash }
+  const next = { ...lock, repo, tag, pinCommit: pin, sha256: hash }
   writeFileSync(LOCK, JSON.stringify(next, null, 2) + '\n')
   console.log(`fetch-pob-calc: pinned ${tag} (${hash})`)
 }
@@ -126,7 +140,7 @@ async function main() {
   const cached = join(CACHE, `${lock.sha256}.tar.gz`)
   let tgz = existsSync(cached) ? readFileSync(cached) : null
   if (!tgz || sha256(tgz) !== lock.sha256) {
-    tgz = await get(releaseUrl(lock.tag, name))
+    tgz = await get(releaseUrl(lock.repo, lock.tag, name))
     const got = sha256(tgz)
     if (got !== lock.sha256) fail(`${name} from ${lock.tag} has sha256 ${got}, the lock says ${lock.sha256}`)
     mkdirSync(CACHE, { recursive: true })

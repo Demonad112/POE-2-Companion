@@ -50,6 +50,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       pob2: ${{ steps.filter.outputs.pob2 }}
+      pobcalc: ${{ steps.filter.outputs.pobcalc }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -71,6 +72,17 @@ jobs:
           esac
           echo "pob2=$run" >> "$GITHUB_OUTPUT"
           echo "pob2-data runs: $run ($EVENT)"
+          # pob-calc: the engine package, its PoB2 pin and its build/release workflows.
+          paths=(packages/pob-calc vendor/pob2/PIN.json package-lock.json .github/workflows/ci.yml .github/workflows/pob-calc-build.yml .github/workflows/pob-calc-release.yml)
+          run=true
+          case "$EVENT" in
+            pull_request)
+              if git diff --quiet HEAD^1 HEAD -- "${paths[@]}"; then run=false; fi ;;
+            push)
+              if git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- "${paths[@]}"; then run=false; fi ;;
+          esac
+          echo "pobcalc=$run" >> "$GITHUB_OUTPUT"
+          echo "pob-calc runs: $run ($EVENT)"
   pob2-data:
     # Reproducibility check: re-extracts the PoB2-derived data from the pinned PoB2 inside PoB's tests image, runs the
     # Lua specs there, and fails if packages/data/generated differs from what is committed. Not a required check yet.
@@ -127,6 +139,12 @@ jobs:
           name: regenerated-data
           path: packages/data/generated
           retention-days: 7
+  pob-calc:
+    # The browser PoB engine (packages/pob-calc): native + wasm build, PoB2's spec suite, parity, pack and the release
+    # tarball as an artifact. Releases are published by pob-calc-release.yml on a pob-calc-v* tag.
+    needs: changes
+    if: needs.changes.outputs.pobcalc == 'true'
+    uses: ./.github/workflows/pob-calc-build.yml
   e2e:
     # Four parallel shards: the smoke suite is most of the wall time, and each shard builds the site itself.
     runs-on: ubuntu-latest

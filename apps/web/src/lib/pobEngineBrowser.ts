@@ -1,5 +1,5 @@
 /**
- * PoB2's calc engine in the visitor's browser: Demonad112/disco-pob-calc (PoB2's Lua on PUC Lua 5.2 in WebAssembly,
+ * PoB2's calc engine in the visitor's browser: packages/pob-calc (PoB2's Lua on PUC Lua 5.2 in WebAssembly,
  * in a module worker), served from this site under `/pob-calc/<release id>/` (`scripts/fetch-pob-calc.mjs`).
  *
  * It answers in the server engine's shape, so `parsePobEngineResult` and `applyPobEngine` take it unchanged and
