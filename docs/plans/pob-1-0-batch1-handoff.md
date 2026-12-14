@@ -1,4 +1,6 @@
-# Handoff: PoB 1.0 upgrade, Batch 1 (mid-batch)
+# Handoff: PoB 1.0 upgrade, Batch 1
+
+**Status (2026-12-14, paused):** steps 1–4 are done on `claude/pob-1-0-1` (PR #50); `npm run check`, core coverage and the web build are green. E2E is not green yet: local failures on the 0.5 reference code in `damage-estimates` (calibrated case now hidden), `launch-hygiene` (home now reads "What works right now"), `item-builder` (builder off for a stale tree, and `ItemBuilder.tsx` `staleReason` wrongly says an older 0.5 tree is "newer"), and `perf-import` (maybe local slowness). The full suite was stopped at ~270/672. PR body not yet rewritten (draft in the session only). Data at 8c54a20; classes, re-pinned tests and goldens at e69562c and after. The repo handoff `docs/plans/pob-1-0-upgrade-handoff.md` has the state table and gotchas. Left: merge #50 when CI is green, then retarget #51 (`claude/pob2-ci-cache`) to `main`. Batch 2 starts from the repo handoff.
 
 Repo `Demonad112/POE-2-Companion`. Branch **`claude/pob-1-0-1`**, WIP commit `477d11e` (pushed). Draft PR: https://github.com/Demonad112/POE-2-Companion/pull/50 (body is a WIP stub; rewrite it at the end).
 

@@ -6,10 +6,12 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 
 | Piece | Value | Target |
 |---|---|---|
-| Generated data (`packages/data/generated/version.json`) | PoB2 0.23.1 `7d6f530`, game 0.5.5, tree `0_5` | PoB2 0.26.0 `3d6df1a`, game 1.0.0, tree `1_0` |
+| Generated data (`packages/data/generated/version.json`) | **done**: PoB2 0.26.0 `3d6df1a`, game 1.0.0, tree `1_0` (PR #50) | PoB2 0.26.0 `3d6df1a`, game 1.0.0, tree `1_0` |
 | Engine lock (`apps/web/pob-calc.lock.json`) | `v0.23.1-1` / `7d6f530` | `v0.26.0-1` / `3d6df1a` |
 | `disco-pob-calc` `main` | `vendor/pob2` at v0.25.0 `9a094f8`, latest tag `v0.23.1-1` | `3d6df1a`, tag `v0.26.0-1` |
-| Extractor | in `Demonad112/upgraded-disco-companion` | ported to this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`) |
+| Extractor | **done**: in this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`), PIN `3d6df1a` | ported to this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`) |
+| Oracle-era data for accuracy tests | `packages/core/test/reference/oracle-data-7d6f530/` (0.5 data, gzipped) | deleted once the oracles run on the 1.0 engine |
+| Live line on the site | 1.0 (`LIVE_PATCH` defaults to the data's 1.0.0): 0.5 meta builds demoted | unchanged; Batch 4 sets `NEXT_PUBLIC_LEAGUES` |
 | 1.0 reference code | none (`packages/core/test/reference/pob2-1-0/` holds a README) | the user's code, pasted at the start of Batch 2 |
 | `ONE_ZERO_CONFIRMED` | empty | confirmed checks only |
 | PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream v0.26.0 | no change needed |
@@ -17,9 +19,9 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 ## Batches
 
 - [x] Batch 0: plan and this handoff.
-- [ ] Batch 1: extractor in-repo, regenerate PoB-derived data at 0.26.0, core tables follow data, engine gated on `pinCommit === pobCommit`.
-- [ ] Batch 2: engine bump and `v0.26.0-1` tag (Claude may push the tag), 1.0 fixtures from the user's code, 1.0 decode deltas.
-- [ ] Batch 3: 0.26 mechanics in core, renamed and removed gems, hand tables, capability confirmation.
+- [x] Batch 1: extractor in-repo, regenerate PoB-derived data at 0.26.0, core tables follow data, engine gated on `pinCommit === pobCommit` (PR #50).
+- [ ] Batch 2: engine bump and `v0.26.0-1` tag (Claude may push the tag), 1.0 fixtures from the user's code, 1.0 decode deltas. Also: delete `test/reference/oracle-data-7d6f530/` and point `offence-accuracy.test.ts` back at `packages/data/generated` (its guard test fails when the lock moves); drop `KNOWN_DATA_GAPS` in `tree.test.ts` once the 0.5 codes are legacy fixtures; un-skip the full-engine e2e test.
+- [ ] Batch 3: 0.26 mechanics in core, renamed and removed gems, hand tables, capability confirmation. Also: Brutality I/II 1.0 stats (`non_skill_base_all_damage_%_to_gain_as_physical`, `support_steel_infusion_elemental_damage_+%_final`) are unmapped; a "legacy roll" match for 0.5 rolls outside 1.0 ranges (today they are text only, drop out of the item score and skip dead-stat and upgrade advice); wire `gemLevelRequirements` in `app/character/page.tsx`; Duelist and Shadow constellation art.
 - [ ] Batch 4: Workers Builds patch-day variables (confirm first), non-PoB data, guide content.
 
 ## Where things are
@@ -41,3 +43,13 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 - The 0.5 reference codes stay useful as legacy-line fixtures, but once the data is `1_0` their tree check reads stale. That is correct, not a regression.
 - Docs-only PRs skip CI (`paths-ignore` in `.github/workflows/ci.yml`).
 - Use Explore agents with `model: sonnet` or `haiku` for searching, and keep the main model for design and review.
+- `pob2:sync` through the proxy takes 8–15 min. Set `POB2_SYNC_TMP` to scratch and run it in the background.
+- PoB 0.26 `HeadlessWrapper` uses `__mainObject__` and `__callbackTable__`; `headless.lua` aliases `launch`.
+- `classStarts` labels each start node with the first class by integerId, so three labels changed in 1.0: 50986 Duelist, 44683 Shadow, 54447 Witch.
+- PoB's `classes` table lists Abyssal Lich under Witch, but no tree node names it (it uses the Lich wheel): 27 class ascendancies, 26 wheels.
+- Oracles and `offence-accuracy` follow the engine lock, not PIN.json, until Batch 2.
+- RePoE-fork mod stat ids are fetched unpinned at build time (`version.txt` was 1.0.0.2.8 for #50).
+- PoB 0.26 still ships `TreeData/0_5`, so 0.5 codes still load in PoB.
+- `LIVE_PATCH` defaults to the data's `gameVersion`, so a data bump moves the site's live line by itself.
+- `gear-score-reference.test.ts` goldens update with `UPDATE_GOLDEN=1`, not `-u` (the worker's argv has no `-u`).
+- Local e2e in a cloud container: `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
