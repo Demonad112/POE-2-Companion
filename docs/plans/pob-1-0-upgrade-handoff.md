@@ -27,8 +27,9 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 ## Batch 2 progress
 
 - [Companion PR #53](https://github.com/Demonad112/POE-2-Companion/pull/53) reads the 0.26 save fields and validates all three weapon-set allocations. The full browser check still depends on the new engine pin and a public 1.0 code.
-- [Engine PR #33](https://github.com/Demonad112/disco-pob-calc/pull/33) pins PoB2 0.26.0, regenerates the extracted data and updates the legacy parity oracle. The native engine reproduced the legacy LuaJIT snapshot at this pin.
-- A public 1.0 PoB export and its source URL are still needed. The Cloud workspace could not reach the public build sites. Keep the legacy references while adding the new code and generating its oracles with `npm run pob2:oracle`.
+- [Engine PR #33](https://github.com/Demonad112/disco-pob-calc/pull/33) pins PoB2 0.26.0, regenerates the extracted data and updates the legacy parity oracle. The native engine matched the LuaJIT snapshot and all 21 skill-group rows. Corpus regeneration was paused after the real exports were re-saved. Resume with `node scripts/make-corpus.mjs` in the engine repo and recheck the pinned expectations.
+- The engine CI failed five upstream specs at `3d6df1a`: Fox Idol bonding, two Darkness Enthroned import checks, Corrupting Blood, and Flame Breath. Resolve the engine release blocker before marking either draft ready. [Engine CI](https://github.com/Demonad112/disco-pob-calc/actions/runs/49371647550) · [Upstream CI](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/actions/runs/49241882798)
+- The user supplied the raw PoB export in the Codex chat and [its Solved Exile source](https://app.solvedexile.com/b/yus9tur). Verify it declares a 1.0 tree, save the export as `packages/core/test/reference/pob2-1-0/code.txt`, and generate its oracles with `npm run pob2:oracle`. Then repin the released engine and run the full browser test before merging.
 
 ## Where things are
 

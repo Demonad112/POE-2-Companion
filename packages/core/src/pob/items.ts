@@ -153,7 +153,7 @@ export function parsePobItemText(raw: string, modRanges: PobItem['modRanges']): 
   const ilvl = Number(specs.get('Item Level'))
   const baseTypeId = specs.get('Base Type Id')
   if (baseTypeId) data.baseTypeId = baseTypeId
-  const ward = specs.get('Runic Ward') ?? specs.get('Ward')
+  const ward = specs.get('Runic Ward')
   if (ward && Number.isFinite(Number(ward))) data.properties = [{ name: 'Runic Ward', values: [[ward, 0]] }]
   if (specs.has('Item Level') && Number.isFinite(ilvl)) data.ilvl = ilvl
   const levelReq = Number(specs.get('LevelReq'))
