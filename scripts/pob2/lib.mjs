@@ -4,9 +4,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPO_URL = 'https://github.com/Demonad112/PathOfBuilding-PoE2';
+// POB2_REPO_URL / POB2_VENDOR_DIR exist so tests can point sync.mjs at a local path and a temp dir (no network).
+export const REPO_URL = process.env.POB2_REPO_URL ?? 'https://github.com/Demonad112/PathOfBuilding-PoE2';
 export const BRANCH = 'dev';
-export const VENDOR_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'pob2');
+export const VENDOR_DIR =
+  process.env.POB2_VENDOR_DIR ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'pob2');
 export const PIN_NAME = 'PIN.json';
 
 /** A Docker image reference pinned by digest, e.g. ghcr.io/org/img@sha256:<64 hex>. Tags alone are rejected. */
@@ -61,4 +63,17 @@ export function diffAgainstPin(dir, pin) {
   const extra = [...have].filter((r) => !(r in pin.files));
   const mismatched = want.filter((r) => have.has(r) && sha256(readFileSync(join(dir, r))) !== pin.files[r]);
   return { mismatched, missing, extra };
+}
+
+/**
+ * True when `dir` already is the sync the caller asked for, so pob2:sync has nothing to fetch: PIN.json's commit
+ * matches `wantedCommit` (a hex prefix; undefined means "head of the branch", which only the network can answer, so
+ * never up to date), `wantedImage` (when given) equals the pinned testsImage, and every file hashes as pinned.
+ */
+export function syncUpToDate(dir, pin, wantedCommit, wantedImage) {
+  if (!pin || typeof pin.commit !== 'string' || !pin.files) return false;
+  if (wantedCommit === undefined || !pin.commit.toLowerCase().startsWith(wantedCommit.toLowerCase())) return false;
+  if (wantedImage !== undefined && wantedImage !== pin.testsImage) return false;
+  const { mismatched, missing, extra } = diffAgainstPin(dir, pin);
+  return mismatched.length + missing.length + extra.length === 0;
 }

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { diffAgainstPin, hashFiles, isVendored, latestTreeVersion, manifestVersion, walk } from './lib.mjs';
+import { diffAgainstPin, hashFiles, isVendored, latestTreeVersion, manifestVersion, syncUpToDate, walk } from './lib.mjs';
 
 test('isVendored keeps the calc subset and drops art and binaries', () => {
   for (const p of [
@@ -59,5 +59,68 @@ test('vendor/pob2 matches its PIN once synced (verify.mjs), and PIN.json alone i
   } else {
     assert.equal(r.status, 1);
     assert.match(r.stderr, /missing/);
+  }
+});
+
+const IMAGE = `example.invalid/pob-tests@sha256:${'a'.repeat(64)}`;
+const COMMIT = 'b'.repeat(40);
+
+/** A throwaway vendor dir whose PIN.json matches its files, like a finished pob2:sync. */
+function fakeVendor() {
+  const d = mkdtempSync(join(tmpdir(), 'pob2-sync-test-'));
+  mkdirSync(join(d, 'src'), { recursive: true });
+  writeFileSync(join(d, 'src/a.lua'), 'a');
+  const pin = { repo: 'x/y', branch: 'dev', commit: COMMIT, testsImage: IMAGE, files: hashFiles(d, ['src/a.lua']) };
+  writeFileSync(join(d, 'PIN.json'), JSON.stringify(pin));
+  return { d, pin };
+}
+
+test('syncUpToDate: only a verified dir at the requested commit (and image) is up to date', () => {
+  const { d, pin } = fakeVendor();
+  try {
+    assert.equal(syncUpToDate(d, pin, COMMIT), true);
+    assert.equal(syncUpToDate(d, pin, COMMIT.slice(0, 9).toUpperCase()), true, 'prefix, any case');
+    assert.equal(syncUpToDate(d, pin, COMMIT, IMAGE), true);
+    assert.equal(syncUpToDate(d, pin, undefined), false, 'no commit means branch head: the network decides');
+    assert.equal(syncUpToDate(d, pin, 'c'.repeat(40)), false, 'other commit');
+    assert.equal(syncUpToDate(d, pin, COMMIT, IMAGE.replace('a'.repeat(64), 'd'.repeat(64))), false, 'other image');
+    assert.equal(syncUpToDate(d, undefined, COMMIT), false);
+    writeFileSync(join(d, 'src/a.lua'), 'edited');
+    assert.equal(syncUpToDate(d, pin, COMMIT), false, 'hash mismatch');
+    writeFileSync(join(d, 'src/a.lua'), 'a');
+    writeFileSync(join(d, 'src/extra.lua'), 'x');
+    assert.equal(syncUpToDate(d, pin, COMMIT), false, 'extra file');
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test('sync.mjs is a no-op on a verified dir, and --force refetches (fails here: the remote does not exist)', () => {
+  const { d } = fakeVendor();
+  const script = fileURLToPath(new URL('./sync.mjs', import.meta.url));
+  const run = (...args) =>
+    spawnSync(process.execPath, [script, ...args], {
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: { ...process.env, POB2_VENDOR_DIR: d, POB2_REPO_URL: join(d, 'no-such-remote'), GIT_TERMINAL_PROMPT: '0' },
+    });
+  try {
+    for (const args of [['--commit', COMMIT.slice(0, 12)], ['--pinned']]) {
+      const r = run(...args);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /pob2:sync up to date/);
+    }
+    // Forced, a different commit, or a changed file all go to the (nonexistent) remote, so they fail rather than skip.
+    for (const args of [['--pinned', '--force'], ['--commit', 'c'.repeat(40)], []]) {
+      const r = run(...args);
+      assert.notEqual(r.status, 0, `${args.join(' ')} must not be a no-op`);
+      assert.doesNotMatch(r.stdout, /up to date/);
+    }
+    writeFileSync(join(d, 'src/a.lua'), 'edited');
+    assert.notEqual(run('--pinned').status, 0, 'a dir that fails verify is refetched');
+    assert.equal(run('--pinned', '--commit', COMMIT).status, 2, '--pinned and --commit are exclusive');
+    assert.equal(readFileSync(join(d, 'src/a.lua'), 'utf8'), 'edited', 'a failed fetch leaves vendor/pob2 alone');
+  } finally {
+    rmSync(d, { recursive: true, force: true });
   }
 });

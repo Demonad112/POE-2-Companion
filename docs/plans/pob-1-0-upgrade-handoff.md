@@ -36,7 +36,10 @@ Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file 
 
 - The PoB fork checkout in a session is shallow (60 commits). To diff against the old pin: `git fetch origin 7d6f530cbdab20389ff8bc6ba97a37ac27f74e41 --depth=1`, then `git diff 7d6f530cbdab20389ff8bc6ba97a37ac27f74e41 HEAD -- <path>`. `--shallow-exclude` fails through the proxy.
 - `gh api` only reaches repos attached to the session. Attach `disco-pob-calc` with `add_repo` before reading its releases or pushing. Plain `git clone` of public repos works without attaching.
-- Cloud containers have Docker but no LuaJIT. `install-luajit.sh` builds it from source at PoB's pinned commit (distro LuaJIT can't parse `+=`).
+- Cloud containers have no LuaJIT, and Docker is installed but its daemon may not run. `install-luajit.sh` builds LuaJIT from source at PoB's pinned commit (distro LuaJIT can't parse `+=`) and installs lua-utf8 and busted; the environment's setup script runs it. `luarocks install busted` fails there because the proxy 403s github.com archive tarballs (lua-term), not because of the Lua 5.1 ABI; the script falls back to Debian's `lua-busted` behind a `/usr/local/bin/busted` wrapper. `pob2:spec` uses Docker when busted is missing.
+- `pob2:sync` is a no-op when `vendor/pob2` verifies (`--force` to refetch); the first real sync takes 8–15 min. CI caches it (`pob2-data` job).
+- PoB 0.26 skill files `return function(skills, mod, flag, skill)`; the exporters call it (`export/skills.lua`, `export/skill-levels.lua`). Before that fix `pob-skills.json` came out with 0 supports and 0 actives.
+- State of the data: `build-pob-skills`, `build-skill-levels` and `build-tree-pob` rebuild deterministically at 0.26.0 here, but `packages/data/generated` is still 0.5.5 on this branch, so `data-stamp.test.mjs` (2 tests), `dataSanity` and the `pob2-data` job are red until Batch 1 commits the regenerated data. `build-mod-tiers-pob` needs RePoE, which has no pinned URL yet.
 - 0.26 bases are keyed by metadata id and names repeat. Never key anything by base name without de-duplicating it.
 - The 0.5 reference codes stay useful as legacy-line fixtures, but once the data is `1_0` their tree check reads stale. That is correct, not a regression.
 - Docs-only PRs skip CI (`paths-ignore` in `.github/workflows/ci.yml`).
