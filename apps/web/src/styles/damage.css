@@ -1,0 +1,149 @@
+/* Damage tab (Phase C, DESIGN.md "Split damage bar"): the primary skill leads with its name large in gold foil, its
+   hit DPS large in mono and a tall split bar with the legend set over its segments; other skills are compact rows
+   scaled to it. Square corners; figures in tabular mono. */
+.dm-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-top-color: var(--line-strong);
+  box-shadow: var(--lift-raised);
+}
+@media (min-width: 981px) {
+  .dm-primary {
+    padding: 36px 40px;
+  }
+}
+.dm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px 40px;
+}
+.dm-say {
+  flex: 999 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dm-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--fs-36);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 621px) {
+  .dm-name {
+    font-size: 56px;
+  }
+}
+.dm-lead {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.dm-hit {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+@media (min-width: 621px) {
+  .dm-hit {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+.dm-hit-value {
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: var(--fs-36);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+@media (min-width: 621px) {
+  .dm-hit-value {
+    font-size: 56px;
+  }
+}
+/* The legend sits over the segments it names: a hairline down from each label to the start of its segment. */
+.dm-legend {
+  display: flex;
+}
+.dm-seg {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 0 6px 6px;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dm-seg[data-minor] {
+  padding-left: 2px;
+}
+.dm-seg-pct {
+  font-family: var(--font-label);
+  font-size: var(--fs-16);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.dm-seg-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: var(--fs-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.etrough.dm-tall {
+  height: 28px;
+}
+/* C2: name, bar, value on one line from 640px; the name over the bar on phones. */
+.dm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name value" "bar bar" "meta meta";
+  gap: 6px 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 640px) {
+  .dm-row {
+    grid-template-columns: 220px minmax(0, 1fr) 104px;
+    grid-template-areas: "name bar value" ". meta .";
+    gap: 2px 16px;
+  }
+}
+.dm-row-name {
+  grid-area: name;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dm-row-bar {
+  grid-area: bar;
+}
+.dm-row-value {
+  grid-area: value;
+  justify-self: end;
+}
+.dm-row-meta {
+  grid-area: meta;
+  font-size: var(--fs-12);
+  color: var(--ink-mute);
+}

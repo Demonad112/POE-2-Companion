@@ -126,9 +126,9 @@ test('IMG-2 bars: engraved troughs with a cap pin fill once scrolled into view',
   await meters.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
   const fill = meters.locator('.efill').first()
   expect(await fill.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(0)
-  // The damage split uses the same trough and colours its segments by type.
+  // The damage split uses the same trough and colours its segments by type (C1: the primary skill's tall bar).
   await openTab(page, 'damage')
-  const split = page.locator('section[aria-label="Damage per skill"] .etrough').first()
+  const split = page.locator('[data-primary-split] .etrough').first()
   await expect(split).toBeAttached()
   expect(await split.locator('.efill[data-dmg]').count()).toBeGreaterThan(0)
 })

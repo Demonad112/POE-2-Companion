@@ -38,5 +38,5 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   expect(Number(m![1])).toBe(Number(m![2]))
   await expect(page.locator('#panel-damage')).toContainText('others calculated by PoB')
   // A group the code carries no figure for, at PoB's own number (groups.oracle.json, LuaJIT: TotalDPS 129,453.38).
-  await expect(page.locator('#panel-damage').locator('details.drow').filter({ hasText: 'Hollow Resonance' })).toContainText('129,453 if used continuously')
+  await expect(page.locator('#panel-damage').locator('.drow').filter({ hasText: 'Hollow Resonance' })).toContainText('129,453 if used continuously')
 })
