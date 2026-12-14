@@ -26,7 +26,7 @@ test('#handoff (userscript) reads the stored hand-off once and removes it', asyn
     [LS_KEY, JSON.stringify({ v: 1, code: charModel.pathOfBuildingExport, charModel, url: PROFILE_URL })] as const,
   )
   await page.goto('character/#handoff')
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   expect(new URL(page.url()).hash).not.toContain('handoff')
   expect(await page.evaluate((k) => localStorage.getItem(k), LS_KEY)).toBeNull()
   expect(calls).toEqual([])
@@ -48,7 +48,7 @@ test('a hand-off with extras (userscript 1.2.0) still imports, and its extras ar
     [LS_KEY, JSON.stringify({ v: 1, code: charModel.pathOfBuildingExport, charModel, url: PROFILE_URL, extras })] as const,
   )
   await page.goto('character/#handoff')
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('poe2-ninja-extras') ?? 'null'))
   expect(kept).toEqual(expect.objectContaining({ url: PROFILE_URL, extras }))
   expect(calls).toEqual([])
@@ -106,7 +106,7 @@ test('a hand-off fills the sheet rows the code cannot carry from the poe.ninja m
     [LS_KEY, JSON.stringify({ v: 1, code: charModel.pathOfBuildingExport, charModel: model, url: PROFILE_URL })] as const,
   )
   await page.goto('character/#handoff')
-  await expect(page.getByRole('heading', { name: /Main/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'sheet')
   const row = (key: string) => page.locator(`#panel-sheet [data-outline-field="${key}"]`)
   await expect(row('runicWard')).toHaveAttribute('data-provenance', 'ninja')
