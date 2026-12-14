@@ -29,7 +29,7 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
         <summary className="flex cursor-pointer list-none items-center gap-2.5 py-2.5 pr-3 pl-10 [&::-webkit-details-marker]:hidden">
           <span className={`min-w-0 flex-1 text-[length:var(--fs-16)] ${done ? "text-ink-mute line-through" : "text-ink"}`}>{step.title}</span>
           {step.verified !== "confirmed" ? (
-            <span className="shrink-0 border border-accent/40 bg-accent/20 px-2 py-0.5 text-xs font-medium text-[var(--warn)]">⚠ Unverified</span>
+            <span className="shrink-0 border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-medium text-[var(--warn)]">⚠ Unverified</span>
           ) : null}
         </summary>
         <div className="space-y-2 border-t border-line px-3 py-3 sm:pl-[4.25rem]">

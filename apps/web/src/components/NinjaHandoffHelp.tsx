@@ -15,7 +15,7 @@ export function NinjaHandoffHelp() {
       </summary>
       <div className="space-y-5 border-t border-line p-4 text-sm text-ink-dim">
         <section>
-          <h3 className="eyebrow mb-2">Set up once</h3>
+          <h2 className="eyebrow mb-2">Set up once</h2>
           <ol className="list-decimal space-y-1 pl-5">
             <li>
               Install the{' '}
@@ -35,7 +35,7 @@ export function NinjaHandoffHelp() {
           </ol>
         </section>
         <section>
-          <h3 className="eyebrow mb-2">Use it</h3>
+          <h2 className="eyebrow mb-2">Use it</h2>
           <ol className="list-decimal space-y-1 pl-5">
             <li>Open a PoE2 character on poe.ninja and wait until its Path of Building import code shows.</li>
             <li>Press Open in Companion, bottom right.</li>
