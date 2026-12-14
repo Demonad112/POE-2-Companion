@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { HOP_MS, scrollAwayStep } from '@/lib/companionScroll'
 import { Wraith } from './Wraith'
 import { nextStepTitle } from '@/data/stepTitles'
 import { usePersistedState } from '@/hooks/usePersistedState'
@@ -26,8 +25,6 @@ const DOZE_MS = 120_000
 const WANDER_EVERY_MS = 120_000
 const WANDER_MS = 5_000
 const STARTLE_MS = 300
-/** It comes back this long after scrolling stops, or at once on scroll up. */
-const BACK_MS = 1000
 
 function flag(store: 'local' | 'session', key: string): boolean {
   try {
@@ -69,7 +66,6 @@ export default function Companion() {
   const [asleep, setAsleep] = useState(false)
   const [wander, setWander] = useState(false)
   const [staleDone, setStaleDone] = useState(() => flag('session', STALE_SEEN))
-  const [away, setAway] = useState(false)
   const launcher = useRef<HTMLButtonElement>(null)
   const root = useRef<HTMLElement>(null)
   const firstChoice = useRef<HTMLElement | null>(null)
@@ -170,67 +166,17 @@ export default function Companion() {
 
   useEffect(() => () => window.clearTimeout(startleTimer.current), [])
 
-  // Phones: slide off the edge while the page scrolls down, back on scroll up or BACK_MS after it stops. Passive,
-  // rAF-throttled, and the only thing read is scrollY. Never while the bubble is open, it hops, or the figure has focus.
-  // `hop` stays true while a tip is pending, long after the CSS hop has rested, so only the HOP_MS it plays blocks
-  // (B1-4: blocking on `hop` kept the figure over the text on every first visit). The window re-arms each time the
-  // `is-hop` class comes back (closing the bubble replays the hop) and is skipped under reduced motion, where the CSS
-  // plays no hop at all.
   const hopping = hop && !open
-  const hopUntil = useRef(0)
-  useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    hopUntil.current = hopping && !still ? performance.now() + HOP_MS : 0
-  }, [hopping])
-  const openRef = useRef(false)
-  useEffect(() => {
-    openRef.current = open
-  }, [open])
-  useEffect(() => {
-    // Under 480 px the figure is docked in the header and scrolls with it (HG1-5), so only 480–720 px slides away.
-    const phone = window.matchMedia('(min-width: 480px) and (max-width: 720px)')
-    let last = window.scrollY
-    let frame = 0
-    let back = 0
-    const show = () => {
-      window.clearTimeout(back)
-      setAway(false)
-    }
-    const onFrame = () => {
-      frame = 0
-      const y = window.scrollY
-      const dy = y - last
-      last = y
-      const step = scrollAwayStep({
-        phone: phone.matches,
-        blocked: openRef.current || performance.now() < hopUntil.current,
-        focused: !!root.current?.contains(document.activeElement),
-        y,
-        dy,
-      })
-      if (step === 'show') return show()
-      if (step === 'away') setAway(true)
-      window.clearTimeout(back)
-      back = window.setTimeout(show, BACK_MS)
-    }
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(onFrame)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.cancelAnimationFrame(frame)
-      window.clearTimeout(back)
-    }
-  }, [])
 
-  // Sit under the nav, which the patch banner pushes down (one or two lines, or gone once dismissed).
+  // Sit under the nav, which the launch strip and patch banner push down (one or two lines each, or gone once
+  // dismissed or past). `--banner-h` is everything in the header above the nav.
   useEffect(() => {
-    const banner = document.querySelector<HTMLElement>('.patch-banner')
+    const header = document.querySelector<HTMLElement>('.site-header')
+    const nav = header?.querySelector<HTMLElement>('.site-nav')
     const el = root.current
-    if (!banner || !el || typeof ResizeObserver !== 'function') return
-    const ro = new ResizeObserver(() => el.style.setProperty('--banner-h', `${banner.offsetHeight}px`))
-    ro.observe(banner)
+    if (!header || !nav || !el || typeof ResizeObserver !== 'function') return
+    const ro = new ResizeObserver(() => el.style.setProperty('--banner-h', `${Math.max(0, header.offsetHeight - nav.offsetHeight)}px`))
+    ro.observe(header)
     return () => ro.disconnect()
   }, [])
 
@@ -285,7 +231,7 @@ export default function Companion() {
     .join(' ')
 
   return (
-    <aside ref={root} aria-label="Companion guide" className={away && !open ? 'wraith is-away' : 'wraith'}>
+    <aside ref={root} aria-label="Companion guide" className="wraith">
       {current && (
         <div id="wraith-bubble" role="dialog" aria-modal="false" aria-labelledby="wraith-line" className="wraith-bubble">
           <p className="wraith-line" aria-live="polite" onClick={() => setSkip(true)}>

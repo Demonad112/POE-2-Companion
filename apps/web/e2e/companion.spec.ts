@@ -107,7 +107,8 @@ test.describe('companion', () => {
     await expect(launcher(page)).toBeHidden()
   })
 
-  for (const [w, h, size] of [[600, 900, 80], [1440, 900, 64]] as const) {
+  // A4: docked under the nav at 48 px from 480 to 1320 px, fixed in the margin at 64 px from 1320.
+  for (const [w, h, size] of [[600, 900, 48], [1024, 900, 48], [1440, 900, 64]] as const) {
     test(`sits top-right at ${size}px and fits the screen at ${w}`, async ({ page }) => {
       await seen(page)
       await page.setViewportSize({ width: w, height: h })
@@ -187,65 +188,5 @@ test.describe('companion motion', () => {
     const states = await page.locator('.wraith').evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.playState))
     expect(states.length).toBeGreaterThan(0)
     expect(states.filter((s) => s !== 'paused')).toEqual([])
-  })
-})
-
-/** COMP-1: on phones from 480 to 720 px (under 480 it is docked, HG1-5) the figure slides off the edge while the page scrolls down and returns on scroll up or after 1 s still. */
-test.describe('companion scroll away', () => {
-  const aside = (page: Page) => page.locator('aside.wraith')
-  const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y)
-
-  test.beforeEach(async ({ page }) => {
-    await seen(page)
-    await page.setViewportSize({ width: 600, height: 900 })
-    await page.goto('checklist/')
-    await expect(launcher(page)).toBeVisible()
-  })
-
-  test('hides on scroll down, returns at once on scroll up and a second after it stops', async ({ page }) => {
-    await scrollTo(page, 600)
-    await expect(aside(page)).toHaveClass(/is-away/)
-    await expect(launcher(page)).toBeHidden()
-    await scrollTo(page, 300)
-    await expect(aside(page)).not.toHaveClass(/is-away/)
-    await expect(launcher(page)).toBeVisible()
-    await scrollTo(page, 900)
-    await expect(launcher(page)).toBeHidden()
-    // Scrolling has stopped: back, top-right.
-    await expect(launcher(page)).toBeVisible({ timeout: 4000 })
-    const fig = (await launcher(page).boundingBox())!
-    expect(fig.x + fig.width).toBeGreaterThan(600 - 40)
-    expect(fig.y).toBeLessThan(160)
-  })
-
-  test('stays put near the top of the page', async ({ page }) => {
-    await scrollTo(page, 30)
-    await page.waitForTimeout(300)
-    await expect(aside(page)).not.toHaveClass(/is-away/)
-  })
-
-  test('an open bubble keeps it in place', async ({ page }) => {
-    await launcher(page).click()
-    await expect(bubble(page)).toBeVisible()
-    await scrollTo(page, 600)
-    await page.waitForTimeout(400)
-    await expect(aside(page)).not.toHaveClass(/is-away/)
-    await expect(bubble(page)).toBeVisible()
-  })
-
-  test('reduced motion fades without sliding', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await scrollTo(page, 600)
-    await expect(aside(page)).toHaveClass(/is-away/)
-    expect(await aside(page).evaluate((el) => getComputedStyle(el).transform)).toBe('none')
-    await expect(launcher(page)).toBeHidden()
-  })
-
-  test('never on desktop', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await scrollTo(page, 600)
-    await page.waitForTimeout(400)
-    await expect(aside(page)).not.toHaveClass(/is-away/)
-    await expect(launcher(page)).toBeVisible()
   })
 })
