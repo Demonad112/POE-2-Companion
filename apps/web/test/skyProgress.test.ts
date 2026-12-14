@@ -126,10 +126,13 @@ describe("phase names and league runes (LS1)", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("has five runes for the current league and patch, inside their box", () => {
+  it("has five runes for the current league, inside their box", () => {
     const set = currentRunes();
     expect(set?.league).toBe(LEAGUES[0]);
-    expect(set?.patch).toBe(CURRENT_PATCH);
+    // Runes follow the league (LEAGUES[0]), not the data's patch: the 1.0 data ships before the 1.0 league name does,
+    // so the default league's set is still Forbidden Rites (0.5.5) until NEXT_PUBLIC_LEAGUES moves (pob-1-0 Batch 4).
+    expect(set?.patch).toMatch(/^\d+\.\d+\.\d+/);
+    expect(CURRENT_PATCH).toBe("1.0.0");
     expect(set?.runes).toHaveLength(5);
     for (const rune of set?.runes ?? []) {
       for (const stroke of rune.strokes) {

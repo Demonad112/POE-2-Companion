@@ -57,13 +57,15 @@ INC=/usr/local/include/luajit-2.1
 rock() { $SUDO luarocks --lua-version=5.1 --lua-dir=/usr/local LUA_INCDIR="$INC" install "$@" >/dev/null; }
 luajit -e 'require("lua-utf8")' >/dev/null 2>&1 || rock luautf8 "$LUAUTF8"
 busted_apt() {
-  $SUDO apt-get install -y -qq lua-busted lua-luassert lua-system >/dev/null || return 1
-  $SUDO tee /usr/local/bin/busted >/dev/null <<'WRAP'
+  # The toolchain step above skips apt-get update when its tools are already present.
+  $SUDO apt-get update -qq && $SUDO apt-get install -y -qq lua-busted lua-luassert lua-system >/dev/null || return 1
+  MULTIARCH=$(gcc -print-multiarch 2>/dev/null || echo x86_64-linux-gnu)
+  $SUDO tee /usr/local/bin/busted >/dev/null <<WRAP
 #!/bin/sh
 # Debian lua-busted on LuaJIT (written by scripts/pob2/install-luajit.sh)
 export LUA_PATH="/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua;;"
-export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
-exec luajit /usr/bin/busted "$@"
+export LUA_CPATH="/usr/lib/$MULTIARCH/lua/5.1/?.so;;"
+exec luajit /usr/bin/busted "\$@"
 WRAP
   $SUDO chmod +x /usr/local/bin/busted
 }

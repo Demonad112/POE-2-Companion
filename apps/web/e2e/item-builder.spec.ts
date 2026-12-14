@@ -1,17 +1,29 @@
+import type { Page } from '@playwright/test'
 import { expect, openTab, test } from './fixtures'
-import { mainCode } from './main-payload'
+import { mainCode, mainPayload } from './main-payload'
 
-// The item builder sheet (components/character/ItemBuilder.tsx), opened from a Gear tab slot tile.
-test('a gear slot opens the item builder: toggle, share, dropdowns, resistances, damage, and it remembers the plan', async ({ page }) => {
+async function openRingBuilder(page: Page, paste: string) {
   await page.goto('character/')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
+  await page.getByLabel('Character model JSON or Path of Building code').fill(paste)
   await page.getByLabel('Character name (optional)').fill('Main')
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'gear')
-  // Ring 1 (slot 8) is a rare on the reference character.
   await page.getByTestId('relic-slot-8').click({ timeout: 30_000 })
-  const sheet = page.getByTestId('item-builder')
+  return page.getByTestId('item-builder')
+}
+
+test('the item builder explains why a legacy character is blocked', async ({ page }) => {
+  const sheet = await openRingBuilder(page, mainCode)
+  const reason = sheet.getByTestId('ib-stale')
+  await expect(reason).toContainText('This character uses PassiveTree-0.5 and the data here uses PassiveTree-1.0')
+  await expect(reason).toContainText('The item builder needs matching game data')
+})
+
+test('a gear slot opens the item builder: toggle, share, dropdowns, resistances, damage, and it remembers the plan', async ({ page }) => {
+  // An item-planning fixture with the reference gear and defence, independent of the legacy passive allocation.
+  const { name, level, class: className, items, defensiveStats } = mainPayload.charModel
+  const paste = JSON.stringify({ type: 'character', charModel: { name, level, class: className, items, defensiveStats } })
+  const sheet = await openRingBuilder(page, paste)
   await expect(sheet).toBeVisible()
   await expect(sheet.getByTestId('ib-result')).toBeVisible({ timeout: 30_000 })
 

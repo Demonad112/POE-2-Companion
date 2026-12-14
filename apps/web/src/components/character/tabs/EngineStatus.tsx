@@ -39,8 +39,8 @@ export function unsupportedNotice(declared: string, shipped: string): string {
 /** Wording for an engine release that runs another PoB2 version than the site's data (`engineMatchesData`). */
 export function mismatchNotice(): string {
   return (
-    'Path of Building’s engine was not run: the site’s data has moved to a newer Path of Building release than the engine. ' +
-    'Only the damage stored in your code is shown until the engine is updated.'
+    'Path of Building calculations are unavailable until the engine and site data use the same release. ' +
+    'Damage figures can come from your code or be labeled estimates.'
   )
 }
 

@@ -8,12 +8,13 @@ import { expect, openTab, test } from './fixtures'
  * C3: past 25% the other skills hide behind the Full DPS steps, and "Show anyway" shows them labelled unreliable.
  */
 
-/** The reference code with its TotalDPS tripled, so the mini-calc's main skill lands far past 25% (PoB's url-safe base64 + zlib). */
-function codeWithTotalDps(code: string, factor: number): string {
-  const xml = inflateSync(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8')
-  const out = xml.replace(/(<PlayerStat stat="TotalDPS" value=")([\d.]+)"/, (_, head: string, v: string) => `${head}${Number(v) * factor}"`)
-  if (out === xml) throw new Error('no TotalDPS PlayerStat in the reference code')
-  return deflateSync(Buffer.from(out, 'utf8')).toString('base64').replace(/\+/g, '-').replace(/\//g, '_')
+/** Set a synthetic calibration target without changing the reference code's skills or tree. */
+function codeWithTotalDps(code: string, totalDps: number): string {
+  const xml = inflateSync(Buffer.from(code, 'base64url')).toString('utf8')
+  const stat = /(<PlayerStat stat="TotalDPS" value=")[^"]+"/
+  if (!stat.test(xml)) throw new Error('no TotalDPS PlayerStat in the reference code')
+  const out = xml.replace(stat, (_, head: string) => `${head}${totalDps}"`)
+  return deflateSync(Buffer.from(out, 'utf8')).toString('base64url')
 }
 
 async function pastePob(page: import('@playwright/test').Page, config: string, code: string) {
@@ -39,7 +40,9 @@ for (const config of ['My own config', 'No config'] as const) {
 }
 
 test('poe.ninja config: the other skills carry calibrated estimates', async ({ page }) => {
-  await pastePob(page, 'poe.ninja config', mainCode)
+  // The 1.0 data makes the legacy build's stored DPS land outside the 25% calibration window.
+  // This synthetic target is the rounded mini-calc result on the pinned data.
+  await pastePob(page, 'poe.ninja config', codeWithTotalDps(mainCode, 98_678))
   const list = page.locator('[data-estimates="calibrated"]')
   await expect(list).toBeVisible({ timeout: 30_000 })
   await expect(list.locator('[data-provenance="estimate"]').first()).toBeVisible()
@@ -49,7 +52,7 @@ test('poe.ninja config: the other skills carry calibrated estimates', async ({ p
 })
 
 test('past 25% the estimates hide behind the Full DPS steps until "Show anyway"', async ({ page }) => {
-  await pastePob(page, 'poe.ninja config', codeWithTotalDps(mainCode, 3))
+  await pastePob(page, 'poe.ninja config', mainCode)
   const list = page.locator('[data-estimates="hidden"]')
   await expect(list).toBeVisible({ timeout: 30_000 })
   await expect(list.locator('[data-provenance="estimate"]')).toHaveCount(0)

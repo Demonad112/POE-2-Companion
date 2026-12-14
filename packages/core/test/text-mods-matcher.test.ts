@@ -3,6 +3,7 @@
  * and the analysis lists whatever stays text. Inline affix data keeps every number exact.
  */
 
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { analyzeCharacter } from '../src/analyze.js'
 import { analyzeItem } from '../src/gear/analyze.js'
@@ -118,6 +119,18 @@ describe('hybrid second lines', () => {
   })
   it('the hybrid first line resolves as before', () => {
     expect(matchModLine('15% increased Hybrid', 'explicit', gloves, tiers)?.id).toBe('HybridLife')
+  })
+  it('leaves the generated Tattered Robe life line ambiguous', () => {
+    const shipped = new ModTiers(JSON.parse(readFileSync(new URL('../../data/generated/mod-tiers.json', import.meta.url), 'utf8')))
+    const robe = { rarity: 'Rare', baseTags: shipped.tagsForBase('Tattered Robe') }
+    expect(matchModLine('+16 to maximum Life', 'explicit', robe, shipped)).toBeNull()
+  })
+  it('uses current spawn tags for the legacy Spriggan Staff name', () => {
+    const shipped = new ModTiers(JSON.parse(readFileSync(new URL('../../data/generated/mod-tiers.json', import.meta.url), 'utf8')))
+    const legacyStaff = shipped.tagsForBase('Spriggan Staff')!
+    expect(legacyStaff).toEqual(shipped.tagsForBase('Druidic Staff'))
+    expect(shipped.classForBase('Spriggan Staff')).toBe(shipped.classForBase('Druidic Staff'))
+    expect(shipped.canSpawn('DecayGain1', legacyStaff)).toBe(false)
   })
 })
 

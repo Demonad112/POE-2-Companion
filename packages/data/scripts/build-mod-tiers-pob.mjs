@@ -5,12 +5,7 @@
  * Output: generated/mod-tiers.json (same shape as build-mod-tiers.mjs writes)
  *         generated/bases.json     gear bases: type, defences, implicit, requirements
  *
- * ## Why a second builder
- *
- * build-mod-tiers.mjs reads RePoE-fork, which was unreachable when 0.5.5 shipped,
- * so the artifact it last wrote predates the patch. PoB exports the game's item
- * data itself, and its fork is vendored in this repo (vendor/pob2), so this reads
- * that instead.
+ * PoB2 (vendored in vendor/pob2, pinned by PIN.json) is the only source.
  *
  * ## How it reads PoB
  *
@@ -19,20 +14,20 @@
  * `data.itemBases`); scripts/pob2/run.mjs runs them. The revision is the one in
  * vendor/pob2/PIN.json, so the build needs no PoB checkout and no POB2_DIR.
  *
- * ## What PoB does not carry: stat ids
+ * ## Stat ids, from PoB alone
  *
- * A PoB mod has its text, level, group and spawn weights, but not the internal
- * stat ids (`additional_strength`) that a character payload reports and that
- * item analysis joins on. They come, by mod id, from (in order):
+ * A PoB mod has its text and `tradeHashes`, not the internal stat ids
+ * (`additional_strength`) that a character payload reports and that item
+ * analysis joins on. tools/pob2/export/mod_stats.lua works them out from the
+ * pinned PoB2 files: each trade hash is reversed through PoB's own HashStats()
+ * over Data/StatDescriptions/stat_descriptions.lua, the matching wording's
+ * value handlers are undone to get stored ranges, and the result is rendered
+ * back through PoB's StatDescriber and compared with the mod's text. No network,
+ * no other source, no carry-over, so a rebuild from PIN.json is reproducible.
  *
- *   1. RePoE-fork's game data (`mods.min.json`, `--repoe <file|url>`; default
- *      https://repoe-fork.github.io/poe2/mods.min.json), the same export of the
- *      game files build-mod-tiers.mjs reads;
- *   2. the existing artifact (a mod RePoE does not list).
- *
- * Every range is checked against the numbers in PoB's own text for that mod; a
- * source that disagrees is not used. A mod no source covers keeps `stats: []`
- * and is listed in `unresolvedStatIds`: never guessed. Core treats an empty
+ * A mod that can't be worked out (the text rounds, a flag the text doesn't
+ * show, a hidden stat) keeps `stats: []` and is listed in `unresolvedStatIds`,
+ * with the exporter's reason printed: never guessed. Core treats an empty
  * `stats` as "no stat id known" (the mod can be shown and tiered by text, not
  * joined on a stat id).
  *
@@ -43,7 +38,7 @@
  * non-gear bases (currency and so on) are kept too; PoB's Bases/ only covers
  * equipment.
  *
- * Usage: node packages/data/scripts/build-mod-tiers-pob.mjs [--repoe <file|url>] [--game-patch <x.y.z>]
+ * Usage: node packages/data/scripts/build-mod-tiers-pob.mjs [--game-patch <x.y.z>]
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -55,35 +50,7 @@ import { GAME_PATCH, writeDataVersion } from './lib/version.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const outDir = join(here, '..', 'generated')
-const arg = (name) => {
-  const i = process.argv.indexOf(name)
-  return i > 0 ? process.argv[i + 1] : undefined
-}
-const REPOE_DEFAULT = 'https://repoe-fork.github.io/poe2/mods.min.json'
-const repoeSource = arg('--repoe') ?? REPOE_DEFAULT
-
 const previous = JSON.parse(readFileSync(join(outDir, 'mod-tiers.json'), 'utf8'))
-
-/** RePoE-fork's mods (id -> { stats: [{ id, min, max }] }) and the game version it names, if it publishes one. */
-async function loadRepoe(source) {
-  const read = async (src) => {
-    if (!/^https?:/.test(src)) return readFileSync(src, 'utf8')
-    const r = await fetch(src)
-    if (!r.ok) throw new Error(`${src} returned ${r.status}`)
-    return r.text()
-  }
-  const mods = JSON.parse(await read(source))
-  let version = null
-  try {
-    version = (await read(source.replace(/[^/]+$/, 'version.txt'))).trim() || null
-  } catch {
-    version = null
-  }
-  return { mods, version }
-}
-const repoe = await loadRepoe(repoeSource)
-/** A RePoE mod's stats in the artifact's shape: [statId, min, max]. */
-const repoeStats = (id) => repoe.mods[id]?.stats?.map((s) => [s.id, s.min, s.max])
 
 // --- mods --------------------------------------------------------------------
 
@@ -99,6 +66,8 @@ function affixes(table) {
       lvl: m.level ?? 0,
       g: m.group ?? null,
       spawn: m.weightKey.map((k, i) => [k, m.weightVal[i] ?? 0]),
+      stats: m.stats ?? null,
+      why: m.statsUnresolved ?? null,
     }
   }
   return out
@@ -107,48 +76,17 @@ function affixes(table) {
 const exportedMods = pobExport('mods')
 const pobMods = { ...affixes(exportedMods.item), ...affixes(exportedMods.jewel) }
 
-/** Numbers in display order: "+(5-8) to Strength" -> [5, 8]. */
-const numbers = (text) => [...(text ?? '').matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]))
-
 /**
- * Whether the carried-over stat ranges are the ones PoB's text shows. Compared
- * as multisets of absolute values: text order doesn't always follow stat order,
- * and "reduced" lines show a negative stat as a positive number.
- *
- * Stats are stored in internal units and displayed converted — regeneration per
- * minute shows per second (/60), leech and crit chance in permyriad show as a
- * percentage (/100), durations in ms as seconds (/1000) — so each ranged stat
- * may match at one of those scales. A stat with a single fixed value (a flag, or
- * "+3 to maximum Fortification" stored as 15) has no range to get wrong and is
- * not checked.
+ * Mods whose text shows one roll of a ranged stat (or names an enum value), so
+ * the text can't give the range; checked by hand. The fishing mods roll which
+ * lure or hook, and the rage-delay line shows "1 second" of a 1000-2000 ms roll.
  */
-const DISPLAY_SCALES = [1, 10, 60, 100, 1000]
-
-/**
- * Mods whose text can't show their range, checked by hand: the fishing mods
- * roll an enum (which lure, which hook) and the text names the result, and the
- * rage-delay line's text shows one roll ("1 second") of a 1000-2000 ms range.
- */
-const TEXT_CANNOT_SHOW_RANGE = new Set(['FishingLureType', 'FishingHookType', 'BerserkInfluenceRageLossDelay1'])
-function rangesAgree(stats, lines) {
-  const fromText = lines.flatMap(numbers).map(Math.abs)
-  const ranged = stats.filter(([, min, max]) => min !== max)
-  return ranged.every(([, min, max]) =>
-    DISPLAY_SCALES.some((scale) => {
-      const lo = Math.abs(min) / scale
-      const hi = Math.abs(max) / scale
-      // Display text rounds to two decimals: 8 per minute shows as 0.13.
-      const near = (a, b) => Math.abs(a - b) <= 0.005 + 1e-9
-      return fromText.some((n) => near(n, lo)) && fromText.some((n) => near(n, hi))
-    }),
-  )
-}
+const TEXT_SHOWS_ONE_ROLL = new Set(['FishingLureType', 'FishingHookType', 'BerserkInfluenceRageLossDelay1'])
 
 const mods = {}
 const unresolved = []
-const mismatched = []
 const noGroup = []
-const statSource = { repoe: 0, previous: 0, none: 0 }
+const statSource = { pob: 0, none: 0 }
 const changed = { group: [], level: [], spawn: [], stats: [] }
 for (const [id, mod] of Object.entries(pobMods)) {
   const prior = previous.mods[id]
@@ -156,18 +94,14 @@ for (const [id, mod] of Object.entries(pobMods)) {
     noGroup.push(id)
     continue
   }
-  const agrees = (stats) => stats && (TEXT_CANNOT_SHOW_RANGE.has(id) || rangesAgree(stats, mod.lines))
-  const fromRepoe = repoeStats(id)
-  let stats = []
-  if (fromRepoe?.length && agrees(fromRepoe)) {
-    stats = fromRepoe
-    statSource.repoe++
-  } else if (prior?.stats?.length && agrees(prior.stats)) {
-    stats = prior.stats
-    statSource.previous++
-  } else {
-    if (fromRepoe?.length || prior?.stats?.length) mismatched.push({ id, stats: fromRepoe ?? prior.stats, text: mod.lines })
-    unresolved.push(id)
+  let stats = mod.stats ?? []
+  if (TEXT_SHOWS_ONE_ROLL.has(id)) {
+    stats = []
+    mod.why = 'the text shows one roll of the range'
+  }
+  if (stats.length) statSource.pob++
+  else {
+    unresolved.push({ id, why: mod.why ?? 'not exported' })
     statSource.none++
   }
   if (prior) {
@@ -227,31 +161,35 @@ for (const [name, b] of Object.entries(exportedBases.bases)) {
   }
 }
 
+// The text matcher looks up the raw base name, including names from older builds.
+const renamed = exportedBases.renamed ?? {}
+for (const [oldName, name] of Object.entries(renamed)) {
+  const base = exportedBases.bases[name]
+  if (!base?.type) throw new Error(`PoB base alias ${oldName} points to missing base ${name}`)
+  baseTags[oldName] = baseTags[name]
+  baseClass[oldName] = baseClass[name]
+}
+
 // --- write -------------------------------------------------------------------
 
 if (noGroup.length) {
   console.error(`${noGroup.length} PoB prefix/suffix mods have no group, so no ladder: ${noGroup.slice(0, 20).join(', ')}`)
   process.exit(1)
 }
-if (mismatched.length) {
-  console.error(`${mismatched.length} mods whose stat source disagrees with PoB's text (written with stats: [] and listed in unresolvedStatIds):`)
-  for (const x of mismatched.slice(0, Number(process.env.SHOW ?? 20))) console.error(`  ${x.id}: ${JSON.stringify(x.stats)} vs ${JSON.stringify(x.text)}`)
-}
-
 const source = pobSource
 const artifact = {
   version: 1,
   generatedFrom: [
     `${source} data.itemMods (Item, Jewel) and data.itemBases, via tools/pob2/export`,
-    `stat ids from RePoE-fork ${repoe.version ?? '(no version.txt)'} (${repoeSource}), else carried over from the previous artifact; displayOnly carried over`,
+    `stat ids from ${source} tradeHashes and Data/StatDescriptions, via tools/pob2/export/mod_stats.lua; displayOnly carried over`,
   ],
   gameVersion: GAME_PATCH,
   note: previous.note,
   baseTags,
   baseClass,
   mods,
-  /** Mod ids no source gave stat ids for (their `stats` is []). Never guessed: fill them from a newer source. */
-  unresolvedStatIds: unresolved.sort(),
+  /** Mod ids whose stat ids PoB's data doesn't determine (their `stats` is []). Never guessed. */
+  unresolvedStatIds: unresolved.map((u) => u.id).sort(),
   displayOnly: previous.displayOnly,
 }
 const json = JSON.stringify(artifact)
@@ -263,7 +201,7 @@ const basesJson = JSON.stringify({
   gameVersion: GAME_PATCH,
   bases,
   /** Pre-1.0 base name -> its 1.0 name (PoB data.renamedBases), so an older item still resolves. */
-  renamed: exportedBases.renamed ?? {},
+  renamed,
 })
 writeFileSync(join(outDir, 'bases.json'), basesJson)
 writeDataVersion(outDir)
@@ -275,7 +213,8 @@ console.log(`PoB prefix/suffix   ${Object.keys(pobMods).length}`)
 console.log(`kept                ${Object.keys(mods).length} (previously ${Object.keys(previous.mods).length})`)
 console.log(`  added             ${added.length}`)
 console.log(`  removed           ${removed.length}${removed.length ? `: ${removed.join(', ')}` : ''}`)
-console.log(`  stat ids          ${statSource.repoe} RePoE, ${statSource.previous} previous artifact, ${statSource.none} unresolved`)
+console.log(`  stat ids          ${statSource.pob} from PoB, ${statSource.none} unresolved`)
+for (const u of unresolved) console.log(`    ${u.id}: ${u.why}`)
 console.log(`  stats changed     ${changed.stats.length}`)
 console.log(`  group changed     ${changed.group.length}`)
 for (const c of changed.group.filter((c) => !c.startsWith('Jewel'))) console.log(`    ${c}`)

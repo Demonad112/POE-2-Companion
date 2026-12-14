@@ -9,7 +9,7 @@
     },
     "reasons": [
       "a replacement can close 1% cold and 27% chaos of your resistance shortfall",
-      "7 tiers below the top, across its lines",
+      "8 tiers below the top, across its lines",
       "1 line with resistance over the cap"
     ]
   },
@@ -37,7 +37,7 @@
     },
     "reasons": [
       "a replacement can close 1% cold and 27% chaos of your resistance shortfall",
-      "4 tiers below the top, across its lines",
+      "5 tiers below the top, across its lines",
       "1 line with resistance over the cap",
       "corrupted — it can only be replaced, not crafted on"
     ]
@@ -90,7 +90,7 @@
     },
     "reasons": [
       "a replacement can close 1% cold and 19% chaos of your resistance shortfall",
-      "5 tiers below the top, across its lines"
+      "7 tiers below the top, across its lines"
     ]
   },
   {
@@ -99,8 +99,7 @@
     "base": "Skullcrusher Quarterstaff",
     "closes": {},
     "reasons": [
-      "1 line can only improve on a higher item-level base",
-      "8 tiers below the top, across its lines"
+      "2 tiers below the top, across its lines"
     ]
   }
 ]

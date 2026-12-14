@@ -62,7 +62,8 @@ test('home says the step count once, and the Up next card is opaque over the rin
 test('the readiness list is quiet: state words without chip frames (polish)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones show the count line, not the list')
   await page.goto('')
-  const list = page.getByRole('region', { name: 'Getting ready for 1.0' })
+  // The shipped data is 1.0.0 and LIVE_PATCH defaults to it, so the list reads "What works right now".
+  const list = page.getByRole('region', { name: 'What works right now' })
   await expect(list.locator('.ds-state').first()).toBeVisible()
   await expect(list.locator('.chip')).toHaveCount(0)
   expect(await list.locator('.ds-state').first().evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')

@@ -59,7 +59,8 @@ describe('CF1 item 2: affix slot limits', () => {
     expect(pendant.affixCapacity).toEqual({ prefix: 4, suffix: 2 })
     // The ninja-default pendant: its matched prefixes and suffixes as the mod data resolves them (a line with no
     // matched mod id, e.g. "33% increased Global Armour, Evasion and Energy Shield", is text only and not counted).
-    expect(pendant.affixCounts).toEqual({ prefix: 2, suffix: 2 })
+    // On 1.0 data its "28% increased Cast Speed" is a 0.5 roll above the 1.0 top tier (21-24%), so it is text only too.
+    expect(pendant.affixCounts).toEqual({ prefix: 2, suffix: 1 })
   })
 
   it('reports no open slot on Demon Pendant', () => {
@@ -110,14 +111,27 @@ describe('CF1 item 3: dead stats', () => {
   const catalog = new SupportCatalog(
     JSON.parse(readFileSync(join(here, '..', '..', 'data', 'generated', 'pob-skills.json'), 'utf8')) as PobSkillData,
   )
-  it('flags 28% Cast Speed on Demon Pendant, gain not measured', async () => {
-    const a = await analyzeCharacter(payload, { tiers, catalog })
+  it('flags increased Cast Speed on Demon Pendant, gain not measured', async () => {
+    // The pendant's "28% increased Cast Speed" is a 0.5 roll that fits no 1.0 tier, so it has no affix kind and the rule
+    // cannot count it. Restated as a 1.0 roll (24, CastSpeedJewellery6's top), it is the build's dead line.
+    const restated = structuredClone(payload)
+    const pendantData = (restated.charModel.items as { itemSlot: number; itemData: { explicitMods: string[]; textOnlyMods: string[]; mods: Record<string, unknown[]> } }[]).find((i) => i.itemSlot === 4)!.itemData
+    pendantData.explicitMods = pendantData.explicitMods.map((t) => (t === '28% increased Cast Speed' ? '24% increased Cast Speed' : t))
+    pendantData.textOnlyMods = pendantData.textOnlyMods.filter((t) => t !== '28% increased Cast Speed')
+    pendantData.mods.explicit!.push({ id: 'CastSpeedJewellery6', stats: { 'base_cast_speed_+%': 24 } })
+    const a = await analyzeCharacter(restated, { tiers, catalog })
     const rec = a.recommendations.recommendations.find((r) => r.id === 'gear-dead-stat')!
     expect(rec).toBeDefined()
-    expect(rec.action).toContain('increased Cast Speed" (rolled 28)')
+    expect(rec.action).toContain('increased Cast Speed" (rolled 24)')
     expect(rec.action).toContain('Demon Pendant')
     expect(rec.detail).toContain('DPS gain not measured')
     expect(rec.evidence.some((e) => e.kind === 'item' && e.itemName === 'Demon Pendant')).toBe(true)
+  })
+
+  it('cannot flag a legacy roll that fits no 1.0 tier (no affix kind), so it says nothing rather than guess', async () => {
+    const a = await analyzeCharacter(payload, { tiers, catalog })
+    const rec = a.recommendations.recommendations.find((r) => r.id === 'gear-dead-stat')
+    expect(JSON.stringify(rec ?? {})).not.toContain('28% increased Cast Speed')
   })
 
   it('GF1-5: a Minion main skill gets no dead-stat verdict (its minions have their own attack and spell lines)', () => {

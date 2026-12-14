@@ -85,6 +85,24 @@ describe("exporters", function()
 		end
 	end)
 
+	it("mods: stat ids and stored ranges come from PoB's trade hashes, or a reason they can't", function()
+		local data = export("mods")
+		-- HashStats({"base_maximum_life"}) is IncreasedLife1's trade hash 3299347043
+		assert.are.same({ { "base_maximum_life", 10, 19 } }, data.item.IncreasedLife1.stats)
+		-- the description entry also lists local_weapon_no_physical_damage; this wording fixes it to 0, so it is dropped
+		assert.are.same({ { "local_physical_damage_+%", 40, 49 } }, data.item.LocalIncreasedPhysicalDamagePercent1.stats)
+		-- The life hash sorts first numerically, but PoB displays it on the second line of the hybrid.
+		assert.are.same({
+			{ "local_energy_shield_+%", 14, 20 },
+			{ "base_maximum_life", 11, 19 },
+		}, data.item.LocalIncreasedEnergyShieldAndLife2.stats)
+		-- radius jewel mods hash with an extra stat and their trade text carries the "in Radius" prefix
+		assert.are.same({ { "accuracy_rating_+%", 1, 2 } }, data.jewel.JewelRadiusAccuracy.stats)
+		-- per_minute_to_per_second floors to 0.1, so several stored values show as "1": unresolved, not guessed
+		assert.is_nil(data.item.LifeRegeneration1.stats)
+		assert.is_string(data.item.LifeRegeneration1.statsUnresolved)
+	end)
+
 	it("bases: type, sorted tags, requirements and defence or weapon tables", function()
 		local data = export("bases")
 		local count, withArmour, withWeapon = 0, 0, 0

@@ -28,7 +28,8 @@ test('the engine stays off, and says why, while it runs another PoB2 release tha
   await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
   await openTab(page, 'damage')
   const status = page.locator('#panel-damage [role="status"]').filter({ hasText: 'Path of Building' })
-  await expect(status).toContainText('newer Path of Building release than the engine', { timeout: 30_000 })
+  await expect(status).toContainText('engine and site data use the same release', { timeout: 30_000 })
+  await expect(status).toContainText('labeled estimates')
   await expect(page.locator('#panel-damage')).not.toContainText('others calculated by PoB')
 })
 

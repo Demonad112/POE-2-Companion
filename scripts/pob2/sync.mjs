@@ -24,13 +24,14 @@ const readPin = () => {
   }
 };
 const flag = (name) => process.argv.includes(name);
+const pin0 = readPin();
 let wanted = arg('--commit');
 if (flag('--pinned')) {
   if (wanted !== undefined) {
     console.error('--pinned and --commit are exclusive.');
     process.exit(2);
   }
-  wanted = readPin()?.commit;
+  wanted = pin0?.commit;
   if (!wanted) {
     console.error(`--pinned needs vendor/pob2/${PIN_NAME} with a commit.`);
     process.exit(2);
@@ -42,13 +43,12 @@ if (wanted !== undefined && !/^[0-9a-f]{7,40}$/i.test(wanted)) {
 }
 // PoB's tests Docker image (LuaJIT + luautf8 + busted), pinned by digest. Kept across syncs; --tests-image replaces it.
 const requestedImage = arg('--tests-image');
-let testsImage = requestedImage ?? readPin()?.testsImage;
+const testsImage = requestedImage ?? pin0?.testsImage;
 if (!isTestsImageRef(testsImage)) {
   console.error('PIN.json needs testsImage as <image>@sha256:<64 hex>; pass --tests-image.');
   process.exit(2);
 }
 
-const pin0 = readPin();
 if (!flag('--force') && syncUpToDate(VENDOR_DIR, pin0, wanted, requestedImage)) {
   console.log(`pob2:sync up to date: vendor/pob2 verifies against PIN ${pin0.commit.slice(0, 9)}; nothing fetched (--force to refetch)`);
   process.exit(0);

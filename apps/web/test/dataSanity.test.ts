@@ -106,7 +106,11 @@ describe("passive-tree.json", () => {
     for (const c of tree.classes) expect(tree.nodes[c.startNodeId], c.name).toBeDefined();
     for (const id of Object.keys(tree.classStarts)) expect(tree.nodes[id]).toBeDefined();
     expect(new Set(tree.classes.map((c) => c.startNodeId)).size).toBe(Object.keys(tree.classStarts).length);
-    expect(tree.classes.flatMap((c) => c.ascendancies).sort()).toEqual([...(tree.ascendancies as string[])].sort());
+    // Every ascendancy wheel in the tree belongs to a class. PoB's classes table also lists Abyssal Lich, which has no
+    // wheel of its own in the 1.0 tree (it is the Lich wheel), so it is the one class ascendancy the nodes never name.
+    const fromClasses = tree.classes.flatMap((c) => c.ascendancies);
+    expect(fromClasses).toEqual(expect.arrayContaining(tree.ascendancies as string[]));
+    expect(fromClasses.filter((a) => !(tree.ascendancies as string[]).includes(a))).toEqual(["Abyssal Lich"]);
   });
 });
 

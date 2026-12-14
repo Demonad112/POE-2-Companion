@@ -60,7 +60,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           # Keep in step with the job's own inputs. ci.yml is in the list so an edit to the job exercises it.
-          paths=(vendor/pob2/PIN.json tools/pob2 scripts/pob2 packages/data/scripts packages/data/generated .github/workflows/ci.yml)
+          paths=(vendor/pob2/PIN.json tools/pob2 scripts/pob2 packages/data/scripts packages/data/generated package.json package-lock.json .github/workflows/ci.yml)
           run=true
           case "$EVENT" in
             pull_request)
@@ -81,10 +81,6 @@ jobs:
     env:
       # Lua tools run in the tests image (digest in vendor/pob2/PIN.json), never in a LuaJIT built on the runner.
       POB2_RUNNER: docker
-      # RePoE-fork supplies mod stat ids for build-mod-tiers-pob.mjs, and its default URL moves with every upstream
-      # release. Set this to a pinned file or URL (the exact version recorded in mod-tiers.json `generatedFrom`) and
-      # the mod-tiers builder runs too. Empty, it is skipped and mod-tiers.json / bases.json leave the diff.
-      REPOE_MODS: ''
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -108,26 +104,17 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: vendor/pob2
-          key: pob2-${{ hashFiles('vendor/pob2/PIN.json') }}
+          # The key restore computed: sync may rewrite PIN.json, and a re-hash here would save under a key no restore asks for.
+          key: ${{ steps.pob2-cache.outputs.cache-primary-key }}
       - name: Build @poe2/core (the spec runner decodes the reference codes with it)
         run: npm run build --workspace @poe2/core
       - name: Rebuild the generated data (tests image)
-        # Mirrors `npm run data:build`, with the RePoE-dependent builder gated on REPOE_MODS.
-        run: |
-          node packages/data/scripts/build-pob-skills.mjs
-          node packages/data/scripts/build-skill-levels.mjs
-          node packages/data/scripts/build-tree-pob.mjs
-          if [ -n "$REPOE_MODS" ]; then
-            node packages/data/scripts/build-mod-tiers-pob.mjs --repoe "$REPOE_MODS"
-          else
-            echo "::warning title=pob2-data::REPOE_MODS is unset: mod-tiers.json and bases.json were not rebuilt or compared (RePoE is not pinned)."
-          fi
+        run: npm run data:build
       - name: Lua specs (tests image)
         run: npm run pob2:spec
       - name: Generated data must match what is committed
         run: |
           paths=(packages/data/generated)
-          if [ -z "$REPOE_MODS" ]; then paths+=(':!packages/data/generated/mod-tiers.json' ':!packages/data/generated/bases.json'); fi
           if ! git diff --exit-code -- "${paths[@]}"; then
             echo '::error title=pob2-data::packages/data/generated is not reproducible from the pinned PoB2. Diff stat:'
             git diff --stat -- "${paths[@]}"

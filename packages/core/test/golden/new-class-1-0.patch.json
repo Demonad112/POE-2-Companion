@@ -1,5 +1,5 @@
 {
-  "description": "Derived from the main-reference-defence base scenario: a 1.0 character of a class and ascendancy the 0.5 data does not know (Shadow, unknown base-class index), declaring the 1.0 tree, analysed against the shipped 0.5.5 data. Pins that nothing throws, the class is echoed as given, crit advice is withheld and the line warning is raised.",
+  "description": "Derived from the main-reference-defence base scenario: a 1.0 character (Shadow, an unknown base-class index), declaring the 1.0 tree, analysed against the shipped 1.0.0 data. Pins that nothing throws, the class is echoed as given and the character reads as on the current line (Shadow is a known 1.0 class).",
   "ops": [
     { "path": "charModel.class", "set": "Shadow" },
     { "path": "charModel.baseClass", "set": 99 },
