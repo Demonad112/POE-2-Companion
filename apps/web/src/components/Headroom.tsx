@@ -143,10 +143,14 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
 
   const verdict =
     plan.runFrom !== null && plan.runTo !== null ? (
-      <>
-        Run {plan.runFrom === plan.runTo ? `T${plan.runTo}` : `T${plan.runFrom}–T${plan.runTo}`}.{' '}
-        <span className="text-good">Best: T{plan.best}</span>
-      </>
+      plan.runFrom === plan.runTo && plan.best === plan.runTo ? (
+        <>Run T{plan.best}: low risk, least XP lost.</>
+      ) : (
+        <>
+          Run {plan.runFrom === plan.runTo ? `T${plan.runTo}` : `T${plan.runFrom}–T${plan.runTo}`}.{' '}
+          <span className="text-good">Best: T{plan.best}</span>
+        </>
+      )
     ) : plan.rows.some((r) => r.band === 'low') ? (
       <>No low-risk tier keeps {pct(XP_WORTH_FLOOR)} XP</>
     ) : (

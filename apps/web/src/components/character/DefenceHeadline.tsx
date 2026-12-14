@@ -111,7 +111,7 @@ export function DefenceHeadline({ d, axis }: { d: DefenseSummary; axis: DefenceA
             <p className="vp-detail">This code reports no hit sizes, so what kills you first can’t be read.</p>
           )}
           {h.gap ? <GapBar {...h.gap} /> : null}
-          {h.next ? <p className="vp-detail">{h.next}</p> : null}
+          {h.next ? <p className="df-note">{h.next}</p> : null}
         </div>
         <div ref={seals} className="df-seal">
           <span className="seal" style={{ '--tone': tone } as CSSProperties} aria-hidden>
