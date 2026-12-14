@@ -10,7 +10,7 @@
  */
 
 import { useState, type CSSProperties } from 'react'
-import { SPLIT_MINOR_BELOW, SPLIT_ORDER, USE_RATE_LABELS, describePobConfig, headlineDps, killLine, mainSkillDps, splitLead, type DamageAxis, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
+import { SPLIT_MINOR_BELOW, SPLIT_ORDER, USE_RATE_LABELS, describePobConfig, headlineDps, killLine, mainSkillDps, skillsFromPobCalc, splitLead, type DamageAxis, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
 import { Empty, Tag, fmt, fmtCompact } from './ui'
 import { Diamond, cap } from './character/dmg'
 import { useFirstView } from '@/hooks/useFirstView'
@@ -35,13 +35,20 @@ function sourceOf(s: SkillDamage, hasSplit: boolean): string | null {
   return null
 }
 
-/** C1: the tall split bar, its percentages and type names set over the segments they label. */
-function PrimarySplit({ skill }: { skill: SkillDamage }) {
+/**
+ * C1: the tall split bar, its percentages and type names set over the segments they label. A segment under
+ * SPLIT_MINOR_BELOW shows its diamond and, where the segment is wide enough, its percentage; its name is in the note.
+ */
+function PrimarySplit({ skill, estMixBelow }: { skill: SkillDamage; estMixBelow: boolean }) {
   const ordered = orderedSplit(skill)
   if (!ordered.length) {
     return (
-      <p className="text-sm text-ink-mute">
-        {skill.provenance === 'pob-export' ? 'The code carries no damage split for this skill; see the ≈ est. mix under Damage per skill.' : 'Damage split unknown.'}
+      <p className="text-sm text-ink-mute" data-no-split>
+        {skill.provenance !== 'pob-export'
+          ? 'Damage split unknown.'
+          : estMixBelow
+            ? 'The code carries no damage split for this skill; see the ≈ est. mix under Damage per skill.'
+            : 'The code carries no damage split for this skill.'}
       </p>
     )
   }
@@ -55,8 +62,9 @@ function PrimarySplit({ skill }: { skill: SkillDamage }) {
         {ordered.map((s) => {
           const named = s.percent >= SPLIT_MINOR_BELOW
           return (
-            <div key={s.type} className="dm-seg" style={{ width: `${s.percent}%` }} data-minor={named ? undefined : ''}>
-              {named ? <span className="dm-seg-pct">{pct(s.percent)}</span> : null}
+            <div key={s.type} className="dm-seg" style={{ width: `${s.percent}%` }} data-minor={named ? undefined : ''} data-seg={s.type}>
+              {/* A small segment keeps its percentage over it where it fits (damage.css); the note below names it too. */}
+              <span className="dm-seg-pct">{pct(s.percent)}</span>
               <span className="dm-seg-name">
                 <Diamond type={s.type} />
                 {named ? <span>{cap(s.type)}</span> : null}
@@ -92,7 +100,7 @@ function Mini({ label, value, sub, title }: { label: string; value: string; sub?
 }
 
 /** C1: the primary skill, first and largest on the tab. */
-function Primary({ skill, dps, damage, source }: { skill: SkillDamage; dps: DpsSummary; damage: DamageAxis | null; source: string }) {
+function Primary({ skill, dps, damage, source, estMixBelow }: { skill: SkillDamage; dps: DpsSummary; damage: DamageAxis | null; source: string; estMixBelow: boolean }) {
   const seen = useFirstView<HTMLDivElement>()
   const said = [splitLead(orderedSplit(skill)).lead, killLine(damage)].filter(Boolean).join(' ')
   const hit = mainSkillDps(dps)
@@ -120,7 +128,7 @@ function Primary({ skill, dps, damage, source }: { skill: SkillDamage; dps: DpsS
         </div>
       </div>
       <div ref={seen}>
-        <PrimarySplit skill={skill} />
+        <PrimarySplit skill={skill} estMixBelow={estMixBelow} />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Mini label="Damage over time" value={skill.dotDps ? fmtCompact(skill.dotDps) : 'none'} title={skill.dotDps ? fmt(skill.dotDps) : undefined} />
@@ -192,6 +200,7 @@ export function DpsMatrix({
   pobConfig = null,
   configApplies = false,
   damage = null,
+  estMixBelow = false,
 }: {
   dps: DpsSummary
   /** The configuration the attached Path of Building export was saved with. */
@@ -200,6 +209,8 @@ export function DpsMatrix({
   configApplies?: boolean
   /** The damage axis, for how fast a hard rare dies under the primary skill. */
   damage?: DamageAxis | null
+  /** Whether the "≈ est." list below shows the main skill's mix, so a primary without a split can point at it. */
+  estMixBelow?: boolean
 }) {
   const [showAll, setShowAll] = useState(false)
   const seen = useFirstView<HTMLUListElement>()
@@ -220,7 +231,7 @@ export function DpsMatrix({
   const top = primary ? shown(primary) : Math.max(0, ...others.map(shown))
   const total = listed.reduce((a, s) => a + shown(s), 0)
   const fromCode = dps.provenance === 'pob-export'
-  const anyCalc = dps.skills.some((s) => s.provenance === 'pob-calc')
+  const anyCalc = skillsFromPobCalc(dps)
   const source = !fromCode ? 'Read from poe.ninja' : primary?.provenance === 'pob-calc' ? 'PoB calc' : 'Read from code'
   const where = !fromCode
     ? 'Read from poe.ninja, not recalculated.'
@@ -231,7 +242,7 @@ export function DpsMatrix({
 
   return (
     <>
-      {primary ? <Primary skill={primary} dps={dps} damage={damage} source={source} /> : null}
+      {primary ? <Primary skill={primary} dps={dps} damage={damage} source={source} estMixBelow={estMixBelow} /> : null}
       <section data-surface="data" className="card dm-others" aria-labelledby="dm-others-title">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 id="dm-others-title" className="h3 flex-1">
