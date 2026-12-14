@@ -44,3 +44,26 @@ test('phone first screen: the title, the pitch and both buttons sit above the fo
     expect(box.y + box.height).toBeLessThanOrEqual(fold)
   }
 })
+
+test('home says the step count once, and the Up next card is opaque over the ring (polish)', async ({ page }) => {
+  await page.goto('')
+  const next = page.getByTestId('home-next')
+  await expect(next).toContainText(/Step \d+ of \d+/)
+  // Progress carries the Atlas allocation alone: no second checklist count under Up next.
+  const progress = page.getByTestId('home-progress')
+  await expect(progress.getByRole('progressbar')).toHaveCount(1)
+  await expect(progress.getByRole('progressbar', { name: 'Atlas allocation' })).toBeVisible()
+  // The lead card is a data panel, so neither the ring nor the star lines cross its text.
+  const card = next.locator('.card').first()
+  await expect(card).toHaveAttribute('data-surface', 'data')
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe('none')
+})
+
+test('the readiness list is quiet: state words without chip frames (polish)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones show the count line, not the list')
+  await page.goto('')
+  const list = page.getByRole('region', { name: 'Getting ready for 1.0' })
+  await expect(list.locator('.ds-state').first()).toBeVisible()
+  await expect(list.locator('.chip')).toHaveCount(0)
+  expect(await list.locator('.ds-state').first().evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')
+})

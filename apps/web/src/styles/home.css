@@ -18,19 +18,14 @@
 :root[data-returning] .home-last {
   min-height: 378px;
 }
-/* E2: first visit (no saved character). The last-character slot stays empty, so it leaves the grid, Progress takes
-   the whole row and sets its two gauges side by side. */
+/* E2: first visit (no saved character). The last-character slot stays empty, so it leaves the grid and Progress takes
+   the whole row. */
 :root:not([data-returning]) .home-main {
   display: none;
 }
 @media (min-width: 1024px) {
   :root:not([data-returning]) .home-progress {
     grid-column: span 10 / span 10;
-  }
-}
-@media (min-width: 640px) {
-  :root:not([data-returning]) .home-progress .progress-gauges {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -134,4 +129,68 @@
 /* E2: the lead card carries the gold thread edge on every side, so it reads first under the hero (critique). */
 .home-next > .card {
   border-color: var(--accent-line);
+}
+
+/* The readiness list (DataStatusList, on Home and What's new). Kept a level below Up next: no chip frames, no
+   letter-spaced capitals, no middle-dot joins. Each part is a state word with a small diamond in its tone, the part's
+   name, and its note on the line under it. Two columns where there is room, so the panel stays short. */
+.ds-list {
+  gap: 0.25rem 2rem;
+  font-size: var(--fs-14);
+}
+@media (min-width: 1024px) {
+  .ds-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ds-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.375rem;
+}
+a.ds-row:hover .ds-label {
+  color: var(--accent);
+}
+.ds-state {
+  --tone: var(--ink-mute);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--fs-12);
+  color: var(--tone);
+  white-space: nowrap;
+}
+.ds-state::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  border: 1px solid var(--tone);
+}
+.ds-state[data-state='ready'] {
+  --tone: var(--good);
+}
+.ds-state[data-state='ready']::before {
+  background: var(--tone);
+}
+.ds-state[data-state='limited'] {
+  --tone: var(--warn);
+}
+.ds-state[data-state='reference'],
+.ds-state[data-state='draft'],
+.ds-state[data-state='new'] {
+  --tone: var(--accent);
+}
+.ds-label {
+  color: var(--ink);
+}
+.ds-note {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  color: var(--ink-mute);
 }

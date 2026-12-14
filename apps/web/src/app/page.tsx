@@ -152,7 +152,7 @@ export default function Home() {
         </div>
       </div>
       <div className="home-progress min-w-0 sm:col-span-10 lg:col-span-4" data-compact-keep>
-        <ProgressSummary stepIds={totals.stepIds} atlasIds={totals.atlasIds} />
+        <ProgressSummary atlasIds={totals.atlasIds} />
       </div>
       <div className="sm:col-span-10" data-compact-hide>
         <DataStatusList heading={story.statusHeading} note={story.statusNote} />

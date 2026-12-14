@@ -28,9 +28,10 @@ export function NextStepCard({
   const step = steps.find((s) => !done.has(s.id)) ?? null;
   const doneCount = steps.filter((s) => done.has(s.id)).length;
 
-  // Tinted on the checklist, where it is a data block in the linked flow
-  // (U2-5); clear glass on home, like the other home cards.
-  const surface = onChecklistPage ? "data" : undefined;
+  // Opaque on the checklist, where it is a data block in the linked flow (U2-5), and as Home's lead card, where the
+  // hero ring and the star lines would otherwise cross its text (DESIGN.md, The Opaque Data Rule). The small card on
+  // other pages stays clear glass.
+  const surface = onChecklistPage || lead ? "data" : undefined;
 
   if (!step) {
     return (

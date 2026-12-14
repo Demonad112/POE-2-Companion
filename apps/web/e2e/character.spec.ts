@@ -185,6 +185,23 @@ test('the defences checklist lists resistances and never reads missing ailment p
   await expect(list.locator('[data-check^="ail-"][data-status="fail"]')).toHaveCount(0)
 })
 
+test('on phones the defence grade sits under the verdict, above the hit chain (polish)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone viewport only')
+  await page.goto(importUrl)
+  await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
+  await openTab(page, 'defences')
+  const head = page.locator('[data-defence-headline]')
+  const seal = head.locator('.df-seal')
+  await expect(seal).toBeVisible({ timeout: 15_000 })
+  const verdict = (await head.locator('#defence-verdict').boundingBox())!
+  const sealBox = (await seal.boundingBox())!
+  expect(sealBox.y).toBeGreaterThanOrEqual(verdict.y + verdict.height - 1)
+  const chain = head.locator('.df-chain')
+  if (await chain.count()) expect(sealBox.y + sealBox.height).toBeLessThanOrEqual((await chain.boundingBox())!.y + 1)
+  const gap = head.locator('[data-defence-gap]')
+  if (await gap.count()) expect(sealBox.y + sealBox.height).toBeLessThanOrEqual((await gap.boundingBox())!.y + 1)
+})
+
 test('waystone survivability gives a verdict, four tier groups up to T16, and what to raise next', async ({ page }) => {
   await page.goto(importUrl)
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
