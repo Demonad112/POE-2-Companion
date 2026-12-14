@@ -52,6 +52,11 @@ Gotchas:
 - Real PoB codes used as oracle inputs live under `packages/core/test/reference/<name>/`.
 - Test names and comments use internal tracking codes (e.g. HG1, NI1, DATA-1, PB-5); search for the code to find related tests.
 
+### E2E Test Conventions
+
+- Do not anchor e2e waits on visual heading elements like the character-name heading. Use stable `data-testid` selectors instead.
+- After any UI change above the fold (headers, plates, banners), run the phone-viewport above-the-fold test before pushing.
+
 ## Agent skills
 
 ### Issue tracker
@@ -66,12 +71,11 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one root `CONTEXT.md` and `docs/adr/`, shared across all workspaces. See `docs/agents/domain.md`.
 
+## PR Workflow
 
-Add as a new ## E2E Test Conventions section near any existing Testing section in CLAUDE.md.\n\n## E2E Test Conventions
-- Do not anchor e2e waits on visual heading elements like the character-name heading. Use stable `data-testid` selectors instead.
-- After any UI change above the fold (headers, plates, banners), run the phone-viewport above-the-fold test before pushing.
-Add under a ## PR Workflow or ## Git section in CLAUDE.md.\n\n## PR Workflow
-- When asked to 'merge when green', subscribe to PR activity, keep monitoring CI, and merge each PR as soon as its checks pass. Do not end the session with green-pending PRs unmerged without telling the user what is left.
+- When asked to "merge when green", subscribe to PR activity, keep monitoring CI, and merge each PR as soon as its checks pass. Do not end the session with green-pending PRs unmerged without telling the user what is left.
 - Before pushing UI changes, run the e2e suite locally so CI failures do not delay the merge.
-Add under a ## Workflow or ## Handoff Docs section in CLAUDE.md.\n\n## Handoff Docs
+
+## Handoff Docs
+
 - Implementation handoffs are organized by phase (Phase A/B/C...). Build each phase on its own branch and open a separate PR, stacking it on the previous phase's branch if that PR is not yet merged.
