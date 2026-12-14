@@ -4,7 +4,7 @@
  * The full defences checklist: resistances against cap, the one-shot ratio and
  * freeze, shock and ignite exposure. Restates figures already on the page;
  * a check the data cannot settle reads "Unknown", never a pass. Collapsed by
- * default under the resist chip row.
+ * default near the end of the Defence tab.
  */
 
 import type { Analysis } from '@poe2/core'
@@ -16,7 +16,7 @@ const TONE: Record<CheckStatus, 'good' | 'warn' | 'danger' | 'default'> = { pass
 export function DefenceChecklist({ analysis }: { analysis: Analysis }) {
   const checks = defenceChecklist(analysis)
   return (
-    <details className="mt-4 border border-line" id="defence-checklist-disclosure">
+    <details className="border border-line" id="defence-checklist-disclosure">
       <summary className="flex cursor-pointer items-center px-4 text-sm text-ink-dim">Full checklist</summary>
       <ul className="space-y-2 border-t border-line p-4" id="defence-checklist" aria-label="Defences checklist">
         {checks.map((c) => (

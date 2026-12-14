@@ -1,0 +1,151 @@
+/* Defence tab (Phase D, DESIGN.md "One verdict per screen": what kills you first on Defence). The headline reuses the
+   verdict plate's frame and type (styles/buildcard.css); these are the parts only Defence has: the avoid, absorb,
+   breaks-at chain, the bar from the first hit that kills to the health pool, the seal column and the fixes. */
+
+/* Avoid → absorb → breaks at. Stacked on phones (the step numbers carry the order); in a row with a gold link from 621px. */
+.df-chain {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 621px) {
+  .df-chain {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
+    gap: 0;
+  }
+}
+.df-step {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
+}
+.df-step[data-danger] {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.df-step[data-danger] .df-step-title {
+  color: var(--danger);
+}
+.df-fig {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.df-fig-value {
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: var(--fs-22);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.df-fig-value[data-danger] {
+  color: var(--danger);
+}
+.df-fig-label {
+  font-size: var(--fs-12);
+  color: var(--ink-mute);
+}
+.df-link {
+  display: none;
+}
+@media (min-width: 621px) {
+  .df-link {
+    display: flex;
+    align-items: center;
+  }
+  .df-link::before {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--accent-line);
+  }
+  .df-link::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    background: var(--accent);
+  }
+}
+
+/* One bar: the first hit that kills fills it in its damage colour; the dashed gold pin is the effective health pool;
+   the dashed red span between them is the gap. */
+.df-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.df-gap-short {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-top: 1px dashed var(--danger);
+  border-bottom: 1px dashed var(--danger);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+.df-gap-ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: var(--fs-12);
+  color: var(--ink-mute);
+}
+.df-gap-num {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.df-gap-num[data-danger] {
+  color: var(--danger);
+}
+.df-note {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+/* The defence seal stands alone beside the verdict: the seal, its name, the note under it. */
+.df-seal {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.df-tips {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: df-tip;
+  display: grid;
+  gap: 8px;
+}
+.df-tips li {
+  counter-increment: df-tip;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.df-tips li::before {
+  content: counter(df-tip);
+  font-family: var(--font-label);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  height: 24px;
+  display: grid;
+  place-items: center;
+}

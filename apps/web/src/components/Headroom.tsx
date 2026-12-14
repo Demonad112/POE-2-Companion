@@ -34,7 +34,6 @@ const TITLE = 'Survivability by waystone tier'
 
 const BAND_WORD: Record<RiskBand, string> = { low: 'Low', some: 'Some', high: 'High' }
 const BAND_TEXT: Record<RiskBand, string> = { low: 'text-good', some: 'text-warn', high: 'text-danger' }
-const BAND_VAR: Record<RiskBand, string> = { low: 'var(--good)', some: 'var(--warn)', high: 'var(--danger)' }
 const BAND_FILL: Record<RiskBand, string> = { low: 'bg-good', some: 'bg-warn', high: 'bg-danger' }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -53,18 +52,20 @@ function LimitLine({ children }: { children: string }) {
   )
 }
 
-function TierRow({ row }: { row: WaystoneRow }) {
+/** One tier. The recommended tier (core's `best`) is lit in gold wash with its tier in gold; risk tints the figure, never a side strip. */
+function TierRow({ row, best }: { row: WaystoneRow; best: boolean }) {
   return (
     <li
-      className="grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] items-center gap-2 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3 border-b border-l-2 border-line py-3 pl-3"
-      style={{ borderLeftColor: BAND_VAR[row.band] }}
-      aria-label={`Tier ${row.tier}, area level ${row.areaLevel}: ${BAND_WORD[row.band].toLowerCase()} risk, ${row.risk}%. XP lost ${xpLostLabel(row.xpLost)}.`}
+      className={`grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] items-center gap-2 border-b border-line py-3 pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3 ${best ? 'bg-accent-soft' : ''}`}
+      data-best={best ? '' : undefined}
+      aria-label={`Tier ${row.tier}, area level ${row.areaLevel}: ${BAND_WORD[row.band].toLowerCase()} risk, ${row.risk}%. XP lost ${xpLostLabel(row.xpLost)}.${best ? ' Recommended.' : ''}`}
     >
       <div>
-        <div className="font-display text-xl leading-none font-bold">T{row.tier}</div>
-        <div className="eyebrow mt-1 text-[length:var(--fs-11)]">
+        <div className={`font-display text-xl leading-none font-bold ${best ? 'text-accent' : ''}`}>T{row.tier}</div>
+        <div className="mt-1 text-[length:var(--fs-12)] text-ink-mute">
           lvl {row.areaLevel}
-          {row.corruptOnly ? ' · corrupt' : ''}
+          {row.corruptOnly ? ', corrupt' : ''}
+          {best ? ', best' : ''}
         </div>
       </div>
       <div aria-hidden>
@@ -167,7 +168,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
   return (
     <section data-surface="data" className="card" aria-label={TITLE} id="headroom">
       {head}
-      <p className="font-display mt-3 text-2xl leading-tight font-bold uppercase" data-testid="headroom-verdict">
+      <p className="title-sentence mt-3 text-[length:var(--fs-22)] leading-tight" data-testid="headroom-verdict">
         {verdict}
       </p>
       {subParts.length ? <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-dim">{subParts.join(' ')}</p> : null}
@@ -202,7 +203,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
         </div>
       </div>
 
-      <div aria-hidden className="eyebrow mt-5 grid grid-cols-[5rem_1fr_4.5rem] gap-3 border-l-2 border-transparent pl-3 text-[length:var(--fs-11)]">
+      <div aria-hidden className="label-metric mt-5 grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] gap-2 pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3">
         <span>Tier</span>
         <span>{character ? 'Risk for you' : 'General risk'}</span>
         <span className="text-right">XP lost</span>
@@ -211,9 +212,9 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
         {shown.flatMap((row) => {
           const items = []
           if (row.tier === plan.xpLimitTier)
-            items.push(<LimitLine key={`xp${row.tier}`}>{`XP limit · below loses ${pct(1 - XP_WORTH_FLOOR)}+`}</LimitLine>)
-          items.push(<TierRow key={row.tier} row={row} />)
-          if (row.tier === plan.riskLimitTier) items.push(<LimitLine key={`r${row.tier}`}>Risk limit · above needs more</LimitLine>)
+            items.push(<LimitLine key={`xp${row.tier}`}>{`XP limit: below loses ${pct(1 - XP_WORTH_FLOOR)}+`}</LimitLine>)
+          items.push(<TierRow key={row.tier} row={row} best={row.tier === plan.best} />)
+          if (row.tier === plan.riskLimitTier) items.push(<LimitLine key={`r${row.tier}`}>Risk limit: above needs more</LimitLine>)
           return items
         })}
       </ol>
