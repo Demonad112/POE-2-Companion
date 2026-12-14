@@ -29,6 +29,15 @@ export function headlineDps(skill: Pick<SkillDamage, 'dps' | 'dotDps' | 'totalDp
   return skill.totalDps > 0 ? { value: skill.totalDps, includesDot: true } : null
 }
 
+/**
+ * The main skill's DPS as every "Main skill DPS" figure shows it (A2): `headlineDps` of the primary, rounded to a whole
+ * number. One source so the Overview tile, "Why these grades", the Damage tab, history and the share card agree.
+ */
+export function mainSkillDps(dps: Pick<DpsSummary, 'primary'> | null | undefined): number | null {
+  const h = headlineDps(dps?.primary)
+  return h ? Math.round(h.value) : null
+}
+
 export interface SkillDamage {
   name: string
   /** Hit DPS. 0 for buffs/heralds, which carry only damage over time. */

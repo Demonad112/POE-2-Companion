@@ -32,7 +32,7 @@ describe('checkTargets on the main reference build', () => {
   it('reads block, smallest hit, DPS and level as the code states them', () => {
     expect(one(t('a', 'blockChance', 20))).toMatchObject({ have: 0, met: false })
     expect(one(t('a', 'lowestMaxHit', 5000))).toMatchObject({ have: 5182, met: true })
-    expect(one(t('a', 'dps', 100000))).toMatchObject({ have: 186976, met: true })
+    expect(one(t('a', 'dps', 100000))).toMatchObject({ have: 186706, met: true }) // A2: the code's TotalDPS
     expect(one(t('a', 'level', 90))).toMatchObject({ have: 90, met: true })
   })
 

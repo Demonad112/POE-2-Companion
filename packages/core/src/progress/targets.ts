@@ -6,6 +6,7 @@
  */
 
 import type { Analysis } from '../analyze.js'
+import { mainSkillDps } from '../dps/index.js'
 import { effectivePool } from '../keystones/index.js'
 
 type ResType = 'fire' | 'cold' | 'lightning' | 'chaos'
@@ -83,7 +84,7 @@ export const TARGET_STATS: ReadonlyArray<{ stat: TargetStat; label: string; unit
       stat: 'dps',
       label: 'Main skill DPS',
       unit: 'raw',
-      read: (a) => (a.dps.primary ? Math.round(a.dps.primary.totalDps) : null),
+      read: (a) => mainSkillDps(a.dps),
     },
     { stat: 'level', label: 'Level', unit: 'raw', read: (a) => a.identity.level },
   ])

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { USE_RATE_LABELS, describePobConfig, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
+import { USE_RATE_LABELS, describePobConfig, headlineDps, mainSkillDps, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
 import { Empty, Tag, fmt, fmtCompact } from './ui'
 import { Diamond, TYPE_ORDER, cap } from './character/dmg'
 import { ProvenanceBadge } from './shared/ProvenanceBadge'
@@ -71,10 +71,13 @@ function Mini({ label, value, sub, title }: { label: string; value: string; sub?
   )
 }
 
+/** The figure a row shows and its bar scales by: hit DPS, as the Overview's "Main skill DPS" (A2). */
+const shown = (s: SkillDamage) => headlineDps(s)?.value ?? 0
+
 /** One skill: collapsed to its name, DPS and a bar scaled to the top skill. */
 function SkillRow({ s, isPrimary, top, total }: { s: SkillDamage; isPrimary: boolean; top: number; total: number }) {
   const split = orderedSplit(s)
-  const share = total > 0 ? (s.totalDps / total) * 100 : null
+  const share = total > 0 ? (shown(s) / total) * 100 : null
   return (
     <details className="drow border-t border-line first:border-t-0" open={isPrimary}>
       <summary className="block cursor-pointer list-none py-3 [&::-webkit-details-marker]:hidden">
@@ -97,14 +100,14 @@ function SkillRow({ s, isPrimary, top, total }: { s: SkillDamage; isPrimary: boo
               </span>
             ) : null}
           </span>
-          <span className="tabular font-mono text-base font-medium text-ink">{fmt(s.totalDps)}</span>
+          <span className="tabular font-mono text-base font-medium text-ink">{fmt(Math.round(shown(s)))}</span>
           <svg viewBox="0 0 20 20" fill="none" aria-hidden className="chev size-3.5 shrink-0 text-ink-mute">
             <path d="M5 7.5l5 5 5-5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
         <span aria-hidden className="etrough mt-2" data-size="sm">
           <span className="ewell">
-            <span className="egrow flex h-full gap-px" style={{ width: `${top > 0 ? Math.max(1, (s.totalDps / top) * 100) : 0}%` }}>
+            <span className="egrow flex h-full gap-px" style={{ width: `${top > 0 ? Math.max(1, (shown(s) / top) * 100) : 0}%` }}>
               {split.length ? (
                 split.map((d) => <span key={d.type} className="efill" data-dmg={d.type} style={{ width: `${d.percent}%` }} />)
               ) : (
@@ -195,14 +198,14 @@ export function DpsMatrix({
 
   const rows = showAll ? dps.skills : dps.hitSkills
   const hidden = dps.skills.length - rows.length
-  const top = Math.max(0, ...rows.map((s) => s.totalDps))
-  const total = rows.reduce((a, s) => a + s.totalDps, 0)
+  const top = Math.max(0, ...rows.map(shown))
+  const total = rows.reduce((a, s) => a + shown(s), 0)
   const primary = dps.primary
 
   return (
     <section data-surface="data" className="card" aria-label="Damage per skill">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="h3">{primary ? `${primary.name} · ${fmt(primary.totalDps)} dps` : 'Damage'}</h3>
+        <h3 className="h3">{primary ? `${primary.name} · ${fmt(mainSkillDps(dps))} dps` : 'Damage'}</h3>
         <span className="eyebrow">
           {dps.provenance !== 'pob-export'
             ? 'Read from poe.ninja, not recalculated'
