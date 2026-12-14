@@ -145,7 +145,7 @@ test('the per-use DPS line fits a 390 px screen when a skill has use rates (CP-2
   await page.goto(importUrl)
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   await openTab(page, 'damage')
-  const line = page.getByText(/^66,832 per use · 129,453 if used continuously$/)
+  const line = page.getByText(/^66,832 per use, 129,453 if used continuously$/)
   await expect(line).toBeVisible({ timeout: 15_000 })
   const box = (await line.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)

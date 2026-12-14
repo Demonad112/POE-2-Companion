@@ -1,37 +1,71 @@
 'use client'
 
-import { useState } from 'react'
-import { USE_RATE_LABELS, describePobConfig, headlineDps, mainSkillDps, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
+/**
+ * The Damage tab's skill panels (Phase C, DESIGN.md "Split damage bar").
+ *
+ * C1: the primary skill leads. Its name large in gold, the split in plain words and how fast a hard rare dies (both
+ * from core), its hit DPS large in mono, a tall split bar with an inline legend, and three stat tiles.
+ * C2: every other skill as one compact row, its bar split by damage type and scaled to the primary; a gold bar only
+ * when the code carries no split for it, and the row says so. Each skill is listed once.
+ */
+
+import { useState, type CSSProperties } from 'react'
+import { SPLIT_MINOR_BELOW, SPLIT_ORDER, USE_RATE_LABELS, describePobConfig, headlineDps, killLine, mainSkillDps, splitLead, type DamageAxis, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
 import { Empty, Tag, fmt, fmtCompact } from './ui'
-import { Diamond, TYPE_ORDER, cap } from './character/dmg'
-import { ProvenanceBadge } from './shared/ProvenanceBadge'
+import { Diamond, cap } from './character/dmg'
 import { useFirstView } from '@/hooks/useFirstView'
 import '@/styles/bars.css'
+import '@/styles/damage.css'
 
-/**
- * Damage-type split as one full-width bar, with its percentages in the title
- * and aria-label so the split never depends on colour alone.
- */
 const pct = (n: number): string => `${Number.isInteger(n) ? n : n.toFixed(1).replace(/\.0$/, '')}%`
 
 function orderedSplit(skill: SkillDamage) {
   const split = skill.damageSplit.length ? skill.damageSplit : skill.dotSplit
-  return [...split].sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type))
+  return [...split].filter((s) => s.percent > 0).sort((a, b) => SPLIT_ORDER.indexOf(a.type) - SPLIT_ORDER.indexOf(b.type))
 }
 
-/** Damage-type split as a full-width bar plus a text row, so the split never depends on colour alone. */
-function SplitBar({ skill }: { skill: SkillDamage }) {
+/** The figure a row shows and its bar scales by: hit DPS, as the Overview's "Main skill DPS" (A2). */
+const shown = (s: SkillDamage) => headlineDps(s)?.value ?? 0
+
+/** Where a skill's figure and split came from, as the label under its bar. */
+function sourceOf(s: SkillDamage, hasSplit: boolean): string | null {
+  if (!hasSplit) return 'no split in code'
+  if (s.provenance === 'estimate') return '≈ est.'
+  if (s.provenance === 'pob-calc' || s.splitProvenance === 'pob-calc') return 'PoB calc'
+  return null
+}
+
+/** C1: the tall split bar, its percentages and type names set over the segments they label. */
+function PrimarySplit({ skill }: { skill: SkillDamage }) {
   const ordered = orderedSplit(skill)
-  if (!ordered.length)
+  if (!ordered.length) {
     return (
-      <span className="text-xs text-ink-mute">
-        {skill.provenance === 'pob-export' ? 'Not in the code: see the ≈ est. mix below.' : 'Damage split unknown'}
-      </span>
+      <p className="text-sm text-ink-mute">
+        {skill.provenance === 'pob-export' ? 'The code carries no damage split for this skill; see the ≈ est. mix under Damage per skill.' : 'Damage split unknown.'}
+      </p>
     )
+  }
   const text = ordered.map((s) => `${cap(s.type)} ${pct(s.percent)}`).join(', ')
+  const { minor } = splitLead(ordered)
+  const fromCalc = skill.splitProvenance === 'pob-calc' || skill.provenance === 'pob-calc'
+  const note = [minor, fromCalc ? 'Split from PoB calc.' : null].filter(Boolean).join(' ')
   return (
-    <div>
-      <div role="img" aria-label={`Damage split: ${text}`} className="etrough">
+    <div className="flex flex-col" data-primary-split>
+      <div className="dm-legend" aria-hidden>
+        {ordered.map((s) => {
+          const named = s.percent >= SPLIT_MINOR_BELOW
+          return (
+            <div key={s.type} className="dm-seg" style={{ width: `${s.percent}%` }} data-minor={named ? undefined : ''}>
+              {named ? <span className="dm-seg-pct">{pct(s.percent)}</span> : null}
+              <span className="dm-seg-name">
+                <Diamond type={s.type} />
+                {named ? <span>{cap(s.type)}</span> : null}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      <div role="img" aria-label={`Damage split: ${text}`} className="etrough dm-tall">
         <span className="ewell">
           <span className="egrow flex h-full w-full gap-px">
             {ordered.map((s) => (
@@ -40,110 +74,99 @@ function SplitBar({ skill }: { skill: SkillDamage }) {
           </span>
         </span>
       </div>
-      <p className="tabular mt-1.5 font-mono text-[length:var(--fs-11)] text-ink-mute">
-        {text}
-        {skill.splitProvenance === 'pob-calc' && skill.provenance !== 'pob-calc' ? ' · split from PoB calc' : ''}
-      </p>
+      {note ? <p className="mt-2 text-xs text-ink-mute">{note}</p> : null}
     </div>
-  )
-}
-
-function Legend() {
-  return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {TYPE_ORDER.map((t) => (
-        <li key={t} className="flex items-center gap-2 text-[length:var(--fs-11)] text-ink-dim">
-          <Diamond type={t} />
-          {cap(t)}
-        </li>
-      ))}
-    </ul>
   )
 }
 
 function Mini({ label, value, sub, title }: { label: string; value: string; sub?: string | null; title?: string }) {
   return (
-    <div className="border border-line bg-sunken/80 px-3.5 py-3">
+    <div className="min-w-0 border border-line bg-sunken/80 px-3.5 py-3">
       <div className="label-metric">{label}</div>
-      <div title={title} className="tabular mt-1.5 font-mono text-[length:var(--fs-22)] leading-none font-medium text-ink">{value}</div>
-      {sub ? <div className="tabular mt-1.5 font-mono text-[length:var(--fs-11)] text-ink-mute">{sub}</div> : null}
+      <div title={title} className="tabular mt-1.5 font-mono text-[length:var(--fs-22)] leading-none font-medium text-ink">
+        {value}
+      </div>
+      {sub ? <div className="tabular mt-1.5 text-xs text-ink-mute">{sub}</div> : null}
     </div>
   )
 }
 
-/** The figure a row shows and its bar scales by: hit DPS, as the Overview's "Main skill DPS" (A2). */
-const shown = (s: SkillDamage) => headlineDps(s)?.value ?? 0
-
-/** One skill: collapsed to its name, DPS and a bar scaled to the top skill. */
-function SkillRow({ s, isPrimary, top, total }: { s: SkillDamage; isPrimary: boolean; top: number; total: number }) {
-  const split = orderedSplit(s)
-  const share = total > 0 ? (shown(s) / total) * 100 : null
+/** C1: the primary skill, first and largest on the tab. */
+function Primary({ skill, dps, damage, source }: { skill: SkillDamage; dps: DpsSummary; damage: DamageAxis | null; source: string }) {
+  const seen = useFirstView<HTMLDivElement>()
+  const said = [splitLead(orderedSplit(skill)).lead, killLine(damage)].filter(Boolean).join(' ')
+  const hit = mainSkillDps(dps)
   return (
-    <details className="drow border-t border-line first:border-t-0" open={isPrimary}>
-      <summary className="block cursor-pointer list-none py-3 [&::-webkit-details-marker]:hidden">
-        <span className="flex items-center gap-3">
-          <span className="min-w-0 flex-1">
-            <span className="serif-label text-[length:var(--fs-18)]">{s.name}</span>
-            {isPrimary ? (
-              <span className="ml-2 align-middle">
-                <Tag tone="accent">primary</Tag>
-              </span>
-            ) : null}
-            {s.isDotOnly ? (
-              <span className="ml-2 align-middle">
-                <Tag>dot only</Tag>
-              </span>
-            ) : null}
-            {s.provenance === 'pob-calc' ? (
-              <span className="ml-2 align-middle">
-                <ProvenanceBadge provenance="pob-calc" />
-              </span>
-            ) : null}
-          </span>
-          <span className="tabular font-mono text-base font-medium text-ink">{fmt(Math.round(shown(s)))}</span>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden className="chev size-3.5 shrink-0 text-ink-mute">
-            <path d="M5 7.5l5 5 5-5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <span aria-hidden className="etrough mt-2" data-size="sm">
-          <span className="ewell">
-            <span className="egrow flex h-full gap-px" style={{ width: `${top > 0 ? Math.max(1, (shown(s) / top) * 100) : 0}%` }}>
-              {split.length ? (
-                split.map((d) => <span key={d.type} className="efill" data-dmg={d.type} style={{ width: `${d.percent}%` }} />)
-              ) : (
-                <span className="efill w-full" data-dmg="accent" />
-              )}
-            </span>
-          </span>
-        </span>
-        {share !== null ? (
-          <span className="tabular mt-1 block font-mono text-[length:var(--fs-11)] text-ink-mute">{pct(share)} of listed damage</span>
-        ) : null}
-        {s.useRates ? (
-          <span className="tabular mt-1 block font-mono text-[length:var(--fs-11)] text-ink-mute">
-            {fmt(s.useRates.perUse)} {USE_RATE_LABELS.perUse} · {fmt(s.useRates.continuous)} {USE_RATE_LABELS.continuous}
-          </span>
-        ) : null}
-      </summary>
-      <div className="pb-4">
-        <div className="grid grid-cols-3 gap-3">
-          <Mini label="Over time" value={s.dotDps ? fmtCompact(s.dotDps) : '—'} title={s.dotDps ? fmt(s.dotDps) : undefined} />
-          <Mini
-            label="Rate"
-            value={s.rate !== null ? `${s.rate.toFixed(2)}/s` : '—'}
-            sub={s.hitRate !== null ? `×${s.hitRate.toFixed(2)} hit rate` : null}
-          />
-          <Mini
-            label="Crit"
-            value={s.critChance !== null ? `${s.critChance.toFixed(1)}%` : '—'}
-            sub={s.critMultiplier !== null ? `×${s.critMultiplier}` : null}
-          />
+    <section data-surface="data" className="card dm-primary" aria-labelledby="dm-primary-title" data-primary-skill>
+      <div className="dm-head">
+        <div className="dm-say">
+          <h3 id="dm-primary-title" className="dm-name text-gradient-gold">
+            {skill.name}
+          </h3>
+          {said ? <p className="dm-lead">{said}</p> : null}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-ink-mute">Your primary skill.</span>
+            <Tag tone="accent">{source}</Tag>
+          </div>
         </div>
-        <div className="mt-3">
-          <SplitBar skill={s} />
+        <div className="dm-hit">
+          <span className="label-metric">Hit DPS</span>
+          <span className="dm-hit-value tabular">{hit === null ? 'not reported' : fmt(hit)}</span>
+          {skill.useRates ? (
+            <span className="tabular text-xs text-ink-mute">
+              {fmt(skill.useRates.perUse)} {USE_RATE_LABELS.perUse}, {fmt(skill.useRates.continuous)} {USE_RATE_LABELS.continuous}
+            </span>
+          ) : null}
         </div>
       </div>
-    </details>
+      <div ref={seen}>
+        <PrimarySplit skill={skill} />
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Mini label="Damage over time" value={skill.dotDps ? fmtCompact(skill.dotDps) : 'none'} title={skill.dotDps ? fmt(skill.dotDps) : undefined} />
+        <Mini label="Hits per second" value={skill.rate !== null ? skill.rate.toFixed(2) : '—'} sub={skill.hitRate !== null ? `×${skill.hitRate.toFixed(2)} of uses land` : null} />
+        <Mini label="Crit chance" value={skill.critChance !== null ? `${skill.critChance.toFixed(1)}%` : '—'} sub={skill.critMultiplier !== null ? `×${skill.critMultiplier} crit damage` : null} />
+      </div>
+    </section>
+  )
+}
+
+/** C2: one compact row per other skill, its bar scaled to the primary. */
+function SkillRow({ s, top, total }: { s: SkillDamage; top: number; total: number }) {
+  const split = orderedSplit(s)
+  const share = total > 0 ? (shown(s) / total) * 100 : null
+  const width = top > 0 ? Math.max(0.5, Math.min(100, (shown(s) / top) * 100)) : 0
+  const meta = [
+    share !== null ? `${pct(Math.round(share * 10) / 10)} of listed` : null,
+    s.isDotOnly ? 'damage over time only' : null,
+    sourceOf(s, split.length > 0),
+  ].filter(Boolean)
+  return (
+    <li className="drow dm-row" data-skill={s.name}>
+      <span className="serif-label dm-row-name">{s.name}</span>
+      <span aria-hidden className="etrough dm-row-bar" data-size="sm">
+        <span className="ewell">
+          <span className="egrow flex h-full gap-px" style={{ width: `${width}%` } as CSSProperties}>
+            {split.length ? (
+              split.map((d) => <span key={d.type} className="efill" data-dmg={d.type} style={{ width: `${d.percent}%` }} />)
+            ) : (
+              <span className="efill w-full" data-dmg="accent" />
+            )}
+          </span>
+        </span>
+      </span>
+      <span className="eplate tabular dm-row-value">{fmt(Math.round(shown(s)))}</span>
+      {meta.length || s.useRates ? (
+        <span className="dm-row-meta">
+          {meta.length ? <span className="block">{cap(meta.join(', '))}</span> : null}
+          {s.useRates ? (
+            <span className="tabular block">
+              {fmt(s.useRates.perUse)} {USE_RATE_LABELS.perUse}, {fmt(s.useRates.continuous)} {USE_RATE_LABELS.continuous}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </li>
   )
 }
 
@@ -153,22 +176,13 @@ function SkillRow({ s, isPrimary, top, total }: { s: SkillDamage; isPrimary: boo
  * Rendered only when poe.ninja and Path of Building agree on the damage figure,
  * because that agreement is what makes PoB's saved configuration a description
  * of the number on screen rather than of a different one.
- *
- * This replaces a claim the predecessor made without checking: that these
- * figures came from PoB's defaults with no boss or buff settings applied. On
- * the reference character that was wrong twice over.
  */
 function ConfigCaveat({ config, applies }: { config: PobConfig | null; applies: boolean }) {
   if (!config || !applies || config.inputCount === 0) return null
-
   return (
-    <div className="mt-3 border border-line bg-sunken px-3 py-2.5">
-      <p className="text-[length:var(--fs-11)] leading-relaxed text-ink-dim">{describePobConfig(config)}</p>
-      {!config.versusBoss ? (
-        <p className="mt-1 text-[length:var(--fs-11)] leading-relaxed text-warn">
-          Not a single-target number, so don&apos;t judge boss readiness on it.
-        </p>
-      ) : null}
+    <div className="border border-line bg-sunken px-3 py-2.5">
+      <p className="text-xs leading-relaxed text-ink-dim">{describePobConfig(config)}</p>
+      {!config.versusBoss ? <p className="mt-1 text-xs leading-relaxed text-warn">Not a single-target number, so don&apos;t judge boss readiness on it.</p> : null}
     </div>
   )
 }
@@ -177,15 +191,18 @@ export function DpsMatrix({
   dps,
   pobConfig = null,
   configApplies = false,
+  damage = null,
 }: {
   dps: DpsSummary
   /** The configuration the attached Path of Building export was saved with. */
   pobConfig?: PobConfig | null
   /** Whether poe.ninja and PoB agree this is the same number. */
   configApplies?: boolean
+  /** The damage axis, for how fast a hard rare dies under the primary skill. */
+  damage?: DamageAxis | null
 }) {
   const [showAll, setShowAll] = useState(false)
-  const seen = useFirstView<HTMLDivElement>()
+  const seen = useFirstView<HTMLUListElement>()
 
   if (dps.unresolved) {
     return (
@@ -196,47 +213,59 @@ export function DpsMatrix({
     )
   }
 
-  const rows = showAll ? dps.skills : dps.hitSkills
-  const hidden = dps.skills.length - rows.length
-  const top = Math.max(0, ...rows.map(shown))
-  const total = rows.reduce((a, s) => a + shown(s), 0)
   const primary = dps.primary
+  const listed = showAll ? dps.skills : dps.hitSkills
+  const others = listed.filter((s) => s.name !== primary?.name)
+  const hidden = dps.skills.length - dps.hitSkills.length
+  const top = primary ? shown(primary) : Math.max(0, ...others.map(shown))
+  const total = listed.reduce((a, s) => a + shown(s), 0)
+  const fromCode = dps.provenance === 'pob-export'
+  const anyCalc = dps.skills.some((s) => s.provenance === 'pob-calc')
+  const source = !fromCode ? 'Read from poe.ninja' : primary?.provenance === 'pob-calc' ? 'PoB calc' : 'Read from code'
+  const where = !fromCode
+    ? 'Read from poe.ninja, not recalculated.'
+    : anyCalc
+      ? 'Main skill read from your PoB code; others calculated by PoB.'
+      : 'Read from your PoB code, not recalculated.'
+  const goldBars = others.some((s) => orderedSplit(s).length === 0)
 
   return (
-    <section data-surface="data" className="card" aria-label="Damage per skill">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="h3">{primary ? `${primary.name} · ${fmt(mainSkillDps(dps))} dps` : 'Damage'}</h3>
-        <span className="eyebrow">
-          {dps.provenance !== 'pob-export'
-            ? 'Read from poe.ninja, not recalculated'
-            : dps.skills.some((s) => s.provenance === 'pob-calc')
-              ? 'Main skill read from your PoB code; others calculated by PoB'
-              : 'Read from your PoB code, not recalculated'}
-        </span>
-      </div>
-      <div ref={seen} className="mt-3">
-        {rows.map((s) => (
-          <SkillRow key={s.name} s={s} isPrimary={s.name === primary?.name} top={top} total={total} />
-        ))}
-      </div>
+    <>
+      {primary ? <Primary skill={primary} dps={dps} damage={damage} source={source} /> : null}
+      <section data-surface="data" className="card dm-others" aria-labelledby="dm-others-title">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h3 id="dm-others-title" className="h3 flex-1">
+            {primary ? 'Your other skills' : 'Damage per skill'}
+          </h3>
+          {primary && others.length ? <span className="text-sm text-ink-dim">Scaled against {primary.name}. Each skill listed once.</span> : null}
+        </div>
+        {others.length ? (
+          <ul ref={seen} className="mt-3">
+            {others.map((s) => (
+              <SkillRow key={s.name} s={s} top={top} total={total} />
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-ink-mute">No other skill in this code deals damage.</p>
+        )}
 
-      {hidden > 0 || showAll ? (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-2 text-xs text-accent transition-opacity hover:opacity-80">
-          {showAll
-            ? 'Show attacking skills only'
-            : `Show ${hidden} buff / herald skill${hidden === 1 ? '' : 's'} (damage over time only)`}
-        </button>
-      ) : null}
+        {hidden > 0 ? (
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-2 min-h-11 text-sm text-accent underline underline-offset-2">
+            {showAll ? 'Show attacking skills only' : `Show ${hidden} buff or herald skill${hidden === 1 ? '' : 's'} (damage over time only)`}
+          </button>
+        ) : null}
 
-      <div className="mt-4 border-t border-line pt-3">
-        <Legend />
-      </div>
-
-      <ConfigCaveat config={pobConfig} applies={configApplies} />
-
-      <p className="mt-3 text-xs leading-relaxed text-ink-mute">
-        Charge-up skills show a hit rate below 1, so only that share of uses land. Buff and herald skills show 0 hit DPS by design.
-      </p>
-    </section>
+        <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+          <ConfigCaveat config={pobConfig} applies={configApplies} />
+          <p className="text-sm leading-relaxed text-ink-dim">
+            {where}
+            {goldBars ? ' Gold bars: the code carries no damage split for that skill.' : ''}
+          </p>
+          <p className="text-xs leading-relaxed text-ink-mute">
+            Charge-up skills show a hit rate below 1, so only that share of uses land. Buff and herald skills show 0 hit DPS by design.
+          </p>
+        </div>
+      </section>
+    </>
   )
 }
