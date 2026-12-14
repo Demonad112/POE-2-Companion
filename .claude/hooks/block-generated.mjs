@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // PreToolUse: refuse direct edits to generated data and the lockfile.
+// A guardrail, not a lock: it sees only Edit/Write/MultiEdit, so a shell command can still write these files.
 import { readFileSync } from 'node:fs'
 
 let event

@@ -3,9 +3,11 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'LICENSE']
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    # Docs-only PRs skip CI. If a ruleset ever makes these checks required, drop this: skipped checks would block merging.
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
 
 permissions:
   contents: read
