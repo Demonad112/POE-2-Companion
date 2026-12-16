@@ -1,11 +1,12 @@
 import type { GlossaryTerm } from "@/lib/types";
+import { leagueGlossary } from "@/data/leagueQuests";
 
 /**
  * Endgame vocabulary a player meets in their first hours of mapping. Plain
  * definitions only — anything a creator video settles lives in the roadmap
  * with its citation, and these point there.
  */
-export const glossary: GlossaryTerm[] = [
+const coreGlossary: GlossaryTerm[] = [
   {
     id: "g-waystone",
     term: "Waystone",
@@ -235,3 +236,6 @@ export const glossary: GlossaryTerm[] = [
       "Charms slot into your belt and fire a defensive or utility effect when a condition triggers, then recharge. 1.0 raised the limit from 3 to 6 slots. Your belt gives some and the Act 2 Ancient Vows reward adds 1. Hunter's Talisman, Rune of Liberation and Idol of Maxarius are also said to add 1 each (unverified: one guide only).",
   },
 ];
+
+/** The core terms, then the current league's terms (empty once the league rows are off; see `data/leagueQuests.ts`). */
+export const glossary: GlossaryTerm[] = [...coreGlossary, ...leagueGlossary()];
