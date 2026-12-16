@@ -10,7 +10,12 @@ type SourceDoc =
   /** Hand-written campaign leveling notes from 0.x play; not re-checked on a live 1.0 run. */
   | "leveling-notes-0.x"
   /** What this site itself ships today (its own data, engine and gates), not a game fact. */
-  | "site-status";
+  | "site-status"
+  /**
+   * 1.0 community guide sites (ConquestCapped, Outputlag, GameClubz, poe2db), checked Dec 2026. A row is
+   * `confirmed` when two or more of them agree; the step's `sources` names them.
+   */
+  | "guides-1.0";
 export type Verification = "confirmed" | "unverified" | "conflicting";
 
 export interface SourceRef {

@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ChosenBuild } from "@/components/campaign/ChosenBuild";
 import { CampaignChecklist } from "@/components/campaign/CampaignChecklist";
 
-export const metadata: Metadata = pageMeta("Campaign", "An act-by-act checklist for Acts 1 to 6. Acts 1 to 4 are unverified drafts.");
+export const metadata: Metadata = pageMeta("Campaign", "Every permanent campaign reward in Acts 1 to 6, plus the Act 5 route, checked against 1.0 guides.");
 
 export default function CampaignPage() {
   return (
