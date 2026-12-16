@@ -2,7 +2,16 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **PR 1 (#56) and PR 2 (#57) merged to main. PR 3 (v2 components, not mounted) on `claude/v2-3-components`, PR #58.** PR 4–6 not started; don't create their branches yet.
+Status (2026-12-16): **PR 1–3 (#56, #57, #58) merged to main. PR 4 (TopNav + phone tab bar) on `claude/v2-4-nav`.** PR 5–6 not started; don't create their branches without the coordinator's go-ahead.
+
+PR 4 notes (for PR 5+):
+- `layout/NavBar.tsx` renders `TopNav` (`label="Primary"`, so the e2e `navigation 'Primary'` locator still holds). TopNav changed: the root is one `<nav class="topnav v2">` (no nested header/nav: `header.site-header` already wraps it, and `<header>` can't nest), links sit in `div.topnav-links`; new props `menu` (Endgame disclosure, inside the links row), `status` (OfflineChip, after search), `dense` (farming players' 8 inline links from 1100px: logo alone, search as its icon), `label`; `TopNavItem` exported; link `icon` shows only in compact mode (label then names the link through `aria-label`). Brand link has `aria-label="PoE2 Endgame Companion"`; the wordmark carries `.text-gradient-gold` so the foil hover sweep stays.
+- NavMenu is the account button (`.topnav-account`, cog icon, `aria-label="Menu"`, the old patch text in `title`), wrapper still `[data-patch-badge]` (specs click it). The patch Badge is `Patch {CURRENT_PATCH}` ("Patch" hidden under 640px).
+- Breakpoint 720 → 980 for the tab bar, More sheet, `#fx-root` bottom padding, `scroll-padding-bottom` and the update toast. Other 720px rules (atlas sheet, quick picks, inputs, companion) are page layouts and were left alone.
+- Widths: 981–1239px the bar tightens (gap 12, link padding 10, no kbd); <1100px search is an icon and the badge drops "Patch"; ≤980px brand pushes right group over, divider dropped; <480px logo only. The companion figure under 360px centres in the logo–badge gap (companion.css), its bubble shifted back to stay on screen.
+- `.site-nav` is gone: its globals.css rules (surface fill, gold gradient rule, 720px label hide, 360px squeeze) removed; the sky-dim selector now lists `.topnav` (so the dim toggle still applies to the bar; with the dim off it's the DS `page` fill). `Companion.tsx` measures `.topnav`.
+- Open: Next's `src/app/icon.svg` (the gold diamond, favicon convention) overwrites `public/icon.svg` (the DS hexagon) in the export, so the TopNav logo at `/icon.svg` is the diamond, not the artboard's hexagon. Left as is (favicon untouched); reported to the coordinator.
+- e2e: `nav.spec` (search is hidden ≤980px, Menu + badge asserted, new 800px tablet test with 44px tabs, desktop asserts aria-current and Search), `motion.spec` brand locator `nav.topnav a`.
 
 PR 3 notes (for PR 4+):
 - Components in `apps/web/src/components/v2/` (barrel `index.ts`), CSS in `src/styles/v2.css` (imported last in globals.css), tests in `apps/web/test/v2/components.test.tsx` (vitest now includes `*.test.tsx`). Nothing is mounted yet.
@@ -51,8 +60,8 @@ Decisions (owner, 2026-12-16):
 
 1. ✅ (merged #56) Foundation, no visual change (branch `claude/v2-1-foundation`): tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
 2. ✅ (merged #57) Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
-3. 🚧 (branch `claude/v2-3-components`, PR #58) v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
-4. TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
+3. ✅ (merged #58) v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
+4. 🚧 (branch `claude/v2-4-nav`) TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
 5. Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
 6. Character › Overview: CharBanner + sub-tabs, 3 GradeCards, Resistances & Cap, Max Effective Hit Taken, Damage Split, StepList, Holding up / Gaps callouts. Keep the e2e hooks (`data-verdict-plate`, `data-seal`, `data-next-steps`, …).
 
@@ -62,4 +71,4 @@ Open: permission for branches `claude/v2-3-*` … `claude/v2-6-character`; defau
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 (#56) and PR 2 (#57) are merged. PR 3 (v2 components, not mounted) is PR #58 on `claude/v2-3-components`: get CI fully green (e2e included; read apps/web/AGENTS.md first), mark it ready and squash-merge it if allowed; otherwise message the Gilded Atlas v2 coordinator session (parent: session_019gtuk71nuuzud2UCobwsHf) with the PR URL and head sha. Don't start PR 4–6 branches without the coordinator's go-ahead.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1–3 are merged. PR 4 (TopNav + phone tab bar) is on `claude/v2-4-nav`: get CI fully green (e2e included; read apps/web/AGENTS.md first), make sure the review screenshots under `docs/design/v2/pr4-screens/` are removed in a final commit, mark the PR ready and squash-merge it if allowed; otherwise message the Gilded Atlas v2 coordinator session (parent: session_019gtuk71nuuzud2UCobwsHf) with the PR URL and head sha. Don't start PR 5–6 branches without the coordinator's go-ahead.

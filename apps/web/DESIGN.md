@@ -194,7 +194,7 @@ The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJ
 
 ### Rollout state
 
-v2 lands in stacked PRs (plan §PRs). Shipped: tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2). Still v1 markup until their PR lands: the nav and tab bar (PR 4), the Home hero and tool cards (PR 5), the character verdict plate, grade seals and next steps (PR 6). Those keep their v1 rules below until replaced; don't re-skin them piecemeal.
+v2 lands in stacked PRs (plan §PRs). Shipped: tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4). Still v1 markup until their PR lands: the Home hero and tool cards (PR 5), the character verdict plate, grade seals and next steps (PR 6). Those keep their v1 rules below until replaced; don't re-skin them piecemeal.
 
 ## Colors
 
@@ -221,7 +221,7 @@ One gold on warm near-black, a validated damage set, and a status set with `-ink
 
 One column up to `page-max` (1180px), centred, gutter at least 20px plus safe areas. One breakpoint: the mobile set at ≤980px (18px body, 20px card padding, 46px section padding), the desktop set from 981px (16px body, 28px card padding, 72px section padding; v2 grade, step and module cards 24px). Cards sit 20px apart. Every control is at least 44px tall. Wide content scrolls inside its own container; the page never scrolls sideways. Compact mode hides `data-compact-hide` blocks.
 
-The phone tab bar keeps today's items (Start, Campaign, Builds, Character, More); its breakpoint moves from 720px to 980px in PR 4.
+Navigation: above 980px the `TopNav` (logo and wordmark, Start here, Campaign, Builds, Character, the Endgame menu, the search field that opens the search dialog, the solid patch Badge, and the menu button for what changed and display options). From 981 to 1239px it tightens; below 1100px search is its icon. At ≤980px its links and search hide and the bottom tab bar shows (Start, Campaign, Builds, Character, More; search sits in More), in the TopNav's page fill and line-gold rule, Inter labels, the current tab in accent with the gold wash and a 2px top edge. Under 480px the bar shows the logo alone. Compact mode hides the tab bar and keeps the links as icons.
 
 ## Shapes: rounded by rank
 
@@ -261,7 +261,7 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 
 ### Still v1 until their PR
 
-- **Navigation** (PR 4): brand, links, search and patch chip in the header, the astrolabe behind it; the phone tab bar.
+- **Navigation**: the TopNav (layout/NavBar.tsx on components/v2/TopNav.tsx), the astrolabe behind it; the phone tab bar (styles/nav.css).
 - **Home hero** (PR 5): centred block with the two-line title, motto, counts and buttons over the astrolabe ring; Up next card; tool cards (now rounded `.card`s).
 - **Verdict plate, grade seals, ranked fixes** (PR 6): the seal is a rotated square and stays square; v2 replaces it with GradeCards and a medallion.
 - **Engraved bar:** stays on every page except the v2 Overview screens, which use the Meter.
