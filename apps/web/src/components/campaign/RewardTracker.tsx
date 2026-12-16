@@ -8,8 +8,10 @@ import { ELEMENT_NAME, isRewardStep } from "./rewardLabels";
 const ALL_STEPS = campaignActs.flatMap((a) => a.steps);
 const REWARD_STEPS = ALL_STEPS.filter(isRewardStep);
 const CHOICE_STEPS = ALL_STEPS.filter((s) => s.choice);
-/** Choice rows whose later change the guides disagree on (the Halls of the Dead tattoos today). */
-const UNSURE_CHOICES = CHOICE_STEPS.filter((s) => s.choice?.changeable !== "yes");
+/** Choice rows whose later change the guides disagree on and nobody has checked. */
+const UNSURE_CHOICES = CHOICE_STEPS.filter((s) => s.choice?.changeable === "unverified");
+/** Choice rows an in-game check showed are permanent (the Halls of the Dead tattoos). */
+const FIXED_CHOICES = CHOICE_STEPS.filter((s) => s.choice?.changeable === "no");
 
 /** Element colour as a swatch only: fire red on the dark card fails text contrast, so labels stay in ink. */
 const ELEMENT_SWATCH: Record<Element, string> = { cold: "bg-cold", lightning: "bg-lightning", fire: "bg-fire" };
@@ -81,8 +83,9 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
       {CHOICE_STEPS.length ? (
         <p className="text-xs leading-relaxed text-ink-mute" data-reward-choices>
           {choicesMade} of {CHOICE_STEPS.length} choice bonuses taken. In 1.0 you can change your pick later
+          {FIXED_CHOICES.length ? `, except ${FIXED_CHOICES.map((s) => s.zone ?? s.title).join(", ")}, which is permanent` : ""}
           {UNSURE_CHOICES.length
-            ? `, except where guides disagree (${UNSURE_CHOICES.map((s) => s.zone ?? s.title).join(", ")}): check those in game.`
+            ? `. Guides disagree on ${UNSURE_CHOICES.map((s) => s.zone ?? s.title).join(", ")}: check in game.`
             : "."}
         </p>
       ) : null}
