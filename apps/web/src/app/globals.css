@@ -68,8 +68,7 @@
 
   --font-sans: var(--font-body);
   --font-mono: var(--font-label);
-  /* Radius scale (v2 design system). Inert while the unlayered border-radius: 0 rule
-     below stays; that rule goes in the v2 re-skin. */
+  /* Radius scale (v2 design system): Tailwind rounded-* steps map to the DS radius tokens. */
   --radius-xs: var(--radius-sm);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius);
@@ -636,14 +635,6 @@ main [id] {
   border-bottom-color: var(--accent);
 }
 
-/* --- Square corners, unlayered ----------------------------------------------
-   Every radius in the app is 0. Unlayered rules beat Tailwind's layered
-   rounded-* utilities, including rounded-full and arbitrary values. */
-*,
-*::before,
-*::after {
-  border-radius: 0 !important;
-}
 /* A panel's inner header is part of the glass, not a second surface. */
 .card header {
   background: transparent;
@@ -879,5 +870,103 @@ details.drow[open] .chev {
   }
   .res-abbr {
     display: inline;
+  }
+}
+
+/* --- Gilded Atlas v2 overrides ----------------------------------------------
+   Ported from the design system's bundle.css ("Gilded Atlas v2" block, "Overrides of the site's own components").
+   Values are the bundle's; every token is in tokens.css. Class rules sit in the components layer, after the
+   originals above and in controls.css, so they win over those and a Tailwind utility beside them still wins.
+   Element rules (headings, focus) stay unlayered, like the rules they replace. */
+h1,
+h2,
+h3,
+h4 {
+  text-transform: none;
+  letter-spacing: 0;
+}
+h1.hero-title {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+/* The bundle's ring, keeping the --focus-offset hook that clipped controls use to draw it inside (controls.css). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--focus-offset, 2px);
+}
+@layer components {
+  .h3,
+  .panel-heading {
+    text-transform: none;
+    letter-spacing: 0;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--ink);
+    font-size: 22px;
+  }
+  .eyebrow {
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-mute);
+  }
+  .card {
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-v2);
+  }
+  .card[data-surface='data'],
+  [data-surface='data'] {
+    background-image: linear-gradient(var(--card-hi), var(--card));
+  }
+  .btn {
+    border-radius: var(--radius);
+    border-color: var(--accent-line);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .btn:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--accent-edge);
+    background: #e3b34126;
+  }
+  .btn-primary {
+    border-color: var(--accent);
+    background: var(--gold-gradient);
+    color: var(--on-accent);
+    box-shadow: var(--glow-gold);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--gold-gradient);
+  }
+  .btn-ghost {
+    background: none;
+    border-color: #0000;
+    color: var(--ink-dim);
+  }
+  .btn-quiet {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-danger {
+    background: none;
+  }
+  .chip {
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .select,
+  .input,
+  .textarea,
+  input[type='text'],
+  input[type='search'],
+  select,
+  textarea {
+    border-radius: var(--radius);
   }
 }

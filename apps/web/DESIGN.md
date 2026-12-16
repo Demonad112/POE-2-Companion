@@ -1,14 +1,19 @@
 ---
 name: PoE2 Endgame Companion
-description: Path of Exile 2 character analysis and endgame guide under a live gold star-chart sky.
+description: Path of Exile 2 character analysis and endgame guide. Gilded Atlas v2, rounded gold-edged cards under a live gold star-chart sky.
+version: Gilded Atlas v2 (2026-12)
+source: design system artifact Br4dRWWZjVDKYkiK7TUJdz (README, tokens.css, bundle.css "Gilded Atlas v2" block)
 colors:
   page: "#08080a"
   surface: "#0d0d10"
+  card: "#16171b"
+  card-hi: "#1c1d22"
   raised: "#151519"
   sunken: "#09090b"
   overlay: "#1c1b21"
   line: "#27262c"
   line-strong: "#36343c"
+  line-gold: "#3d3526"
   ink: "#f3eee4"
   ink-dim: "#b1aca3"
   ink-mute: "#9b958b"
@@ -16,18 +21,25 @@ colors:
   accent-dim: "#8a6d22"
   accent-soft: "#e3b3411a"
   accent-line: "#e3b34159"
+  accent-edge: "#e3b341a6"
+  highlight: "#312a1c"
   on-accent: "#1b1204"
-  gold-pale: "#f6dc92"
-  gold-deep: "#b98a24"
-  ember: "#c95a46"
   good: "#199e70"
+  good-ink: "#5cc48a"
+  good-soft: "#142a20"
+  good-line: "#2a5a43"
   warn: "#c98500"
+  warn-ink: "#e0a63a"
+  warn-soft: "#30281a"
+  warn-line: "#7a5d1f"
   danger: "#e66767"
+  ember: "#c95a46"
   dmg-physical: "#c4beb4"
   dmg-fire: "#cf4524"
   dmg-cold: "#86ccf7"
   dmg-lightning: "#ffe23d"
   dmg-chaos: "#8634c2"
+  dmg-chaos-ink: "#a874e0"
   metal-hi: "#4a4332"
   metal-lo: "#1a170f"
   well: "#050506"
@@ -35,24 +47,40 @@ colors:
   sky-silver: "#cfd5e0"
   wraith-eye: "#cdeeff"
 typography:
-  display:
-    fontFamily: "EB Garamond, ui-serif, Georgia, serif"
+  hero-title:
+    fontFamily: "Cinzel, EB Garamond, ui-serif, Georgia, serif"
     fontSize: "64px"
     fontWeight: 800
     lineHeight: 0.95
     letterSpacing: "0.02em"
-  headline:
+    textTransform: "uppercase (CSS)"
+  wordmark:
+    fontFamily: "Cinzel, EB Garamond, ui-serif, Georgia, serif"
+    fontSize: "16px"
+    fontWeight: 700
+  page-title:
     fontFamily: "EB Garamond, ui-serif, Georgia, serif"
     fontSize: "36px"
     fontWeight: 700
-    letterSpacing: "0.04em"
-  title:
+    lineHeight: 1.1
+    letterSpacing: "0"
+  section-title:
+    fontFamily: "EB Garamond, ui-serif, Georgia, serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0"
+  card-eyebrow:
     fontFamily: "EB Garamond, ui-serif, Georgia, serif"
     fontSize: "18px"
     fontWeight: 700
-    letterSpacing: "0.04em"
+  card-headline:
+    fontFamily: "EB Garamond, ui-serif, Georgia, serif"
+    fontSize: "26px"
+    fontWeight: 700
   title-sentence:
     fontFamily: "EB Garamond, ui-serif, Georgia, serif"
+    fontSize: "18px"
     fontWeight: 650
     lineHeight: 1.25
     letterSpacing: "0"
@@ -66,24 +94,29 @@ typography:
     fontSize: "18px"
     fontWeight: 400
     lineHeight: 1.6
-  label-field:
+  body-sm:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+  pill-label:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
     fontWeight: 500
-  label:
+  figure-code:
     fontFamily: "Geist Mono, ui-monospace, Menlo, monospace"
-    fontSize: "11px"
-    fontWeight: 500
-    letterSpacing: "0.08em"
-  figure:
-    fontFamily: "Geist Mono, ui-monospace, Menlo, monospace"
-    fontWeight: 500
-    fontFeature: "tnum"
+    fontSize: "14px"
+    fontWeight: 400
 rounded:
-  none: "0"
+  sm: "4px"
+  default: "6px"
+  lg: "10px"
+  xl: "14px"
+  pill: "999px"
 spacing:
   card-pad-mobile: "20px"
   card-pad: "28px"
+  card-pad-v2: "24px"
   card-gap: "20px"
   section-pad-mobile: "46px"
   section-pad: "72px"
@@ -92,271 +125,180 @@ spacing:
   page-max: "1180px"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
+    backgroundColor: "gold-gradient"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
+    rounded: "{rounded.default}"
+    shadow: "glow-gold"
     height: "44px"
   button-secondary:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.accent}"
+    border: "{colors.accent-line}"
+    rounded: "{rounded.default}"
+    height: "44px"
+  button-quiet:
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
+    border: "{colors.line-strong}"
+    rounded: "{rounded.default}"
     height: "44px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.ink-dim}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
+    rounded: "{rounded.default}"
     height: "44px"
   button-danger:
     backgroundColor: "transparent"
     textColor: "{colors.danger}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
+    rounded: "{rounded.default}"
     height: "44px"
   input:
     backgroundColor: "{colors.sunken}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "0 12px"
+    rounded: "{rounded.default}"
     height: "44px"
   card:
     backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.card-pad}"
+    border: "{colors.line-gold}"
+    rounded: "{rounded.lg}"
+    shadow: "card-v2"
   card-data:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.card-pad}"
+    backgroundColor: "card-hi → card"
+    border: "{colors.line-gold}"
+    rounded: "{rounded.lg}"
+    shadow: "card-v2"
   chip:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-dim}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "1px 8px"
-    height: "22px"
-  segment-active:
-    backgroundColor: "{colors.accent-soft}"
-    textColor: "{colors.accent}"
-    rounded: "{rounded.none}"
-    padding: "0 14px"
-    height: "44px"
-  segment:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink-mute}"
-    rounded: "{rounded.none}"
-    padding: "0 14px"
-    height: "44px"
+    typography: "{typography.pill-label}"
+    rounded: "{rounded.sm}"
   tab-bar:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-mute}"
     height: "56px"
-  grade-seal:
-    backgroundColor: "{colors.sunken}"
-    textColor: "{colors.accent}"
-    rounded: "{rounded.none}"
-    size: "88px"
-  verdict-plate:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.card-pad}"
 ---
 
-# Design System: PoE2 Endgame Companion
+# Design System: PoE2 Endgame Companion — Gilded Atlas v2
+
+The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJdz`): its `README.md`, `tokens.css` and the "Gilded Atlas v2" block at the end of `components/bundle.css`. This file says how the site applies it. Copy values from those files; never guess one. The rollout plan and the owner's decisions are in `docs/plans/gilded-atlas-v2.md`.
 
 ## Overview
 
-**Creative North Star: "The Gilded Atlas"**
+**Creative North Star: "The Gilded Atlas", v2.** A jeweller's instrument laid over a star chart. Cinzel capitals for the name, Garamond titles in title case, Inter for everything you read, one gold for everything that matters, and colour otherwise reserved for damage types and status. Cards have soft 10px corners, warm gold-tinted edges and a deep soft shadow.
 
-The site is a chart of the Atlas at night. A live gold constellation sky, with a brass astrolabe turning behind the header, fills the whole page and never goes away. Everything you read sits on top of it as forged metal and engraved gold: square panels edged in 1px lines, uppercase Garamond capitals in gold foil, and bars like bevelled metal troughs filled with glossy damage colours. The sky is the atmosphere; the panels are the instrument.
+**The live sky stays (owner, 2026-12-16).** The constellation sky canvas and the brass astrolabe stay behind every page, as in v1. The static `starmap.svg` is added only in the Home hero and the character banner. This overrides the DS README, which keeps the star map to those two places.
 
-The look is tactile and forged, not flat. Weight comes from gold gradients on the primary action, progress fills and badges, from bevelled metal on every bar, and from the dark halo that lifts text off the sky. That weight is spent on purpose: the page is near-black, ink is warm off-white, and gold marks what matters (the primary action, the active state, a heading, a rule). Data panels are opaque so star lines never cross a number.
+**The data is the hero.** Data cards are solid (`--data-fill` = `--card`); no text is legible through them.
 
-It is dense because it is read in glances on a second monitor mid-session or on a phone between maps. Hierarchy is carried by type family (serif capitals for names, sans for reading, mono for figures and labels), not by size jumps or colour noise.
+**One verdict per screen.** Every page opens on one thing to see first (the next step on Home, the grades and the verdict on a character). Everything else is a level quieter.
 
-The site is not a generic SaaS dashboard (rounded cards, blue accents, soft drop shadows), not loud gamer RGB or neon, not a copy of the game's own interface or art, and has no light theme.
+**Not:** a generic SaaS dashboard (blue accents, one radius on everything, floating white shadows), loud gamer RGB or neon, a copy of the game's own interface or art, or a light theme.
 
-**One verdict per screen.** Every page opens on a single thing to see first: the next step on home, the three grade seals and the verdict on a character, what kills you first on Defence, the primary skill and its damage split on Damage. Everything else on the page is quieter than that one thing. When two panels compete, one of them steps down a level.
+### Rollout state
 
-**Key Characteristics:**
-- Near-black page under a permanent animated gold star-chart sky and astrolabe.
-- Square everywhere: every radius is 0.
-- Three type voices: EB Garamond capitals, Inter for reading, Geist Mono for figures and labels.
-- Gold as metal: gradient fills and foil text, used on primary actions, progress, headings and active states.
-- Damage-type colours are validated data colours, not decoration.
-- Opaque data panels; clear home and hero cards that let the sky through.
+v2 lands in stacked PRs (plan §PRs). Shipped: tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2). Still v1 markup until their PR lands: the nav and tab bar (PR 4), the Home hero and tool cards (PR 5), the character verdict plate, grade seals and next steps (PR 6). Those keep their v1 rules below until replaced; don't re-skin them piecemeal.
 
 ## Colors
 
-A warm near-black and bone-white palette lit by one gold, with a validated set of damage colours reserved for data.
+One gold on warm near-black, a validated damage set, and a status set with `-ink` / `-soft` / `-line` tones.
 
-### Primary
-- **Atlas Gold** (`accent`): the brand. Primary buttons (as a gradient), the active segment and tab, focus rings, heading foil, the gold hairlines under the header and above the phone tab bar, the sky's stars. Variants: **Gold Leaf** (`gold-pale`) is the light top of the foil and sky glow; **Burnished Gold** (`gold-deep`) is the foil's dark foot and the astrolabe's brass; **Tarnished Gold** (`accent-dim`) is muted gold for secondary marks; **Gold Wash** (`accent-soft`) is the active-segment fill; **Gold Thread** (`accent-line`) is the hover and open-state edge.
-- **Forge Black** (`on-accent`): text on gold.
-
-### Secondary
-- **Ember** (`ember`): the hero motto only (4.8:1 on the page).
-
-### Tertiary (data only)
-- **Physical Bone** (`dmg-physical`), **Fire Ember** (`dmg-fire`), **Frost Blue** (`dmg-cold`), **Lightning Yellow** (`dmg-lightning`), **Chaos Violet** (`dmg-chaos`): the five damage types, each at least 3:1 on `surface`. Used for bar fills, damage diamonds and per-type figures.
-- **Verdigris** (`good`), **Amber Warning** (`warn`), **Blood Coral** (`danger`): status.
-
-### Neutral
-- **Night** (`page`): the page and theme colour.
-- **Vault** (`surface`): opaque data panels, the phone tab bar.
-- **Raised Slate** (`raised`), **Overlay Slate** (`overlay`): menus, popovers, skeletons, select options.
-- **Pit** (`sunken`): inputs, selects and segmented rows, at 55-70% over the sky.
-- **Iron Line** (`line`) and **Steel Line** (`line-strong`): every border; the strong line tops each card and frames controls.
-- **Bone** (`ink`): body text and headings. **Ash** (`ink-dim`): secondary text and field labels. **Dust** (`ink-mute`): mono labels, placeholders, inactive tabs.
-- **Forged Metal** (`metal-hi` to `metal-lo`) and **Well** (`well`): the bevelled bar trough and its inner well.
-
-### Named Rules
-**The Validated Damage Rule.** The five damage colours were checked with the dataviz palette validator against both surfaces. They mean a damage type and nothing else; never re-tint them by hand or borrow them for decoration.
-
-**The Gold Is Metal Rule.** Gold appears as a material (gradient fill, foil text, hairline, focus ring), not as a flat tint across large areas. The flat `accent` hex is for lines, text and the active state.
+- **Ground:** `page` behind everything; `card` (as a `card-hi` → `card` gradient) under every data panel; `surface` for Home cards, the progress strip, search and quiet buttons; `raised` / `overlay` for menus, sheets and dialogs; `sunken` for wells and inputs.
+- **Lines:** `line-gold` is the card edge; `line` divides inside cards; `line-strong` borders controls and rows.
+- **Text:** `ink`, `ink-dim`, `ink-mute` (15.5, 7.9 and 6:1 on `card`). `ink-mute` is the dimmest text allowed.
+- **Gold:** `accent` is the only brand hue: primary actions (`--gold-gradient`), focus, the current nav item and tab, eyebrows of grade cards, page titles. `accent-soft` / `accent-line` / `accent-edge` are its wash, hairline and strong edge. `highlight` + `accent-edge` mark the one current step. `accent-dim` is never small text.
+- **Status:** `good`, `warn`, `danger`; on tinted fills use `-soft` fill, `-line` edge, `-ink` text (≥6.7:1). Always with a word.
+- **Damage:** `dmg-physical`, `dmg-fire`, `dmg-cold`, `dmg-lightning`, `dmg-chaos` (+ `-core`, `-edge`, and `dmg-chaos-ink` for icons and small marks). Validated with the dataviz palette validator; never hand-tweak, never borrow for decoration.
+- **Atmosphere:** `sky-*`, `wraith-*`, `ember`, `foil-shine`, `astro-brass`: sky, astrolabe and companion only (and `ember` for the hero motto until PR 5 moves it to `accent`).
 
 ## Typography
 
-**Display Font:** EB Garamond (fallback ui-serif, Georgia)
-**Body Font:** Inter (fallback ui-sans-serif, system-ui)
-**Label/Mono Font:** Geist Mono (fallback ui-monospace, Menlo)
-
-**Character:** Engraved Garamond capitals give names and headings the weight of an inscription; Inter keeps sentences readable at a glance; Geist Mono with tabular figures makes every number line up and look measured.
-
-### Hierarchy
-- **Display** (800, 64px desktop / 36px phone, line-height 0.95, uppercase, +0.02em): the home title only, ink plus gold foil.
-- **Headline** (700, 36px, uppercase, +0.04em): page titles (`h1`-`h2`), part of the title in gold foil.
-- **Title** (700, 18px, uppercase, +0.04em, gold foil): headings inside blocks.
-- **Title, sentence** (650, sentence case, line-height 1.25; size set per use, one step above the sans it replaces): findings, steps and strategies whose titles are full sentences.
-- **Body** (400, 16px desktop / 18px phone, line-height 1.6): reading text.
-- **Field label** (500, 14px, sentence case, Ash): labels for prose values.
-- **Label** (500, 11px mono, uppercase, +0.08em, Dust): labels for numbers, eyebrows, chips.
-
-### Named Rules
-**The Capitals Are Names Rule.** Uppercase Garamond sets names and panel headings of a few words. A sentence (a verdict, a finding, a step) is always `title-sentence`, however important. "A MARTIAL ARTIST USING STORM WAVE, MOSTLY LIGHTNING…" in capitals is the failure this rule exists for.
-
-**The Eight Sizes Rule.** Every font size is one of 11, 12, 14, 16, 18, 22, 36 or 64px. Tailwind text sizes map onto these.
-
-**The Three Voices Rule.** Serif for names, sans for sentences, mono for figures. Display type never sets data, and numbers are always tabular mono.
-
-**The 11px Floor Rule.** 11px is only for uppercase mono labels and chips; sentences are 12px or more.
+- **Cinzel** (`font-display`): the Home title, the nav wordmark and the motto. Uppercase via CSS. Nowhere else.
+- **EB Garamond** (`font-heading`): titles in **title case with no tracking**. `h1`–`h4` carry no `text-transform` and no letter-spacing; `h1.hero-title` alone stays uppercase (+0.02em). Sizes: `page-title` 36px (gold text), `section-title` / `panel-heading` / `.h3` 22px in `ink`, `card-eyebrow` 18px in `accent`, `card-headline` 26px, `title-sentence` 650 18px for full-sentence titles.
+- **Inter** (`font-body`): everything read or scanned. Body 16px (18px at ≤980px), `body-sm` 14px for meta and labels, `pill-label` 13px for chips and badges, button 600 14px. Figures use tabular nums.
+- **Geist Mono** (`font-label`): kbd, code and pasted build codes. v2 has no uppercase mono labels. The `.eyebrow` and `.chip` classes are now Inter 13px sentence case; the legacy `label-metric` / `figure` styles stay on older pages until their redesign.
+- Sizes: 13, 14, 16, 17, 18, 22, 26, 36, 52, 64/76px. Sentences never go below 13px (12px only for captions).
+- Sentence case in the source for UI text. Uppercase comes from CSS only, and only for the hero title, wordmark, motto and the category word of a grade-card eyebrow (small caps).
 
 ## Layout
 
-One column of width up to 1180px, centred, with a gutter of at least 20px (more in safe areas). The home page is a 10-column bento grid on desktop (hero across the top, then 6 + 4, then a 2x2 of tool cards) that collapses to one column. Breakpoint values change in exactly one place: the mobile set up to 980px (18px body, 20px card padding, 46px section padding) and the desktop set from 981px (16px body, 28px card padding, 72px section padding). Cards sit 20px apart.
+One column up to `page-max` (1180px), centred, gutter at least 20px plus safe areas. One breakpoint: the mobile set at ≤980px (18px body, 20px card padding, 46px section padding), the desktop set from 981px (16px body, 28px card padding, 72px section padding; v2 grade, step and module cards 24px). Cards sit 20px apart. Every control is at least 44px tall. Wide content scrolls inside its own container; the page never scrolls sideways. Compact mode hides `data-compact-hide` blocks.
 
-At 720px and below the four tools, plus a More button for the Endgame links and search, move to a fixed bottom tab bar (56px plus safe area) and the header keeps brand, search and patch. Compact mode hides decorative blocks (`data-compact-hide`) for fast scanning. Wide content scrolls inside its own container; the page never scrolls sideways. Every control is at least 44px tall.
+The phone tab bar keeps today's items (Start, Campaign, Builds, Character, More); its breakpoint moves from 720px to 980px in PR 4.
 
-## Elevation & Depth
+## Shapes: rounded by rank
 
-Depth comes from the sky, not from stacked shadows. The page has three planes: the animated star sky (with an optional dim layer), translucent home and hero cards that let it through, and opaque data panels on top. Lift is done with a dark text halo, a 1px inner top highlight and a short dark shadow under cards; no panel or card uses blur or backdrop-filter. The one exception is the full-screen scrim behind the search and command dialogs (`backdrop-blur-sm`), which sits above everything while a modal is open.
+There is no global radius override any more. Each surface takes its rank from the tokens (Tailwind `rounded-*` maps onto the same scale):
 
-### Shadow Vocabulary
-- **Halo** (`0 1px 12px #000, 0 0 3px #000b`, as text-shadow): lifts all text on cards off the sky.
-- **Card edge** (`inset 0 1px 0 #ffffff0b, 0 2px 10px -2px rgb(0 0 0 / .55)`): every card at rest.
-- **Lift raised** (`inset 0 1px 0 #ffffff0b, 0 16px 40px -14px rgb(0 0 0 / .75)`): raised plates and overlays.
-- **No bar glow.** Engraved bar fills carry only their inset top highlight and dark edge; the colour does the work. (The old 10px colour glow was dropped 2026-12-11: it read as a generated-UI glow and was clipped by the well anyway.)
+- `--radius-sm` (4px): chips, badges, the patch badge, small value plates.
+- `--radius` (6px): buttons, inputs, selects, textareas, step rows, icon tiles, the search field.
+- `--radius-lg` (10px): cards, panels, callouts, the progress strip.
+- `--radius-xl` (14px): the character banner frame only.
+- `--radius-pill`: meter bars, step numbers, the avatar button. Never cards.
 
-### Named Rules
-**The No-Blur Rule.** No backdrop-filter on any panel, card or bar: it makes every panel its own compositor layer. Legibility over the sky comes from the halo and opaque data fills. Only modal scrims (search, command palette) may blur what is behind them.
+Never one radius on everything. Square-by-design ornaments (rotated-square diamonds, the range bead, thread nodes, grade seals, engraved bar troughs) declare no radius and stay square. A pseudo-element overlay on a rounded card uses `border-radius: inherit`.
 
-**The Opaque Data Rule.** Any panel carrying numbers or prose to read is opaque (`data-surface="data"`). Only home and hero cards stay clear.
+## Elevation & depth
 
-## Shapes
+Depth comes from the sky and one soft card shadow. No panel, card or bar uses `backdrop-filter`; only modal scrims (search, command palette) may blur.
 
-Square. Every radius is 0, enforced globally, including `rounded-full`. Form comes from 1px lines (Iron on the sides, Steel on top), gold hairlines that fade out at both ends, rotated-square diamonds (damage markers, the range thumb, the brand mark, ornaments under titles), and engraved ticks every 10% in bars.
+- **Card** (`--card-v2`: `inset 0 1px 0 #ffffff0d, 0 10px 30px -12px #000000cc`): every card at rest, with a 1px `line-gold` edge.
+- **Halo** (`--halo`, as text-shadow): lifts text on clear cards off the sky.
+- **Glow budget:** the primary button (`--glow-gold`), medallions and thread diamonds (`--medallion-glow`), the hero title. Nothing else glows.
 
-### Named Rules
-**The Diamond Is The Mark Rule.** The rotated square is the system's one ornament: the brand mark, damage markers, the range bead, grade seals, thread nodes. Prefer it over a new shape.
+## Components (shared re-skin, all pages)
 
-**The Square Rule.** No rounded corners anywhere. A circle appears only as a star or an icon stroke.
+The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrides"): class rules in `@layer components` after the originals (so a Tailwind utility beside them still wins), element rules (headings, focus) unlayered like the rules they replace.
 
-## Components
+- **Card / Panel** (`.card`): 1px `line-gold`, `radius-lg`, `card-v2` shadow. Clear on Home; data panels (`data-surface="data"`) fill `card-hi` → `card`. Hover on hover devices still lifts the edge; an open collapsible card turns `accent-line`.
+- **Buttons** (`.btn`, `shared/controls.tsx` `Button`): 44px, `radius`, 14px Inter 600.
+  - `primary`: gold gradient, gold edge, `on-accent` text, `glow-gold`. One per view.
+  - `secondary` (default): `accent-soft` fill, `accent-line` edge, `accent` text; hover `accent-edge` and a stronger wash.
+  - `quiet`: `surface` fill, `line-strong` edge, `ink` text. The neutral partner beside a primary ("Start the checklist").
+  - `ghost`: no fill or edge, `ink-dim` text.
+  - `danger`: clear, `danger` text and edge.
+- **Chips** (`.chip`): `radius-sm`, Inter 13px, sentence case, no tracking. Tone from the existing chip colours.
+- **Eyebrow** (`.eyebrow`): Inter 13px, sentence case, `ink-mute`; a colour utility beside it still wins.
+- **Inputs** (`.input`, `.select`, `.textarea`, text/search inputs, `select`, `textarea`): `radius`, 44px, `line-strong` edge, `sunken` fill; 16px text on phones so they don't zoom.
+- **Focus:** one ring everywhere, 2px solid `accent`, 2px out (`--focus-offset: -2px` draws it inside a clipping box).
 
-Forged and tactile: controls feel like cut metal plates edged in iron, with gold reserved for the thing to press and the state you're in.
+### Still v1 until their PR
 
-### Buttons
-- **Shape:** square (0), 44px tall, 16px side padding, 14px semibold Inter.
-- **Primary:** gold gradient fill (Gold Leaf to Atlas Gold to Burnished Gold, top to bottom), gold edge, Forge Black bold text. Hover brightens 8%.
-- **Secondary:** clear with a Steel Line edge and Bone text; hover turns the edge to Gold Thread.
-- **Ghost:** no edge, Ash text; hover to Bone.
-- **Danger:** Blood Coral text and edge at 70%; hover fills 10% coral.
-- **Focus:** one ring everywhere, 2px solid gold, 2px clear of the edge (inside for clipped rows).
+- **Navigation** (PR 4): brand, links, search and patch chip in the header, the astrolabe behind it; the phone tab bar.
+- **Home hero** (PR 5): centred block with the two-line title, motto, counts and buttons over the astrolabe ring; Up next card; tool cards (now rounded `.card`s).
+- **Verdict plate, grade seals, ranked fixes** (PR 6): the seal is a rotated square and stays square; v2 replaces it with GradeCards and a medallion.
+- **Engraved bar:** stays on every page except the v2 Overview screens, which use the Meter.
+- **Split damage bar:** per-type segments in the fixed order physical, fire, cold, lightning, chaos, with the source labelled ("PoB calc" or "≈ est. mix").
 
-### Chips
-- **Style:** clear, Steel Line edge, 11px uppercase mono at +0.1em, 22px tall, no halo.
+### Constellation sky (signature, kept)
 
-### Cards / Containers
-- **Corner Style:** square.
-- **Background:** clear on home and hero; opaque Vault on data panels.
-- **Shadow Strategy:** Card edge at rest (see Elevation).
-- **Border:** Iron Line sides, Steel Line top; hover turns the edge to Steel; an open collapsible card turns Gold Thread.
-- **Internal Padding:** 20px phone, 28px desktop; collapsible cards pad the summary (14px x 18-28px) and body instead.
+A full-page canvas of gold, pale, amber and silver stars joined by faint lines, with a lantern glow that follows a fine pointer. A brass astrolabe with gold section ticks sits behind the header. The user can dim it and lower the effects tier; reduced motion stills it.
 
-### Inputs / Fields
-- **Style:** square, 44px, Steel Line edge, Pit fill at 70% over the sky, 14px text (16px on phones so they don't zoom).
-- **Hover:** edge to Gold Thread. **Focus:** the gold ring. **Disabled:** 50% opacity.
-- **Select:** same box with a chevron drawn as two small gold triangles.
+## Voice (the caddy rule)
 
-### Segmented control
-- **Style:** a row of square cells on an Iron Line, Pit fill at 55%; inactive cells Dust text.
-- **Hover:** Bone text with a 2px Gold Thread underline. **Active:** gold text, Gold Wash fill, 2px solid gold underline (inset, so the row never shifts).
+What to do, and one short reason. Default-visible text is at most 2 sentences (~140 characters). Label every number by where it came from (no label = read from the code, "PoB calc", "≈ est."); never call a code "stale". PoE 2 mechanics only: no crafting bench, Awakened gems or spell suppression.
 
-### Navigation
-- **Desktop header:** brand in gold Garamond capitals with the diamond mark, icon-plus-label links in Inter, a mono search field with a keyboard hint, a gold-edged patch chip; a 1px gold hairline under it, fading at both ends; the astrolabe turns behind it as you scroll.
-- **Phone tab bar:** fixed, opaque Vault, five cells (the four tools, then More) with icon over 12px uppercase Garamond; Dust at rest, Bone on hover, gold with a top marker when current; a gold hairline along its top edge.
+## Motion
 
-### Engraved bar (signature)
-A bevelled metal trough (Forged Metal gradient, black edge) holds a deep Well with engraved ticks every 10%. The fill is glossy and hatched in the damage colour, with a bright 2px leading edge and no outer glow; a gold pin marks a cap; the value sits on a sunken plate. Fills grow once on first view.
-
-### Home hero (owner exception)
-The home hero keeps the live site's centred block: patch chip, the two-line title (first line in gold foil), the Stay Sane Exile motto in letter-spaced ember capitals, a diamond divider, the four counts, the one-line pitch, the data date and the two buttons, over the astrolabe ring. This is an owner decision (2026-12-11) and overrides the eyebrow, letter-spacing and counts-strip rules for this block only. Up next follows as a full-width card. "Where are you right now?" lives on Start here, not Home.
-
-### Grade seal (signature)
-Each graded axis (Defence, Gear, Damage) is a seal, not a coloured strip: an 88px rotated square (64px on phones) with a 1px Steel edge and a gold inner hairline, Pit fill, the letter in 36px Garamond 800 centred upright. The grade tone (good for S and A, gold for B, warn for C, danger for D) colours the letter and a 2px inner ring, never a bar down one side. The axis name sits under the seal as a mono label, and one short reason under that. The three seals sit in a row and are the first thing on a character page. They stamp in once on first view (scale 1.08 to 1, 320ms, the system ease), in order; reduced motion shows them still. There is never an overall letter: each axis is graded on its own.
-
-### Verdict plate (signature)
-The top of a character page. Left: class and level as a mono label, then the verdict as one `title-sentence` line at 22-36px ("Physical hits kill you first, at 5,182."). Right: the three grade seals. Under both, a row of four Stat tiles (main skill DPS, killed by, life, energy shield) and the four resistance figures. Opaque `surface`, Steel top edge, gold hairline under the verdict. The verdict names the weakest axis's top finding; it is read from the analysis, never typed.
-
-### Split damage bar
-An Engraved bar whose fill is cut into the five damage colours in the split PoB gives, in the fixed order physical, fire, cold, lightning, chaos, each segment hatched, with a 1px dark seam between segments. The primary skill's bar is full width and its row is expanded; other skills scale against it. A skill appears once per list: two groups of the same skill merge into one row with a count. The split's source is labelled ("PoB calc" or "≈ est. mix") under the bar.
-
-### Ranked fix
-Next steps are a ranked list (the number carries the rank, so it earns its numeral). Each row: rank in a gold-edged square, the action as `title-sentence`, one reason, then a cost chip from core's `Cost.kind` (Free, Passive, Gear, Currency; no chip when the kind is `unknown`) and the two actions. A free fix outranks an equal one that costs currency, and the chip says why it is first.
-
-### Constellation sky (signature)
-A full-page canvas of gold, pale, amber and silver stars joined by faint lines, with a lantern glow that follows a fine pointer. A brass astrolabe with gold section ticks sits behind the header. The user can dim it (50% Night) and lower the effects tier; reduced motion stills it.
+On user action only; `prefers-reduced-motion` turns every one off. Fades 200ms, morphs 320ms, ease `cubic-bezier(0.2, 0.7, 0.2, 1)`; the gold-foil sweep once after the hero draws in; bars grow once on first view; cards answer hover with their edge.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** keep the constellation sky and astrolabe behind every page; offer dim and effects-tier controls rather than removing them.
-- **Do** use gold as metal: gradient on the primary action, progress fills and top badges; foil on headings; hairlines and the focus ring in flat `accent`.
-- **Do** set every number in Geist Mono with tabular figures, labelled by an 11px uppercase mono label.
-- **Do** make any panel with figures or prose opaque (`data-surface="data"`).
-- **Do** keep every control at least 44px tall and every corner square.
-- **Do** open every page on one verdict (see Overview) and step everything else down a level.
-- **Do** set resistances and largest hit side by side from 981px, stacked below.
-- **Do** split damage bars by damage type, and list each skill once.
-- **Do** keep the wraith clear of content: it docks in empty margin or the header, never over a row of text.
-- **Do** turn every motion off under `prefers-reduced-motion`; motion is a response to user action (fade 200ms, morph 320ms, `cubic-bezier(0.2, 0.7, 0.2, 1)`), plus the one-time foil sweep and bar growth.
+### Do
+- **Do** copy values from the DS artifact's tokens and bundle; add a token to `tokens.css` before using a new value.
+- **Do** keep the constellation sky and astrolabe behind every page.
+- **Do** round by rank (sm / default / lg / xl / pill) and keep diamonds square.
+- **Do** keep every data panel opaque (`data-surface="data"`).
+- **Do** set titles in Garamond title case with no tracking; set sentences as `title-sentence`.
+- **Do** keep every control at least 44px tall.
+- **Do** split damage bars by damage type and list each skill once.
+- **Do** keep the wraith clear of content.
 
-### Don't:
-- **Don't** build a generic SaaS dashboard: no rounded cards, blue accents or soft floating shadows.
-- **Don't** go loud gamer RGB or neon: no saturated glows, no rainbow gradients, no colour beyond gold, the damage set and status.
-- **Don't** copy the game's own interface, logos or art.
-- **Don't** add a light theme.
-- **Don't** use backdrop-filter or blur on any panel, card or bar; modal scrims are the only exception.
-- **Don't** use the damage colours for anything but their damage type, or hand-tweak them without re-running the validator.
-- **Don't** set a font size outside the eight-step scale, or set sentences below 12px.
-- **Don't** set a sentence in uppercase Garamond or in mono capitals; mono capitals are for labels of a few words.
-- **Don't** add template chrome: eyebrows above headings, meta strings joined with middle dots, letter-spaced captions, right-aligned mono notes in panel headers. Put the source note under the data it describes.
-- **Don't** mark status with a coloured bar down one side of a card; tint the figure, the seal or a chip.
-- **Don't** show two patch stories at once (a 0.5.5 hero over a 1.0 readiness list); the live patch switch decides one.
-- **Don't** animate loading placeholders: they stay still (no shimmer).
-- **Don't** put a colour glow on text or ornaments; the `0 1px 2px #000` legibility shadow is the only text shadow besides the halo.
-- **Don't** show one figure two ways on one screen (420.1k and 420,111); round once, at one place.
+### Don't
+- **Don't** reintroduce a global radius rule or one radius on everything.
+- **Don't** uppercase headings, eyebrows or chips; uppercase is CSS-only, for the hero title, wordmark, motto and eyebrow category word.
+- **Don't** add a second accent, blue, neon or rainbow gradients.
+- **Don't** glow anything outside the glow budget.
+- **Don't** use `backdrop-filter` on a panel, card or bar.
+- **Don't** use the damage colours for anything but their damage type.
+- **Don't** add a light theme or copy the game's own interface, logos or art.
+- **Don't** fake data to fill a mockup slot: a slot with no data behind it is left out.
+- **Don't** show one figure two ways, or two patch stories, on one screen.
+- **Don't** animate loading placeholders.
