@@ -233,8 +233,26 @@ describe('Shells', () => {
     expect(count(out, /aria-current="page"/)).toBe(1)
     expect(out).toContain('<a aria-current="page" href="/character">Character</a>')
     expect(out).toContain('<span class="badge" data-tone="solid">Patch 0.5.5</span>')
-    expect(out).toContain('src="/icon.svg"')
+    expect(out).toContain('src="/images/logo.svg"')
     expect(html(<TopNav links={[]} />)).not.toContain('badge')
+  })
+
+  it('is one navigation landmark, names the brand, and labels icon links by their text', () => {
+    const out = html(
+      <TopNav
+        label="Primary"
+        links={[{ href: '/builds', label: 'Builds', icon: <svg /> }]}
+        menu={<button type="button">Endgame</button>}
+        status={<span>Offline</span>}
+        account={<button type="button" aria-label="Menu" />}
+      />
+    )
+    expect(out).toContain('<nav class="topnav v2" aria-label="Primary">')
+    expect(count(out, /<nav/)).toBe(1)
+    expect(out).toContain('aria-label="PoE2 Endgame Companion"')
+    expect(out).toContain('<a aria-label="Builds" href="/builds"><svg></svg><span class="nav-label">Builds</span></a>')
+    expect(out.indexOf('Endgame')).toBeLessThan(out.indexOf('Offline'))
+    expect(out.indexOf('Offline')).toBeLessThan(out.indexOf('aria-label="Menu"'))
   })
 
   it('renders the banner with the defence avatar and the star map', () => {

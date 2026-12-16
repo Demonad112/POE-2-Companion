@@ -6,14 +6,15 @@ import { CURRENT_PATCH, LEAGUE_LABEL } from '@/lib/constants'
 import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 import { applyCompact, compactMode } from '@/lib/compactMode'
 import { useLocalStore } from '@/lib/localStore'
+import { Icon } from '@/components/v2/Icon'
 
 /** Opens the Patch menu from elsewhere (the phone patch notice's ⓘ). */
 export const OPEN_PATCH_MENU_EVENT = 'poe2:open-patch-menu'
 
 /**
- * The patch badge, always visible, opening a short what-changed list and the
- * compact-mode switch. One control instead of several keeps the bar usable at
- * narrow widths.
+ * The menu button (the TopNav account slot), always visible, opening a short
+ * what-changed list and the compact-mode switch. One control instead of several
+ * keeps the bar usable at narrow widths.
  */
 export function NavMenu() {
   const [open, setOpen] = useState(false)
@@ -49,12 +50,12 @@ export function NavMenu() {
         type="button"
         aria-expanded={open}
         aria-controls="changelog-panel"
-        aria-label={`Patch ${CURRENT_PATCH}: what changed and display options`}
+        aria-label="Menu"
+        title={`Patch ${CURRENT_PATCH}: what changed and display options`}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-w-[var(--tap-min)] items-center justify-center gap-1 border border-accent-line bg-surface-sunken px-2 font-mono text-xs text-accent hover:border-accent"
+        className="topnav-account"
       >
-        <span className="hidden sm:inline">Patch</span>
-        {CURRENT_PATCH}
+        <Icon name="cog" />
       </button>
       {open ? (
         <div

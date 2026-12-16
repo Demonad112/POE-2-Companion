@@ -95,7 +95,7 @@ html {
   background: var(--page);
 }
 /* Keyboard focus never lands under the fixed phone tab bar (PX8 row 1). */
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   html {
     scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
   }
@@ -382,12 +382,9 @@ code,
     min-height: 0;
   }
 
-  /* Header: a transparent bar, no border. */
-  .site-nav a,
   .patch-banner p {
     text-shadow: 0 0 6px var(--page), 0 0 2px var(--page);
   }
-  .site-nav,
   .bar {
     position: relative;
     z-index: 20;
@@ -397,21 +394,6 @@ code,
        block its own compositor layer. */
     text-shadow: var(--halo);
     border: 0;
-  }
-  /* A 1px gold rule under the header bar (3.3). */
-  .site-nav::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 1px;
-    pointer-events: none;
-    opacity: 0.8;
-    background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
-  }
-  @media (max-width: 720px) {
-    .site-nav .nav-label {
-      display: none;
-    }
   }
   footer {
     background: color-mix(in srgb, var(--surface) var(--glass-fill), transparent);
@@ -658,7 +640,7 @@ main [id] {
    it takes the dim, not the wrapper. */
 @layer components {
   :root:not([data-sky-dim-off])
-    :is([data-sky-dim], .card, header:not(.site-header), footer, .site-nav):not(:is([data-sky-dim], .card, header:not(.site-header), footer, .site-nav) *) {
+    :is([data-sky-dim], .card, header:not(.site-header), footer, .topnav):not(:is([data-sky-dim], .card, header:not(.site-header), footer, .topnav) *) {
     background-color: var(--sky-dim-fill);
   }
 }
@@ -782,15 +764,6 @@ main [id] {
 /* Damage rows: the chevron turns when a row is open. */
 details.drow[open] .chev {
   transform: rotate(180deg);
-}
-
-/* Very narrow windows (280px): shrink the nav's tap targets so the row fits. */
-@media (max-width: 360px) {
-  .site-nav .shell { gap: 0; }
-  .site-nav .shell > a, .site-nav .shell button, .site-nav .shell > div > a {
-    min-width: 34px;
-    padding-inline: 4px;
-  }
 }
 
 /* Home "Last character" plate (variant lastchar-plate): gold edge, inner

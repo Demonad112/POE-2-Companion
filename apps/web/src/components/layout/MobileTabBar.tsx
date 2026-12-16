@@ -10,7 +10,7 @@ import { ENDGAME_LINKS, MORE_ICON, PRIMARY_LINKS, isActive } from "./navLinks";
 
 /**
  * Phone navigation: Start, Campaign, Builds, Character and More in a bar fixed to the bottom of the screen.
- * Shown at 720px and below only (styles/nav.css); compact mode hides it. It
+ * Shown at 980px and below only (styles/nav.css); compact mode hides it. It
  * sits after <main> in the DOM, so the focus order is header, main, tab bar.
  * It also hides while the on-screen keyboard is up, so it never covers the
  * field being typed in.
