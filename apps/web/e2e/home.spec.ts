@@ -1,43 +1,43 @@
 import { expect, test } from './fixtures'
 
-/** E1, E2: the centred hero holds both buttons over a still ring; Up next leads under it across the full width. */
-test('home: the hero holds both buttons, then Up next spans the full width under it (E1, E2)', async ({ page }) => {
+/** E1, E2 (v2): the hero holds both actions over the star map; the progress line under it names the next step. */
+test('home: the hero holds both actions, then the progress line names the next step (E1, E2)', async ({ page }) => {
   await page.goto('')
   const hero = page.locator('[data-draw-in]')
   await expect(hero.getByRole('link', { name: 'Analyse my character' })).toBeVisible()
-  await expect(hero.getByRole('link', { name: 'Open the checklist' })).toBeVisible()
-  await expect(hero.locator('.hero-ring')).toHaveCount(1)
+  await expect(hero.getByRole('link', { name: 'Start the checklist' })).toBeVisible()
+  await expect(hero.locator('.home-hero-sky')).toHaveCount(1)
   await expect(page.getByRole('heading', { name: 'Where are you right now?' })).toHaveCount(0)
 
   const next = page.getByTestId('home-next')
-  await expect(next.locator('#next-step-title')).toHaveText(/^Next: /)
-  const heroBox = (await page.locator('.hero-wrap').boundingBox())!
+  await expect(next).toContainText(/^Next: .+ · 0\/\d+$/)
+  const step = next.getByRole('link')
+  await expect(step).toHaveAttribute('href', /\/checklist\/?#step-/)
+  const heroBox = (await hero.boundingBox())!
   const nextBox = (await next.boundingBox())!
   expect(nextBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1)
-  expect(Math.abs(nextBox.width - heroBox.width)).toBeLessThanOrEqual(1)
 
-  // One bar segment per step: the step up next is outlined, and Mark done fills it.
-  const total = Number((await next.textContent())!.match(/Step \d+ of (\d+)/)![1])
-  const segments = next.getByTestId('step-bar').locator('span')
-  await expect(segments).toHaveCount(total)
-  await expect(segments.first()).toHaveAttribute('data-state', 'next')
-  await next.getByRole('button', { name: /Mark done/ }).click()
-  await expect(segments.first()).toHaveAttribute('data-state', 'done')
-  await expect(segments.nth(1)).toHaveAttribute('data-state', 'next')
+  // Ticking the step on the checklist moves the line on to the next one.
+  const first = (await step.textContent())!
+  await page.goto('checklist/')
+  await page.getByRole('button', { name: /Mark done/ }).click()
+  await page.goto('')
+  await expect(next).toContainText(/ · 1\/\d+$/)
+  await expect(next.getByRole('link')).not.toHaveText(first)
 
-  // The ring is clipped sideways: no horizontal scroll at any width.
+  // The star map is clipped sideways: no horizontal scroll at any width.
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
 })
 
-test('phone first screen: the title, the pitch and both buttons sit above the fold (E1)', async ({ page, isMobile }) => {
+test('phone first screen: the title, the lede and both actions sit above the fold (E1)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone viewport only')
   await page.goto('')
   const fold = page.viewportSize()!.height
   for (const loc of [
     page.locator('h1.hero-title'),
-    page.locator('.hero-pitch'),
+    page.locator('.hero-lede'),
     page.getByRole('link', { name: 'Analyse my character' }),
-    page.getByRole('link', { name: 'Open the checklist' }),
+    page.getByRole('link', { name: 'Start the checklist' }),
   ]) {
     await expect(loc).toBeVisible()
     const box = (await loc.boundingBox())!
@@ -45,18 +45,21 @@ test('phone first screen: the title, the pitch and both buttons sit above the fo
   }
 })
 
-test('home says the step count once, and the Up next card is opaque over the ring (polish)', async ({ page }) => {
+test('the four modules launch their tools, in the mockup order, on the gold thread', async ({ page, isMobile }) => {
   await page.goto('')
-  const next = page.getByTestId('home-next')
-  await expect(next).toContainText(/Step \d+ of \d+/)
-  // Progress carries the Atlas allocation alone: no second checklist count under Up next.
-  const progress = page.getByTestId('home-progress')
-  await expect(progress.getByRole('progressbar')).toHaveCount(1)
-  await expect(progress.getByRole('progressbar', { name: 'Atlas allocation' })).toBeVisible()
-  // The lead card is a data panel, so neither the ring nor the star lines cross its text.
-  const card = next.locator('.card').first()
-  await expect(card).toHaveAttribute('data-surface', 'data')
-  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe('none')
+  const cards = page.locator('a.module-card')
+  await expect(cards).toHaveCount(4)
+  const hrefs = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')!.replace(/\/$/, '')))
+  expect(hrefs.map((h) => h.split('/').pop())).toEqual(['checklist', 'character', 'atlas', 'dashboard'])
+  await expect(cards.first()).toContainText('Launch module')
+  for (const card of await cards.all()) {
+    const box = (await card.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+  }
+  // Wide screens draw one thread node per card; phones (one column) drop the rail.
+  const nodes = page.locator('.thread-node')
+  if (isMobile) await expect(page.locator('.thread-rail')).toBeHidden()
+  else await expect(nodes).toHaveCount(4)
 })
 
 test('the readiness list is quiet: state words without chip frames (polish)', async ({ page, isMobile }) => {

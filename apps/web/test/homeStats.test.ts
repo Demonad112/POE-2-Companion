@@ -2,35 +2,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
-import { pinnacleBosses } from "@/data/bosses";
-import { CHANGELOG } from "@/data/changelog";
-import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { farmingStrategies } from "@/data/strategies";
-import { dataUpdated, guideCounts, strategyNames } from "@/lib/homeStats";
-import { orderedSteps } from "@/lib/roadmapOrder";
+import { strategyNames } from "@/lib/homeStats";
 import { progressTotals } from "@/lib/stepSummary";
 
-describe("home meta strip", () => {
-  it("counts every figure from the guide data", () => {
-    expect(guideCounts().map((c) => c.value)).toEqual([
-      orderedSteps.length,
-      farmingStrategies.length,
-      pinnacleBosses.length,
-      ...(META_BUILDS.current.length > 0 ? [META_BUILDS.current.length] : []),
-      atlasClusters.length + memoryForks.length,
-    ]);
-  });
-
-  it("uses the Atlas unit the tracker and tool card divide by", () => {
+describe("home module counts", () => {
+  it("uses the Atlas unit the tracker divides by", () => {
     const { atlasIds, atlasTotal } = progressTotals();
     expect(atlasIds).toEqual([...atlasClusters, ...memoryForks].map((n) => n.id));
-    expect(guideCounts().at(-1)!.value).toBe(atlasTotal);
-  });
-
-  it("dates the data by the newest changelog entry that regenerated data", () => {
-    const dataDates = CHANGELOG.filter((e) => e.items.some((i) => i.kind === "data")).map((e) => e.date);
-    expect(dataUpdated()).toBe([...dataDates].sort().at(-1) ?? null);
-    expect(dataUpdated()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(atlasTotal).toBe(atlasIds.length);
   });
 
   it("names every strategy a pin can point at", () => {

@@ -194,7 +194,7 @@ The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJ
 
 ### Rollout state
 
-v2 lands in stacked PRs (plan §PRs). Shipped: tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4). Still v1 markup until their PR lands: the Home hero and tool cards (PR 5), the character verdict plate, grade seals and next steps (PR 6). Those keep their v1 rules below until replaced; don't re-skin them piecemeal.
+v2 lands in stacked PRs (plan §PRs). Shipped: tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4); Home: HomeHero, ProgressStrip and the four ModuleCards on the thread rail (PR 5). Still v1 markup until its PR lands: the character verdict plate, grade seals and next steps (PR 6). Those keep their v1 rules below until replaced; don't re-skin them piecemeal.
 
 ## Colors
 
@@ -206,7 +206,7 @@ One gold on warm near-black, a validated damage set, and a status set with `-ink
 - **Gold:** `accent` is the only brand hue: primary actions (`--gold-gradient`), focus, the current nav item and tab, eyebrows of grade cards, page titles. `accent-soft` / `accent-line` / `accent-edge` are its wash, hairline and strong edge. `highlight` + `accent-edge` mark the one current step. `accent-dim` is never small text.
 - **Status:** `good`, `warn`, `danger`; on tinted fills use `-soft` fill, `-line` edge, `-ink` text (≥6.7:1). Always with a word.
 - **Damage:** `dmg-physical`, `dmg-fire`, `dmg-cold`, `dmg-lightning`, `dmg-chaos` (+ `-core`, `-edge`, and `dmg-chaos-ink` for icons and small marks). Validated with the dataviz palette validator; never hand-tweak, never borrow for decoration.
-- **Atmosphere:** `sky-*`, `wraith-*`, `ember`, `foil-shine`, `astro-brass`: sky, astrolabe and companion only (and `ember` for the hero motto until PR 5 moves it to `accent`).
+- **Atmosphere:** `sky-*`, `wraith-*`, `ember`, `foil-shine`, `astro-brass`: sky, astrolabe and companion only. The hero motto is `accent`.
 
 ## Typography
 
@@ -262,7 +262,6 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 ### Still v1 until their PR
 
 - **Navigation**: the TopNav (layout/NavBar.tsx on components/v2/TopNav.tsx), the astrolabe behind it; the phone tab bar (styles/nav.css).
-- **Home hero** (PR 5): centred block with the two-line title, motto, counts and buttons over the astrolabe ring; Up next card; tool cards (now rounded `.card`s).
 - **Verdict plate, grade seals, ranked fixes** (PR 6): the seal is a rotated square and stays square; v2 replaces it with GradeCards and a medallion.
 - **Engraved bar:** stays on every page except the v2 Overview screens, which use the Meter.
 - **Split damage bar:** per-type segments in the fixed order physical, fire, cold, lightning, chaos, with the source labelled ("PoB calc" or "≈ est. mix").

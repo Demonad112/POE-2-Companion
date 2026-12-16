@@ -164,9 +164,9 @@
     animation: none;
   }
 
-  /* Hero: the headline and copy rise in, the divider's diamond pops and its two lines draw out from it, once on
-     load. Transform, scale and opacity only. `backwards` holds the start state during the delay; the resting state is
-     the plain styles. */
+  /* Home hero (HomeHero): the title, the motto with its gold rules and the lede rise in once on load, one after the
+     other. The actions stay put from the first frame, so they are never caught half-faded. Transform and opacity only. `backwards` holds the start state during the delay; the resting
+     state is the plain styles. */
   /* Not 0: Chrome skips opacity-0 text for LCP, so the big phone title would count only once the rise ends. */
   @keyframes hero-rise {
     from {
@@ -174,41 +174,18 @@
       transform: translateY(8px);
     }
   }
-  /* The diamond is turned with `rotate`, so this scales it without touching the turn. */
-  @keyframes hero-pop {
-    from {
-      opacity: 0;
-      transform: scale(0);
-    }
-  }
-  @keyframes hero-draw {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  [data-draw-in] > .hero-pill,
   [data-draw-in] > h1,
-  [data-draw-in] > p,
-  [data-draw-in] > ul {
+  [data-draw-in] > p {
     animation: hero-rise 0.7s ease-out backwards;
   }
   [data-draw-in] > h1 {
     animation-delay: 0.1s;
   }
-  [data-draw-in] > p {
+  [data-draw-in] > .hero-motto {
+    animation-delay: 0.3s;
+  }
+  [data-draw-in] > .hero-lede {
     animation-delay: 0.45s;
-  }
-  [data-draw-in] > ul {
-    animation-delay: 0.55s;
-  }
-  [data-draw-in] .hero-gem > i {
-    animation: hero-pop 0.5s ease-out 0.35s backwards;
-  }
-  /* Each line's inner end (its right edge before the ::after flip) is next to the diamond. */
-  [data-draw-in] .hero-gem::before,
-  [data-draw-in] .hero-gem::after {
-    transform-origin: right center;
-    animation: hero-draw 0.8s ease-out 0.45s backwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -216,13 +193,8 @@
     [data-pulse]:focus-visible,
     [data-pulse]:hover::after,
     [data-pulse]:focus-visible::after,
-    [data-draw-in] > .hero-pill,
     [data-draw-in] > h1,
-    [data-draw-in] > p,
-    [data-draw-in] > ul,
-    [data-draw-in] .hero-gem > i,
-    [data-draw-in] .hero-gem::before,
-    [data-draw-in] .hero-gem::after {
+    [data-draw-in] > p {
       animation: none;
     }
   }

@@ -183,19 +183,19 @@ test.describe('progress constellation', () => {
     }, ids)
 
   test('Mark done lights a star', async ({ page }) => {
-    await page.goto('')
+    await page.goto('checklist/')
     await expect(canvas(page)).toHaveAttribute('data-progress-lit', '0')
     await page.getByRole('button', { name: 'Mark done' }).first().click()
     await expect(canvas(page)).toHaveAttribute('data-progress-lit', '1')
     // Read from the persisted state on the next page.
-    await page.goto('checklist/')
+    await page.goto('')
     await expect(canvas(page)).toHaveAttribute('data-progress-lit', '1')
   })
 
   test('reduced motion shows the final state, with no ignite and a still frame', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await seed(page, ['step-campaign-end', 'step-atlas-rules'])
-    await page.goto('')
+    await page.goto('checklist/')
     await expect(canvas(page)).toHaveAttribute('data-progress-lit', '2')
     await expect(canvas(page)).toHaveAttribute('data-progress-anim', '0')
     await page.getByRole('button', { name: 'Mark done' }).first().click()

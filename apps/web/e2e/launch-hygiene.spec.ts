@@ -30,7 +30,7 @@ test('home names one patch: the hero and the status list agree (A3)', async ({ p
   await page.goto('')
   // The CI build uses the shipped data as its live patch.
   const patch = dataVersion.gameVersion
-  await expect(page.locator('.hero-pill')).toContainText(`Patch ${patch} ·`)
+  await expect(page.locator('header .badge')).toContainText(patch)
   await expect(page.locator('main')).toContainText(`Your ${patch} endgame guide`)
   const list = page.getByRole('region', { name: 'What works right now' })
   await expect(list).toBeVisible()

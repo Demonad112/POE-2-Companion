@@ -10,11 +10,11 @@ test('the patch badge opens a what-changed list', async ({ page }) => {
   await expect(panel).toContainText('Unverified')
 })
 
-test('compact mode keeps Up next and progress, hides the rest, and persists', async ({ page }) => {
+test('compact mode keeps the progress line, hides the rest, and persists', async ({ page }) => {
   await page.goto('?compact=1')
   await expect(page.locator('html')).toHaveAttribute('data-compact', '')
-  await expect(page.locator('#next-step-title')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Progression Checklist' })).toBeHidden()
+  await expect(page.getByTestId('home-next')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Campaign & Checklist' })).toBeHidden()
   await expect(page.getByRole('list', { name: 'Alerts' })).toBeVisible()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-compact', '')
@@ -26,7 +26,7 @@ test('compact mode keeps Up next and progress, hides the rest, and persists', as
 test('a narrow window does not scroll sideways in compact mode', async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 600 })
   await page.goto('?compact=1')
-  await expect(page.locator('#next-step-title')).toBeVisible()
+  await expect(page.getByTestId('home-next')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
 })
 

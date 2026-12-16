@@ -14,13 +14,10 @@ import { actionItemKey, useChecklistActions } from "@/hooks/useChecklistActions"
 export function NextStepCard({
   steps,
   onChecklistPage = false,
-  lead = false,
 }: {
   /** Every step in play order, from `stepSummaries()`. */
   steps: StepSummary[];
   onChecklistPage?: boolean;
-  /** Home's lead card (E2): full width, a large "Next:" heading, a bar of steps and the step count beside Mark done. */
-  lead?: boolean;
 }) {
   const { completedStepIds, toggleStep, isActionItemComplete, toggleActionItem } =
     useChecklistActions();
@@ -28,10 +25,9 @@ export function NextStepCard({
   const step = steps.find((s) => !done.has(s.id)) ?? null;
   const doneCount = steps.filter((s) => done.has(s.id)).length;
 
-  // Opaque on the checklist, where it is a data block in the linked flow (U2-5), and as Home's lead card, where the
-  // hero ring and the star lines would otherwise cross its text (DESIGN.md, The Opaque Data Rule). The small card on
-  // other pages stays clear glass.
-  const surface = onChecklistPage || lead ? "data" : undefined;
+  // Opaque on the checklist, where it is a data block in the linked flow (U2-5). The small card on other pages stays
+  // clear glass.
+  const surface = onChecklistPage ? "data" : undefined;
 
   if (!step) {
     return (
@@ -55,29 +51,19 @@ export function NextStepCard({
       data-surface={surface}
       className="card relative h-full overflow-hidden p-6"
     >
-      {lead ? (
-        <h2 id="next-step-title" className="title-sentence text-2xl text-ink sm:text-4xl">
-          <span className="text-accent">Next:</span> {step.title}
-        </h2>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide text-[var(--accent)] uppercase">
-              Up next · {step.phaseLabel}
-            </span>
-            <span className="text-xs text-ink-mute">
-              Step {position} of {steps.length} · {doneCount} done
-            </span>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold tracking-wide text-[var(--accent)] uppercase">
+          Up next · {step.phaseLabel}
+        </span>
+        <span className="text-xs text-ink-mute">
+          Step {position} of {steps.length} · {doneCount} done
+        </span>
+      </div>
 
-          <h2 id="next-step-title" className="title-sentence mt-2 text-xl text-ink">
-            {step.title}
-          </h2>
-        </>
-      )}
-      <p className={lead ? "mt-2 text-base text-ink-dim" : "mt-1 text-sm text-ink-dim"}>{step.description}</p>
-
-      {lead ? <StepBar steps={steps} done={done} current={step.id} /> : null}
+      <h2 id="next-step-title" className="title-sentence mt-2 text-xl text-ink">
+        {step.title}
+      </h2>
+      <p className="mt-1 text-sm text-ink-dim">{step.description}</p>
 
       {step.actionItems.length > 0 && (
         <ul className="mt-3 space-y-1">
@@ -117,11 +103,6 @@ export function NextStepCard({
         <Button variant="primary" onClick={() => toggleStep(step.id)}>
           ✓ Mark done
         </Button>
-        {lead ? (
-          <span className="text-sm text-ink-mute">
-            Step {position} of {steps.length}, saved in this browser
-          </span>
-        ) : null}
         {onChecklistPage ? (
           <Link
             href={href}
@@ -135,16 +116,3 @@ export function NextStepCard({
   );
 }
 
-/**
- * One segment per step, in play order: gold when ticked, an outlined segment for the step up next, an empty trough
- * for the rest. The count is said in words beside Mark done, so the bar is decoration for screen readers.
- */
-function StepBar({ steps, done, current }: { steps: StepSummary[]; done: Set<string>; current: string }) {
-  return (
-    <div className="step-bar mt-4" aria-hidden data-testid="step-bar">
-      {steps.map((s) => (
-        <span key={s.id} data-state={done.has(s.id) ? "done" : s.id === current ? "next" : "todo"} />
-      ))}
-    </div>
-  );
-}

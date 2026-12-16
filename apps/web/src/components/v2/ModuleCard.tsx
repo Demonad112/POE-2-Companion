@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react'
+import { Children, type AnchorHTMLAttributes, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Icon, type IconName } from './Icon'
 
@@ -29,17 +29,24 @@ export type ModuleCardProps = {
   /** A count with its noun ("13 saved"). */
   count: ReactNode
   href: string
-}
+  /** View-transition name on the title, matching the tool page's PageHeader `data-vt`. */
+  vt?: string
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'title' | 'children'>
 
-/** Home launcher for a tool. The whole card is the link; "Launch module →" is its visible label. */
-export function ModuleCard({ icon, title, desc, count, href }: ModuleCardProps) {
+/**
+ * Home launcher for a tool. The whole card is the link; "Launch module →" is its visible label. Other anchor
+ * attributes (`data-pulse`, `data-linkable`) pass through to the link.
+ */
+export function ModuleCard({ icon, title, desc, count, href, vt, className, ...rest }: ModuleCardProps) {
   return (
-    <Link className="module-card" href={href}>
+    <Link {...rest} className={className ? `module-card ${className}` : 'module-card'} href={href}>
       <ModuleDeco />
       <span className="module-icon">
         <Icon name={icon} />
       </span>
-      <h3 className="module-title">{title}</h3>
+      <h2 data-vt={vt} className="module-title">
+        {title}
+      </h2>
       <p className="module-desc">{desc}</p>
       <div className="module-foot">
         <span className="count">{count}</span>
