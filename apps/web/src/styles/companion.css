@@ -338,3 +338,17 @@
     right: calc(50% - 6px);
   }
 }
+/* Under 360 px the TopNav's badge and menu reach the middle of the bar: centre the figure in the gap between the logo
+   (gutter + 36 px) and that group (badge, gap and menu, about 126 px) instead. The bubble stays centred on the
+   screen, its tail still pointing at the figure. */
+@media (max-width: 359.98px) {
+  .wraith {
+    left: calc(50% - 35px);
+  }
+  .wraith-bubble {
+    translate: 35px 0;
+  }
+  .wraith-bubble::after {
+    right: calc(50% - 6px + 35px);
+  }
+}

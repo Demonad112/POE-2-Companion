@@ -2,7 +2,7 @@ import { expect, test } from './fixtures'
 
 const tabBar = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Tools' })
 
-test('the tool tab bar shows on phones and the header keeps brand, Search and Patch', async ({ page }) => {
+test('the tool tab bar shows on phones and the header keeps brand, Patch and Menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('checklist/')
   const bar = tabBar(page)
@@ -11,8 +11,11 @@ test('the tool tab bar shows on phones and the header keeps brand, Search and Pa
   await expect(bar.getByRole('button', { name: 'More' })).toHaveAttribute('aria-current', 'page')
   const header = page.getByRole('navigation', { name: 'Primary' })
   await expect(header.getByRole('link', { name: 'Campaign' })).toBeHidden()
-  await expect(header.getByRole('button', { name: 'Search' })).toBeVisible()
-  await expect(header.locator('[data-patch-badge] button')).toBeVisible()
+  await expect(header.getByRole('link', { name: 'PoE2 Endgame Companion' })).toBeVisible()
+  // Search moves to the More sheet at 980px and below (v2's one breakpoint).
+  await expect(header.getByRole('button', { name: 'Search' })).toBeHidden()
+  await expect(header.locator('.badge')).toContainText(/\d+\.\d+/)
+  await expect(header.getByRole('button', { name: 'Menu' })).toBeVisible()
   // The bar must not cover the end of the page.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const footer = (await page.locator('footer').boundingBox())!
@@ -31,12 +34,28 @@ test('More opens the Endgame links and Search', async ({ page }) => {
   await expect(sheet).toBeHidden()
 })
 
+test('tablets (980px and below) get the tab bar; the header links and search hide', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1024 })
+  await page.goto('campaign/')
+  const bar = tabBar(page)
+  await expect(bar).toBeVisible()
+  await expect(bar.getByRole('link', { name: 'Campaign' })).toHaveAttribute('aria-current', 'page')
+  const header = page.getByRole('navigation', { name: 'Primary' })
+  await expect(header.getByRole('link', { name: 'Campaign' })).toBeHidden()
+  await expect(header.getByRole('button', { name: 'Search' })).toBeHidden()
+  for (const box of await Promise.all((await bar.locator('a, button').all()).map((el) => el.boundingBox()))) {
+    expect(box!.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
 test('the tool tab bar is absent on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await page.goto('')
   await expect(tabBar(page)).toBeHidden()
   const header = page.getByRole('navigation', { name: 'Primary' })
   await expect(header.getByRole('link')).toContainText(['Start here', 'Campaign', 'Builds', 'Character'])
+  await expect(header.getByRole('link', { name: 'Start here' })).toHaveAttribute('aria-current', 'page')
+  await expect(header.getByRole('button', { name: 'Search' })).toBeVisible()
   await header.getByRole('button', { name: 'Endgame' }).click()
   await expect(header.getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
   await expect(header.getByRole('link', { name: 'Checklist' })).toBeVisible()

@@ -1,16 +1,14 @@
 /* U6 phone navigation: the bottom tab bar (components/layout/MobileTabBar.tsx) and the header changes that go with it.
-   At 720px and below the four tools live in the tab bar and the header keeps brand, offline chip, Search and Patch.
-   Compact mode hides the tab bar like other chrome, so there the header keeps its icon links. */
+   At 980px and below (the design system's one breakpoint) the tools live in the tab bar and the TopNav keeps the
+   logo, offline chip, patch badge and menu (v2.css hides its links and search). Compact mode hides the tab bar like
+   other chrome, so there the TopNav keeps its icon links. Gilded Atlas v2 values: the TopNav's page fill and
+   line-gold rule, Inter labels, the current tab in accent with the gold wash and a 2px accent edge. */
 
 .tab-bar {
   display: none;
 }
 
-@media (max-width: 720px) {
-  :root:not([data-compact]) .site-nav .nav-tools {
-    display: none;
-  }
-
+@media (max-width: 980px) {
   .tab-bar {
     display: block;
     position: fixed;
@@ -18,18 +16,17 @@
     inset: auto 0 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     /* Fully opaque: the bar sits over scrolling text (PX1). */
-    background: var(--surface);
+    background: var(--page);
   }
-  /* Its top edge: the same 1px gold rule as under the header (.site-nav::after). Drawn inside the bar, so the bar is
-     exactly --tabbar-h tall and the page padding below clears it. */
+  /* Its top edge: the TopNav's line-gold rule, mirrored. Drawn inside the bar, so the bar is exactly --tabbar-h tall
+     and the page padding below clears it. */
   .tab-bar::before {
     content: '';
     position: absolute;
     inset: 0 0 auto 0;
     height: 1px;
     pointer-events: none;
-    opacity: 0.8;
-    background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+    background: var(--line-gold);
   }
   .tab-bar ul {
     display: grid;
@@ -46,16 +43,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     height: 100%;
     min-width: 0;
-    color: var(--ink-mute);
-    font-family: var(--font-heading);
-    font-size: var(--fs-12);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    line-height: 1;
-    text-transform: uppercase;
+    min-height: var(--tap-min);
+    color: var(--ink-dim);
+    font: 500 12px/1 var(--font-body);
     text-decoration: none;
     transition: color 150ms;
   }
@@ -74,19 +67,21 @@
   }
   .tab-bar a:hover,
   .tab-bar button:hover {
-    color: var(--ink);
+    color: var(--accent);
   }
   .tab-bar a[aria-current='page'],
   .tab-bar button[aria-current='page'],
   .tab-bar button[aria-expanded='true'] {
     color: var(--accent);
-    background: var(--accent-soft);
+    /* The TopNav's current-link wash, turned to face the bar's top edge. */
+    background: linear-gradient(0deg, #e3b34100, var(--accent-soft));
   }
-  /* Active marker: a 2px gold bar along the top edge. */
-  .tab-bar a[aria-current='page']::before {
+  /* Current marker: a 2px accent edge along the top, like the TopNav's underline. */
+  .tab-bar a[aria-current='page']::after,
+  .tab-bar button[aria-current='page']::after {
     content: '';
     position: absolute;
-    inset: 0 18% auto 18%;
+    inset: 0 0 auto 0;
     height: 2px;
     background: var(--accent);
   }
@@ -115,14 +110,11 @@
   }
 }
 
-/* Very narrow phones (280px): labels step down so "Character" fits a quarter of the width. */
+/* Very narrow phones (280px): labels step down so "Character" fits a fifth of the width. */
 @media (max-width: 340px) {
   .tab-bar a,
   .tab-bar button {
-    font-size: var(--fs-11);
-    letter-spacing: 0;
-    /* Five labels share 280px: mixed case is narrower than caps. */
-    text-transform: none;
+    font-size: 11px;
   }
 }
 
@@ -130,7 +122,7 @@
 .more-sheet {
   display: none;
 }
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   :root:not([data-compact]) .more-sheet {
     display: block;
     position: fixed;
@@ -143,6 +135,6 @@
 }
 
 /* Compact mode keeps the header as icons; the brand already links home, so "Start here" drops out to fit 280px. */
-:root[data-compact] .site-nav .nav-tools a[href*='/start'] {
+:root[data-compact] .topnav-links a[href*='/start'] {
   display: none;
 }

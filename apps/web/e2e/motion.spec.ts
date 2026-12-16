@@ -115,7 +115,7 @@ test.describe('MP1 motion polish', () => {
     expect(await animationOf(gold)).toBe('foil-sweep')
     expect(await gold.evaluate((el) => getComputedStyle(el).backgroundImage.split('linear-gradient').length - 1)).toBe(2)
     if (isMobile) return // hover has no touch equivalent; the sweep itself was asserted above
-    const brand = page.locator('nav.site-nav a').first()
+    const brand = page.locator('nav.topnav a').first()
     await brand.hover()
     expect(await animationOf(brand.locator('.text-gradient-gold'))).toBe('foil-sweep, foil-hover')
   })

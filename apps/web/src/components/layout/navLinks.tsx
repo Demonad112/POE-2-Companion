@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-/* The four tools, shared by the header (NavBar, above 720px) and the phone tab
-   bar (MobileTabBar, 720px and below). */
+/* The four tools, shared by the header (NavBar, above 980px) and the phone tab
+   bar (MobileTabBar, 980px and below). */
 
 function ChecklistIcon() {
   return (
@@ -104,7 +104,7 @@ export interface NavLink {
   also?: string[];
 }
 
-/** Always visible: header (above 720px) and the phone tab bar's first four slots. */
+/** Always visible: header (above 980px) and the phone tab bar's first four slots. */
 export const PRIMARY_LINKS: NavLink[] = [
   { href: "/start", label: "Start here", short: "Start", icon: <StartIcon />, also: ["/"] },
   { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },

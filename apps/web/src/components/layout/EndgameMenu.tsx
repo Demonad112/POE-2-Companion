@@ -36,9 +36,8 @@ export function EndgameMenu() {
         aria-expanded={open}
         aria-controls="endgame-menu"
         onClick={() => setOpen((v) => !v)}
-        className={`relative flex min-h-[var(--tap-min)] min-w-[var(--tap-min)] items-center justify-center gap-1.5 border px-2.5 text-sm font-medium transition-colors sm:px-3 ${
-          current ? "border-accent-line bg-accent-soft text-accent" : "border-transparent text-ink-mute hover:text-ink"
-        }`}
+        data-current={current ? "" : undefined}
+        className="topnav-menu"
       >
         <span className="nav-label">Endgame</span>
         <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>

@@ -204,6 +204,60 @@
   .subtabs [role="tab"][aria-selected="true"] { color: var(--accent); background: linear-gradient(180deg, #e3b34100, var(--accent-soft)); }
   .subtabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
 
+  /* TopNav as the site nav (layout/NavBar.tsx). Above the page so its menus open over it. The wordmark takes its
+     token and the tokens.css `.wordmark` tracking; the bundle sets only its case and gold. */
+  .topnav { position: relative; z-index: 20; }
+  .topnav-brand .wordmark { font: var(--text-wordmark); letter-spacing: .04em; }
+  /* The Endgame disclosure sits in the links row with the link values; `data-current` when one of its pages is open. */
+  .topnav-menu { position: relative; display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; border: 0; background: none; font: var(--text-nav-link); color: var(--ink); white-space: nowrap; cursor: pointer; }
+  .topnav-menu:hover { color: var(--accent); }
+  .topnav-menu[data-current] { color: var(--accent); background: linear-gradient(180deg, #e3b34100, var(--accent-soft)); }
+  .topnav-menu[data-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+  .topnav-links a > svg { display: none; }
+  /* Search is a button that opens the search dialog, styled as the field. */
+  .topnav-search { font: var(--text-body-sm); text-align: left; cursor: pointer; }
+  .topnav-search:hover { border-color: var(--accent-line); color: var(--ink); }
+  .topnav-search kbd { margin-left: auto; padding: 0 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: 500 12px/1.6 var(--font-label); color: var(--ink-mute); }
+  /* 44px tap minimum (the bundle draws it at 40). */
+  .topnav-account { width: var(--tap-min); height: var(--tap-min); }
+  .topnav-in > .badge { flex: none; }
+  /* 981-1239px: the bar at 1180px doesn't fit five links, the search field and the badge, so they tighten; below
+     1100px the search is its icon (the button keeps its name) and the badge drops the word "Patch". */
+  .topnav-search > span { white-space: nowrap; }
+  @media (max-width: 1239.98px) {
+    .topnav-in { gap: 12px; }
+    .topnav-brand { padding-right: 16px; }
+    .topnav-links a, .topnav-menu { padding: 0 10px; }
+    .topnav-search kbd { display: none; }
+    .topnav-search { flex: none; width: auto; }
+  }
+  @media (max-width: 1099.98px) {
+    .topnav-search { width: var(--tap-min); padding: 0; justify-content: center; }
+    .topnav-search > span, .topnav-in > .badge .patch-word { display: none; }
+  }
+  /* Dense (the farming player's eight inline links from 1100px): the logo alone and the search as its icon. */
+  @media (min-width: 1100px) {
+    .topnav[data-dense] .topnav-brand { padding-right: 16px; }
+    .topnav[data-dense] .wordmark { display: none; }
+    .topnav[data-dense] .topnav-search { flex: none; width: var(--tap-min); padding: 0; justify-content: center; }
+    .topnav[data-dense] .topnav-search > span, .topnav[data-dense] .topnav-search kbd { display: none; }
+  }
+  @media (max-width: 980px) {
+    .topnav-in { gap: 12px; }
+    /* The links row is gone, so the brand's divider would stand alone. */
+    .topnav-brand { margin-right: auto; padding-right: 0; border-right: 0; }
+  }
+  /* Phones: the logo alone (the brand link keeps its name), leaving the middle of the bar for the docked companion. */
+  @media (max-width: 479.98px) {
+    .topnav-brand .wordmark { display: none; }
+  }
+  /* Compact mode hides the tab bar, so the links stay in the bar as icons (globals.css hides the labels). */
+  :root[data-compact] .topnav-links { display: flex; gap: 0; }
+  :root[data-compact] .topnav-links a, :root[data-compact] .topnav-menu { padding: 0 10px; min-width: var(--tap-min); justify-content: center; }
+  :root[data-compact] .topnav-links a > svg { display: block; }
+  :root[data-compact] .topnav-links a[aria-current="page"]::before { display: none; }
+  :root[data-compact] .topnav-in > .badge { margin-left: auto; }
+
   /* -- Grow once on first view (useFirstView sets data-io / data-seen); reduced motion: simply there -- */
   @media (prefers-reduced-motion: no-preference) {
     .meter-fill, .split-bar {

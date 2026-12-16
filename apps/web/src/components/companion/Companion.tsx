@@ -172,7 +172,7 @@ export default function Companion() {
   // dismissed or past). `--banner-h` is everything in the header above the nav.
   useEffect(() => {
     const header = document.querySelector<HTMLElement>('.site-header')
-    const nav = header?.querySelector<HTMLElement>('.site-nav')
+    const nav = header?.querySelector<HTMLElement>('.topnav')
     const el = root.current
     if (!header || !nav || !el || typeof ResizeObserver !== 'function') return
     const ro = new ResizeObserver(() => el.style.setProperty('--banner-h', `${Math.max(0, header.offsetHeight - nav.offsetHeight)}px`))
