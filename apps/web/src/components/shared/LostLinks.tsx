@@ -18,7 +18,7 @@ export function LostLinks() {
             data-surface="data"
             className="card block h-full transition-colors hover:border-accent-line"
           >
-            <span className="font-display text-lg font-semibold tracking-[0.06em] text-ink uppercase">{t.label}</span>
+            <span className="font-heading text-lg font-semibold tracking-[0.06em] text-ink uppercase">{t.label}</span>
             <span className="mt-1 block text-sm text-ink-dim">{t.note}</span>
           </Link>
         </li>

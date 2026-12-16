@@ -10,6 +10,7 @@ on PR #53 (Geist Mono) and cloud-session builds (carry item U3-4).
 | `eb-garamond-latin.woff2` | EB Garamond (variable) | Google Fonts, `latin` subset | 500, 600, 700 | SIL OFL 1.1, `OFL-EBGaramond.txt` |
 | `inter-latin.woff2` | Inter (variable, wght 400–600) | Google Fonts, `latin` subset | 400, 500, 600 | SIL OFL 1.1, `OFL-Inter.txt` |
 | `geist-mono-latin.woff2` | Geist Mono (variable, wght 400–500) | Google Fonts, `latin` subset | 400, 500 | SIL OFL 1.1, `OFL-GeistMono.txt` |
+| `cinzel-latin-wght.woff2` | Cinzel (variable, wght 400–900) | Gilded Atlas v2 design system (`project/fonts/`), Google Fonts `latin` subset | 500, 600, 700, 800 (hero, wordmark, motto only) | SIL OFL 1.1, `OFL-Cinzel.txt` |
 
 These are the same files `next/font/google` served on 2026-10-30 (`subsets: ['latin']`, the preloaded subset); the
 build output had one file per family covering every weight. The `latin` range is U+0000–00FF plus common punctuation

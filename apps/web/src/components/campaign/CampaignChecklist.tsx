@@ -53,7 +53,7 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
   return (
     <section aria-label={act.title} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-display text-[length:var(--fs-22)] font-bold text-ink">{act.title}</h2>
+        <h2 className="font-heading text-[length:var(--fs-22)] font-bold text-ink">{act.title}</h2>
         {act.newIn ? <span className="border border-accent px-2 py-0.5 text-xs font-medium text-accent">New in {act.newIn}</span> : null}
         <SourceFlag source={act.source} />
       </div>

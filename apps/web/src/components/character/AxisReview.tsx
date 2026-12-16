@@ -19,7 +19,7 @@ function Letter({ letter, label }: { letter: string; label: string }) {
     <span
       aria-label={`${label} ${letter}`}
       data-axis-letter
-      className="grid h-9 min-w-9 shrink-0 place-items-center border border-accent/50 bg-accent-soft px-1.5 font-display text-lg font-bold text-accent"
+      className="grid h-9 min-w-9 shrink-0 place-items-center border border-accent/50 bg-accent-soft px-1.5 font-heading text-lg font-bold text-accent"
     >
       {letter}
     </span>

@@ -25,7 +25,7 @@ import { CURRENT_PATCH } from '@/lib/constants'
 // for reading, Geist Mono for figures and micro labels. Vendored in ./fonts (the
 // Google Fonts latin subset, one variable file per family; see fonts/README.md),
 // so the build never fetches from Google: a failed fetch there broke builds.
-// next/font still self-hosts them (CSP: font-src 'self') with font-display: swap.
+// next/font still self-hosts them (CSP: font-src 'self') with `display: swap`.
 // One face per weight on the same variable file, as next/font/google declared
 // them, so weight matching is unchanged. next/font needs literal options.
 const garamond = localFont({
@@ -54,6 +54,20 @@ const geistMono = localFont({
   ],
   variable: '--font-geist-mono',
   display: 'swap',
+})
+
+// Cinzel: Gilded Atlas v2 display face (hero title, wordmark, motto) behind the `font-display` utility. Headings stay
+// Garamond (`font-heading`).
+const cinzel = localFont({
+  src: [
+    { path: './fonts/cinzel-latin-wght.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/cinzel-latin-wght.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/cinzel-latin-wght.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/cinzel-latin-wght.woff2', weight: '800', style: 'normal' },
+  ],
+  variable: '--font-cinzel',
+  display: 'swap',
+  preload: false,
 })
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -96,7 +110,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${garamond.variable} ${inter.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${garamond.variable} ${inter.variable} ${geistMono.variable} ${cinzel.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bannerBootstrap(CURRENT_PATCH) }} />
         <script dangerouslySetInnerHTML={{ __html: COMPACT_BOOTSTRAP }} />

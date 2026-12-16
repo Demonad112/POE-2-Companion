@@ -22,7 +22,7 @@ export function BossCard({ boss }: { boss: PinnacleBoss }) {
       <summary className="flex cursor-pointer list-none flex-col gap-2 p-4 [&::-webkit-details-marker]:hidden">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h3 className="font-display text-lg leading-tight text-ink">{boss.name}</h3>
+            <h3 className="font-heading text-lg leading-tight text-ink">{boss.name}</h3>
             {boss.mechanic && !["apex", "trial"].includes(boss.mechanic) && <Tag mechanic={boss.mechanic} />}
           </div>
           {detail ? (
