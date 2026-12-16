@@ -17,6 +17,7 @@ import type { SourceRef } from "@/lib/types";
  * Data shape (consumed by the tracker UI):
  * - `CampaignStep.rewards`: zero or more `Reward`s. Sum them with `sumRewards()`.
  * - `CampaignStep.choice`: the options of a choice reward and whether 1.0 lets you change it later.
+ * - `CampaignAct.resistancePenalty`: the elemental resistance penalty in force during the act (shown on the resistance card).
  * - `CampaignStep.zone` / `areaLevel` / `waypoint` / `town`: where the step happens (Act 5 route rows always set these).
  * - `CampaignStep.tier`: `required` for the main route, `detour` for an optional side area or side task.
  */
@@ -26,7 +27,7 @@ export type CheckpointKind = "level" | "resistance" | "spirit";
 export interface Checkpoint {
   kind: CheckpointKind;
   label: string;
-  /** Undefined until there is a sourced value; rendered as a placeholder. Derived from the act's rewards. */
+  /** Undefined until there is a sourced value; rendered as a placeholder. Derived from the act's rewards and penalty. */
   text?: string;
 }
 
@@ -44,12 +45,15 @@ export type Reward =
   | { kind: "life-percent"; amount: number }
   | { kind: "mana-percent"; amount: number }
   | { kind: "charm-slot"; amount: number }
-  | { kind: "bench"; bench: "salvaging" | "reforging" };
+  | { kind: "bench"; bench: "salvaging" | "forgemaster" };
 
 export interface RewardChoice {
   options: string[];
-  /** `yes` when two or more 1.0 sources say it can be changed later; `unverified` when they disagree. */
-  changeable: "yes" | "unverified";
+  /**
+   * `yes` when two or more 1.0 sources say it can be changed later, `no` when an in-game check showed it can't,
+   * `unverified` when the sources disagree and nobody has checked.
+   */
+  changeable: "yes" | "no" | "unverified";
   /** Where you change it, when the sources say. */
   changeWhere?: string;
 }
@@ -63,7 +67,7 @@ export interface CampaignStep {
   tips?: string[];
   verified: SourceRef["verified"];
   zone?: string;
-  /** Monster level of the zone. Set only when two sources agree. */
+  /** Monster level of the zone. Set when two sources agree, or on an `unverified` row from one dated 1.0 source. */
   areaLevel?: number;
   waypoint?: boolean;
   /** The act's town hub (no area level). */
@@ -87,6 +91,11 @@ export interface CampaignAct {
   tips?: string[];
   /** The one common mistake this act. */
   mistake?: string;
+  /**
+   * Elemental (fire, cold, lightning) resistance penalty in force during the act, in percent. 0 in Act 1, then 10 more
+   * for each new act. Set from `RESISTANCE_PENALTY`; chaos resistance has no penalty.
+   */
+  resistancePenalty: number;
   source: SourceRef;
 }
 
@@ -94,6 +103,18 @@ export interface CampaignAct {
 const REWARD_SOURCES = ["ConquestCapped", "Outputlag", "GameClubz"];
 /** Act 5 zones, levels, waypoints and bosses: poe2db's area list and ConquestCapped's Act 5 route agree. */
 const ROUTE_SOURCES = ["poe2db", "ConquestCapped"];
+/**
+ * Act 6 zones, order, levels and bosses: only ConquestCapped's 1.0 Act 6 page (Dec 12, 2026) gives them. poe2db's
+ * Act 6 page still lists Interlude zones and is not used. Unverified until a second source or a live run agrees.
+ */
+const ACT6_ROUTE_SOURCES = ["ConquestCapped"];
+
+/**
+ * Elemental resistance penalty by act: -10% for each new act (none in Act 1, -50% in Act 6) and -60% from area level 65,
+ * the endgame maps. Chaos has no penalty. ConquestCapped Resistances (1.0, Dec 13, 2026) gives the table; the Conquerors
+ * of Wraeclast guide (-10% per act) and the Novice roadmap (-60% after the campaign) agree.
+ */
+export const RESISTANCE_PENALTY = { byAct: { 1: 0, 2: 10, 3: 20, 4: 30, 5: 40, 6: 50 }, endgame: 60, endgameAreaLevel: 65 } as const;
 
 const guides = (note: string): SourceRef => ({ sourceDoc: "guides-1.0", asOfPatch: "1.0", verified: "confirmed", note });
 
@@ -105,6 +126,12 @@ const reward = (step: Omit<CampaignStep, "verified" | "sources" | "tier"> & Part
 });
 
 const points = (amount = 2): Reward => ({ kind: "passive-points", amount });
+
+/** A reward row with one more source on top of the three reward guides (e.g. an in-game check of a choice). */
+const withSources = (extra: string[], step: Parameters<typeof reward>[0]): CampaignStep => {
+  const row = reward(step);
+  return { ...row, sources: [...(row.sources ?? []), ...extra] };
+};
 
 const CHANGE_ON_PASSIVES = "Passive Skill screen";
 
@@ -121,13 +148,23 @@ const route = (step: Omit<CampaignStep, "verified" | "sources">): CampaignStep =
   sources: ROUTE_SOURCES,
 });
 
+/** An Act 6 route zone: one dated 1.0 source, so unverified. */
+const act6Route = (step: Omit<CampaignStep, "verified" | "sources" | "tier">): CampaignStep => ({
+  tier: "required",
+  ...step,
+  verified: "unverified",
+  sources: ACT6_ROUTE_SOURCES,
+});
+
 /** A route zone that also holds a permanent reward: backed by both the route and the reward sources. */
 const routeReward = (step: Omit<CampaignStep, "verified" | "sources">): CampaignStep => ({
   ...route(step),
   sources: [...REWARD_SOURCES, "poe2db"],
 });
 
-export const campaignActs: CampaignAct[] = [
+type ActInput = Omit<CampaignAct, "resistancePenalty">;
+
+const actsInput: ActInput[] = [
   {
     act: 1,
     title: "Act 1",
@@ -281,16 +318,20 @@ export const campaignActs: CampaignAct[] = [
         why: "+10% Fire Resistance, permanent.",
         rewards: [{ kind: "resistance", element: "fire", amount: 10 }],
       }),
-      // Kept from 0.x so existing ticks still count. Same unlock, now with its own reward entry.
-      bench({
+      // Id kept from 0.x so existing ticks still count. 1.0 renamed this bench from the Reforging Bench to the
+      // Forgemaster's Bench; "Reforging Bench" now means Varric's Conquerors league bench from Act 1.
+      {
         id: "campaign-act3-reforge-bench",
-        title: "Unlock the Reforging Bench",
+        title: "Unlock the Forgemaster's Bench",
         zone: "The Molten Vault",
-        description: "Kill Mektul in the Molten Vault and speak to Oswald to unlock the Reforging Bench.",
-        why: "It turns three of an item into one new one, and you will use it again in the endgame.",
-        tips: ["Not yet checked against a 1.0 source; the bench guides found so far predate 1.0."],
-        rewards: [{ kind: "bench", bench: "reforging" }],
-      }),
+        tier: "required",
+        description: "Kill Mektul, the Forgemaster in the Molten Vault and bring the Hammer of Kamasa to Oswald to unlock the Forgemaster's Bench.",
+        why: "It turns three Waystones of one tier into one of the next tier, and you will use it again in the endgame.",
+        tips: ["1.0 renamed it from the Reforging Bench. In the Conquerors league, the Reforging Bench is Varric's league bench."],
+        rewards: [{ kind: "bench", bench: "forgemaster" }],
+        verified: "confirmed",
+        sources: ["ConquestCapped", "Conquerors guide"],
+      },
       reward({
         id: "campaign-a3-sacrificial-heart",
         title: "Offer a Sacrificial Heart in Aggorat",
@@ -328,16 +369,19 @@ export const campaignActs: CampaignAct[] = [
         why: "+5% increased maximum Mana, permanent.",
         rewards: [{ kind: "mana-percent", amount: 5 }],
       }),
-      reward({
+      withSources(["In-game check (Dec 16, 2026)"], {
         id: "campaign-a4-tattoos",
         title: "Pass the three Tests of Strength in the Halls of the Dead",
         zone: "Halls of the Dead",
         description: "Each test gives a tattoo with a choice of an attribute or an elemental resistance.",
         why: "Three permanent tattoo bonuses of your choice.",
-        tips: ["Guides disagree on whether the tattoos can be changed later in 1.0. Check in game before you rely on swapping."],
+        tips: [
+          "Take the resistance on each tattoo. You can't change the pick later, and resistances drop 10% with every new act.",
+          "ConquestCapped says the tattoos change on the Passive Skill screen, but an in-game check on Dec 16, 2026 showed they can't.",
+        ],
         choice: {
           options: ["+5 Dexterity or +5% Lightning Resistance", "+5 Intelligence or +5% Cold Resistance", "+5 Strength or +5% Fire Resistance"],
-          changeable: "unverified",
+          changeable: "no",
         },
       }),
       reward({
@@ -580,13 +624,63 @@ export const campaignActs: CampaignAct[] = [
     newIn: "1.0",
     checkpoints: [],
     steps: [
+      act6Route({
+        id: "campaign-a6-corrupted-expanse",
+        title: "Corrupted Expanse: open the three dreams",
+        zone: "Corrupted Expanse",
+        areaLevel: 61,
+        description: "The Act 6 hub. Asala's, Doryani's and Tavakai's dreams open from here.",
+        why: "Every dream starts here.",
+      }),
+      act6Route({
+        id: "campaign-a6-asala-dream",
+        title: "Asala's Dream: kill Asala, the Divine Sekhema",
+        zone: "Asala's Dream",
+        areaLevel: 61,
+        description: "One of the three dreams. Do them in any order.",
+        why: "One of the three dreams that open Oriana's Dream.",
+      }),
+      act6Route({
+        id: "campaign-a6-doryani-dream",
+        title: "Doryani's Dream: kill Doryani, the Prodigium",
+        zone: "Doryani's Dream",
+        areaLevel: 61,
+        description: "One of the three dreams. Do them in any order.",
+        why: "One of the three dreams that open Oriana's Dream.",
+      }),
+      act6Route({
+        id: "campaign-a6-tavakai-dream",
+        title: "Tavakai's Dream: kill Tavakai, the Ngakuramakoi",
+        zone: "Tavakai's Dream",
+        areaLevel: 61,
+        description: "One of the three dreams. Do them in any order.",
+        why: "One of the three dreams that open Oriana's Dream.",
+      }),
       reward({
         id: "campaign-a6-oriana",
         title: "Kill Oriana, the Fractured",
         zone: "Oriana's Dream",
-        description: "Kill Oriana in her dream. She is on the main story path, so you can't miss her.",
+        areaLevel: 63,
+        description: "Oriana's Dream opens once all three dreams are done. She is on the main story path, so you can't miss her.",
         why: "+2 weapon set passive points.",
+        tips: ["The reward is confirmed by three guides; the area level comes from one 1.0 source."],
         rewards: [points()],
+      }),
+      act6Route({
+        id: "campaign-a6-domain-of-the-beast",
+        title: "Domain of the Beast: reach the Nexus of Nightmare",
+        zone: "Domain of the Beast",
+        areaLevel: 64,
+        description: "A connector to the act's final boss.",
+        why: "Main route to The Beast.",
+      }),
+      act6Route({
+        id: "campaign-a6-nexus-of-nightmare",
+        title: "Nexus of Nightmare: kill The Beast",
+        zone: "Nexus of Nightmare",
+        areaLevel: 64,
+        description: "Kill The Beast, the campaign's final boss.",
+        why: "Ends the campaign and opens The Ziggurat Refuge.",
       }),
       reward({
         id: "campaign-a6-doryani",
@@ -594,11 +688,15 @@ export const campaignActs: CampaignAct[] = [
         zone: "The Ziggurat Refuge",
         description: "After you kill The Beast, travel to The Ziggurat Refuge and speak to Doryani.",
         why: "+2 weapon set passive points, the last campaign points.",
+        tips: [`From area level ${RESISTANCE_PENALTY.endgameAreaLevel}, the endgame maps, your elemental resistances take -${RESISTANCE_PENALTY.endgame}%.`],
         rewards: [points()],
       }),
     ],
-    tips: ["The Act 6 route (zone order and area levels) is filled after a live run; only its two rewards are listed for now."],
-    source: guides("Rewards checked against three 1.0 guide sites. Route not yet checked."),
+    tips: [
+      "The three dreams open from the Corrupted Expanse and can be done in any order. Oriana's Dream opens after all three.",
+      "Cap your fire, cold and lightning resistances before Oriana and The Beast.",
+    ],
+    source: guides("Rewards checked against three 1.0 guide sites. Route and area levels from one 1.0 guide (ConquestCapped, Dec 12, 2026), unverified."),
   },
 ];
 
@@ -668,11 +766,18 @@ export const isPermanentReward = (s: CampaignStep): boolean =>
 
 const ELEMENT_LABEL: Record<Element, string> = { cold: "Cold", lightning: "Lightning", fire: "Fire" };
 
-/** Checkpoint cards derived from the act's rewards, so the cards and the steps can never disagree. */
-function checkpointsFor(steps: CampaignStep[]): Checkpoint[] {
+/** The resistance card's penalty line: none in Act 1, then the act's drop and the running total. */
+export function penaltyLine(act: number, penalty: number): string {
+  if (penalty === 0) return `No resistance penalty in Act ${act}. From Act 2 each new act lowers fire, cold and lightning resistance by 10%; chaos has none.`;
+  return `Fire, cold and lightning resistance drop 10% when you enter Act ${act} (-${penalty}% in all).`;
+}
+
+/** Checkpoint cards derived from the act's rewards and penalty, so the cards and the steps can never disagree. */
+function checkpointsFor(act: number, steps: CampaignStep[], penalty: number): Checkpoint[] {
   const res = steps.flatMap((s) =>
     (s.rewards ?? []).flatMap((r) => (r.kind === "resistance" ? [`+${r.amount}% ${ELEMENT_LABEL[r.element]} Resistance`] : [])),
   );
+  const resText = `${penaltyLine(act, penalty)} ${res.length ? `Reward: ${res.join(", ")}.` : "No resistance reward this act."}`;
   const t = sumRewards(steps);
   const gains = [
     t.spirit ? `+${t.spirit} Spirit` : "",
@@ -684,12 +789,15 @@ function checkpointsFor(steps: CampaignStep[]): Checkpoint[] {
   ].filter(Boolean);
   return [
     { kind: "level", label: "Level target" },
-    { kind: "resistance", label: "Resistance rewards", text: res.length ? res.join(", ") : "No resistance reward this act" },
+    { kind: "resistance", label: "Resistances", text: resText },
     { kind: "spirit", label: "Spirit and permanent rewards", text: gains.length ? gains.join(", ") : undefined },
   ];
 }
 
-for (const a of campaignActs) a.checkpoints = checkpointsFor(a.steps);
+export const campaignActs: CampaignAct[] = actsInput.map((a) => {
+  const resistancePenalty = RESISTANCE_PENALTY.byAct[a.act];
+  return { ...a, resistancePenalty, checkpoints: checkpointsFor(a.act, a.steps, resistancePenalty) };
+});
 
 export const CAMPAIGN_STEP_IDS: string[] = campaignActs.flatMap((a) => a.steps.map((s) => s.id));
 

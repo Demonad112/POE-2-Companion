@@ -15,6 +15,7 @@ describe("campaign reward tracker and badges", () => {
     expect(rewardLabel({ kind: "mana-percent", amount: 5 })).toBe("+5% Mana");
     expect(rewardLabel({ kind: "charm-slot", amount: 1 })).toBe("+1 Charm Slot");
     expect(rewardLabel({ kind: "bench", bench: "salvaging" })).toBe("Salvaging Bench");
+    expect(rewardLabel({ kind: "bench", bench: "forgemaster" })).toBe("Forgemaster's Bench");
   });
 
   it("gives every reward step at least one badge or a choice", () => {
@@ -31,10 +32,11 @@ describe("campaign reward tracker and badges", () => {
     expect(all.spirit).toBe(100);
   });
 
-  it("counts claimed rewards per act, including the short Act 6 and Act 5's route zones", () => {
+  it("counts claimed rewards per act, leaving out the Act 5 and Act 6 route zones", () => {
     const act5 = campaignActs[4];
     const act6 = campaignActs[5];
-    expect(actRewardCount(act6, new Set())).toEqual({ claimed: 0, total: act6.steps.length });
+    expect(actRewardCount(act6, new Set())).toEqual({ claimed: 0, total: 2 });
+    expect(actRewardCount(act6, new Set(act6.steps.map((s) => s.id)))).toEqual({ claimed: 2, total: 2 });
     const firstReward = act5.steps.find(isRewardStep)!;
     const firstRoute = act5.steps.find((s) => !isRewardStep(s))!;
     const r = actRewardCount(act5, new Set([firstReward.id, firstRoute.id]));
@@ -56,14 +58,16 @@ describe("campaign reward tracker and badges", () => {
     expect(zoneLine({ id: "campaign-x", title: "", description: "", why: "", verified: "confirmed" })).toBeUndefined();
   });
 
-  it("never shows a choice as locked: changeable ones say where, disputed ones say to check in game", () => {
+  it("says where to change a choice, that a checked one is permanent, or to check a disputed one in game", () => {
     for (const s of allSteps) {
       if (!s.choice) continue;
       const note = choiceNote(s.choice);
-      expect(note).not.toMatch(/irreversible|lock|cannot be changed/i);
+      expect(note).not.toMatch(/irreversible|lock/i);
       if (s.choice.changeable === "yes") expect(note).toMatch(/^You can change this later (on|at) the /);
+      else if (s.choice.changeable === "no") expect(note).toBe("You can't change this later, so pick with care.");
       else expect(note).toMatch(/Check in game/);
     }
+    expect(choiceNote({ options: [], changeable: "unverified" })).toMatch(/Check in game/);
     expect(choiceNote({ options: [], changeable: "yes", changeWhere: "Passive Skill screen" })).toBe(
       "You can change this later on the Passive Skill screen.",
     );
