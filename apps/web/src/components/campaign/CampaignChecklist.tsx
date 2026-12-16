@@ -85,6 +85,14 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
         </ol>
       )}
 
+      {act.tips?.length ? (
+        <ul className="list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-dim marker:text-accent" data-act-tips>
+          {act.tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      ) : null}
+
       {act.mistake ? (
         <div className="border border-danger/40 bg-danger/10 p-3 text-sm text-ink-dim" data-act-mistake>
           <span className="font-semibold text-danger">Common mistake this act: </span>
@@ -105,8 +113,8 @@ export function CampaignChecklist() {
   return (
     <div className="flex flex-col gap-5">
       <div role="note" className="border border-accent/40 bg-accent/10 p-3 text-sm text-ink-dim" data-campaign-banner>
-        <strong className="text-[var(--warn)]">Unverified drafts.</strong> Acts 1 to 4 are written from earlier-patch (0.x) leveling notes and
-        have not been checked on a live 1.0 run. Acts 5 and 6 are filled after a live run. Trust the game over this page.
+        <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong> The permanent rewards and the Act 5 route agree across at
+        least two 1.0 guide sites but have not been checked on a live run. Rows marked Unverified have fewer sources. Trust the game over this page.
       </div>
 
       <nav aria-label="Acts" className="grid grid-cols-3 gap-2 sm:grid-cols-6">

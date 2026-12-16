@@ -65,8 +65,9 @@ export const DATA_STATUS: DataStatusRow[] = [
   {
     id: "campaign",
     label: "Campaign checklist (Acts 1-6)",
-    state: "pending",
-    note: "Not built yet. Acts 5-6 are new in 1.0.",
-    source: site("Planned; no content shipped."),
+    state: "draft",
+    note: "All 26 permanent rewards and the Act 5 route, checked against 1.0 guide sites. The Act 6 route comes after a live run.",
+    href: "/campaign",
+    source: site("Rewards and Act 5 route rebuilt for 1.0; not yet checked on a live run."),
   },
 ];
