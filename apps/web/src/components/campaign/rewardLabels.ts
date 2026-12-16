@@ -4,7 +4,7 @@ import type { CampaignAct, CampaignStep, Element, Reward, RewardChoice } from "@
 
 export const ELEMENT_NAME: Record<Element, string> = { cold: "Cold", lightning: "Lightning", fire: "Fire" };
 
-const BENCH_NAME = { salvaging: "Salvaging Bench", reforging: "Reforging Bench" } as const;
+const BENCH_NAME = { salvaging: "Salvaging Bench", forgemaster: "Forgemaster's Bench" } as const;
 
 /** Short badge text for one reward, e.g. "+2 points", "+30 Spirit", "+10% Cold Res". */
 export function rewardLabel(r: Reward): string {
@@ -46,8 +46,9 @@ export function zoneLine(s: CampaignStep): string | undefined {
   return parts.join(" · ");
 }
 
-/** What the player can do about a choice later. Never a lock: 1.0 made the choice bonuses changeable. */
+/** What the player can do about a choice later: where to change it, that it is permanent, or to check in game. */
 export function choiceNote(c: RewardChoice): string {
+  if (c.changeable === "no") return "You can't change this later, so pick with care.";
   if (c.changeable === "yes") {
     const raw = c.changeWhere ?? "Passive Skill screen";
     const where = raw.startsWith("the ") ? raw : `the ${raw}`;

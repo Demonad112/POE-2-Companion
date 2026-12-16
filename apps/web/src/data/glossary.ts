@@ -25,11 +25,11 @@ export const glossary: GlossaryTerm[] = [
   },
   {
     id: "g-reforge",
-    matches: ["reforging bench", "reforge bench"],
-    term: "Reforging bench (3→1)",
+    matches: ["forgemaster's bench", "reforge bench"],
+    term: "Forgemaster's Bench (3→1)",
     short: "Act 3 bench: trade 3 Waystones for 1 of the next tier.",
     definition:
-      "Unlocked by an Act 3 quest. Three Waystones of one tier become one of the next tier.",
+      "Unlocked by killing Mektul in Act 3. Three Waystones of one tier become one of the next tier. Called the Reforging Bench before 1.0.",
     seeStepId: "step-waystone-engine",
   },
   {
