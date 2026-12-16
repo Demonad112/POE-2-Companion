@@ -102,11 +102,12 @@ test('the soft-brick list is grouped and warns that the tree cannot be respecced
   await expect(page.locator('#trap-mysterious-transference')).toBeVisible()
 })
 
-test('the checklist carries the 0.5.5 change table, Trial of Chaos and essence panels', async ({ page }) => {
+test('the checklist carries the 1.0 and 0.5.5 change tables, Trial of Chaos and essence panels', async ({ page }) => {
   await page.goto('checklist/')
-  for (const id of ['#patch-0-5-5-changes', '#trial-of-chaos', '#essence-crafting']) {
+  for (const id of ['#patch-1-0-changes', '#patch-0-5-5-changes', '#trial-of-chaos', '#essence-crafting']) {
     await page.locator(`${id} > summary`).click()
   }
+  await expect(page.locator('#delta-1-0-failable-maps')).toContainText('Derelict Mansion')
   await expect(page.getByText('Arbiter of Divinity ×5').first()).toBeVisible()
   await expect(page.getByText('Wager of the Future').first()).toBeVisible()
   await expect(page.getByText('Omen of Sinistral Crystallisation').first()).toBeVisible()
@@ -116,7 +117,7 @@ test('the checklist carries the 0.5.5 change table, Trial of Chaos and essence p
 test('new panels cause no horizontal overflow', async ({ page }) => {
   for (const path of ['atlas/', 'checklist/']) {
     await page.goto(path)
-    for (const id of ['#atlas-regex', '#patch-0-5-5-changes', '#trial-of-chaos', '#essence-crafting']) {
+    for (const id of ['#atlas-regex', '#patch-1-0-changes', '#patch-0-5-5-changes', '#trial-of-chaos', '#essence-crafting']) {
       const el = page.locator(`${id} > summary`)
       if (await el.count()) await el.click()
     }

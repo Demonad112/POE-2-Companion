@@ -21,9 +21,9 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Finish campaign, enter the Ziggurat Refuge",
     why: "Unlocks your hideout map device and the NPCs everything else depends on.",
     description:
-      "Open the Waygate, rush the first map straight to its boss (ignore every mechanic in it), and talk to Doryani and Farrow to start quests — this unlocks your hideout map device. Set up your hideout and the Verisium Anvil — outside Runes of Aldur (Standard, Forbidden Rites) the Anvil unlocks by completing The Runeseeker quest in Act 4, and Farrow can then be placed in your hideout.",
+      "In 1.0 the campaign ends when you kill The Beast in Act 6 and speak to Doryani in The Ziggurat Refuge. From there, open the Waygate, rush the first map straight to its boss (ignore every mechanic in it), and talk to Doryani and Farrow to start quests — this unlocks your hideout map device. Set up your hideout and the Verisium Anvil, which unlocks from The Runeseeker quest in Act 4; Farrow can then be placed in your hideout.",
     source: video05Source(["VSeDfybR3Cc@02:01"], {
-      note: "Verisium Anvil unlock outside Runes of Aldur is from the 0.5.5 patch notes.",
+      note: "The Verisium Anvil unlock is from the 0.5.5 patch notes and hasn't been re-checked for 1.0. The Ziggurat Refuge hand-off is from 1.0 campaign guides.",
     }),
   },
   {
@@ -37,7 +37,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Until your Atlas is fully unlocked, maps are for pathing, not loot: mechanics are weak without Atlas points, so every hour spent juicing now is an hour your full tree is delayed.",
     tips: [
       "Boss-rush every map and only click Essences and Shrines, since they're fast. Skip Ritual, Breach, Abyss and the rest.",
-      "The whole goal is Arbiter of Ash ×1 and Arbiter of Divinity ×2. In 0.5.5 the second Divinity kill unlocks every Atlas point at once.",
+      "1.0: no kill unlocks every Atlas point at once any more. Core points come only from Fortress maps marked with an icon and from quest objectives, so route through those maps.",
       "Atlas points can't be refunded. Check the trap-node list on the Atlas page before you allocate anything you don't recognise.",
       "Hold each league mechanic's Tablets until its sub-tree is unlocked, and never run a mechanic's Tablet while you are doing its questline.",
       "Run the highest tier you can clear at a decent pace — not the highest tier you can survive. Higher tiers mean better item level, more XP, faster Atlas.",
@@ -67,14 +67,14 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 4,
     phase: "campaign-end",
     title: "Run the Waystone engine",
-    why: "Running out of Waystones is the most common early stall. Powerful bosses and the 3→1 bench keep you climbing.",
+    why: "Running out of Waystones is the most common early stall. Powerful bosses and the Forgemaster's Bench keep you climbing.",
     diagram: "waystone-ladder",
     description:
-      "Waystone starvation is the #1 early-endgame stall. Only Powerful Map Boss nodes (red demon icon) and the reforge bench move you up a tier, so route every map around them.",
+      "Waystone starvation is the #1 early-endgame stall. Only Powerful Map Boss nodes (red demon icon) and the Forgemaster's Bench (3→1) move you up a tier, so route every map around them.",
     actionItems: [
-      "Use the reforging bench (Act 3) to turn 3 Waystones into 1 of the next tier. Start at T3+",
+      "Use the Forgemaster's Bench (Act 3) to turn 3 Waystones into 1 of the next tier. Start at T3+",
       "Buy Waystones from Doryani each time you level up; he sells one tier below your best",
-      "Combine Doryani stones with the 3→1 bench to leapfrog tiers (e.g. buy T2/T3s, forge to T4/T5)",
+      "Combine Doryani stones with the Forgemaster's Bench to leapfrog tiers (e.g. buy T2/T3s, forge to T4/T5)",
       "Path through Powerful Map Boss nodes and put your best Waystone in them",
       "Run Magic Waystones on normal nodes and Rare ones on Powerful Map Boss nodes",
       "After Eons of Domination, slot a Transmuted Overseer Tablet to make a normal node powerful",
@@ -104,7 +104,7 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "Revealing the Fortress is what starts giving Atlas points, so go straight there.",
     diagram: "atlas-path",
     description:
-      "The nearest Precursor Tower (about 3 maps away) reveals the Fortress. Path straight to the Ancient Gateway — maps inside the Fortress area start giving Atlas points — then to the Burning Monolith, through as many Powerful Map Boss nodes as you can. Grab the guaranteed trial-key (Djinn Barya) nodes just off the middle path.",
+      "The nearest Precursor Tower (about 3 maps away) reveals the Fortress. Path straight to the Ancient Gateway — in 1.0 only Fortress maps marked with an icon give core Atlas points — then to the Burning Monolith, through as many Powerful Map Boss nodes as you can. Grab the guaranteed trial-key (Djinn Barya) nodes just off the middle path.",
     actionItems: [
       "Do your 3rd Ascendancy at about level 70 with a full 75% Honour Resistance relic set",
     ],
@@ -142,7 +142,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Both need a T10+ Waystone. Each Enigma Chamber is a smaller version of a Citadel: kill the boss in the Western and the Eastern chamber for the Ancient and Weathered Crisis Fragments. The quest supplies the third fragment for your first Arbiter of Ash.",
     tips: [
       "Want the chamber bosses easier? Clear your first T11 and buy T10s from Doryani to run them with.",
-      "Don't clear Fortress nodes for their own sake — path to objectives only; the Arbiter of Divinity kills complete the rest.",
+      "Don't clear Fortress nodes for their own sake — path to objectives and icon maps only. In 1.0 the Fortress is no longer completed for you, and only icon maps give core points.",
       "Claim the fragment in the chamber before you portal out (web-digest tip, not in the videos).",
     ],
     benchmarkGateIds: ["b-enigma-t10"],
@@ -294,6 +294,10 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "Both Halls must be cleared to build the Origin Core you need for the Arbiter of Divinity.",
     description:
       "At the Origin Tower, Doryani sends you to the Patriarch Hall (Origin Spark) and Matriarch Hall (Origin Cradle) either side of the tower. Both bosses are hard — you should be comfortable in red maps. Look for the smooth orange beam; the pair usually spawns together, and since 0.5.5 they spawn much closer to the Ziggurat Refuge.",
+    tips: [
+      "1.0: both Halls fail if you die in them, and you can't run that Hall again. Go in prepared.",
+    ],
+    coreTips: [0],
     source: videoSource(["5Vp_3gUFbwI@06:53", "lsu7-ITJe_M@13:08"]),
   },
   {
@@ -301,12 +305,12 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 17,
     phase: "arbiter-of-divinity-loop",
     title: "Kill #1: quest Arbiter of Divinity",
-    why: "This kill opens the top of the Atlas tree. It does not unlock the full Atlas yet; kill #2 does.",
+    why: "This kill opens the top of the Atlas tree. It does not unlock the full Atlas.",
     coreTips: [0, 1],
     description:
       "Combine the Cradle and Spark into the Origin Core (Doryani / Engine Room), carry it to the top of the Origin Tower and kill the Arbiter. Two phases, unlimited attempts, no XP loss. It has 45% Lightning Resistance and Fire Vulnerability (0.5.5) — lightning builds should bring exposure and a curse.",
     tips: [
-      "This first kill will NOT unlock your full Atlas — that's kill #2. Players who stop here think their tree is bugged.",
+      "This kill will NOT unlock your full Atlas. In 1.0 no kill does: core points come from Fortress icon maps and quest objectives.",
       "Rakiata's Flow warning: on Fire or Tri-Elemental (Trinity) builds, unequip it for this fight. It inverts Fire Vulnerability into positive Fire Resistance. Lightning builds should bring Lightning Exposure or a curse instead.",
       "The kill unlocks the top of the Atlas tree — finish that line (Partial Translation) for 4-modifier tablets.",
     ],
@@ -353,6 +357,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Clear corrupted nexuses you pass for Doryani points (Stitch the Flesh → Hidden Patterns → Remnants of the Greatness).",
       "Save high Waystone-drop stones and tablets for the Hall bosses — extra Cradles/Sparks sell.",
       "The Origin Core, Cradle and Spark can also be bought on the Currency Exchange.",
+      "1.0: a death in either Hall fails it for good, so don't run them on a build that's still dying in red maps.",
     ],
     source: videoSource(["uMHfOL8sT6I@05:20", "uMHfOL8sT6I@06:05", "5Vp_3gUFbwI@08:26"], {
       note: "Hall-hunting tips from Asmodeus (VSeDfybR3Cc@22:18); exchange availability from Scorpius (jOU2zNgLxJ0@05:18).",
@@ -362,18 +367,18 @@ export const roadmapSteps: RoadmapStep[] = [
     id: "step-cardinal-device",
     order: 20,
     phase: "arbiter-of-divinity-loop",
-    title: "Kill #2: non-quest Arbiter of Divinity → full Atlas unlocked",
-    why: "The second kill completes the Fortress and unlocks every Atlas point at once.",
+    title: "Kill #2: non-quest Arbiter of Divinity",
+    why: "In 0.5.5 this kill unlocked every Atlas point. 1.0 removed that, so earn core points from Fortress icon maps.",
     description:
-      "Kill the stronger, non-quest Arbiter of Divinity with your non-quest Origin Core. Since 0.5.5 this completes the entire Precursor Fortress and unlocks every Atlas point at once — no region-by-region clearing. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
+      "Kill the stronger, non-quest Arbiter of Divinity with your non-quest Origin Core. In 0.5.5 this completed the entire Precursor Fortress and unlocked every Atlas point at once. 1.0 removed that auto-completion: core points now come only from Fortress maps marked with an icon and from quest objectives. What this kill gives in 1.0 isn't confirmed here. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
     tips: [
       "Readiness: your character should already handle T15.",
-      "You can delay it: full Atlas points make every map harder, and the non-quest boss is tougher.",
+      "You can delay it: the non-quest boss is tougher than the quest one.",
     ],
     benchmarkGateIds: ["b-divinity-t15"],
     relatedMistakeIds: ["m-quest-divinity-expectation"],
     source: videoSource(["uMHfOL8sT6I@05:20", "uMHfOL8sT6I@06:50", "5Vp_3gUFbwI@07:39"], {
-      note: "Confirmed by the 0.5.5 patch notes and two 0.5.5 creator videos. Delay option: Spud the King (lsu7-ITJe_M@15:08).",
+      note: "The 0.5.5 full unlock is from the 0.5.5 patch notes and two 0.5.5 creator videos; the 1.0 removal is from the 1.0 endgame patch notes and three 1.0 guide pages. Delay option: Spud the King (lsu7-ITJe_M@15:08).",
     }),
   },
   {
@@ -383,7 +388,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Spend the full tree — skip the trap nodes",
     why: "Atlas points can't be refunded, so fill the tree toward your farm and skip the trap nodes.",
     description:
-      "With every point unlocked, fill the tree toward your farm. Check the trap-node list first: points can't be refunded.",
+      "As your points come in, fill the tree toward your farm. In 1.0 the core tree takes 75 points, and each league mechanic has its own tree and points. Check the trap-node list first: points can't be refunded.",
     actionItems: [
       "Search \"rare\" and \"tablet\" in the Atlas tree and take them all",
       "Skip the trap nodes; the Atlas page's Traps tab and search strings find them for you",
@@ -408,7 +413,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Close out the remaining tree",
     why: "Spend what's left on generic quantity, then the mechanic sub-trees you want, hardest last.",
     description:
-      "Once the Fortress is complete, remaining points go to generic quantity/rarity/pack-size, then the mechanic sub-trees you still want. Recommended close-out order: Ritual → Vaal Temple → Delirium (hardest last). Fubgun's alternative: pick the one mechanic you'll farm right after the first Divinity kill and earn currency with its tablets while you hunt Halls.",
+      "Once the core tree is close to full, remaining points go to generic quantity/rarity/pack-size, then the mechanic sub-trees you still want. Recommended close-out order: Ritual → Vaal Temple → Delirium (hardest last). Fubgun's alternative: pick the one mechanic you'll farm right after the first Divinity kill and earn currency with its tablets while you hunt Halls.",
     relatedMistakeIds: ["m-spread-atlas-points"],
     source: video05Source(["VSeDfybR3Cc@25:21", "-R5KjDJQu9w@06:02"]),
   },
@@ -457,6 +462,10 @@ export const roadmapSteps: RoadmapStep[] = [
       "Clear the Sealed Vault / first anomaly map to unlock Jado",
       "Clear the four anomaly maps he lists (e.g. Jade Isles, Relic Mansion, Sacred Reservoir)",
     ],
+    tips: [
+      "1.0: the Sealed Vault, The Jade Isles, Sacred Reservoir and Derelict Mansion fail if you die in them, and you can't run them again.",
+    ],
+    coreTips: [0],
     relatedMistakeIds: ["m-lineage-nodes-late"],
     source: video05Source(["VSeDfybR3Cc@29:21", "uMHfOL8sT6I@10:40"], {
       note: "Anomaly map names are from auto-captions and may be slightly off.",
@@ -499,7 +508,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Run the Vaal city nodes and build a path to the top",
       "Kill the Architect",
       "Connect the Atziri Chambers and the Royal Access Chamber at the same time (rooms can bridge the gap)",
-      "Collect 6 beacon charges (stores up to 60) and kill Atziri — about 6 points",
+      "Collect 6 beacon charges (stores up to 60) and kill Atziri — 3 points in 1.0 (6 in 0.5.5)",
     ],
     source: video05Source(["VSeDfybR3Cc@26:21", "VSeDfybR3Cc@27:21", "yHLuC_pnFco@21:29"]),
   },
@@ -528,12 +537,12 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 29,
     phase: "masters-and-mechanics",
     title: "Abyss — Well of Souls → Kulemak",
-    why: "Finishing Abyss gives about 6 Atlas points and the Kulemak fight.",
+    why: "Finishing Abyss gives Atlas points for its own tree (3 for Kulemak in 1.0) and the Kulemak fight.",
     description:
       "Your first Abyss in a map reveals the Well of Souls. Prioritise Balance of Power: Ulaman; avoid From Below / Sprawling Rapture while questing (bigger Abysses are slower).",
     actionItems: [
       "Clear the top, bottom and right objectives around the Well of Souls",
-      "Kill Kulemak (~6 points)",
+      "Kill Kulemak — 3 points in 1.0 (6 in 0.5.5)",
     ],
     source: video05Source(["VSeDfybR3Cc@14:10", "VSeDfybR3Cc@15:11"]),
   },

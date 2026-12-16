@@ -50,9 +50,9 @@ export const DATA_STATUS: DataStatusRow[] = [
     id: "endgame-guides",
     label: "Endgame checklist, Atlas and Farm guides",
     state: "reference",
-    note: "Written for 0.5.5. Treat as a guide to compare against 1.0, not as confirmed for 1.0.",
+    note: "Written for 0.5.5. The checklist's 1.0 changes list shows what 1.0 overturned, like how you earn Atlas points; the rest isn't checked against 1.0 yet.",
     href: "/checklist",
-    source: site("Rows carry their own patch and verification labels."),
+    source: site("Rows carry their own patch and verification labels. The 1.0 changes list was added Dec 2026."),
   },
   {
     id: "game-data",

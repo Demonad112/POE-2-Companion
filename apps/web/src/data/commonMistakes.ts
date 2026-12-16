@@ -110,7 +110,7 @@ export const commonMistakes: CommonMistake[] = [
     id: "m-clearing-maps-pre-atlas",
     title: "Full-clearing maps before the Atlas is unlocked",
     description:
-      "Mechanics are weak without Atlas points. Boss-rush every map (Essences and Shrines only) until the second Arbiter of Divinity kill unlocks the full tree.",
+      "Mechanics are weak without Atlas points. Boss-rush every map (Essences and Shrines only) while you path to the Fortress icon maps and quest objectives that give core points in 1.0.",
     appliesToStage: ["roadmap"],
     source: videoSource(["5Vp_3gUFbwI@01:31", "uMHfOL8sT6I@04:35"]),
   },
@@ -118,7 +118,7 @@ export const commonMistakes: CommonMistake[] = [
     id: "m-clearing-fortress-nodes",
     title: "Running individual Fortress nodes",
     description:
-      "Only path to quest objectives. The second Arbiter of Divinity kill finishes the Fortress anyway.",
+      "Only path to quest objectives and Fortress maps marked with an icon. In 1.0 only those give core Atlas points, and the Fortress is no longer completed for you.",
     appliesToStage: ["roadmap", "atlas"],
     source: video05Source(["jOU2zNgLxJ0@02:15", "VSeDfybR3Cc@05:03"]),
   },
@@ -126,7 +126,7 @@ export const commonMistakes: CommonMistake[] = [
     id: "m-quest-divinity-expectation",
     title: "Expecting the first Arbiter of Divinity kill to unlock the Atlas",
     description:
-      "The first kill doesn't unlock the full tree. Build a second Origin Core from Halls outside the Fortress and kill it again.",
+      "The first kill doesn't unlock the full tree. In 0.5.5 a second kill did; in 1.0 no kill does, and core points come from Fortress icon maps and quest objectives.",
     appliesToStage: ["roadmap", "atlas"],
     source: videoSource(["uMHfOL8sT6I@05:20", "5Vp_3gUFbwI@07:39"]),
   },

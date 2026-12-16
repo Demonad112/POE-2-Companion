@@ -1,5 +1,5 @@
 import type { EssenceEntry, PatchDelta, RegexEntry, TrialModifier } from "@/lib/types";
-import { digestSource, patchSource } from "./sourceMeta";
+import { digestSource, guides10Source, patchSource } from "./sourceMeta";
 
 /**
  * 0.5.5 "Forbidden Rites" endgame reference: what changed from 0.5.0, the Trial
@@ -94,6 +94,69 @@ export const patchDeltas: PatchDelta[] = [
     before: "Trial of Chaos had to be finished in one sitting, with corrupted rare trash rewards and no Atlas compensation.",
     now: "Pause and resume between rooms, a reward chest after every room, rewards limited to Currency and Soul Cores, and one Inscribed Ultimatum chains up to 30 rooms. Both Trials get inherent area-level pack, rarity and Exceptional item bonuses.",
     source: digestSource(SPEC_ONLY),
+  },
+];
+
+/**
+ * The six maps that 1.0 made failable: die in one and you can't run it again.
+ * Named in the 1.0 endgame patch notes (poe2k's copy, Dec 11) and poe-vault's 1.0 Atlas article.
+ */
+export const FAILABLE_MAPS_1_0 = [
+  "The Jade Isles",
+  "Sacred Reservoir",
+  "Derelict Mansion",
+  "Sealed Vault",
+  "The Patriarch Halls",
+  "The Matriarch Halls",
+] as const;
+
+const ATLAS_1_0 =
+  "1.0 endgame patch notes (poe2k copy, Dec 11), poe-vault's 1.0 Atlas article, TheClick (Dec 11) and pathofexile2guides.wiki (Dec 13) agree.";
+
+/**
+ * 0.5.5 rules on this checklist that 1.0 overturned. Shown above the 0.5.5
+ * panel so a player on 1.0 sees what no longer holds before reading the steps.
+ * Only what two or more dated 1.0 pages agree on goes here.
+ */
+export const oneZeroDeltas: PatchDelta[] = [
+  {
+    id: "delta-1-0-atlas-points",
+    system: "Core Atlas points",
+    before: "Fortress maps, wall towers and mechanic quests gave points, and the second Arbiter of Divinity kill unlocked the rest.",
+    now: "75 points fill the core tree. They come only from Fortress maps marked with an icon and from quest objectives. There are more of those maps than you need, so many are optional.",
+    source: guides10Source(ATLAS_1_0),
+  },
+  {
+    id: "delta-1-0-fortress-autocomplete",
+    system: "Fortress auto-completion",
+    before: "The second, non-quest Arbiter of Divinity kill completed the whole Fortress and unlocked every Atlas point at once.",
+    now: "Removed. Fortress maps are no longer completed for you, so you earn each core point by clearing its marked map or quest. What the second Divinity kill gives in 1.0 isn't confirmed here.",
+    source: guides10Source(ATLAS_1_0),
+  },
+  {
+    id: "delta-1-0-league-trees",
+    system: "League mechanic trees",
+    before: "A league pinnacle kill (Kulemak, Atziri and the rest) gave about 6 Atlas points.",
+    now: "Each league mechanic has its own tree and its own points, apart from the core 75. A league pinnacle kill gives 3 points to its tree. Expedition keeps its old award.",
+    source: guides10Source(ATLAS_1_0),
+  },
+  {
+    id: "delta-1-0-failable-maps",
+    system: "Maps that fail on death",
+    before: "Not covered by this guide.",
+    now: `Six maps now fail if you die in them, and you can't run them again: ${FAILABLE_MAPS_1_0.join(", ")}.`,
+    source: guides10Source(
+      "Named in the 1.0 endgame patch notes (poe2k copy, Dec 11) and poe-vault's 1.0 Atlas article; the Conquerors of Wraeclast guide lists the same six.",
+    ),
+  },
+  {
+    id: "delta-1-0-forgemaster-bench",
+    system: "Waystone bench name",
+    before: "The Act 3 bench that turns 3 Waystones into 1 of the next tier was the Reforging Bench.",
+    now: "It's the Forgemaster's Bench, from Oswald after Mektul in Act 3. \"Reforging Bench\" now means Varric's Conquerors league bench, which does something else.",
+    source: guides10Source(
+      "ConquestCapped's Act 3 and Reforging pages (Dec 13) and pathofexile2guides.wiki (Dec 13) give the rename; the Conquerors of Wraeclast guide agrees.",
+    ),
   },
 ];
 

@@ -90,3 +90,17 @@ export function citationUrl(citation: string): { href: string; label: string } |
   const seconds = parts.reduce((acc, n) => acc * 60 + n, 0);
   return { href: `https://youtu.be/${id}?t=${seconds}`, label: stamp };
 }
+
+/**
+ * A 1.0 endgame fact that dated 1.0 pages agree on (Dec 2026). The note names
+ * them. Pass `verified: "unverified"` when only one page backs the claim.
+ */
+export function guides10Source(note: string, overrides: Partial<SourceRef> = {}): SourceRef {
+  return {
+    sourceDoc: "guides-1.0",
+    asOfPatch: "1.0",
+    verified: "confirmed",
+    note,
+    ...overrides,
+  };
+}
