@@ -9,7 +9,7 @@ PR 2 notes (for PR 3+):
 - `--data-fill: var(--card)`; `Button` has `variant="quiet"` (`.btn-quiet`); `[data-pulse]::after` gets `border-radius: inherit` so the tool-card glow follows the rounded card.
 - `apps/web/DESIGN.md` and `TASTE.md` rewritten for v2 (sky kept; v1 pieces still in code are listed as "Still v1 until their PR").
 - `e2e/motion.spec.ts`: tool cards now expect `--radius-lg` (10px).
-- Review screenshots (38: 12 routes + 7 imported character tabs × 390/1440) are committed under `docs/design/v2/pr2-screens/` for the PR body and removed in the last commit before merge.
+- Review screenshots (38: 12 routes + 7 imported character tabs × 390/1440) were committed in f4325d1 (`docs/design/v2/pr2-screens/`) for the PR body, whose links are pinned to that sha; removed again before merge.
 - Not re-skinned on purpose (later PRs): nav/tab bar (PR 4), Home hero (PR 5), verdict plate/seals/stat tiles/step rows (PR 6); page-specific uppercase headings with their own classes (e.g. farm "Quick picks").
 
 PR 1 notes:
@@ -45,4 +45,4 @@ Open: permission for branches `claude/v2-3-*` … `claude/v2-6-character`; defau
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 is merged (8e52f74). PR 2 (shared re-skin) is on `claude/v2-2-reskin` with a draft PR: get CI fully green (e2e included; read apps/web/AGENTS.md first), remove `docs/design/v2/pr2-screens/` in a final commit, mark the PR ready and squash-merge; if the merge call is blocked, message the parent session (session_019gtuk6JXwwk8MRzwbi6Nwm) with the PR URL and head sha. Don't start PR 3–6 branches without the owner's OK.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 is merged (8e52f74). PR 2 (shared re-skin) is on `claude/v2-2-reskin` with a draft PR: get CI fully green (e2e included; read apps/web/AGENTS.md first), mark the PR ready (screenshots already removed); message the Gilded Atlas v2 coordinator session (session_019gtuk71nuuzud2UCobwsHf), which does the squash-merge, with the PR URL and head sha. Don't start PR 3–6 branches without the owner's OK.
