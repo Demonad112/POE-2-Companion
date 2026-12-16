@@ -373,7 +373,7 @@ export const campaignActs: CampaignAct[] = [
       }),
     ],
     tips: [
-      "Early-access characters on an Interlude resume in Kingsmarch, Act 4. This is unverified for 1.0.",
+      "1.0 removed the Interludes. Early-access characters that were in one now return to Kingsmarch, Act 4.",
       "Check life, resistances and your weapon before the act's boss, and buy flasks if you are low.",
     ],
     mistake: "Rushing the boss with the same gear and resistances from Act 3. Check them first.",

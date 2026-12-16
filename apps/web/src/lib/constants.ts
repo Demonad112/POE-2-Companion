@@ -17,12 +17,12 @@ export const LIVE_PATCH: string = process.env.NEXT_PUBLIC_LIVE_PATCH?.trim() || 
  */
 export const DATA_MAY_BE_OUTDATED: boolean = parseFlag(process.env.NEXT_PUBLIC_DATA_MAY_BE_OUTDATED);
 /**
- * Every challenge league currently live, newest first. 0.5.5 launched Forbidden
- * Rites while Runes of Aldur kept running, so "the current league" is not one
- * value: a Runes of Aldur character is still current. The first one is the trade league.
+ * Every league players can be on, newest first. The first one is the trade league, so it must match the trade site's
+ * league name exactly. 1.0 (2026-12-11) launched Conquerors of Wraeclast; Standard is listed second for characters
+ * outside the challenge league.
  * Override at build time with `NEXT_PUBLIC_LEAGUES="New League,Older League"` (comma-separated, newest first).
  */
-export const LEAGUES: readonly string[] = parseLeagues(process.env.NEXT_PUBLIC_LEAGUES) ?? ["Forbidden Rites", "Runes of Aldur"];
+export const LEAGUES: readonly string[] = parseLeagues(process.env.NEXT_PUBLIC_LEAGUES) ?? ["Conquerors of Wraeclast", "Standard"];
 
 /** `1`, `true`, `yes` (any case) are on; anything else, or unset, is off. */
 export function parseFlag(raw: string | undefined): boolean {
