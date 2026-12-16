@@ -233,7 +233,7 @@ describe('Shells', () => {
     expect(count(out, /aria-current="page"/)).toBe(1)
     expect(out).toContain('<a aria-current="page" href="/character">Character</a>')
     expect(out).toContain('<span class="badge" data-tone="solid">Patch 0.5.5</span>')
-    expect(out).toContain('src="/icon.svg"')
+    expect(out).toContain('src="/images/logo.svg"')
     expect(html(<TopNav links={[]} />)).not.toContain('badge')
   })
 

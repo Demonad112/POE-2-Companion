@@ -54,7 +54,7 @@ Kept as-is on the Overview, re-skinned only: verdict sentence, FreshnessLine, Ch
 - **Cinzel:** download `project/fonts/cinzel-latin-wght.woff2` (25 KB, wght 400–900) to `apps/web/src/app/fonts/` and add `OFL-Cinzel.txt` and a row in `fonts/README.md`. In `layout.tsx`, add a `localFont` with `variable: '--font-cinzel'`, weights 500/600/700/800 and `display: 'swap'`, and put it on `<html>`. Used only by the hero, wordmark and motto. CSP `font-src 'self'` already covers it.
 - **Icons:** the 17 SVGs go to `apps/web/public/icons/v2/<name>.svg`. Names come from the Icons preview map (defence, gear, damage, physical, elemental, chaos, avoid, absorb, breaks, holding-up, gaps, share, search, map, cog, atlas, coins). Add a typed `Icon` component (`src/components/v2/Icon.tsx`: `name`, `size` 16/20/28/32, `alt` default `""`) that builds `${BASE_PATH}/icons/v2/${name}.svg`, the same pattern as `NinjaHandoffHelp`'s userscript URL, so the GitHub Pages basePath works.
 - **Starmap:** `public/images/starmap.svg` (asset `76c8fca7…`, 40 KB). HomeHero and CharBanner set it as an inline `backgroundImage` with `BASE_PATH`.
-- **Logo:** the DS logo `icon.svg` has the same sha256 as `public/icon.svg`, so TopNav uses that and adds nothing.
+- **Logo:** `src/app/icon.svg` (the favicon route) shadows `public/icon.svg` in the export, so TopNav uses a byte-identical copy at `public/images/logo.svg` (PR 4; the favicon is unchanged).
 - **Reference images:** `home-v2.jpg`, `character-overview-v2.jpg` and `icon-sheet-v2.jpg` (Mockups group) go to `docs/design/v2/` for screenshot comparison. They are not served.
 - **Service worker:** no change (`INSTALL_FILES` doesn't list images).
 

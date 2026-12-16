@@ -66,8 +66,8 @@ export function TopNav({
     <nav className="topnav v2" aria-label={label} data-dense={dense ? '' : undefined}>
       <div className="topnav-in">
         <Link className="topnav-brand" href={brandHref} aria-label="PoE2 Endgame Companion">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the static site logo */}
-          <img src={`${BASE_PATH}/icon.svg`} alt="" width={36} height={36} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- the static site logo (public/images/logo.svg: `/icon.svg` is the favicon route, src/app/icon.svg) */}
+          <img src={`${BASE_PATH}/images/logo.svg`} alt="" width={36} height={36} />
           <span className="wordmark text-gradient-gold">
             PoE2 Endgame
             <br />
