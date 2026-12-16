@@ -66,7 +66,7 @@ test('a Path of Building code gets the full analysis, with what a code lacks nam
   // NP1-6: the same build card, grade and Top 3 as a poe.ninja import, labelled with its source.
   // B1: the verdict plate leads with one sentence from core's verdict(), the class and level under it.
   await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
-  await expect(page.locator('.vp-who')).toContainText('Martial Artist, level')
+  await expect(page.locator('.vp-who')).toContainText('Martial Artist · Level')
   await expect(page.locator('.bc-source')).toContainText('From a Path of Building code')
   await expect(page.locator('[data-next-steps]:not([data-pending]) li').first()).toBeVisible({ timeout: 30_000 })
   // One quiet line by default; the list is behind Pro detail.

@@ -1,4 +1,4 @@
-import { Fragment, type HTMLAttributes, type ReactNode } from 'react'
+import { Fragment, type HTMLAttributes, type LiHTMLAttributes, type ReactNode } from 'react'
 
 export type Step = {
   /** The action, sentence case. */
@@ -9,13 +9,15 @@ export type Step = {
   badges?: ReactNode[]
   /** One action (a Button or link); must render a button or anchor, not a div. */
   action?: ReactNode
+  /** Attributes for the row's `<li>` (hooks such as `data-step-area`). */
+  rowProps?: LiHTMLAttributes<HTMLLIElement> & { [k: `data-${string}`]: string | undefined }
 }
 
 /** One numbered row of a StepList. `current` highlights it (the first row). */
-export function StepCard({ n, current, title, desc, badges, action }: Step & { n: number; current?: boolean }) {
+export function StepCard({ n, current, title, desc, badges, action, rowProps }: Step & { n: number; current?: boolean }) {
   return (
-    <li className="step-card" data-current={current ? '' : undefined}>
-      <span className="step-num">{n}</span>
+    <li {...rowProps} className="step-card" data-current={current ? '' : undefined}>
+      <span className="step-num" aria-hidden="true">{n}</span>
       <div>
         <p className="step-title">{title}</p>
         {desc != null ? <p className="step-desc">{desc}</p> : null}

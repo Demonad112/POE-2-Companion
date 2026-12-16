@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import type { Analysis, AnalyzeOptions } from '@poe2/core'
-import { defenceAxis, healthChecks, nextSteps, provenImmunities } from '@poe2/core'
+import { defenceAxis, healthChecks, nextSteps, provenImmunities, type DamageAxis, type DefenceAxis } from '@poe2/core'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { ProToggle } from '@/components/shared/ProToggle'
 import { BuildScore } from '@/components/BuildScore'
@@ -23,7 +23,12 @@ import { CopyLink } from './CopyLink'
 import { characterShareLink } from '@/lib/pobLink'
 import { CouldntCheck } from './CouldntCheck'
 import { ShareCard } from './ShareCard'
-import { Showcase } from './Showcase'
+import { CharacterBanner, GradeCards, VerdictLine } from './Showcase'
+import { DamageSplitCard, MaxHitCard, ResistanceCard } from './OverviewFigures'
+import { HoldingUp } from './HoldingUp'
+import { V2Card } from '@/components/v2'
+import { Constellation } from './Constellation'
+import '@/styles/overview-v2.css'
 import { NextSteps } from './NextSteps'
 import { damageLever, damageLeverCost, stepFindings } from './topFixesData'
 import type { OutlineInput } from './CharacterSheet'
@@ -64,30 +69,25 @@ function prefetchTabs() {
   void import('./tabs/AdvancedTab')
 }
 
-/** The Overview panel: build card with three grade chips, since-last-import, Next 3 steps (with all findings in place), grade explanation, what could not be checked. */
+/**
+ * The Overview panel (Gilded Atlas v2): the verdict, three grade cards, then two columns. Left: Resistances & Cap,
+ * Max Effective Hit Taken, the damage split and the health-check constellation. Right: Next 3 steps (with all findings
+ * in place), Holding up / Gaps and "Why these grades". Since-last-import and what could not be checked stay.
+ */
 function OverviewPanel({
   analysis: a,
   history,
   tiersState,
   catalogState,
-  sourceUrl,
-  pobCode,
-  outlineInput,
+  defAxis,
+  damage,
+  damageReady,
   expandFindings,
   fixesReady,
-}: PanelProps & { sourceUrl: string | null; pobCode: string | null; expandFindings: boolean; fixesReady: boolean }) {
+}: PanelProps & { defAxis: DefenceAxis; damage: DamageAxis | null; damageReady: boolean; expandFindings: boolean; fixesReady: boolean }) {
   const returning = changedFor(a, history.snapshots).available
   const { proDetail } = usePrefs()
   const { review, ready } = useGearReview(a, tiersState, catalogState)
-  const { axis: damage, ready: damageReady } = useDamageAxis(a)
-  const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense), [a])
-  const health = useMemo(
-    () => ({
-      checks: healthChecks({ analysis: a, defence: defAxis, damage, damagePending: !damageReady, damageLever: damageLever(a.recommendations) }),
-      immunities: provenImmunities(a),
-    }),
-    [a, defAxis, damage, damageReady],
-  )
   const steps = useMemo(
     () => nextSteps({ defence: defAxis, swaps: review?.swaps ?? [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations) }),
     [a, defAxis, review, damage],
@@ -96,40 +96,49 @@ function OverviewPanel({
   const gearFailed = tiersState.status === 'error' || catalogState.status === 'error'
   const gearState = ready || gearFailed ? 'ready' : 'loading'
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
+  const axes = { defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady } as const
   return (
     <Panel id="overview" title="Overview">
-      <Showcase analysis={a} settled={fixesReady} axes={{ defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady }}>
-        {pobCode || outlineInput?.code ? (
-          <CopyLink url={sourceUrl} code={pobCode ?? outlineInput?.code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} />
-        ) : null}
-        <ShareCard analysis={a} health={health} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code: pobCode ?? outlineInput?.code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
-      </Showcase>
-      <FreshnessLine analysis={a} />
-      {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}
-      {/* B4: the fixes and the working behind the grades side by side on desktop (7 : 5), stacked on phones. */}
-      <div className="overview-pair">
-        <NextSteps
-          steps={steps}
-          report={a.recommendations}
-          league={a.identity.league}
-          expand={expandFindings}
-          pending={!stepsReady}
-          all={
-            <>
-              {/* Pro detail opens every finding's measured reasoning, cost and evidence by default. */}
-              <div className="mb-2 flex justify-end">
-                <ProToggle />
-              </div>
-              <Recommendations report={a.recommendations} />
-              <div className="mt-3">
-                <EasyWins analysis={a} tiersState={tiersState} proDetail={proDetail} />
-              </div>
-            </>
-          }
-        />
-        <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null} />
+      <div className="v2 ov2">
+        <VerdictLine analysis={a} axes={axes} />
+        <GradeCards analysis={a} axes={axes} />
+        <FreshnessLine analysis={a} />
+        {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}
+        <div className="ov2-cols">
+          <div className="ov2-col">
+            <ResistanceCard analysis={a} />
+            <MaxHitCard analysis={a} />
+            <DamageSplitCard analysis={a} />
+            <V2Card title="Health checks" className="ov2-health">
+              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} settled={fixesReady} />
+            </V2Card>
+          </div>
+          <div className="ov2-col">
+            <NextSteps
+              steps={steps}
+              report={a.recommendations}
+              league={a.identity.league}
+              expand={expandFindings}
+              pending={!stepsReady}
+              all={
+                <>
+                  {/* Pro detail opens every finding's measured reasoning, cost and evidence by default. */}
+                  <div className="mb-2 flex justify-end">
+                    <ProToggle />
+                  </div>
+                  <Recommendations report={a.recommendations} />
+                  <div className="mt-3">
+                    <EasyWins analysis={a} tiersState={tiersState} proDetail={proDetail} />
+                  </div>
+                </>
+              }
+            />
+            <HoldingUp assessment={a.assessment} />
+            <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null} />
+          </div>
+        </div>
+        <CouldntCheck analysis={a} />
       </div>
-      <CouldntCheck analysis={a} />
     </Panel>
   )
 }
@@ -148,6 +157,8 @@ export function CharacterResults({
   tab,
   target,
   onTab,
+  importOpen,
+  onLoadAnother,
 }: {
   analysis: Analysis
   sourceUrl: string | null
@@ -166,8 +177,30 @@ export function CharacterResults({
   /** The hash id to scroll to once the tab's panel is mounted (an alias or an element inside a panel). */
   target: string | null
   onTab: (id: TabId) => void
+  /** Whether the import box ("Load another character") is open, and the banner button that toggles it. */
+  importOpen: boolean
+  onLoadAnother: () => void
 }) {
   const props: PanelProps = { analysis: a, history, tiersState, treeState, catalogState, analysisOptions, pobCode: pobCode ?? outlineInput?.code ?? null }
+  const { axis: damage, ready: damageReady } = useDamageAxis(a)
+  const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense), [a])
+  const health = useMemo(
+    () => ({
+      checks: healthChecks({ analysis: a, defence: defAxis, damage, damagePending: !damageReady, damageLever: damageLever(a.recommendations) }),
+      immunities: provenImmunities(a),
+    }),
+    [a, defAxis, damage, damageReady],
+  )
+  const code = pobCode ?? outlineInput?.code
+  const actions = (
+    <>
+      {code ? <CopyLink url={sourceUrl} code={code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} /> : null}
+      <ShareCard analysis={a} health={health} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
+      <button type="button" className="btn btn-secondary btn-sm" aria-expanded={importOpen} aria-controls="import-box" onClick={onLoadAnother}>
+        Load another<span className="sr-only"> character</span>
+      </button>
+    </>
+  )
 
   useEffect(() => {
     const ric = typeof window.requestIdleCallback === 'function'
@@ -197,8 +230,8 @@ export function CharacterResults({
   return (
     <>
     <OneZeroNotice analysis={a} />
-    <CharacterTabs tabs={TABS} active={tab} onSelect={onTab}>
-      {tab === 'overview' ? <OverviewPanel {...props} outlineInput={outlineInput} sourceUrl={sourceUrl} pobCode={pobCode} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
+    <CharacterTabs tabs={TABS} active={tab} onSelect={onTab} frame={(tablist) => <CharacterBanner analysis={a} actions={actions} tabs={tablist} />}>
+      {tab === 'overview' ? <OverviewPanel {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
       {tab === 'damage' ? <DamageTab {...props} outlineInput={outlineInput} /> : null}

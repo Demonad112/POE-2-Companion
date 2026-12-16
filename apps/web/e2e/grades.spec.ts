@@ -12,19 +12,19 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
 
-  // Overview: three seals, each graded on its own (no overall letter, B2). Gear is graded on load, not "—".
+  // Overview: three grade cards, each graded on its own (no overall letter, B2). Gear is graded on load, not "—".
   await expect(page.locator('[data-seal="defence"] [data-seal-letter]')).toHaveText('A', { timeout: 30_000 })
   await expect(page.locator('[data-seal="gear"] [data-seal-letter]')).toHaveText(/^[SABCD]$/, { timeout: 30_000 })
   await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('B')
   await expect(page.locator('[data-seal="defence"]')).toContainText('84% of the rubric')
   await expect(page.locator('[data-seal="damage"]')).toContainText('A rare dies in 0.5 s')
-  // B4: "Why these grades" shows the working, from core: the defence score against the rubric, holding up, gaps,
-  // and what a damage grade means (time to kill a base rare from the code's own TotalDPS, 186,706 here).
+  // B4: "Why these grades" shows the working, from core: the defence score against the rubric and what a damage grade
+  // means (time to kill a base rare from the code's own TotalDPS, 186,706 here). Holding up / Gaps are callouts.
   const why = page.locator('#assessment')
   await expect(why.locator('[data-defence-score]')).toContainText('84%')
   await expect(why.locator('[data-defence-score]')).toContainText('A from 70%')
-  await expect(why.locator('[data-holding-up] li').first()).toBeVisible()
-  await expect(why.locator('[data-gaps] li').first()).toBeVisible()
+  await expect(page.locator('[data-holding-up] li').first()).toBeVisible()
+  await expect(page.locator('[data-gaps] li').first()).toBeVisible()
   await expect(why.locator('[data-damage-bands]')).toContainText('S at 0.2 s or less, A at 0.4 s or less, B at 0.8 s or less, C at 1.6 s or less, D slower than 1.6 s')
   await expect(why).not.toContainText('project judgement')
 
@@ -62,18 +62,16 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await expect(page.locator('[data-over-cap="cold"]')).toHaveText('Cold is 59% over the cap: Boots 36%, Ring 2 23%.')
 })
 
-test('the grade seals stamp in once, and stand still under reduced motion (B2)', async ({ page }) => {
+test('the Overview bars grow once, and stand still under reduced motion (v2)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('character/')
   await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
   await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  const seal = page.locator('[data-seal="defence"] .seal')
-  await expect(seal).toBeVisible({ timeout: 30_000 })
-  expect(await seal.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+  await expect(page.locator('[data-seal="defence"] [data-seal-letter]')).toHaveText('A', { timeout: 30_000 })
+  const fill = page.getByTestId('resistances').locator('.meter-fill').first()
+  await expect(fill).toBeVisible()
+  expect(await fill.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  expect(await seal.evaluate((el) => getComputedStyle(el).animationName)).toBe('seal-stamp')
-  expect(await seal.evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe('1')
-  // No side strip on any grade.
-  const strips = await page.locator('[data-seal]').evaluateAll((els) => els.map((e) => getComputedStyle(e).borderLeftWidth))
-  expect(strips.every((w) => w === '0px')).toBe(true)
+  expect(await fill.evaluate((el) => getComputedStyle(el).animationName)).toBe('v2-grow')
+  expect(await fill.evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe('1')
 })

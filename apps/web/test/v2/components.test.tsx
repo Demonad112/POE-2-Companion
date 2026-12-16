@@ -173,7 +173,7 @@ describe('StepList', () => {
     const out = html(<StepList steps={[step('a'), step('b'), step('c'), step('d')]} />)
     expect(count(out, /<li class="step-card"/)).toBe(3)
     expect(count(out, /data-current=""/)).toBe(1)
-    expect(out).toMatch(/^<ol class="step-list"><li class="step-card" data-current=""><span class="step-num">1<\/span>/)
+    expect(out).toMatch(/^<ol class="step-list"><li class="step-card" data-current=""><span class="step-num" aria-hidden="true">1<\/span>/)
     expect(out).not.toContain('>d<')
   })
 

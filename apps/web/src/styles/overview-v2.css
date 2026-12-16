@@ -1,0 +1,147 @@
+/* Character › Overview (Gilded Atlas v2): the banner over every tab, then on Overview the verdict, three grade cards
+   and two columns of v2 cards. Values come from tokens.css; the components' own styles are in v2.css. */
+
+/* -- Banner -- */
+.char-head .cb-title {
+  overflow-wrap: anywhere;
+}
+.char-head .cb-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+.char-head .cb-actions [role='status']:empty {
+  display: none;
+}
+@media (max-width: 980px) {
+  .char-head .cb-head {
+    flex-wrap: wrap;
+    gap: 14px 16px;
+    padding: 20px 20px 16px;
+  }
+  .char-head .cb-avatar {
+    width: 48px;
+    height: 48px;
+  }
+  .char-head .cb-avatar img {
+    width: 28px;
+    height: 28px;
+  }
+  .char-head .cb-head > div:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .char-head .cb-title {
+    font-size: 24px;
+  }
+  .char-head .cb-actions {
+    flex: 1 1 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+  .char-head .subtabs {
+    padding: 0 8px;
+  }
+}
+.char-head .cb-rest {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.62em;
+}
+
+@media (max-width: 559.98px) {
+  /* Phones: the name gets the width and the actions share one row, so the first grade card stays on the first screen. */
+  .char-head .cb-avatar {
+    display: none;
+  }
+  .char-head .cb-head {
+    padding: 22px 18px 14px;
+  }
+  .char-head .cb-actions {
+    gap: 8px;
+  }
+  .char-head .cb-actions .btn {
+    padding-inline: 10px;
+  }
+}
+
+/* -- Overview -- */
+.ov2 {
+  display: grid;
+  gap: var(--card-gap);
+}
+.ov2 > * {
+  min-width: 0;
+}
+.ov2-verdict {
+  display: grid;
+  gap: 8px;
+  padding: 4px 4px 0;
+}
+.ov2-grades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--card-gap);
+  /* The medallions straddle each card's top edge. */
+  padding-top: calc(var(--medallion) / 2);
+}
+.ov2-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
+  align-items: start;
+}
+.ov2-col {
+  display: grid;
+  gap: var(--card-gap);
+  min-width: 0;
+}
+.ov2-health .cst {
+  margin: 0 auto;
+}
+.callout-items {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.callout-text > p {
+  margin: 0;
+}
+#assessment > .dbody {
+  padding-top: 16px;
+}
+#assessment:not([open]) > summary {
+  margin-bottom: 0;
+}
+.ov2 .v2-card-title {
+  flex-wrap: wrap;
+}
+/* Two actions per step (Details, Find on trade): they sit under the step's text at every width. */
+.ov2 .step-card {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+.ov2 .step-card > .step-actions {
+  grid-column: 2;
+  grid-row: auto;
+  justify-self: start;
+}
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 980px) {
+  .ov2-grades {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--medallion) / 2 + var(--card-gap));
+  }
+  .ov2-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov2 .v2-card,
+  .ov2 .grade-card {
+    padding-inline: var(--card-pad, 16px);
+  }
+}

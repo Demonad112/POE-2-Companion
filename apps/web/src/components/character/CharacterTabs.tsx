@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * The character page's tabs (PX4): a sticky tab strip and one panel at a time. Roving tabindex, Left/Right move and
+ * The character page's tabs (PX4): a tab strip (v2 sub-tabs, in the character banner) and one panel at a time. Roving tabindex, Left/Right move and
  * activate, Home/End jump. A horizontal swipe on the panel changes tab, unless the gesture starts inside something that
  * scrolls sideways or is a slider, or the movement is mostly vertical.
  */
@@ -36,11 +36,14 @@ export function CharacterTabs({
   tabs,
   active,
   onSelect,
+  frame,
   children,
 }: {
   tabs: TabDef[]
   active: TabId
   onSelect: (id: TabId) => void
+  /** Places the tab strip, e.g. along the bottom of the character banner. Without it the strip stands alone. */
+  frame?: (tablist: ReactNode) => ReactNode
   children: ReactNode
 }) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -89,9 +92,8 @@ export function CharacterTabs({
     if (to >= 0 && to < tabs.length) go(to, false)
   }
 
-  return (
-    <>
-      <div ref={listRef} role="tablist" aria-label="Character sections" className="ct-bar">
+  const tablist = (
+      <div ref={listRef} role="tablist" aria-label="Character sections" className="subtabs ct-bar">
         {tabs.map((t) => {
           const selected = t.id === active
           return (
@@ -103,7 +105,6 @@ export function CharacterTabs({
               aria-selected={selected}
               aria-controls={`panel-${t.id}`}
               tabIndex={selected ? 0 : -1}
-              className="ct-tab"
               onClick={() => onSelect(t.id)}
               onKeyDown={onKey}
             >
@@ -113,6 +114,11 @@ export function CharacterTabs({
           )
         })}
       </div>
+  )
+
+  return (
+    <>
+      {frame ? frame(tablist) : tablist}
       <div
         key={active}
         id={`panel-${active}`}
