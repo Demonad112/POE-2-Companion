@@ -142,10 +142,10 @@ export function CharacterCard({
         {status ? <span className="text-xs text-ink-mute">{status}</span> : null}
       </div>
       <div className="px-5 pt-4 pb-5">
-        <h2 id={titleId} className="text-gradient-gold font-display text-3xl leading-none font-bold tracking-wide uppercase">
+        <h2 id={titleId} className="text-gradient-gold font-heading text-3xl leading-none font-bold tracking-wide uppercase">
           {name}
         </h2>
-        <p className="lc-name mt-2 inline-flex items-center gap-2.5 px-2.5 py-1 font-display text-sm tracking-[0.16em] text-ink-dim uppercase">
+        <p className="lc-name mt-2 inline-flex items-center gap-2.5 px-2.5 py-1 font-heading text-sm tracking-[0.16em] text-ink-dim uppercase">
           {level === null ? "Level unknown" : `Level ${level}`}
           {className ? (
             <>

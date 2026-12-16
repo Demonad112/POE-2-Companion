@@ -61,7 +61,7 @@ function TierRow({ row, best }: { row: WaystoneRow; best: boolean }) {
       aria-label={`Tier ${row.tier}, area level ${row.areaLevel}: ${BAND_WORD[row.band].toLowerCase()} risk, ${row.risk}%. XP lost ${xpLostLabel(row.xpLost)}.${best ? ' Recommended.' : ''}`}
     >
       <div>
-        <div className={`font-display text-xl leading-none font-bold ${best ? 'text-accent' : ''}`}>T{row.tier}</div>
+        <div className={`font-heading text-xl leading-none font-bold ${best ? 'text-accent' : ''}`}>T{row.tier}</div>
         <div className="mt-1 text-[length:var(--fs-12)] text-ink-mute">
           lvl {row.areaLevel}
           {row.corruptOnly ? ', corrupt' : ''}

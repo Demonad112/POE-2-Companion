@@ -2,7 +2,14 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **plan approved, nothing implemented yet.** Plan and this file merged to main; implementation starts in a new session.
+Status (2026-12-16): **PR 1 (foundation) done on `claude/v2-1-foundation`, draft PR open; PR 2–6 not started** (branches need the owner's OK).
+
+PR 1 notes (for PR 2+):
+- `font-display` is now Cinzel (`--font-cinzel` via `localFont`, `preload: false` until something uses it); the old Garamond class is `.font-heading` (globals.css components layer + 9 TSX files). The two theme keys sit in an `@theme inline reference` block, since a plain `@theme` key named like its tokens.css var emits a self-referencing `--font-*: var(--font-*)` into the theme layer.
+- Tailwind `rounded-*` steps now map to the DS radius vars (xs/sm 4, md 6, lg 10, xl+ 14); still inert under the `border-radius: 0 !important` rule that PR 2 removes.
+- v2 tokens appended at the end of the tokens.css `:root` block. `--data-fill` unchanged (PR 2).
+- Assets: `public/icons/v2/*.svg` (17, named from each SVG's `<title>`), `public/images/starmap.svg`, `docs/design/v2/{home,character-overview,icon-sheet}-v2.jpg` (a9d9…, 3fefd4…, 9c9fde… respectively). No `Icon` component yet (PR 3).
+- Screenshot check: 9 routes × 390/1440, reduced motion, sky canvas hidden; pixel-identical before/after.
 
 Sources of truth:
 - Design system: https://claude.ai/artifact/Br4dRWWZjVDKYkiK7TUJdz (version 1797398759-2c1e). Read `project/README.md`, `project/tokens.css` and the "Gilded Atlas v2" block at the end of `project/components/bundle.css`, plus `project/components/<Name>/README.md`.
@@ -17,7 +24,7 @@ Decisions (owner, 2026-12-16):
 
 ## Plan (6 stacked draft PRs)
 
-1. Foundation, no visual change: tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
+1. ✅ Foundation, no visual change (branch `claude/v2-1-foundation`): tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
 2. Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
 3. v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
 4. TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
@@ -30,4 +37,4 @@ Open: permission to push branches `claude/v2-2-reskin` … `claude/v2-6-characte
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. Start PR 1 (foundation) on this session's branch: fetch the Cinzel font, the 17 icons, starmap.svg and the 3 mockup JPEGs from the design-system artifact; add the tokens and theme mapping; run `npm run check` and `npm run build -w @poe2/web`; confirm screenshots are unchanged at 390/1440; open a draft PR. Ask before creating the PR 2–6 branches.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 (foundation) is open as a draft on `claude/v2-1-foundation`. Once the owner OKs the branches, start PR 2 (shared re-skin) on `claude/v2-2-reskin`, stacked on `claude/v2-1-foundation` if PR 1 is unmerged. Screenshot every route at 390/1440 for review; full e2e on CI.

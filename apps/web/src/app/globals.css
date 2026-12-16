@@ -68,21 +68,27 @@
 
   --font-sans: var(--font-body);
   --font-mono: var(--font-label);
-  --font-display: var(--font-heading);
-
-  /* Square everywhere. Every radius step is 0 (see also the unlayered
-     border-radius rule below, which covers rounded-full and arbitrary values). */
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
-  --radius-4xl: 0;
+  /* Radius scale (v2 design system). Inert while the unlayered border-radius: 0 rule
+     below stays; that rule goes in the v2 re-skin. */
+  --radius-xs: var(--radius-sm);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-xl);
+  --radius-3xl: var(--radius-xl);
+  --radius-4xl: var(--radius-xl);
 
   /* "Desktop" is 981px and up; everything at 980px and below is the mobile set. */
   --breakpoint-desk: 981px;
+}
+
+/* font-heading is Garamond (headings, brand, page titles); font-display is Cinzel (v2 hero, wordmark, motto). Both
+   tokens live in tokens.css under the same names, so this block is `reference`: it makes the utilities without
+   emitting a self-referencing --font-* variable into the theme layer. */
+@theme inline reference {
+  --font-heading: var(--font-heading);
+  --font-display: var(--font-display);
 }
 
 html {
@@ -304,7 +310,7 @@ code,
   }
 
   /* Display type: brand, page titles, the character name. Never data. */
-  .font-display {
+  .font-heading {
     font-family: var(--font-heading);
     font-weight: 600;
     letter-spacing: var(--heading-tracking);

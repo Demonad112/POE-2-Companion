@@ -97,7 +97,7 @@ export function NavBar() {
             <path d="M12 2 L20 12 L12 22 L4 12 Z" stroke="var(--accent)" strokeWidth="1.5" fill="var(--accent-soft)" />
             <path d="M12 6 L16 12 L12 18 L8 12 Z" fill="var(--accent)" opacity="0.8" />
           </svg>
-          <span className="font-display text-gradient-gold hidden text-[length:var(--fs-16)] font-bold uppercase min-[1100px]:inline">
+          <span className="font-heading text-gradient-gold hidden text-[length:var(--fs-16)] font-bold uppercase min-[1100px]:inline">
             PoE2 Endgame Companion
           </span>
         </Link>
