@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CAMPAIGN_REWARD_TOTALS,
   CAMPAIGN_STEP_IDS,
+  RESISTANCE_PENALTY,
   RETIRED_STEP_IDS,
   campaignActs,
   isPermanentReward,
@@ -60,8 +61,63 @@ describe("campaign data", () => {
         if (s.verified === "confirmed") expect(s.sources?.length ?? 0).toBeGreaterThanOrEqual(2);
       }
     }
-    // Bench unlocks have no 1.0 source yet.
-    expect(allSteps.filter((s) => s.rewards?.some((r) => r.kind === "bench")).map((s) => s.verified)).toEqual(["unverified", "unverified"]);
+    // The Salvaging Bench still has no 1.0 source; the Forgemaster's Bench has two.
+    const benches = allSteps.filter((s) => s.rewards?.some((r) => r.kind === "bench"));
+    expect(benches.map((s) => [s.id, s.verified])).toEqual([
+      ["campaign-a1-salvaging-bench", "unverified"],
+      ["campaign-act3-reforge-bench", "confirmed"],
+    ]);
+  });
+
+  it("calls the Act 3 bench the Forgemaster's Bench under its old progress id", () => {
+    const bench = allSteps.find((s) => s.id === "campaign-act3-reforge-bench")!;
+    expect(bench.title).toBe("Unlock the Forgemaster's Bench");
+    expect(bench.rewards).toEqual([{ kind: "bench", bench: "forgemaster" }]);
+    expect(bench.sources?.length).toBeGreaterThanOrEqual(2);
+    // "Reforging Bench" is Varric's league bench in 1.0, so no campaign row may call the Act 3 bench that.
+    for (const s of allSteps) expect(s.title).not.toMatch(/Reforging Bench/);
+  });
+
+  it("lists the Act 6 route in order, unverified, with the dreams before Oriana and Doryani last", () => {
+    const act6 = campaignActs[5].steps;
+    expect(act6.map((s) => s.zone)).toEqual([
+      "Corrupted Expanse",
+      "Asala's Dream",
+      "Doryani's Dream",
+      "Tavakai's Dream",
+      "Oriana's Dream",
+      "Domain of the Beast",
+      "Nexus of Nightmare",
+      "The Ziggurat Refuge",
+    ]);
+    expect(act6.map((s) => s.areaLevel)).toEqual([61, 61, 61, 61, 63, 64, 64, undefined]);
+    for (const s of act6) {
+      if (isPermanentReward(s)) expect(s.verified).toBe("confirmed");
+      else expect(s.verified).toBe("unverified");
+    }
+    expect(JSON.stringify(campaignActs[5].tips)).not.toContain("filled after a live run");
+    expect(campaignActs[5].tips?.join(" ")).toContain("any order");
+  });
+
+  it("marks the Halls of the Dead tattoos permanent from the in-game check", () => {
+    const tattoos = allSteps.find((s) => s.id === "campaign-a4-tattoos")!;
+    expect(tattoos.choice?.changeable).toBe("no");
+    expect(tattoos.verified).toBe("confirmed");
+    expect(tattoos.sources).toContain("In-game check (Dec 16, 2026)");
+    expect(tattoos.tips?.[0]).toMatch(/^Take the resistance/);
+    // Every other choice bonus stays changeable.
+    for (const s of allSteps) if (s.choice && s.id !== tattoos.id) expect(s.choice.changeable).toBe("yes");
+  });
+
+  it("drops elemental resistance 10% per new act and shows it on each act's resistance card", () => {
+    expect(campaignActs.map((a) => a.resistancePenalty)).toEqual([0, 10, 20, 30, 40, 50]);
+    expect(RESISTANCE_PENALTY.endgame).toBe(60);
+    expect(RESISTANCE_PENALTY.endgameAreaLevel).toBe(65);
+    expect(campaignActs[0].checkpoints[1].text).toContain("No resistance penalty in Act 1");
+    expect(campaignActs[0].checkpoints[1].text).toContain("chaos has none");
+    expect(campaignActs[2].checkpoints[1].text).toContain("drop 10% when you enter Act 3 (-20% in all)");
+    expect(campaignActs[5].checkpoints[1].text).toContain("-50% in all");
+    expect(campaignActs[5].steps.at(-1)?.tips?.join(" ")).toContain("-60%");
   });
 
   it("does not show the dropped 0.x claims: no irreversible choices, no Expedition boons", () => {
@@ -77,7 +133,9 @@ describe("campaign data", () => {
       expect(a.checkpoints.map((c) => c.kind)).toEqual(["level", "resistance", "spirit"]);
       expect(a.checkpoints[0].text).toBeUndefined();
     }
-    expect(campaignActs[0].checkpoints[1].text).toBe("+10% Cold Resistance");
+    expect(campaignActs[0].checkpoints[1].text).toContain("Reward: +10% Cold Resistance.");
+    expect(campaignActs[1].checkpoints[1].text).toContain("Reward: +10% Lightning Resistance.");
+    expect(campaignActs[3].checkpoints[1].text).toContain("No resistance reward this act.");
     expect(campaignActs[4].checkpoints[2].text).toContain("+40 Spirit");
   });
 
