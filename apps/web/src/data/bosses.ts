@@ -38,7 +38,7 @@ export const pinnacleBosses: PinnacleBoss[] = [
       "Bring 5,000+ life and 80%+ resistances; clear T15 comfortably first",
     ],
     notes:
-      "0.5.5: kill it twice — the second, non-quest kill completes the entire Precursor Fortress and unlocks every Atlas point, replacing the old repeat-5-times Cardinal Device loop. 45% Lightning Resistance and Fire Vulnerability (0% Cold), so lightning builds bring exposure and a curse. Rakiata's Flow warning: unequip it on Fire or Tri-Elemental (Trinity) builds, because inverting Fire Vulnerability turns it into positive Fire Resistance. Two phases, unlimited attempts on the quest version. Phase 2 (web digest, unverified): around 40% it resets, spawns Aspect clones, and Divine Power orbs on the outer platforms grant the immunity you need to kill them. 0.5.4 added a Spear of Kitava drop.",
+      "0.5.5: kill it twice — the second, non-quest kill completes the entire Precursor Fortress and unlocks every Atlas point, replacing the old repeat-5-times Cardinal Device loop. 1.0 removed that Fortress auto-completion; core points come from Fortress icon maps and quest objectives, and both Halls fail if you die in them. 45% Lightning Resistance and Fire Vulnerability (0% Cold), so lightning builds bring exposure and a curse. Rakiata's Flow warning: unequip it on Fire or Tri-Elemental (Trinity) builds, because inverting Fire Vulnerability turns it into positive Fire Resistance. Two phases, unlimited attempts on the quest version. Phase 2 (web digest, unverified): around 40% it resets, spawns Aspect clones, and Divine Power orbs on the outer platforms grant the immunity you need to kill them. 0.5.4 added a Spear of Kitava drop.",
     source: videoSource(["uMHfOL8sT6I@05:20", "5Vp_3gUFbwI@07:39", "5Vp_3gUFbwI@08:26"], {
       note: "Two-kill rule confirmed by the 0.5.5 patch notes and two 0.5.5 creator videos. Exchange availability: Scorpius (jOU2zNgLxJ0@05:18).",
     }),
@@ -65,7 +65,7 @@ export const pinnacleBosses: PinnacleBoss[] = [
       "Clear the top, bottom and right objectives around it, then kill Kulemak",
     ],
     notes:
-      "Abyss's mechanic pinnacle — first kill grants ~6 Atlas points. Prioritise Balance of Power: Ulaman while questing; skip From Below / Sprawling Rapture until it's done.",
+      "Abyss's mechanic pinnacle — first kill grants 3 Atlas points for the Abyss tree in 1.0 (about 6 in 0.5.5). Prioritise Balance of Power: Ulaman while questing; skip From Below / Sprawling Rapture until it's done.",
     source: video05Source(["VSeDfybR3Cc@14:10", "VSeDfybR3Cc@15:11"]),
   },
   {
@@ -122,7 +122,7 @@ export const pinnacleBosses: PinnacleBoss[] = [
       "6 beacon charges to open the fight (stores up to 60)",
     ],
     notes:
-      "Went core in 0.5.0 (Fate of the Vaal); ~6 Atlas points. Temple passives (Offerings to the Queen, Military Reinforcements) work even without running the Temple. Drops Orb of Sacrifice + Vaal currency.",
+      "Went core in 0.5.0 (Fate of the Vaal); 3 Atlas points for its tree in 1.0 (about 6 in 0.5.5). Temple passives (Offerings to the Queen, Military Reinforcements) work even without running the Temple. Drops Orb of Sacrifice + Vaal currency.",
     source: video05Source(["VSeDfybR3Cc@26:21", "VSeDfybR3Cc@27:21", "yHLuC_pnFco@21:29"], {
       note: "Corrected: Atziri is not a 'no setup' encounter — the Architect and both chambers come first.",
     }),

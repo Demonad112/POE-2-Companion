@@ -15,7 +15,7 @@ describe("planWaystones", () => {
   it("sells one tier below the highest completed and points at the next gate", () => {
     const p = planWaystones(7);
     expect(p.doryaniSells).toBe(6);
-    expect(p.reforge).toBe("3× T7 → 1× T8 at the reforging bench");
+    expect(p.reforge).toBe("3× T7 → 1× T8 at the Forgemaster's Bench");
     expect(p.nextGate?.tier).toBe(10);
     expect(p.gatesPassed.map((g) => g.tier)).toEqual([5, 6]);
     expect(p.backups).toEqual(["a few T6 (buy from Doryani)"]);

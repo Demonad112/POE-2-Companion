@@ -20,7 +20,7 @@ export const glossary: GlossaryTerm[] = [
     term: "Powerful Map Boss",
     short: "Red demon icon on a map node. Its boss drops a higher-tier Waystone.",
     definition:
-      "A map node with a red demon icon. Its boss drops a Waystone one tier higher — the only way up besides the 3→1 reforge bench.",
+      "A map node with a red demon icon. Its boss drops a Waystone one tier higher — the only way up besides the Forgemaster's Bench (3→1).",
     seeStepId: "step-hilda-contract",
   },
   {
@@ -54,7 +54,7 @@ export const glossary: GlossaryTerm[] = [
     term: "Atlas passive points",
     short: "Points for the Atlas tree that boost your maps. They can't be refunded.",
     definition:
-      "Spent on the Atlas tree to improve your maps, and they can't be refunded. Fortress maps, wall towers and mechanic quests give them; the second Arbiter of Divinity kill unlocks the rest.",
+      "Spent on the Atlas tree to improve your maps, and they can't be refunded. In 1.0 the core tree takes 75, earned only from Fortress maps marked with an icon and from quest objectives. Each league mechanic has its own tree and points; a league pinnacle kill gives 3, except Expedition's.",
     seeStepId: "step-atlas-rules",
   },
   {
@@ -88,7 +88,7 @@ export const glossary: GlossaryTerm[] = [
     term: "Origin Core (Cradle + Spark)",
     short: "The key for the Arbiter of Divinity, built from two Hall drops.",
     definition:
-      "The key for the Arbiter of Divinity, made from an Origin Cradle (Matriarch Hall) and an Origin Spark (Patriarch Hall). A Core built from Halls outside the Fortress unlocks the full Atlas.",
+      "The key for the Arbiter of Divinity, made from an Origin Cradle (Matriarch Hall) and an Origin Spark (Patriarch Hall). Both Halls fail if you die in them (1.0).",
     seeStepId: "step-repeat-divinity-loop",
   },
   {

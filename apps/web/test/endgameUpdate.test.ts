@@ -7,7 +7,9 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { essences, patchDeltas, regexStrings, REGEX_MAX_LENGTH } from "@/data/endgameUpdate";
+import { essences, FAILABLE_MAPS_1_0, oneZeroDeltas, patchDeltas, regexStrings, REGEX_MAX_LENGTH } from "@/data/endgameUpdate";
+import { glossary } from "@/data/glossary";
+import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { pinnacleBosses } from "@/data/bosses";
 import { roadmapSteps } from "@/data/roadmap";
@@ -116,5 +118,40 @@ describe("0.5.5 content", () => {
         expect(line, `${file}: ${line.trim()}`).toMatch(/old|before|pre-0\.5\.5|replac|no longer|gone|was /i);
       }
     }
+  });
+});
+
+describe("1.0 endgame truth pass", () => {
+  it("lists what 1.0 overturned, each with a 1.0 source", () => {
+    expect(new Set(oneZeroDeltas.map((d) => d.id)).size).toBe(oneZeroDeltas.length);
+    for (const d of oneZeroDeltas) {
+      expect(d.source.asOfPatch, d.id).toBe("1.0");
+      expect(d.source.note, d.id).toBeTruthy();
+    }
+    const text = oneZeroDeltas.map((d) => d.now).join(" ");
+    expect(text).toMatch(/75 points/);
+    expect(text).toMatch(/Forgemaster's Bench/);
+    for (const map of FAILABLE_MAPS_1_0) expect(text).toContain(map);
+    expect(FAILABLE_MAPS_1_0).toHaveLength(6);
+  });
+
+  it("never teaches the 0.5.5 one-kill Atlas unlock as current", () => {
+    const stale = /(unlocks?|unlocking) (every|all|the full|your full)[^.]{0,20}Atlas|finishes the Fortress anyway/i;
+    const lines = [
+      ...roadmapSteps.flatMap((s) => [s.title, s.why ?? "", s.description, ...(s.tips ?? []), ...(s.actionItems ?? [])]),
+      ...glossary.flatMap((g) => [g.short, g.definition]),
+      ...commonMistakes.map((m) => m.description),
+    ];
+    for (const line of lines) {
+      if (!stale.test(line)) continue;
+      // Allowed only when it is framed as the 0.5.5 rule or says 1.0 has none.
+      expect(line).toMatch(/0\.5\.5|1\.0|does not|doesn't|will NOT/);
+    }
+  });
+
+  it("uses the 1.0 bench name on the checklist", () => {
+    const engine = roadmapSteps.find((s) => s.id === "step-waystone-engine")!;
+    expect(engine.actionItems?.[0]).toMatch(/Forgemaster's Bench/);
+    expect(glossary.find((g) => g.id === "g-reforge")?.term).toMatch(/Forgemaster's Bench/);
   });
 });

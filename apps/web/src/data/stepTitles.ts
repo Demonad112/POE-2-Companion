@@ -28,7 +28,7 @@ export const STEP_TITLES: readonly StepTitle[] = [
   { id: "step-kill-divinity", title: "Kill #1: quest Arbiter of Divinity" },
   { id: "step-memory-forks", title: "Allocate the top-of-tree passives and memory forks" },
   { id: "step-repeat-divinity-loop", title: "Hunt one Matriarch + Patriarch pair outside the Fortress" },
-  { id: "step-cardinal-device", title: "Kill #2: non-quest Arbiter of Divinity → full Atlas unlocked" },
+  { id: "step-cardinal-device", title: "Kill #2: non-quest Arbiter of Divinity" },
   { id: "step-spend-full-tree", title: "Spend the full tree — skip the trap nodes" },
   { id: "step-close-out-tree", title: "Close out the remaining tree" },
   { id: "step-chain-doryani", title: "Master: Doryani — corrupted nexuses" },

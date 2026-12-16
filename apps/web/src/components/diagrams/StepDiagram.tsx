@@ -27,7 +27,7 @@ const DIAGRAMS: Record<DiagramKind, { label: string; ratio: string; Svg: Compone
   },
   "boss-order": {
     label:
-      "Kill in this order: 1, Arbiter of Ash, weak to cold and resists fire, unlocks 3-modifier tablets. 2, the quest Arbiter of Divinity, weak to fire and resists lightning, opens the top of the Atlas tree. 3, the non-quest Arbiter of Divinity, unlocks the full Atlas.",
+      "Kill in this order: 1, Arbiter of Ash, weak to cold and resists fire, unlocks 3-modifier tablets. 2, the quest Arbiter of Divinity, weak to fire and resists lightning, opens the top of the Atlas tree. 3, the non-quest Arbiter of Divinity, which unlocked the full Atlas in 0.5.5; 1.0 removed that unlock.",
     ratio: "300 / 200",
     Svg: lazy(() => import("./BossOrder")),
   },

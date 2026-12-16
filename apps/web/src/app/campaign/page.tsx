@@ -19,7 +19,8 @@ export default function CampaignPage() {
       <ChosenBuild />
       <CampaignChecklist />
       <p className="text-sm text-ink-mute">
-        Finished the campaign? <Link href="/checklist" className="text-accent underline">Open the endgame checklist</Link>.
+        The campaign ends when you speak to Doryani in The Ziggurat Refuge after The Beast in Act 6. Your endgame starts there:{" "}
+        <Link href="/checklist" className="text-accent underline">open the endgame checklist</Link>.
       </p>
     </div>
   );

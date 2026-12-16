@@ -1,5 +1,5 @@
 import type { PrimerFact, SourceRef, TierBreakpoint } from "@/lib/types";
-import { video05Source, videoSource } from "./sourceMeta";
+import { guides10Source, video05Source, videoSource } from "./sourceMeta";
 
 /** "Before your first map" facts — the rules the endgame never explains. */
 export const primerFacts: PrimerFact[] = [
@@ -48,18 +48,18 @@ export const primerFacts: PrimerFact[] = [
     topic: "Climbing tiers",
     short: "To climb tiers, kill Powerful Map Bosses (red icon) or use the 3-for-1 bench.",
     detail:
-      "Only Powerful Map Boss nodes (red demon icon) drop a Waystone one tier higher, and the 3-for-1 reforge bench is the only other way up. Doryani sells one tier below your best map and restocks each level-up.",
+      "Only Powerful Map Boss nodes (red demon icon) drop a Waystone one tier higher, and the 3-for-1 Forgemaster's Bench is the only other way up. Doryani sells one tier below your best map and restocks each level-up.",
     source: videoSource(["uMHfOL8sT6I@03:03", "uMHfOL8sT6I@01:32"]),
   },
   {
     id: "primer-atlas-points",
     topic: "Where Atlas points come from",
-    short: "Atlas points come from the Fortress quest, then the second Arbiter of Divinity kill.",
+    short: "In 1.0 the 75 core Atlas points come from icon Fortress maps and quests.",
     detail:
-      "Fortress maps give points once you're past the Ancient Gateway, and the second Arbiter of Divinity kill unlocks the rest. League mechanics and Masters have their own point trees from their quests.",
-    source: videoSource(["5Vp_3gUFbwI@03:49", "uMHfOL8sT6I@05:20"], {
-      note: "Wall-tower point counts differ between sources (+3 vs +4), as does the total tree size (311 vs 335).",
-    }),
+      "In 1.0 the core Atlas tree takes 75 points, earned only from Fortress maps marked with an icon and from quest objectives, and no boss kill unlocks them all at once. Each league mechanic has its own tree and points; a league pinnacle kill gives 3, except Expedition's.",
+    source: guides10Source(
+      "poe-vault 1.0 Atlas guide, TheClick (Dec 11), pathofexile2guides.wiki (Dec 13) and the poe2k 1.0 patch notes copy (Dec 11) agree."
+    ),
   },
 ];
 
