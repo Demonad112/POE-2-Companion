@@ -1,0 +1,87 @@
+"use client";
+
+import { useMemo } from "react";
+import { CAMPAIGN_REWARD_TOTALS, campaignActs, sumRewards, type Element } from "@/data/campaign";
+import { Gauge } from "@/components/shared/Gauge";
+import { ELEMENT_NAME, isRewardStep } from "./rewardLabels";
+
+const ALL_STEPS = campaignActs.flatMap((a) => a.steps);
+const REWARD_STEPS = ALL_STEPS.filter(isRewardStep);
+const CHOICE_STEPS = ALL_STEPS.filter((s) => s.choice);
+/** Choice rows whose later change the guides disagree on (the Halls of the Dead tattoos today). */
+const UNSURE_CHOICES = CHOICE_STEPS.filter((s) => s.choice?.changeable !== "yes");
+
+const ELEMENT_TEXT: Record<Element, string> = { cold: "text-cold", lightning: "text-lightning", fire: "text-fire" };
+
+function Stat({ label, got, total, unit = "", tone, id }: { label: string; got: number; total: number; unit?: string; tone?: string; id: string }) {
+  const full = got >= total;
+  return (
+    <div className="min-w-0 border border-line px-2.5 py-2" data-reward-stat={id} data-complete={full ? "" : undefined}>
+      <dt className={`truncate text-[length:var(--fs-11)] font-medium ${tone ?? "text-ink-mute"}`}>{label}</dt>
+      <dd className="mt-0.5 font-mono text-sm tabular text-ink">
+        <span className={full ? "text-accent" : undefined}>
+          +{got}
+          {unit}
+        </span>
+        <span className="text-ink-mute">
+          {" "}
+          / {total}
+          {unit}
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * Permanent rewards claimed so far, summed from the ticked campaign steps: weapon set points (of 24), Spirit (of 100),
+ * the three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
+ */
+export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
+  const got = useMemo(() => sumRewards(ALL_STEPS.filter((s) => done.has(s.id))), [done]);
+  const total = CAMPAIGN_REWARD_TOTALS;
+  const claimed = REWARD_STEPS.filter((s) => done.has(s.id)).length;
+  const choicesMade = CHOICE_STEPS.filter((s) => done.has(s.id)).length;
+
+  return (
+    <section aria-labelledby="reward-tracker-title" className="card flex flex-col gap-3 p-4" data-reward-tracker data-no-lift>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="reward-tracker-title" className="font-heading text-[length:var(--fs-18)] font-bold text-ink">
+          Permanent rewards
+        </h2>
+        <span className="text-sm text-ink-mute" data-reward-claimed>
+          {claimed} of {REWARD_STEPS.length} claimed
+        </span>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div data-reward-stat="points">
+          <Gauge done={got.passivePoints} total={total.passivePoints} label="Weapon set points" />
+        </div>
+        <div data-reward-stat="spirit">
+          <Gauge done={got.spirit} total={total.spirit} label="Spirit" />
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4">
+        {(["cold", "lightning", "fire"] as const).map((e) => (
+          <Stat key={e} id={e} label={`${ELEMENT_NAME[e]} Resistance`} got={got.resistance[e]} total={total.resistance[e]} unit="%" tone={ELEMENT_TEXT[e]} />
+        ))}
+        <Stat id="life" label="Maximum Life" got={got.life} total={total.life} />
+        <Stat id="life-percent" label="Increased Life" got={got.lifePercent} total={total.lifePercent} unit="%" />
+        <Stat id="mana-percent" label="Increased Mana" got={got.manaPercent} total={total.manaPercent} unit="%" />
+        <Stat id="charm-slot" label="Charm Slots" got={got.charmSlots} total={total.charmSlots} />
+        <Stat id="benches" label="Benches" got={got.benches} total={total.benches} />
+      </dl>
+
+      {CHOICE_STEPS.length ? (
+        <p className="text-xs leading-relaxed text-ink-mute" data-reward-choices>
+          {choicesMade} of {CHOICE_STEPS.length} choice bonuses taken. In 1.0 you can change your pick later
+          {UNSURE_CHOICES.length
+            ? `, except where guides disagree (${UNSURE_CHOICES.map((s) => s.zone ?? s.title).join(", ")}): check those in game.`
+            : "."}
+        </p>
+      ) : null}
+    </section>
+  );
+}

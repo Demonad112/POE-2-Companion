@@ -8,6 +8,8 @@ import { CircleToggle } from "@/components/shared/CircleToggle";
 import { Gauge } from "@/components/shared/Gauge";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { GlossSegments, glossSegments } from "@/components/shared/Gloss";
+import { RewardTracker } from "./RewardTracker";
+import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "./rewardLabels";
 
 const PLACEHOLDER = "Filled after a live run";
 
@@ -17,6 +19,8 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
   const why = gloss(step.why);
   const description = gloss(step.description);
   const tips = (step.tips ?? []).map(gloss);
+  const zone = zoneLine(step);
+  const badges = (step.rewards ?? []).map(rewardLabel);
   return (
     <li className="relative" data-campaign-step={step.id}>
       <CircleToggle
@@ -26,8 +30,31 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
         className="absolute top-[0.9rem] left-3 z-[1] pointer-coarse:-left-px pointer-coarse:top-px pointer-coarse:size-11 pointer-coarse:place-items-center"
       />
       <details id={step.id} className={`group scroll-mt-40 border ${done ? "border-line" : "border-line bg-surface-raised shadow-[var(--lift)]"}`}>
-        <summary className="flex cursor-pointer list-none items-center gap-2.5 py-2.5 pr-3 pl-10 [&::-webkit-details-marker]:hidden">
-          <span className={`min-w-0 flex-1 text-[length:var(--fs-16)] ${done ? "text-ink-mute line-through" : "text-ink"}`}>{step.title}</span>
+        <summary className="flex cursor-pointer list-none items-start gap-2.5 py-2.5 pr-3 pl-10 [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={`text-[length:var(--fs-16)] ${done ? "text-ink-mute line-through" : "text-ink"}`}>{step.title}</span>
+            {zone || badges.length || step.choice || step.tier === "detour" || step.waypoint === false ? (
+              <span className="flex flex-wrap items-center gap-1.5 text-xs text-ink-mute" data-step-meta>
+                {zone ? <span data-step-zone>{zone}</span> : null}
+                {step.waypoint === false ? <span>· No waypoint</span> : null}
+                {badges.map((b) => (
+                  <span key={b} className="border border-accent/50 bg-accent/10 px-1.5 py-px font-medium text-accent" data-reward-badge>
+                    {b}
+                  </span>
+                ))}
+                {step.choice ? (
+                  <span className="border border-accent/50 px-1.5 py-px font-medium text-accent" data-reward-badge="choice">
+                    Choice
+                  </span>
+                ) : null}
+                {step.tier === "detour" ? (
+                  <span className="border border-line-strong px-1.5 py-px font-medium text-ink-dim" data-step-detour>
+                    Optional detour
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+          </span>
           {step.verified !== "confirmed" ? (
             <span className="shrink-0 border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-medium text-[var(--warn)]">⚠ Unverified</span>
           ) : null}
@@ -35,6 +62,19 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
         <div className="space-y-2 border-t border-line px-3 py-3 sm:pl-[4.25rem]">
           <p className="text-sm font-medium text-ink">{why}</p>
           <p className="text-sm leading-relaxed text-ink-dim">{description}</p>
+          {step.choice ? (
+            <div className="space-y-1 border-l-2 border-accent/50 pl-3 text-sm" data-step-choice>
+              <p className="text-ink-dim">Pick one:</p>
+              <ul className="list-disc space-y-0.5 pl-4 text-ink marker:text-accent">
+                {step.choice.options.map((o) => (
+                  <li key={o}>{o}</li>
+                ))}
+              </ul>
+              <p className="text-xs text-ink-mute" data-choice-note={step.choice.changeable}>
+                {choiceNote(step.choice)}
+              </p>
+            </div>
+          ) : null}
           {tips.length ? (
             <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-mute marker:text-accent">
               {tips.map((t, i) => (
@@ -42,6 +82,7 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
               ))}
             </ul>
           ) : null}
+          {step.sources?.length ? <p className="text-xs text-ink-mute" data-step-sources>Sources: {step.sources.join(", ")}</p> : null}
         </div>
       </details>
     </li>
@@ -117,11 +158,14 @@ export function CampaignChecklist() {
         least two 1.0 guide sites but have not been checked on a live run. Rows marked Unverified have fewer sources. Trust the game over this page.
       </div>
 
+      <RewardTracker done={done} />
+
       <nav aria-label="Acts" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {campaignActs.map((a) => {
           const total = a.steps.length;
           const n = a.steps.filter((s) => done.has(s.id)).length;
           const on = a.act === act.act;
+          const rw = actRewardCount(a, done);
           return (
             <button
               key={a.act}
@@ -136,6 +180,11 @@ export function CampaignChecklist() {
               <div className="text-sm font-semibold text-ink">{a.title}</div>
               {a.newIn ? <div className="text-[length:var(--fs-11)] text-accent">New in {a.newIn}</div> : null}
               <div className="mt-1 text-[length:var(--fs-11)] text-ink-mute">{total === 0 ? "Not written yet" : `${n}/${total} done`}</div>
+              {rw.total > 0 ? (
+                <div className="text-[length:var(--fs-11)] text-accent" data-act-rewards>
+                  {rw.claimed}/{rw.total} rewards
+                </div>
+              ) : null}
               {total > 0 ? <Gauge done={n} total={total} label={`${a.title} progress`} hideLabel size="sm" /> : null}
             </button>
           );
