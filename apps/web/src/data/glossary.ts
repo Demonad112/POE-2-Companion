@@ -25,11 +25,11 @@ export const glossary: GlossaryTerm[] = [
   },
   {
     id: "g-reforge",
-    matches: ["Forgemaster's Bench", "reforge bench"],
+    matches: ["forgemaster's bench", "reforge bench"],
     term: "Forgemaster's Bench (3→1)",
     short: "Act 3 bench: trade 3 Waystones for 1 of the next tier.",
     definition:
-      "Oswald gives it after you kill Mektul in Act 3. Three Waystones of one tier become one of the next tier. Before 1.0 it was called the Reforging Bench; in 1.0 that name belongs to Varric's Conquerors league bench.",
+      "Unlocked by killing Mektul in Act 3. Three Waystones of one tier become one of the next tier. Called the Reforging Bench before 1.0.",
     seeStepId: "step-waystone-engine",
   },
   {

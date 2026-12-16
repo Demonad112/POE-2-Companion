@@ -81,7 +81,7 @@ export function planWaystones(highestRaw: number): WaystonePlan {
     doryaniSells: highest >= 2 ? Math.min(highest - 1, 14) : null,
     reforge:
       highest >= 1 && highest < MAX_NATURAL_TIER
-        ? `3× T${highest} → 1× T${highest + 1} at the reforging bench`
+        ? `3× T${highest} → 1× T${highest + 1} at the Forgemaster's Bench`
         : null,
     nextGate: WAYSTONE_GATES.find((g) => g.tier > highest) ?? null,
     gatesPassed: WAYSTONE_GATES.filter((g) => g.tier <= highest),
