@@ -119,10 +119,14 @@ function Term({ term, children }: { term: GlossaryTerm; children: ReactNode }) {
     }
     window.addEventListener('scroll', follow, { passive: true, capture: true })
     window.addEventListener('resize', follow)
+    // Content above the word can move it without a scroll (the companion docking late grows #main's top padding).
+    const shift = typeof ResizeObserver === 'function' ? new ResizeObserver(follow) : null
+    shift?.observe(document.body)
     document.addEventListener('pointerdown', outside)
     document.addEventListener('keydown', key)
     return () => {
       cancelAnimationFrame(raf)
+      shift?.disconnect()
       window.removeEventListener('scroll', follow, { capture: true })
       window.removeEventListener('resize', follow)
       document.removeEventListener('pointerdown', outside)
