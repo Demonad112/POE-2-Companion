@@ -3,7 +3,8 @@
    site's own components", which globals.css already carries). Values are the bundle's; every token is in tokens.css.
    Deviations, all to keep current pages unchanged:
    - Wrapped in the components layer (like the globals.css overrides) so a Tailwind utility beside a v2 class wins.
-   - `.hero-motto` is scoped to `.home-hero`: the v1 hero (app/page.tsx) already uses that class.
+   - `.hero-motto` is scoped to `.home-hero` and kept unlayered (end of file): the v1 hero (app/page.tsx) already uses
+     that class, with an unlayered rule in globals.css.
    - The "Site additions" block at the end is the site's own: the HomeHero star-map layer, tablist sub-tabs and the
      grow-on-first-view animation (same pattern as bars.css `.egrow`). */
 @layer components {
@@ -152,9 +153,6 @@
   .home-hero .hero-title { margin: 0; text-transform: uppercase; }
   .home-hero .hero-line-1 { display: block; font: var(--text-hero-title); font-size: 76px; letter-spacing: .02em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: #0000; filter: drop-shadow(0 0 22px #e3b34159); }
   .home-hero .hero-line-2 { display: block; margin-top: 8px; font: var(--text-hero-subtitle); letter-spacing: .03em; color: var(--ink); }
-  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-  .home-hero .hero-motto::before, .home-hero .hero-motto::after { content: ""; width: 160px; height: 1px; background: linear-gradient(90deg, #e3b34100, var(--accent-line)); }
-  .home-hero .hero-motto::after { transform: scaleX(-1); }
   .hero-lede { max-width: 46ch; margin: 22px auto 0; font: 400 18px/1.55 var(--font-body); color: var(--ink-dim); }
   .hero-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
   .hero-ctas .btn { min-height: 48px; padding: 0 24px; font-size: 16px; }
@@ -220,3 +218,9 @@
     }
   }
 }
+
+/* Unlayered: the v1 `.hero-motto` in globals.css is unlayered, so a layered rule here would lose to it. Scoped to
+   `.home-hero` (0,2,0), so it wins over that rule and never touches the v1 hero. */
+.home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.home-hero .hero-motto::before, .home-hero .hero-motto::after { content: ""; width: 160px; height: 1px; background: linear-gradient(90deg, #e3b34100, var(--accent-line)); }
+.home-hero .hero-motto::after { transform: scaleX(-1); }

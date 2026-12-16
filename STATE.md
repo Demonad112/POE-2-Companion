@@ -2,7 +2,24 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **PR 1 merged to main (8e52f74). PR 2 (shared re-skin) in progress on `claude/v2-2-reskin`** (draft PR; see below). PR 3–6 not started; don't create their branches yet.
+Status (2026-12-16): **PR 1 (#56) and PR 2 (#57) merged to main. PR 3 (v2 components, not mounted) on `claude/v2-3-components`, PR #58.** PR 4–6 not started; don't create their branches yet.
+
+PR 3 notes (for PR 4+):
+- Components in `apps/web/src/components/v2/` (barrel `index.ts`), CSS in `src/styles/v2.css` (imported last in globals.css), tests in `apps/web/test/v2/components.test.tsx` (vitest now includes `*.test.tsx`). Nothing is mounted yet.
+- Put v2 components inside a `.v2` container: it sets Inter and tabular figures, and the `.caps`, `.muted` and `.dim` helpers (the GradeCard eyebrow's small caps) only work under it.
+- v2.css is the bundle's v2 block after "Overrides", copied verbatim and wrapped in `@layer components` (utilities beside a v2 class win). The unlayered global `h1–h4` rule still sets font-family and weight on v2 headings, with the same values (Garamond 700).
+- `.home-hero .hero-motto` is unlayered at the end of v2.css because the v1 `.hero-motto` (globals.css, unlayered) uses the same class. When PR 5 removes the v1 hero, its `.hero-motto` / `.hero-rule` rules can go too.
+- Site additions in v2.css: `.home-hero-sky`, the star-map layer inside HomeHero (z-index -1, with `isolation: isolate` on the hero); `.subtabs [role="tab"]` with `aria-selected`, using the `.subtabs a` values so CharBanner can host the existing tablist (`tabs` is rendered as given: pass an element with `className="subtabs"`); grow-on-first-view (`v2-grow`) for `.meter-fill` and `.split-bar`, off under reduced motion.
+- APIs that go beyond the plan's props, so slots can be left out (decision 4):
+  - GradeCard: `chart` (for example a SplitBar between the headline and the meta), `footRule={false}` (the lone Gear badge with no rule), and `GradeTrio` for three mini meters.
+  - SplitBar: `legend={false}` gives the compact "54% Lightning / 35% Cold" meta line instead of the dotted legend, so percentages always show. Zero shares are dropped.
+  - HitChain: the last step is accented unless a step sets `accent`.
+  - V2Card: `aside` sits outside the `<h2>`.
+  - TopNav: slots `search`, `patch` (solid Badge) and `account` (for NavMenu).
+  - CharBanner: `avatar` defaults to `defence`.
+  - ThreadRail: wraps the ModuleCards and draws one node per card. Columns come from CSS `--cols` (4, or 2 at ≤980px), so it's built for four cards.
+- React 19's static render adds `<link rel="preload" as="image">` for `<img>` icons; tests use `toContain` rather than anchoring at `^`.
+- Verification: the 12 screenshots (6 routes at 390/1440, reduced motion, sky hidden) are pixel-identical to main. No v2-only class appears on any current page.
 
 PR 2 notes (for PR 3+):
 - Global `border-radius: 0 !important` removed. The bundle's v2 "Overrides" block is ported at the end of `globals.css` ("Gilded Atlas v2 overrides"): headings/focus unlayered, class rules in `@layer components` after the originals (utilities still win). One deviation: the focus ring keeps `var(--focus-offset, 2px)` so clipped controls can still draw it inside.
@@ -33,8 +50,8 @@ Decisions (owner, 2026-12-16):
 ## Plan (6 stacked draft PRs)
 
 1. ✅ (merged #56) Foundation, no visual change (branch `claude/v2-1-foundation`): tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
-2. 🚧 (branch `claude/v2-2-reskin`) Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
-3. v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
+2. ✅ (merged #57) Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
+3. 🚧 (branch `claude/v2-3-components`, PR #58) v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
 4. TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
 5. Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
 6. Character › Overview: CharBanner + sub-tabs, 3 GradeCards, Resistances & Cap, Max Effective Hit Taken, Damage Split, StepList, Holding up / Gaps callouts. Keep the e2e hooks (`data-verdict-plate`, `data-seal`, `data-next-steps`, …).
@@ -45,4 +62,4 @@ Open: permission for branches `claude/v2-3-*` … `claude/v2-6-character`; defau
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 is merged (8e52f74). PR 2 (shared re-skin) is on `claude/v2-2-reskin` with a draft PR: get CI fully green (e2e included; read apps/web/AGENTS.md first), mark the PR ready (screenshots already removed); message the Gilded Atlas v2 coordinator session (session_019gtuk71nuuzud2UCobwsHf), which does the squash-merge, with the PR URL and head sha. Don't start PR 3–6 branches without the owner's OK.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 (#56) and PR 2 (#57) are merged. PR 3 (v2 components, not mounted) is PR #58 on `claude/v2-3-components`: get CI fully green (e2e included; read apps/web/AGENTS.md first), mark it ready and squash-merge it if allowed; otherwise message the Gilded Atlas v2 coordinator session (parent: session_019gtuk71nuuzud2UCobwsHf) with the PR URL and head sha. Don't start PR 4–6 branches without the coordinator's go-ahead.
