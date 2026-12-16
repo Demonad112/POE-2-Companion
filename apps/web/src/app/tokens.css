@@ -79,7 +79,7 @@
      (styles/surfaces.css) so it stacks over the sky dim instead of replacing it.
      No blur (G3): a backdrop-filter makes every panel its own compositor layer,
      so there is no blur token (U2-4 removed --data-fill-blur). */
-  --data-fill: var(--surface); /* opaque: no text is legible through a data panel (PX1) */
+  --data-fill: var(--card); /* opaque: no text is legible through a data panel (PX1) */
 
   /* Type (2.5). Families are wired in layout.tsx through next/font. */
   --font-heading: var(--font-garamond), ui-serif, Georgia, serif;

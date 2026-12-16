@@ -1,47 +1,56 @@
 # Taste profile
 
-How the owner judges this site, written down so every session designs toward the same eye. DESIGN.md says what the system is; this file says what the owner reaches for and pushes back on. Recorded 2026-12-11 from the owner's answers and a side-by-side of the two live builds (POE-2-Companion on workers.dev, upgraded-disco-companion on pages.dev).
+How the owner judges this site, written down so every session designs toward the same eye. DESIGN.md says what the system is; this file says what the owner reaches for and pushes back on. First recorded 2026-12-11; updated 2026-12-16 for **Gilded Atlas v2** (the owner's design system artifact `Br4dRWWZjVDKYkiK7TUJdz` and the mockups `1mCi7onUfzbPGPEyABj4SW`).
 
 ## The bar
 
-"Wow the audience when I present it." The site is shown on a projector or shared screen as well as used on a second monitor, so each screen must land in one look: one thing you see first, then the detail. Ambition is **elevate the Gilded Atlas, then go bolder inside the brand**: same black, gold and sky, stronger signature pieces. A new visual world is not wanted.
+"Wow the audience when I present it." The site is shown on a projector or shared screen as well as used on a second monitor, so each screen must land in one look: one thing you see first, then the detail. v2 is the owner's own redesign of the Gilded Atlas: same black, gold and sky, now with rounded, warmer cards, title-case serif headings, Inter figures and duotone icons. Match the mockups; don't invent a third look.
 
 ## Keeps (owner picked these)
 
-- **Per-type damage bars.** Each skill's bar is split into physical, fire, cold, lightning and chaos segments (workers.dev), not one gold fill. The split is the information; an all-gold bar hides it.
-- **Side-by-side defence on desktop.** Resistances and "Largest hit you survive" sit next to each other from 981px (pages.dev), stacked on phones. Plus the survivability-by-Waystone-tier table.
-- **The detailed grade breakdown.** "Why this grade" with holding up, gaps, the defence score against its rubric and the cross-validated chip (pages.dev). Trust comes from showing the working.
+- **The live constellation sky and astrolabe on every page** (2026-12-16). The static starmap is extra, only in the Home hero and the character banner.
+- **Per-type damage bars.** Each skill's bar is split into physical, fire, cold, lightning and chaos. The split is the information; an all-gold bar hides it.
+- **Side-by-side defence on desktop.** Resistances and the largest hit you survive sit next to each other from 981px, stacked on phones.
+- **The detailed grade breakdown.** Holding up, gaps, the rubric and the cross-validated chip. Trust comes from showing the working.
+- **Home keeps the last-character card and the readiness list** (2026-12-16), under the v2 hero, progress strip and modules.
+- **Everything already on the Overview stays** (2026-12-16). The redesign changes how it looks, not what is there.
 
-## Brand commitments carried from PRODUCT.md
+## Brand commitments
 
-- The constellation sky and astrolabe stay.
-- Black and gold is the default; one gold, used as metal.
-- Square corners, three type voices (Garamond names, Inter sentences, Geist Mono figures).
+- Black and gold is the default; one gold, used as metal (gradient on the primary action, gold text on titles, hairlines and the focus ring).
+- Rounded by rank: pills 4px, controls 6px, cards 10px, the banner 14px. Diamonds stay square.
+- Type voices: Cinzel for the name and hero, Garamond titles in title case, Inter for reading and figures, Geist Mono for codes only.
 - The wraith companion stays, and never covers content.
 
 ## Leans toward
 
-- **A verdict, then the working.** The headline is what kills you or what to do next, in plain words; numbers and rubric follow underneath.
-- **Dense but ranked.** Lots of data is fine when one item clearly leads. Ranked fixes, the "kills first" damage type, the primary skill.
-- **Engraved, forged materials.** Bevelled bar troughs, foil headings, gold hairlines. Physical weight over flat UI.
-- **Showing provenance.** "Read from code", "PoB calc", "≈ est." labels are part of the look, not fine print.
+- **A verdict, then the working.** The headline is what kills you or what to do next, in plain words; numbers and rubric follow.
+- **Dense but ranked.** Lots of data is fine when one item clearly leads.
+- **Warm, crafted materials.** Gold-tinted card edges, soft deep shadows, gold gradients on the one primary action, medallions. Weight over flat UI, without neon.
+- **Showing provenance.** "Read from code", "PoB calc", "≈ est." labels are part of the look.
+- **The caddy voice.** What to do, one short reason.
 - **Mobile that feels native.** Bottom tab bar, big tap targets, 18px body.
 
 ## Pushes back on
 
 - Screens where every panel has the same weight, so nothing leads.
-- Template chrome: middle-dot meta strings, eyebrows above headings, letter-spaced captions, mono capitals on sentences.
-- Long sentences in uppercase Garamond. Capitals are for names, not for verdicts.
-- Contradictions on screen: a "0.5.5" hero over a "1.0 day one" panel; 420.1k in one place and 420,111 in another; the same skill listed twice.
-- Generic SaaS (rounded cards, blue, soft floating shadows) and gamer neon.
+- Long sentences in capitals. v2 drops uppercase headings, eyebrows and chips entirely.
+- Contradictions on screen: two patch stories, one figure in two formats, the same skill listed twice.
+- Faked data to fill a mockup slot. A slot with nothing behind it is left out (2026-12-16).
+- Removing an existing feature to match a mockup (2026-12-16).
+- Generic SaaS (blue, one radius on everything, floating white shadows) and gamer neon.
 - Empty sky with nothing on it below the fold.
 
 ## Decisions log
 
-- 2026-12-11: Home hero stays centred like the live site; "I want the title and all that middle like the photos."
+- 2026-12-11: Home hero centred like the live site. (v2 replaces it with HomeHero, still centred.)
 - 2026-12-11: "Where are you right now?" off Home.
-- 2026-12-11: Cost chips show core's real cost; no chip for unknown (owner left it to Claude).
-- 2026-12-11: Keep gold heading text; drop the loading shimmer and the gold/ember text glows (owner took Claude's recommendation).
+- 2026-12-11: Cost chips show core's real cost; no chip for unknown.
+- 2026-12-11: Drop the loading shimmer and the gold/ember text glows.
+- 2026-12-16: Adopt Gilded Atlas v2 site-wide (Panel, Button, Tag, headings, inputs, radius on every page).
+- 2026-12-16: Keep the live sky and astrolabe on every page; starmap.svg only in the Home hero and CharBanner.
+- 2026-12-16: Home matches the mockup but keeps LastCharacterCard and DataStatusList.
+- 2026-12-16: Character data: change only what's available; no new core fields; nothing on the Overview removed.
 
 ## How to use this file
 

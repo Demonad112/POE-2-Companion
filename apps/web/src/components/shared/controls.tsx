@@ -29,9 +29,10 @@ export function Textarea({ className = '', ...rest }: TextareaHTMLAttributes<HTM
   return <textarea className={`input input-area ${className}`} {...rest} />
 }
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'quiet' | 'ghost' | 'danger'
 
-/** `primary` is the gold surface (one per view), `secondary` a line, `ghost` text only, `danger` destructive. */
+/** `primary` is the gold surface (one per view), `secondary` the gold-tinted default, `quiet` a neutral surface
+ * beside a primary, `ghost` text only, `danger` destructive. */
 export function Button({
   variant = 'secondary',
   size,

@@ -2,9 +2,17 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **PR 1 (foundation) done on `claude/v2-1-foundation`, draft PR open; PR 2–6 not started** (branches need the owner's OK).
+Status (2026-12-16): **PR 1 merged to main (8e52f74). PR 2 (shared re-skin) in progress on `claude/v2-2-reskin`** (draft PR; see below). PR 3–6 not started; don't create their branches yet.
 
-PR 1 notes (for PR 2+):
+PR 2 notes (for PR 3+):
+- Global `border-radius: 0 !important` removed. The bundle's v2 "Overrides" block is ported at the end of `globals.css` ("Gilded Atlas v2 overrides"): headings/focus unlayered, class rules in `@layer components` after the originals (utilities still win). One deviation: the focus ring keeps `var(--focus-offset, 2px)` so clipped controls can still draw it inside.
+- `--data-fill: var(--card)`; `Button` has `variant="quiet"` (`.btn-quiet`); `[data-pulse]::after` gets `border-radius: inherit` so the tool-card glow follows the rounded card.
+- `apps/web/DESIGN.md` and `TASTE.md` rewritten for v2 (sky kept; v1 pieces still in code are listed as "Still v1 until their PR").
+- `e2e/motion.spec.ts`: tool cards now expect `--radius-lg` (10px).
+- Review screenshots (38: 12 routes + 7 imported character tabs × 390/1440) are committed under `docs/design/v2/pr2-screens/` for the PR body and removed in the last commit before merge.
+- Not re-skinned on purpose (later PRs): nav/tab bar (PR 4), Home hero (PR 5), verdict plate/seals/stat tiles/step rows (PR 6); page-specific uppercase headings with their own classes (e.g. farm "Quick picks").
+
+PR 1 notes:
 - `font-display` is now Cinzel (`--font-cinzel` via `localFont`, `preload: false` until something uses it); the old Garamond class is `.font-heading` (globals.css components layer + 9 TSX files). The two theme keys sit in an `@theme inline reference` block, since a plain `@theme` key named like its tokens.css var emits a self-referencing `--font-*: var(--font-*)` into the theme layer.
 - Tailwind `rounded-*` steps now map to the DS radius vars (xs/sm 4, md 6, lg 10, xl+ 14); still inert under the `border-radius: 0 !important` rule that PR 2 removes.
 - v2 tokens appended at the end of the tokens.css `:root` block. `--data-fill` unchanged (PR 2).
@@ -24,8 +32,8 @@ Decisions (owner, 2026-12-16):
 
 ## Plan (6 stacked draft PRs)
 
-1. ✅ Foundation, no visual change (branch `claude/v2-1-foundation`): tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
-2. Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
+1. ✅ (merged #56) Foundation, no visual change (branch `claude/v2-1-foundation`): tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
+2. 🚧 (branch `claude/v2-2-reskin`) Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
 3. v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
 4. TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
 5. Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
@@ -33,8 +41,8 @@ Decisions (owner, 2026-12-16):
 
 Full plan: `docs/plans/gilded-atlas-v2.md`.
 
-Open: permission to push branches `claude/v2-2-reskin` … `claude/v2-6-character`; defaults for the tab bar items, banner avatar icon, account slot and verdict placement are in the plan.
+Open: permission for branches `claude/v2-3-*` … `claude/v2-6-character`; defaults for the tab bar items, banner avatar icon, account slot and verdict placement are in the plan.
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 (foundation) is open as a draft on `claude/v2-1-foundation`. Once the owner OKs the branches, start PR 2 (shared re-skin) on `claude/v2-2-reskin`, stacked on `claude/v2-1-foundation` if PR 1 is unmerged. Screenshot every route at 390/1440 for review; full e2e on CI.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1 is merged (8e52f74). PR 2 (shared re-skin) is on `claude/v2-2-reskin` with a draft PR: get CI fully green (e2e included; read apps/web/AGENTS.md first), remove `docs/design/v2/pr2-screens/` in a final commit, mark the PR ready and squash-merge; if the merge call is blocked, message the parent session (session_019gtuk6JXwwk8MRzwbi6Nwm) with the PR URL and head sha. Don't start PR 3–6 branches without the owner's OK.

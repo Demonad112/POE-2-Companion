@@ -16,11 +16,13 @@ test.describe('motion allowed', () => {
     expect(await animationOf(hero.locator('.hero-gem'), '::after')).toBe('hero-draw')
   })
 
-  test('tool cards carry the pulse hook and square corners', async ({ page }) => {
+  test('tool cards carry the pulse hook and v2 rounded corners (radius-lg)', async ({ page }) => {
     await page.goto('')
     const cards = page.locator('a[data-pulse]')
     await expect(cards).toHaveCount(4)
-    expect(await cards.first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('0px')
+    const radiusLg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-lg').trim())
+    expect(radiusLg).toBe('10px')
+    expect(await cards.first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(radiusLg)
   })
 
   test('keyboard focus pulses a tool card', async ({ page }) => {
