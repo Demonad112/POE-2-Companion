@@ -126,15 +126,22 @@ describe("phase names and league runes (LS1)", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("has five runes for the current league, inside their box", () => {
+  it("picks the current league's runes, or none until that league has a file", () => {
+    // Runes follow the league (LEAGUES[0]), not the data's patch. A league without a rune file draws no glyphs.
     const set = currentRunes();
-    expect(set?.league).toBe(LEAGUES[0]);
-    // Runes follow the league (LEAGUES[0]), not the data's patch: the 1.0 data ships before the 1.0 league name does,
-    // so the default league's set is still Forbidden Rites (0.5.5) until NEXT_PUBLIC_LEAGUES moves (pob-1-0 Batch 4).
-    expect(set?.patch).toMatch(/^\d+\.\d+\.\d+/);
+    if (set) expect(set.league).toBe(LEAGUES[0]);
+    else expect(RUNE_SETS.some((s) => s.league === LEAGUES[0])).toBe(false);
     expect(CURRENT_PATCH).toBe("1.0.0");
-    expect(set?.runes).toHaveLength(5);
-    for (const rune of set?.runes ?? []) {
+    expect(currentRunes("No Such League")).toBeNull();
+  });
+
+  it("has five runes in every league's set, inside their box", () => {
+    for (const set of RUNE_SETS) {
+      expect(currentRunes(set.league)).toBe(set);
+      expect(set.patch).toMatch(/^\d+\.\d+\.\d+/);
+      expect(set.runes).toHaveLength(5);
+    }
+    for (const rune of RUNE_SETS.flatMap((s) => s.runes)) {
       for (const stroke of rune.strokes) {
         expect(stroke.length).toBeGreaterThanOrEqual(2);
         for (const [x, y] of stroke) {
@@ -143,7 +150,6 @@ describe("phase names and league runes (LS1)", () => {
         }
       }
     }
-    expect(currentRunes("No Such League")).toBeNull();
     expect(new Set(RUNE_SETS.map((s) => s.league)).size).toBe(RUNE_SETS.length);
   });
 });
