@@ -226,7 +226,7 @@ export const campaignActs: CampaignAct[] = [
         description:
           "Kingsmarch is the Act 4 hub. Find the vendors and stash, and sell or stash what you do not need.",
         why: "A hub you know saves time every time you return to town.",
-        tips: ["Early-access characters on an Interlude resume in Kingsmarch, Act 4. This is unverified for 1.0."],
+        tips: ["1.0 removed the Interludes. Early-access characters that were in one now return to Kingsmarch, Act 4."],
         verified: "unverified",
       },
       {
