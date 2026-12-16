@@ -14,7 +14,7 @@ import { pinnacleBosses } from "@/data/bosses";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { biomes } from "@/data/biomes";
 import { essences, patchDeltas, regexStrings } from "@/data/endgameUpdate";
-import { primerFacts, tierBreakpoints } from "@/data/mechanicsPrimer";
+import { oneZeroChanges, primerFacts, tierBreakpoints } from "@/data/mechanicsPrimer";
 import { glossary } from "@/data/glossary";
 import { citationUrl } from "@/data/sourceMeta";
 import { PHASE_ORDER } from "@/lib/roadmapOrder";
@@ -42,6 +42,7 @@ const allSources: [string, SourceRef][] = [
   ...regexStrings.map((r) => [r.id, r.source] as [string, SourceRef]),
   ...essences.map((r) => [r.id, r.source] as [string, SourceRef]),
   ...primerFacts.map((r) => [r.id, r.source] as [string, SourceRef]),
+  ...oneZeroChanges.map((r) => [r.id, r.source] as [string, SourceRef]),
   ...tierBreakpoints.map((r) => [r.tier, r.source] as [string, SourceRef]),
 ];
 

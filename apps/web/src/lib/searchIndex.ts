@@ -6,7 +6,7 @@ import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { biomes } from "@/data/biomes";
-import { primerFacts } from "@/data/mechanicsPrimer";
+import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
 import { glossary } from "@/data/glossary";
 import { METHODOLOGY_SECTIONS } from "@/data/methodology";
 import type { Stage } from "@/lib/types";
@@ -148,7 +148,7 @@ export const searchIndex: SearchEntry[] = [
     category: "Glossary",
     href: "/checklist",
   })),
-  ...primerFacts.map((f): SearchEntry => ({
+  ...[...primerFacts, ...oneZeroChanges].map((f): SearchEntry => ({
     id: f.id,
     title: f.topic,
     subtitle: f.detail,

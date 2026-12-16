@@ -38,6 +38,9 @@ export default function StartPage() {
                 {c.newIn ? <span className="ml-2 border border-[var(--sky,#6fbfff)] px-1.5 py-0.5 text-[length:var(--fs-11)] text-[var(--sky,#6fbfff)] uppercase">New in 1.0</span> : null}
               </span>
               <span className="text-sm text-ink-dim">{c.playStyle ?? "Details after launch. Experiment and see."}</span>
+              {c.ascendancies ? (
+                <span className="text-sm text-ink-mute">Ascendancies: {c.ascendancies.join(", ")}</span>
+              ) : null}
             </li>
           ))}
         </ul>
