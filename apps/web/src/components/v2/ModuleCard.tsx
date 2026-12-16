@@ -1,0 +1,70 @@
+import { Children, type ReactNode } from 'react'
+import Link from 'next/link'
+import { Icon, type IconName } from './Icon'
+
+/** The faint constellation in a module card's corner (design system ModuleCard preview, verbatim). */
+function ModuleDeco() {
+  return (
+    <svg className="module-deco" viewBox="0 0 170 140" fill="none" aria-hidden="true">
+      <circle cx="128" cy="40" r="34" stroke="#e3b341" strokeOpacity=".14" />
+      <circle cx="128" cy="40" r="62" stroke="#e3b341" strokeOpacity=".1" />
+      <circle cx="128" cy="40" r="92" stroke="#e3b341" strokeOpacity=".07" />
+      <path d="M48 22 92 36 108 78 126 92 118 120" stroke="#e3b341" strokeOpacity=".45" />
+      <g fill="#e3b341">
+        <path d="M48 16q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" />
+        <circle cx="92" cy="36" r="2.2" />
+        <path d="M108 72q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" fillOpacity=".9" />
+        <circle cx="126" cy="92" r="2.2" />
+        <path d="M118 114q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" />
+      </g>
+    </svg>
+  )
+}
+
+export type ModuleCardProps = {
+  icon: IconName
+  title: ReactNode
+  /** One line, at most ~60 characters. */
+  desc: ReactNode
+  /** A count with its noun ("13 saved"). */
+  count: ReactNode
+  href: string
+}
+
+/** Home launcher for a tool. The whole card is the link; "Launch module →" is its visible label. */
+export function ModuleCard({ icon, title, desc, count, href }: ModuleCardProps) {
+  return (
+    <Link className="module-card" href={href}>
+      <ModuleDeco />
+      <span className="module-icon">
+        <Icon name={icon} />
+      </span>
+      <h3 className="module-title">{title}</h3>
+      <p className="module-desc">{desc}</p>
+      <div className="module-foot">
+        <span className="count">{count}</span>
+        <span className="module-launch">
+          Launch module <span aria-hidden="true">→</span>
+        </span>
+      </div>
+    </Link>
+  )
+}
+
+/**
+ * The gold thread rail with one node per card, above the module grid. Columns come from the CSS (`--cols`: 4 on
+ * desktop, 2 at 980px and below), so it is laid out for four cards.
+ */
+export function ThreadRail({ children }: { children: ReactNode }) {
+  const n = Children.count(children)
+  return (
+    <div>
+      <div className="thread-rail" aria-hidden="true">
+        {Array.from({ length: n }, (_, i) => (
+          <span key={i} className="thread-node" />
+        ))}
+      </div>
+      <div className="module-grid">{children}</div>
+    </div>
+  )
+}
