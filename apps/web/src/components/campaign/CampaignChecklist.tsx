@@ -8,6 +8,7 @@ import { CircleToggle } from "@/components/shared/CircleToggle";
 import { Gauge } from "@/components/shared/Gauge";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { GlossSegments, glossSegments } from "@/components/shared/Gloss";
+import { LEAGUE_QUESTS, leagueNoteForAct, leagueQuestsForAct } from "@/data/leagueQuests";
 import { RewardTracker } from "./RewardTracker";
 import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "./rewardLabels";
 
@@ -89,6 +90,33 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
   );
 }
 
+/** Optional league-only rows (see `data/leagueQuests.ts`). Not counted in the act progress or the reward tracker. */
+function LeagueQuests({ act, done, toggle }: { act: CampaignAct["act"]; done: Set<string>; toggle: (id: string) => void }) {
+  const steps = leagueQuestsForAct(act);
+  const note = leagueNoteForAct(act);
+  if (!steps.length && !note) return null;
+  return (
+    <section aria-label={`${LEAGUE_QUESTS.league} league quests`} className="flex flex-col gap-2" data-league-quests>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-semibold text-ink">League quests</h3>
+        <span className="border border-line-strong px-1.5 py-px text-xs font-medium text-ink-dim" data-league-tag>
+          {LEAGUE_QUESTS.league} only
+        </span>
+      </div>
+      <p className="text-sm text-ink-dim">
+        {note ?? "Varric's quests for characters in the league. Optional, and not counted in the act progress or the reward tracker."}
+      </p>
+      {steps.length ? (
+        <ol className="space-y-2">
+          {steps.map((s) => (
+            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
+          ))}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
 function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; toggle: (id: string) => void }) {
   const levelText = act.levelTarget ? `${act.levelTarget[0]} to ${act.levelTarget[1]}` : undefined;
   return (
@@ -125,6 +153,8 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
           ))}
         </ol>
       )}
+
+      <LeagueQuests act={act.act} done={done} toggle={toggle} />
 
       {act.tips?.length ? (
         <ul className="list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-dim marker:text-accent" data-act-tips>
