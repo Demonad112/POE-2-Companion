@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * "Why these grades" (B4): the working behind the seals. The defence score against its rubric, what is holding up,
- * the gaps, the damage rubric and the cross-validated chip, all read from core; the assumptions and the pool behind
+ * "Why these grades" (B4): the working behind the grade cards. The defence score against its rubric, the damage
+ * rubric and the cross-validated chip, all read from core (Holding up / Gaps are their own callouts, HoldingUp.tsx); the assumptions and the pool behind
  * Pro detail. Trust comes from showing the working, not from repeating the fixes.
  */
 
@@ -100,52 +100,14 @@ export function BuildScore({
   /** PoB's own stats were read and agree with the analysis (`Analysis.pobStats`). */
   crossValidated?: boolean
 }) {
-  const critical = assessment.weaknesses.filter((w) => w.severity === 'critical')
-  const warnings = assessment.weaknesses.filter((w) => w.severity === 'warning')
-
   return (
-    <details id="assessment" data-surface="data" className="card group min-w-0" open>
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 [&::-webkit-details-marker]:hidden">
-        <span className="h3 flex-1">Why these grades</span>
+    <details id="assessment" className="v2-card group min-w-0" open>
+      <summary className="v2-card-title cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <h2 className="flex-1">Why these grades</h2>
         {crossValidated ? <Tag tone="good">Cross-validated</Tag> : null}
       </summary>
       <div className="dbody flex flex-col gap-4 border-t border-line">
         {axis ? <DefenceScore axis={axis} /> : null}
-
-        <div className="flex flex-col gap-2 border-t border-line pt-4" data-holding-up>
-          <h3 className="label-metric text-good">Holding up</h3>
-          {assessment.strengths.length ? (
-            <ul className="flex flex-col gap-1.5">
-              {assessment.strengths.map((s) => (
-                <li key={s} className="text-sm leading-relaxed text-ink-dim">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-ink-mute">Nothing stands out yet.</p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2 border-t border-line pt-4" data-gaps>
-          <h3 className="label-metric text-danger">Gaps</h3>
-          {critical.length + warnings.length ? (
-            <ul className="flex flex-col gap-1.5">
-              {[...critical, ...warnings].map((w) => (
-                <li key={w.text} className="text-sm leading-relaxed text-ink-dim">
-                  {w.text}
-                  {w.severity === 'critical' ? (
-                    <span className="ml-1.5 align-middle">
-                      <Tag tone="danger">critical</Tag>
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-ink-mute">No gaps found.</p>
-          )}
-        </div>
 
         {damage ? (
           <div className="border-t border-line pt-4">

@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * "Next 3 steps": the one advice list on the Overview, under the hero. Each step is a plain sentence with Details
+ * "Next 3 steps": the one advice list on the Overview (a v2 StepList, the first row highlighted). Each step is a plain sentence with Details
  * (the tab behind it) and Find on trade. A resistance step gets a prefilled trade2 search; any other opens /trade.
  * "Show all (n)" opens every finding in place.
  */
@@ -12,6 +12,7 @@ import { BASE_PATH } from '@/lib/basePath'
 import { TRADE_LEAGUE } from '@/lib/constants'
 import { useTradeMap } from './TopFixes'
 import { findingForStep, stepAnchor, tradeLinkFor } from './topFixesData'
+import { Badge, StepList } from '@/components/v2'
 
 /** B3: the step's cost from core (`NextStep.cost`, read from the finding's `cost.kind`). No chip when it is unknown. */
 const COST_CHIP: Record<NonNullable<NextStep['cost']>, string> = { free: 'Free', passive: 'Passive', gear: 'Gear', currency: 'Currency' }
@@ -43,56 +44,47 @@ export function NextSteps({
   const title = steps.length === 1 ? 'Next step' : `Next ${steps.length || 3} steps`
 
   return (
-    <section data-surface="data" className="card min-w-0" aria-labelledby="next-steps-title" data-next-steps {...(pending ? { 'aria-busy': true, 'data-pending': true } : {})}>
-      <h3 id="next-steps-title" className="h3">
-        {pending ? 'Next 3 steps' : title}
-      </h3>
+    <section className="v2-card min-w-0" aria-labelledby="next-steps-title" data-next-steps {...(pending ? { 'aria-busy': true, 'data-pending': true } : {})}>
+      <div className="v2-card-title">
+        <h2 id="next-steps-title">{pending ? 'Next 3 steps' : title}</h2>
+      </div>
       {pending ? (
-        <div className="skeleton mt-3" style={{ height: 'min(300px, 56vw + 100px)' }} />
+        <div className="skeleton" style={{ height: 'min(300px, 56vw + 100px)' }} />
       ) : (
-        <ol className="mt-3 space-y-3">
-          {steps.map((s, i) => {
+        <StepList
+          steps={steps.map((s, i) => {
             const f = findings[i]!
             const details = stepAnchor(s)
             const trade = f && map ? tradeLinkFor(f, map, tradeLeague) : null
-            return (
-              <li key={i} className="flex gap-3 border border-line bg-sunken/65 p-3" data-step-area={s.area}>
-                <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center border border-accent font-mono text-sm text-accent">
-                  {i + 1}
+            return {
+              title: s.text,
+              rowProps: { 'data-step-area': s.area },
+              badges: s.cost
+                ? [
+                    <Badge key="cost" data-cost={s.cost}>
+                      Cost: {COST_CHIP[s.cost]}
+                    </Badge>,
+                  ]
+                : undefined,
+              action: details ? (
+                <span className="step-actions">
+                  <a href={details} className="btn btn-quiet btn-sm" aria-label={`Details: ${s.text}`}>
+                    Details
+                  </a>
+                  <a
+                    href={trade ?? `${BASE_PATH}/trade/`}
+                    {...(trade ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="btn btn-secondary btn-sm"
+                    aria-label={`Find on trade: step ${i + 1}`}
+                    data-trade={trade ? 'search' : 'page'}
+                  >
+                    Find on trade
+                  </a>
                 </span>
-                <div className="min-w-0">
-                  <p className="text-sm leading-snug font-medium text-ink">{s.text}</p>
-                  {details || s.cost ? (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                      {s.cost ? (
-                        <span className="chip" data-cost={s.cost}>
-                          <span className="sr-only">Cost: </span>
-                          {COST_CHIP[s.cost]}
-                        </span>
-                      ) : null}
-                      {details ? (
-                        <>
-                      <a href={details} className="btn btn-secondary btn-sm" aria-label={`Details: ${s.text}`}>
-                        Details
-                      </a>
-                      <a
-                        href={trade ?? `${BASE_PATH}/trade/`}
-                        {...(trade ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        className="btn btn-secondary btn-sm"
-                        aria-label={`Find on trade: step ${i + 1}`}
-                        data-trade={trade ? 'search' : 'page'}
-                      >
-                        Find on trade
-                      </a>
-                        </>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              </li>
-            )
+              ) : undefined,
+            }
           })}
-        </ol>
+        />
       )}
       {!pending && all && total > 0 ? (
         <div className="mt-3">

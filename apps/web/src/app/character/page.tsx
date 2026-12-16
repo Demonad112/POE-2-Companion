@@ -420,12 +420,20 @@ export default function Home() {
 
   const a = analysis
   const collapsed = Boolean(a || busy)
+  // With a character shown, its banner carries "Load another character" and the box's own row steps aside.
+  const shown = Boolean(a && !busy)
+  const loadAnother = useCallback(() => {
+    setBoxOpen((o) => {
+      if (!o) requestAnimationFrame(() => document.getElementById('import-box')?.scrollIntoView({ block: 'nearest' }))
+      return !o
+    })
+  }, [])
 
   return (
     <>
       {/* Once a character is loaded the title folds into the import bar below, so the build card is the first thing on the
           phone screen. The h1 stays for headings and screen readers. */}
-      {collapsed ? (
+      {shown ? null : collapsed ? (
         <h1 className="sr-only">Character Analysis</h1>
       ) : (
         <PageHeader
@@ -441,15 +449,17 @@ export default function Home() {
       {/* Once an import starts the box steps aside, so the verdict sits near the top. One element either way: the bar
           stays mounted and keeps a failed URL and its error. Open and summary-less until then. */}
       <details
+        id="import-box"
         data-surface={collapsed ? 'data' : undefined}
-        className={collapsed ? 'card ct-import group' : 'group'}
+        className={shown ? (boxOpen ? 'card group' : 'hidden') : collapsed ? 'card ct-import group' : 'group'}
         open={collapsed ? boxOpen : true}
         onToggle={(e) => {
           if (collapsed) setBoxOpen(e.currentTarget.open)
         }}
       >
+        {/* Kept (hidden, empty) while the banner holds the button, so the browser adds no "Details" row of its own. */}
         <summary
-          className={`${collapsed ? 'flex' : 'hidden'} min-h-[var(--tap-min)] cursor-pointer list-none items-center gap-3 text-sm text-ink-dim [&::-webkit-details-marker]:hidden`}
+          className={`${collapsed && !shown ? 'flex' : 'hidden'} min-h-[var(--tap-min)] cursor-pointer list-none items-center gap-3 text-sm text-ink-dim [&::-webkit-details-marker]:hidden`}
         >
           <svg
             viewBox="0 0 20 20"
@@ -459,14 +469,14 @@ export default function Home() {
           >
             <path d="M7.5 5l5 5-5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="shrink-0">Load another character</span>
-          {a ? (
+          {shown ? null : <span className="shrink-0">Load another character</span>}
+          {a && !shown ? (
             <span className="tabular ml-auto min-w-0 truncate font-mono text-[length:var(--fs-11)] text-ink-mute">
               {[characterName(a), a.identity.level != null ? `Lv ${a.identity.level}` : null].filter(Boolean).join(' · ')}
             </span>
           ) : null}
         </summary>
-        <div className={collapsed ? 'dbody border-t border-line' : undefined}>
+        <div className={collapsed && !shown ? 'dbody border-t border-line' : undefined}>
           <ImportBar onResult={handleResult} busy={busy} setBusy={setImportBusy} />
           <NinjaHandoffHelp />
         </div>
@@ -505,6 +515,8 @@ export default function Home() {
             tab={tab}
             target={target}
             onTab={selectTab}
+            importOpen={boxOpen}
+            onLoadAnother={loadAnother}
           />
         ) : null}
       </div>

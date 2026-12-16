@@ -286,16 +286,16 @@ test('the only trade label in Next steps is "Find on trade", one per row', async
   expect(other).toEqual([])
 })
 
-test('phone first screen: the verdict and the three grade seals sit above the fold after import (B1)', async ({ page, isMobile }) => {
+test('phone first screen: the verdict and the defence grade card sit above the fold after import (B1)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone first screen only')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(importUrl)
-  // The verdict plate leads on phones (canvas "Phone overview"): the verdict once every axis has settled, then the seals.
+  // The banner, then the verdict once every axis has settled, then the first grade card (Defence).
   const verdict = page.locator('#verdict-title:not(.sr-only)')
   await expect(verdict).toBeVisible({ timeout: 30_000 })
-  const seals = page.locator('[data-verdict-plate] .seals')
-  await expect(seals).toBeVisible()
-  const box = (await seals.boundingBox())!
+  const card = page.locator('[data-seal="defence"]')
+  await expect(card).toBeVisible()
+  const box = (await card.boundingBox())!
   expect(box.y + box.height).toBeLessThan(844)
 })
 

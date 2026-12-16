@@ -2,9 +2,19 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **PR 1–4 (#56–#59) merged to main. PR 5 (Home) on `claude/jolly-babbage-6jbp2o`.** PR 6 not started.
+Status (2026-12-16): **PR 1–5 (#56–#60) merged to main. PR 6 (Character › Overview) on `claude/brave-meitner-lqvpln`.** That is the last PR of the plan.
 
-PR 5 notes (for PR 6):
+PR 6 notes:
+- The banner is over every character tab now, not only Overview: `CharacterTabs` takes `frame` and `CharacterResults` puts the tablist (`.subtabs ct-bar`, still `role=tablist` "Character sections") inside `CharacterBanner` (Showcase.tsx, on v2 `CharBanner`). The strip is no longer sticky (the mockup puts it in the banner).
+- Banner: h1 `.vp-who` = name, then `.cb-rest` "Class · Level n" on its own line (an sr-only ", " between them); meta `.bc-source` (league or "From a Path of Building code", data age). `data-verdict-plate`, `data-showcase` and `data-testid="char-banner"` sit on it, so the e2e waits on `[data-verdict-plate] .vp-who` hold. Actions: Copy link, Share card, "Load another" (sr-only " character": the e2e `getByText('Load another character')` clicks it).
+- Import box (character/page.tsx): with a character shown its `<details id="import-box">` is `hidden` until the banner button opens it; its summary stays in the DOM, empty and hidden, so the browser adds no "Details" row. The sr-only "Character Analysis" h1 goes away while the banner's h1 is shown.
+- Overview (`.v2.ov2`): VerdictLine (`#verdict-title`), GradeCards (`data-seal` on each card, `data-seal-letter` in the eyebrow, core's `sealNotes` as the first meta line), then `.ov2-cols`: Resistances & Cap, Max Effective Hit Taken (HitChain Evade → Breaks at), Damage Split (only when the code carries a split; the reference code doesn't), Health checks (the Constellation, moved off the plate) | Next steps (StepList, `rowProps` passes `data-step-area`; Details + Find on trade under the text; cost Badge `data-cost` "Cost: Gear"), Holding up / Gaps (HoldingUp.tsx, `data-holding-up`/`data-gaps`), Why these grades (`#assessment`, now without holding up/gaps).
+- Left out (no data): defence trio, per-slot gear verdicts, "Absorb", step reason/payoff badges. EHP is meta only. The gear headline is the biggest over-cap waste; with none it is core's "n of m items graded".
+- `defenceAxis`/`useDamageAxis`/health checks moved up to CharacterResults (the share card in the banner needs them on every tab).
+- CSS: `styles/overview-v2.css` (new); buildcard.css pruned to what the Defence tab's headline and the verdict type use; character-tabs.css lost the sticky bar.
+- e2e: grades.spec (holding up/gaps outside `#assessment`; the stamp test is now the meter grow test), character.spec B1 (defence card above the fold), interactions.spec (`Martial Artist · Level`). Badge and StepCard pass attributes through.
+
+PR 5 notes:
 - `app/page.tsx` is `.home-v2.v2`: HomeHero (`data-draw-in`, lede from `patchStory().heroPatch`, primary "Analyse my character", quiet "Start the checklist"; line 1 wraps a `.text-gradient-gold` span so the foil sweep stays), `HomeProgress` (ProgressStrip, `data-testid="home-next"`, "Next: <step>" linked to `/checklist#<id>`, done/total), ThreadRail with four ModuleCards (map /checklist, cog /character, atlas /atlas, coins /dashboard), then LastCharacterCard, DataStatusList, CompactAlerts.
 - No ProgressStrip badge: `patchStory` has no "1.0 list ready" signal, so it is left out (decision 4).
 - Removed: StageNextStep, HeroCollapse, HeroRing, ProgressSummary, the hero counts/patch pill/date, `guideCounts`/`dataUpdated`, NextStepCard's `lead` variant and its step bar. Home no longer has a Mark done button: ticking happens on /checklist (sky, pages and home specs now tick there).
@@ -71,13 +81,13 @@ Decisions (owner, 2026-12-16):
 2. ✅ (merged #57) Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
 3. ✅ (merged #58) v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
 4. ✅ (merged #59) TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
-5. 🚧 (branch `claude/jolly-babbage-6jbp2o`) Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
-6. Character › Overview: CharBanner + sub-tabs, 3 GradeCards, Resistances & Cap, Max Effective Hit Taken, Damage Split, StepList, Holding up / Gaps callouts. Keep the e2e hooks (`data-verdict-plate`, `data-seal`, `data-next-steps`, …).
+5. ✅ (merged #60) Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
+6. 🚧 (branch `claude/brave-meitner-lqvpln`) Character › Overview: CharBanner + sub-tabs, 3 GradeCards, Resistances & Cap, Max Effective Hit Taken, Damage Split, StepList, Holding up / Gaps callouts. Keep the e2e hooks (`data-verdict-plate`, `data-seal`, `data-next-steps`, …).
 
 Full plan: `docs/plans/gilded-atlas-v2.md`.
 
-Open: defaults for the banner avatar icon and verdict placement (PR 6) are in the plan.
+Applied defaults: the banner avatar is the `defence` icon (hidden under 560px); the verdict is a line under the banner.
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1–4 are merged. PR 5 (Home) is on `claude/jolly-babbage-6jbp2o`: get CI fully green (e2e included; read apps/web/AGENTS.md first). Then PR 6 (Character › Overview) on its own branch, stacked on PR 5 while it is unmerged.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1–5 are merged. PR 6 (Character › Overview) is on `claude/brave-meitner-lqvpln`: get CI fully green (e2e included; read apps/web/AGENTS.md first), then the plan is done.

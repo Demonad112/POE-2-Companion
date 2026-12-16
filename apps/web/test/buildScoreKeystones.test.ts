@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { NO_KEYSTONE_EFFECTS, type BuildAssessment, type KeystoneEffects } from '@poe2/core'
 import { BuildScore } from '@/components/BuildScore'
+import { HoldingUp } from '@/components/character/HoldingUp'
 import { PersistedStateProvider } from '@/hooks/usePersistedState'
 
 // Only the fields BuildScore reads.
@@ -48,7 +49,7 @@ describe('keystones the sheet does not confirm (B1)', () => {
 })
 
 describe('"Why these grades" shows the working (B4)', () => {
-  it('draws the defence score against the rubric, holding up, gaps and the cross-validated chip from core data', () => {
+  it('draws the defence score against the rubric and the cross-validated chip from core data', () => {
     const axis = { score: 0.84, grade: 'A', range: null, letter: 'A', missing: null, tips: [], sentence: '' } as never
     const a = { ...assessment, strengths: ['Elemental resistances capped.'], weaknesses: [{ severity: 'warning', text: 'Chaos resistance 53 of 75.' }] } as unknown as BuildAssessment
     const html = renderToStaticMarkup(
@@ -57,8 +58,25 @@ describe('"Why these grades" shows the working (B4)', () => {
     expect(html).toContain('data-defence-score')
     expect(html).toContain('84%')
     expect(html).toContain('S from 85%, A from 70%, B from 55%, C from 40%')
-    expect(html).toContain('Elemental resistances capped.')
-    expect(html).toContain('Chaos resistance 53 of 75.')
     expect(html).toContain('Cross-validated')
+    // Holding up / Gaps moved to their own callouts on the Overview (HoldingUp).
+    expect(html).not.toContain('Elemental resistances capped.')
+  })
+
+  it('Holding up / Gaps: strengths and weaknesses as two callouts, critical first with a badge', () => {
+    const a = {
+      strengths: ['Elemental resistances capped.'],
+      weaknesses: [
+        { severity: 'warning', text: 'Chaos resistance 53 of 75.' },
+        { severity: 'critical', text: 'Largest hit is small.' },
+      ],
+    } as unknown as BuildAssessment
+    const html = renderToStaticMarkup(createElement(HoldingUp, { assessment: a }))
+    expect(html).toContain('data-holding-up')
+    expect(html).toContain('Elemental resistances capped.')
+    const gaps = html.slice(html.indexOf('data-gaps'))
+    expect(gaps.indexOf('Largest hit is small.')).toBeLessThan(gaps.indexOf('Chaos resistance 53 of 75.'))
+    expect(gaps).toContain('>critical</span>')
+    expect(renderToStaticMarkup(createElement(HoldingUp, { assessment: { strengths: [], weaknesses: [] } }))).toContain('No gaps found.')
   })
 })
