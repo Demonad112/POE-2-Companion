@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { roadmapSteps } from "@/data/roadmap";
 import { stepSummaries } from "@/lib/stepSummary";
 import { glossary } from "@/data/glossary";
-import { primerFacts } from "@/data/mechanicsPrimer";
+import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
 import { farmingStrategies } from "@/data/strategies";
 import { pinnacleBosses } from "@/data/bosses";
 import { benchmarkGates } from "@/data/benchmarks";
@@ -43,7 +43,7 @@ describe("caddy caps (CD2)", () => {
     for (const g of glossary) cap(g.id, g.short, 90);
   });
   it("primer facts have a short line", () => {
-    for (const f of primerFacts) cap(f.id, f.short, 100);
+    for (const f of [...primerFacts, ...oneZeroChanges]) cap(f.id, f.short, 100);
   });
   it("every farm has a short summary", () => {
     for (const s of farmingStrategies) cap(s.id, s.summary, 110);

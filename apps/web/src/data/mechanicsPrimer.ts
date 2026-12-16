@@ -1,4 +1,4 @@
-import type { PrimerFact, TierBreakpoint } from "@/lib/types";
+import type { PrimerFact, SourceRef, TierBreakpoint } from "@/lib/types";
 import { video05Source, videoSource } from "./sourceMeta";
 
 /** "Before your first map" facts — the rules the endgame never explains. */
@@ -101,5 +101,90 @@ export const tierBreakpoints: TierBreakpoint[] = [
       verified: "conflicting",
       note: "Older guides describe T15 drops as item level 82; the videos put T15 at area level 79.",
     }),
+  },
+];
+
+/**
+ * A 1.0 rule change checked against dated 1.0 patch-note write-ups (Dec 10–11, 2026). `note` names the
+ * pages that agree; a row is only `confirmed` when two or more of them state the same number.
+ */
+function oneZeroSource(note: string, overrides: Partial<SourceRef> = {}): SourceRef {
+  return { sourceDoc: "guides-1.0", asOfPatch: "1.0", verified: "confirmed", note, ...overrides };
+}
+
+const PATCH_PAGES = "ConquestCapped 1.0 patch notes (Dec 11), KeenGamer 1.0 patch notes (Dec 10), poe-vault";
+
+/** "What changed in 1.0": combat rules that moved from early access. Numbers only, no formulas. */
+export const oneZeroChanges: PrimerFact[] = [
+  {
+    id: "one-zero-poison",
+    topic: "Poison",
+    short: "Poison lasts 4 seconds, up from 2.",
+    detail: "Poison's base duration doubled from 2 to 4 seconds.",
+    source: oneZeroSource(PATCH_PAGES),
+  },
+  {
+    id: "one-zero-bleed",
+    topic: "Bleeding",
+    short: "Bleeding hits twice as hard and lasts 8 seconds on monsters.",
+    detail:
+      "Bleeding deals 30% of the hit's physical damage per second (was 15%) and lasts 8 seconds on monsters (was 5). Bleeding on players and minions keeps its old duration.",
+    source: oneZeroSource(PATCH_PAGES),
+  },
+  {
+    id: "one-zero-ignite",
+    topic: "Ignite",
+    short: "Ignite lasts 5 seconds, up from 4.",
+    detail: "Ignite's base duration rose from 4 to 5 seconds.",
+    source: oneZeroSource(PATCH_PAGES),
+  },
+  {
+    id: "one-zero-exposure",
+    topic: "Exposure",
+    short: "Exposure lowers elemental resistance by 30%, up from 20%.",
+    detail: "Exposure's default elemental resistance reduction is now -30% (was -20%).",
+    source: oneZeroSource(PATCH_PAGES),
+  },
+  {
+    id: "one-zero-impale",
+    topic: "Impale",
+    short: "Impale now caps at 20 stacks, down from 60.",
+    detail: "The default Impale limit dropped from 60 stacks to 20.",
+    source: oneZeroSource(PATCH_PAGES),
+  },
+  {
+    id: "one-zero-arcane-surge",
+    topic: "Arcane Surge",
+    short: "Arcane Surge lasts 8 seconds, up from 4.",
+    detail: "The Arcane Surge buff now lasts 8 seconds (was 4).",
+    source: oneZeroSource(PATCH_PAGES),
+  },
+  {
+    id: "one-zero-critical-weakness",
+    topic: "Critical Weakness",
+    short: "Critical Weakness holds 10 stacks for 8 seconds and adds to total crit chance.",
+    detail:
+      "Critical Weakness stacks up to 10 times (was 20) and lasts 8 seconds (was 4). Each stack now adds to total critical hit chance instead of base chance.",
+    source: oneZeroSource(PATCH_PAGES, {
+      note: `${PATCH_PAGES}. The stack cap and duration are in all three; "adds to total crit chance" is from ConquestCapped and the Conquerors guide only.`,
+    }),
+  },
+  {
+    id: "one-zero-spell-levels",
+    topic: "Spell skill levels on caster weapons",
+    short: "+Spell level mods are prefixes now, with lower caps: staff +4, wand +3, focus +1.",
+    detail:
+      "+Level to spell skills moved from suffixes to prefixes. Caps for all spell skills: staff +4 (was +6), wand +3 (was +4), focus +1 (was +2). Caps for one spell type: staff +5 (was +7), wand +4 (was +5).",
+    source: oneZeroSource(
+      "ConquestCapped 1.0 patch notes (Dec 11) and KeenGamer 1.0 patch notes (Dec 10). The one-spell-type caps and the old focus value are from KeenGamer and the Conquerors guide only."
+    ),
+  },
+  {
+    id: "one-zero-charm-slots",
+    topic: "Charm slots",
+    short: "You can have up to 6 Charm slots, up from 3.",
+    detail:
+      "The Charm slot limit doubled from 3 to 6. Your belt and the Act 2 Ancient Vows reward give slots; see Charm in the glossary for the other sources.",
+    source: oneZeroSource(PATCH_PAGES),
   },
 ];
