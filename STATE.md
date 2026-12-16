@@ -2,7 +2,7 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **plan approved, nothing implemented yet.** Branch `claude/trusting-faraday-zj82qb` is at `f7e5890`, with no changes besides this file.
+Status (2026-12-16): **plan approved, nothing implemented yet.** Plan and this file merged to main; implementation starts in a new session.
 
 Sources of truth:
 - Design system: https://claude.ai/artifact/Br4dRWWZjVDKYkiK7TUJdz (version 1797398759-2c1e). Read `project/README.md`, `project/tokens.css` and the "Gilded Atlas v2" block at the end of `project/components/bundle.css`, plus `project/components/<Name>/README.md`.
@@ -30,4 +30,4 @@ Open: permission to push branches `claude/v2-2-reskin` … `claude/v2-6-characte
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. Start PR 1 (foundation) on `claude/trusting-faraday-zj82qb`: fetch the Cinzel font, the 17 icons, starmap.svg and the 3 mockup JPEGs from the design-system artifact; add the tokens and theme mapping; run `npm run check` and `npm run build -w @poe2/web`; confirm screenshots are unchanged at 390/1440; open a draft PR. Ask before creating the PR 2–6 branches.
+> Continue the Gilded Atlas v2 redesign per STATE.md. Start PR 1 (foundation) on this session's branch: fetch the Cinzel font, the 17 icons, starmap.svg and the 3 mockup JPEGs from the design-system artifact; add the tokens and theme mapping; run `npm run check` and `npm run build -w @poe2/web`; confirm screenshots are unchanged at 390/1440; open a draft PR. Ask before creating the PR 2–6 branches.
