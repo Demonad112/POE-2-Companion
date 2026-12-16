@@ -2,7 +2,16 @@
 
 ## Current work: Gilded Atlas v2 redesign (Home + Character › Overview)
 
-Status (2026-12-16): **PR 1–3 (#56, #57, #58) merged to main. PR 4 (TopNav + phone tab bar) on `claude/v2-4-nav`.** PR 5–6 not started; don't create their branches without the coordinator's go-ahead.
+Status (2026-12-16): **PR 1–4 (#56–#59) merged to main. PR 5 (Home) on `claude/jolly-babbage-6jbp2o`.** PR 6 not started.
+
+PR 5 notes (for PR 6):
+- `app/page.tsx` is `.home-v2.v2`: HomeHero (`data-draw-in`, lede from `patchStory().heroPatch`, primary "Analyse my character", quiet "Start the checklist"; line 1 wraps a `.text-gradient-gold` span so the foil sweep stays), `HomeProgress` (ProgressStrip, `data-testid="home-next"`, "Next: <step>" linked to `/checklist#<id>`, done/total), ThreadRail with four ModuleCards (map /checklist, cog /character, atlas /atlas, coins /dashboard), then LastCharacterCard, DataStatusList, CompactAlerts.
+- No ProgressStrip badge: `patchStory` has no "1.0 list ready" signal, so it is left out (decision 4).
+- Removed: StageNextStep, HeroCollapse, HeroRing, ProgressSummary, the hero counts/patch pill/date, `guideCounts`/`dataUpdated`, NextStepCard's `lead` variant and its step bar. Home no longer has a Mark done button: ticking happens on /checklist (sky, pages and home specs now tick there).
+- ModuleCard passes anchor attributes through (`data-pulse` keeps the tool-card pulse; home.css widens its glow over the bundle's empty `::after`) and takes `vt` for the title's view-transition name. `ToolStatus` renders the card's count (`data-tool-status` kept).
+- home.css: page stack, phone sizes (hero 32px top padding, short motto rules, one module column and no rail under 560px, wrapping strip), PXB-2 `.home-last` reservation, readiness list. Compact mode targets `.home-v2`; surfaces' clear-card lift too. The v1 `.hero-motto`/`.hero-rule` rules are gone; the v2 motto moved into the components layer.
+- Hero draw-in (polish.css): h1, motto, lede and actions rise in turn; no divider pop/draw any more.
+- e2e: home.spec rewritten; motion (draw-in selectors, atlas card is nth(2)), launch-hygiene (patch in the nav badge), features (compact keeps `home-next`), pages and sky (tick on /checklist).
 
 PR 4 notes (for PR 5+):
 - `layout/NavBar.tsx` renders `TopNav` (`label="Primary"`, so the e2e `navigation 'Primary'` locator still holds). TopNav changed: the root is one `<nav class="topnav v2">` (no nested header/nav: `header.site-header` already wraps it, and `<header>` can't nest), links sit in `div.topnav-links`; new props `menu` (Endgame disclosure, inside the links row), `status` (OfflineChip, after search), `dense` (farming players' 8 inline links from 1100px: logo alone, search as its icon), `label`; `TopNavItem` exported; link `icon` shows only in compact mode (label then names the link through `aria-label`). Brand link has `aria-label="PoE2 Endgame Companion"`; the wordmark carries `.text-gradient-gold` so the foil hover sweep stays.
@@ -61,14 +70,14 @@ Decisions (owner, 2026-12-16):
 1. ✅ (merged #56) Foundation, no visual change (branch `claude/v2-1-foundation`): tokens added to `apps/web/src/app/tokens.css`; `@theme` radius scale + `font-display` → Cinzel (rename the 12 `font-display` uses to `font-heading`); Cinzel woff2 + OFL + `layout.tsx` localFont; 17 icons in `public/icons/v2/`; `public/images/starmap.svg`; mockup JPEGs in `docs/design/v2/`.
 2. ✅ (merged #57) Shared re-skin site-wide: remove `border-radius: 0 !important` (globals.css); port the bundle "Overrides" block; `--data-fill: var(--card)`; Button `quiet`; rewrite `apps/web/DESIGN.md` + `TASTE.md`; fix `e2e/motion.spec.ts` square-corner assertion.
 3. ✅ (merged #58) v2 components in `apps/web/src/components/v2/` + `src/styles/v2.css` + `renderToStaticMarkup` unit tests.
-4. 🚧 (branch `claude/v2-4-nav`) TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
-5. Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
+4. ✅ (merged #59) TopNav + phone tab bar (breakpoint 720 → 980px; keep today's tab items).
+5. 🚧 (branch `claude/jolly-babbage-6jbp2o`) Home: HomeHero, ProgressStrip, ThreadRail + ModuleCards; keep LastCharacterCard, DataStatusList, CompactAlerts.
 6. Character › Overview: CharBanner + sub-tabs, 3 GradeCards, Resistances & Cap, Max Effective Hit Taken, Damage Split, StepList, Holding up / Gaps callouts. Keep the e2e hooks (`data-verdict-plate`, `data-seal`, `data-next-steps`, …).
 
 Full plan: `docs/plans/gilded-atlas-v2.md`.
 
-Open: permission for branches `claude/v2-3-*` … `claude/v2-6-character`; defaults for the tab bar items, banner avatar icon, account slot and verdict placement are in the plan.
+Open: defaults for the banner avatar icon and verdict placement (PR 6) are in the plan.
 
 ## Resume prompt
 
-> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1–3 are merged. PR 4 (TopNav + phone tab bar) is on `claude/v2-4-nav`: get CI fully green (e2e included; read apps/web/AGENTS.md first), make sure the review screenshots under `docs/design/v2/pr4-screens/` are removed in a final commit, mark the PR ready and squash-merge it if allowed; otherwise message the Gilded Atlas v2 coordinator session (parent: session_019gtuk71nuuzud2UCobwsHf) with the PR URL and head sha. Don't start PR 5–6 branches without the coordinator's go-ahead.
+> Continue the Gilded Atlas v2 redesign per STATE.md. PR 1–4 are merged. PR 5 (Home) is on `claude/jolly-babbage-6jbp2o`: get CI fully green (e2e included; read apps/web/AGENTS.md first). Then PR 6 (Character › Overview) on its own branch, stacked on PR 5 while it is unmerged.

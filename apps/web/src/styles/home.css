@@ -1,139 +1,90 @@
-/* Home only: the first-visit actions, and the returning-player hero. */
-.home-start {
+/* Home (app/page.tsx): the v2 hero, the progress line, the module grid, then the last character and the readiness list,
+   stacked. The pieces' own looks are in v2.css; this file is the page's spacing and its phone sizes. */
+.home-v2 {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: center;
+  flex-direction: column;
+  gap: 2rem;
 }
-.home-start .btn {
+/* The hero's star map is as wide as the page column; the title block clips sideways so a phone never scrolls. */
+.home-v2 .home-hero {
+  overflow-x: clip;
+}
+.home-v2 .hero-lede {
+  text-wrap: balance;
+}
+/* The counts here are words ("No character imported yet"), longer than the mockup's figures: they wrap, the launch
+   label never does. */
+.home-modules .module-foot {
+  gap: 12px;
+}
+.home-modules .module-launch {
+  flex: none;
+  white-space: nowrap;
+}
+.home-v2 .hero-ctas .btn {
   min-height: var(--tap-min);
 }
-/* A saved character (LastCharacterCard rendered): the hero is the title only. */
-:root[data-returning] .home-bento .hero-extra,
-.home-bento:has(.lc-plate) .hero-extra {
-  display: none;
+/* The rail's nodes sit straight above the cards: no gap between the progress line and the thread. */
+.home-modules {
+  margin-top: 0.5rem;
+}
+/* A rail of four nodes over one column of cards would point at nothing: phones drop it. */
+@media (max-width: 559.98px) {
+  .home-modules .module-grid {
+    --cols: 1;
+  }
+  .home-modules .thread-rail {
+    display: none;
+  }
+  .home-modules .module-card {
+    min-height: 0;
+  }
+  .home-modules .module-title {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 980px) {
+  .home-v2 .home-hero {
+    padding-block: 32px 8px;
+  }
+  .home-v2 .hero-lede {
+    font-size: 16px;
+  }
+  .home-v2 .home-hero .hero-motto::before,
+  .home-v2 .home-hero .hero-motto::after {
+    width: 48px;
+  }
+}
+/* The progress line wraps on a phone: the label on its own line, the track under it full width. */
+@media (max-width: 559.98px) {
+  .home-v2 .progress-strip {
+    flex-wrap: wrap;
+  }
+  .home-v2 .progress-strip > span:nth-child(2) {
+    flex: 1 1 calc(100% - 26px);
+    min-width: 0;
+  }
+  .home-v2 .progress-strip .meter-track {
+    flex-basis: 100%;
+  }
 }
 
-/* PXB-2: reserve the plate's slot before hydration (378 px with two figures; 396-473 px with four) so it does not push the cards below. */
+/* Module cards keep the tool-card pulse (polish.css): its glow layer covers the whole card, over the bundle's empty
+   `.module-card::after`. */
+.module-card[data-pulse]::after {
+  inset: 0;
+  height: auto;
+}
+
+/* PXB-2: reserve the plate's slot before hydration (378 px with two figures; 396-473 px with four) so it does not push
+   the list below. */
 :root[data-returning] .home-last {
   min-height: 378px;
 }
-/* E2: first visit (no saved character). The last-character slot stays empty, so it leaves the grid and Progress takes
-   the whole row. */
-:root:not([data-returning]) .home-main {
-  display: none;
-}
-@media (min-width: 1024px) {
-  :root:not([data-returning]) .home-progress {
-    grid-column: span 10 / span 10;
-  }
-}
 
-/* E1: the still astrolabe ring behind the hero, under every block on the page (z-index -1 inside #fx-root, above the
-   sky). The hero clips it sideways so a phone never scrolls horizontally. */
-.hero-wrap {
-  overflow-x: clip;
-}
-.hero-ring {
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: -3.75rem;
-  width: min(760px, 140vw);
-  height: auto;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  pointer-events: none;
-  stroke: var(--astro-brass);
-  opacity: 0.45;
-}
-:root[data-theme='light'] .hero-ring {
-  display: none;
-}
-
-/* Hero C, compact bold: pill, two-line title, gold gem rule, count row. */
-.hero-pill {
-  background: linear-gradient(var(--accent-soft), transparent);
-  font-size: var(--fs-12);
-}
-.hero-gem::before,
-.hero-gem::after {
-  content: "";
-  width: 70px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent));
-}
-.hero-gem::after {
-  scale: -1;
-}
-.hero-gem i {
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  rotate: 45deg;
-}
-.hero-counts {
-  letter-spacing: 0.14em;
-}
-
-/* The pitch reads as body text over the sky: full ink for contrast, with the hero's dark halo. */
-.hero-pitch {
-  color: var(--ink);
-}
-
-/* Phone: the data date steps out; the pitch and both buttons stay (E1). */
-@media (max-width: 720px) {
-  .hero-date {
-    display: none;
-  }
-  .hero-rule {
-    padding-block: 0;
-  }
-  .hero-ring {
-    top: -2rem;
-  }
-  /* Without the ember glow (F2) the 12px letter-spaced motto reads faint on a phone: a size up and a heavier cut. */
-  .hero-rule .hero-motto {
-    font-size: var(--fs-14);
-    font-weight: 600;
-    letter-spacing: 0.32em;
-  }
-}
-
-/* E2: the lead Up next card's bar of steps (NextStepCard lead). Gold metal for ticked steps, a gold outline for the
-   step up next, a dark well for the rest. */
-.step-bar {
-  display: flex;
-  gap: 3px;
-  height: 10px;
-}
-.step-bar > span {
-  flex: 1;
-  min-width: 0;
-  background: var(--well);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.step-bar > span[data-state='done'] {
-  background: var(--gold-text);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
-}
-.step-bar > span[data-state='next'] {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-@media (max-width: 720px) {
-  .step-bar {
-    gap: 2px;
-  }
-}
-
-/* E2: the lead card carries the gold thread edge on every side, so it reads first under the hero (critique). */
-.home-next > .card {
-  border-color: var(--accent-line);
-}
-
-/* The readiness list (DataStatusList, on Home and What's new). Kept a level below Up next: no chip frames, no
-   letter-spaced capitals, no middle-dot joins. Each part is a state word with a small diamond in its tone, the part's
-   name, and its note on the line under it. Two columns where there is room, so the panel stays short. */
+/* The readiness list (DataStatusList, on Home and What's new). No chip frames, no letter-spaced capitals, no
+   middle-dot joins. Each part is a state word with a small diamond in its tone, the part's name, and its note on the
+   line under it. Two columns where there is room, so the panel stays short. */
 .ds-list {
   gap: 0.25rem 2rem;
   font-size: var(--fs-14);

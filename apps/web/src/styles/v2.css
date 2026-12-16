@@ -3,8 +3,7 @@
    site's own components", which globals.css already carries). Values are the bundle's; every token is in tokens.css.
    Deviations, all to keep current pages unchanged:
    - Wrapped in the components layer (like the globals.css overrides) so a Tailwind utility beside a v2 class wins.
-   - `.hero-motto` is scoped to `.home-hero` and kept unlayered (end of file): the v1 hero (app/page.tsx) already uses
-     that class, with an unlayered rule in globals.css.
+   - `.hero-motto` is scoped to `.home-hero` (end of file).
    - The "Site additions" block at the end is the site's own: the HomeHero star-map layer, tablist sub-tabs and the
      grow-on-first-view animation (same pattern as bars.css `.egrow`). */
 @layer components {
@@ -280,8 +279,9 @@
   }
 }
 
-/* Unlayered: the v1 `.hero-motto` in globals.css is unlayered, so a layered rule here would lose to it. Scoped to
-   `.home-hero` (0,2,0), so it wins over that rule and never touches the v1 hero. */
-.home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.home-hero .hero-motto::before, .home-hero .hero-motto::after { content: ""; width: 160px; height: 1px; background: linear-gradient(90deg, #e3b34100, var(--accent-line)); }
-.home-hero .hero-motto::after { transform: scaleX(-1); }
+/* HomeHero motto between its two gold rules. Scoped to `.home-hero`, where the bundle puts it. */
+@layer components {
+  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .home-hero .hero-motto::before, .home-hero .hero-motto::after { content: ""; width: 160px; height: 1px; background: linear-gradient(90deg, #e3b34100, var(--accent-line)); }
+  .home-hero .hero-motto::after { transform: scaleX(-1); }
+}

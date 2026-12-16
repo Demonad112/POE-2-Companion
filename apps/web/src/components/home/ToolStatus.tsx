@@ -6,8 +6,8 @@ import { useLocalStore } from "@/lib/localStore";
 import { countIn } from "@/lib/progressCount";
 
 /**
- * One line of live state under a home tool card, read from what this browser
- * saved. Totals and names come in as props (counted from the guide data by the
+ * One line of live state in a Home module card's foot, read from what this
+ * browser saved. Totals and names come in as props (counted from the guide data by the
  * server page), so the guide data stays out of the home bundle.
  */
 export type ToolStatusProps =
@@ -45,17 +45,12 @@ function useStatus(props: ToolStatusProps): { text: string; active: boolean } {
   }
 }
 
+/** The live state as the count in a Home module card's foot (`data-tool-status` names the tool for tests). */
 export function ToolStatus(props: ToolStatusProps) {
   const { text, active } = useStatus(props);
   return (
-    <p
-      className={`tabular mt-auto flex min-w-0 items-baseline gap-2 border-t border-line pt-3 text-xs ${
-        active ? "text-accent" : "text-ink-mute"
-      }`}
-      data-tool-status={props.tool}
-    >
-      <span aria-hidden className={`inline-block size-1.5 shrink-0 -translate-y-px rotate-45 border border-accent ${active ? "bg-accent" : ""}`} />
-      <span className="min-w-0 break-words">{text}</span>
-    </p>
+    <span className={active ? "min-w-0 break-words text-accent" : "min-w-0 break-words"} data-tool-status={props.tool}>
+      {text}
+    </span>
   );
 }

@@ -9,11 +9,11 @@ test.describe('motion allowed', () => {
     await page.goto('')
     const hero = page.locator('[data-draw-in]')
     await expect(hero).toHaveCount(1)
-    expect(await animationOf(hero.locator('h1'))).toBe('hero-rise')
-    // E1: the diamond divider pops and its two lines draw out from it.
-    expect(await animationOf(hero.locator('.hero-gem > i'))).toBe('hero-pop')
-    expect(await animationOf(hero.locator('.hero-gem'), '::before')).toBe('hero-draw')
-    expect(await animationOf(hero.locator('.hero-gem'), '::after')).toBe('hero-draw')
+    // E1: the title, the motto and the lede rise in, one after the other; the actions are there from the start.
+    for (const sel of ['h1', '.hero-motto', '.hero-lede']) {
+      expect(await animationOf(hero.locator(sel)), sel).toBe('hero-rise')
+    }
+    expect(await animationOf(hero.locator('.hero-ctas'))).toBe('none')
   })
 
   test('tool cards carry the pulse hook and v2 rounded corners (radius-lg)', async ({ page }) => {
@@ -45,10 +45,9 @@ test.describe('reduced motion', () => {
 
   test('hero is static', async ({ page }) => {
     const hero = page.locator('[data-draw-in]')
-    for (const sel of ['.hero-pill', 'h1', 'p', 'ul', '.hero-gem > i']) {
-      expect(await animationOf(hero.locator(sel).first()), sel).toBe('none')
+    for (const sel of ['h1', '.hero-motto', '.hero-lede']) {
+      expect(await animationOf(hero.locator(sel)), sel).toBe('none')
     }
-    expect(await animationOf(hero.locator('.hero-gem'), '::before')).toBe('none')
   })
 
   test('tool cards do not pulse on focus', async ({ page }) => {
@@ -86,7 +85,7 @@ test.describe('MP1 motion polish', () => {
     await page.goto('')
     const supported = await page.evaluate(() => typeof document.startViewTransition === 'function')
     await expect(page.locator('a[data-pulse] h2[data-vt="atlas"]')).toHaveCount(1)
-    await page.locator('a[data-pulse]').nth(1).click()
+    await page.locator('a[data-pulse]').nth(2).click()
     await expect(page).toHaveURL(/\/atlas\/?$/)
     await expect(page.locator('h1[data-vt="atlas"]')).toHaveCount(1)
     expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(supported ? 1 : 0)
@@ -166,7 +165,7 @@ test.describe('MP1 under reduced motion', () => {
         }) as typeof document.startViewTransition
     })
     await page.goto('')
-    await page.locator('a[data-pulse]').nth(1).click()
+    await page.locator('a[data-pulse]').nth(2).click()
     await expect(page).toHaveURL(/\/atlas\/?$/)
     expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(0)
   })

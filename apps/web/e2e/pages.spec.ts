@@ -52,8 +52,8 @@ for (const { path } of ROUTES) {
   })
 }
 
-test('ticking the next step on the home page survives a reload', async ({ page }) => {
-  await page.goto('')
+test('ticking the next step on the checklist survives a reload', async ({ page }) => {
+  await page.goto('checklist/')
   const title = page.locator('#next-step-title')
   const first = await title.textContent()
   await page.getByRole('button', { name: /Mark done/ }).click()
@@ -66,15 +66,14 @@ test('ticking the next step on the home page survives a reload', async ({ page }
   expect(saved).toContain('"completedStepIds":[')
 })
 
-test('home tool cards show live progress and the meta strip counts the guide', async ({ page }) => {
+test('home module cards show live progress', async ({ page }) => {
   await page.goto('')
-  // Hero C: the short count row shows at every width.
-  const meta = page.getByRole('list', { name: 'What the guide covers' })
-  await expect(meta).toContainText(/\d+ steps/)
   const steps = page.locator('[data-tool-status="checklist"]')
   await expect(steps).toHaveText(/^0 \/ \d+ steps$/)
   await expect(page.locator('[data-tool-status="dashboard"]')).toHaveText('Pick a strategy')
+  await page.goto('checklist/')
   await page.getByRole('button', { name: /Mark done/ }).click()
+  await page.goto('')
   await expect(steps).toHaveText(/^1 \/ \d+ steps$/)
 })
 

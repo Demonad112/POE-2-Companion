@@ -401,7 +401,7 @@ code,
        block its own compositor layer. */
     text-shadow: var(--halo);
   }
-  .hero-rule {
+  .home-hero {
     text-shadow: var(--halo);
   }
 
@@ -432,12 +432,6 @@ code,
     height: 1px;
     width: 7rem;
     background: linear-gradient(90deg, var(--accent-line), transparent);
-  }
-
-  /* Hero: centred, no side rule. */
-  .hero-rule {
-    position: relative;
-    text-align: center;
   }
 
   /* Search / hash-jump highlight (class was set by HashHighlight but unstyled). */
@@ -535,12 +529,8 @@ main [id] {
     padding-inline: 0.75rem;
   }
 }
-:root[data-compact] .home-bento {
-  grid-template-columns: minmax(0, 1fr);
+:root[data-compact] .home-v2 {
   gap: 0.5rem;
-}
-:root[data-compact] .home-bento > * {
-  grid-column: 1 / -1;
 }
 :root[data-compact] .compact-alerts {
   display: grid;
@@ -813,22 +803,6 @@ details.drow[open] .chev {
 }
 .card.lc-plate:hover {
   border-color: var(--accent-line);
-}
-
-/* Hero motto: static, under the title. */
-.hero-motto {
-  margin-top: calc(var(--spacing) * 2);
-  font-family: var(--font-heading);
-  text-transform: uppercase;
-  letter-spacing: 0.42em;
-  font-size: var(--fs-12);
-  color: var(--ember);
-  text-shadow: 0 1px 2px #000;
-}
-@media (min-width: 640px) {
-  .hero-motto {
-    font-size: var(--fs-16);
-  }
 }
 
 /* UXS2-5: resistance names spelled out when the row is wide enough (ResName). */
