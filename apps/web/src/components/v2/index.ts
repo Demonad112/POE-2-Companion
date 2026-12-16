@@ -1,0 +1,17 @@
+// Gilded Atlas v2 components (styles: src/styles/v2.css). Put them inside a `.v2` container, which sets Inter,
+// tabular figures and the `.caps` / `.muted` / `.dim` helpers they rely on.
+export { Badge, type BadgeTone } from './Badge'
+export { Icon, ICON_NAMES, iconUrl, type IconName, type IconSize } from './Icon'
+export { Medallion, type MedallionIcon } from './Medallion'
+export { GradeCard, GradeTrio } from './GradeCard'
+export { Meter, MeterList, clampPercent, type MeterProps, type MeterTone } from './Meter'
+export { SplitBar, sortParts, type DamageType, type SplitPart } from './SplitBar'
+export { HitChain, type HitStep } from './HitChain'
+export { StepCard, StepList, type Step } from './StepCard'
+export { Callout, CalloutList } from './Callout'
+export { V2Card } from './V2Card'
+export { HomeHero } from './HomeHero'
+export { ProgressStrip, progressPercent } from './ProgressStrip'
+export { ModuleCard, ThreadRail, type ModuleCardProps } from './ModuleCard'
+export { TopNav, type TopNavLink } from './TopNav'
+export { CharBanner } from './CharBanner'
