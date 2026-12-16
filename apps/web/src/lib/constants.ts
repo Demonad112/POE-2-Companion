@@ -66,12 +66,13 @@ export const MECHANIC_LABELS: Record<string, string> = {
  * --dmg-* step fails AA at chip size. Each percentage is the least lightening
  * that keeps 4.6:1 on the row and on its hover overlay (audit A11Y-01).
  * Breach was 90% (3.3:1) until CD1: a page-wide canvas had hidden it from axe.
+ * v2 (PR 2): data panels moved to the lighter --card fill, so breach 70→60% and ritual 80→65%.
  */
 export const MECHANIC_COLORS: Record<string, string> = {
-  breach: "bg-chaos/20 text-[color-mix(in_srgb,var(--dmg-chaos)_70%,white)] border-chaos/40",
+  breach: "bg-chaos/20 text-[color-mix(in_srgb,var(--dmg-chaos)_60%,white)] border-chaos/40",
   abyss: "bg-physical/20 text-[color-mix(in_srgb,var(--dmg-physical)_85%,white)] border-physical/40",
   delirium: "bg-cold/20 text-[color-mix(in_srgb,var(--dmg-cold)_85%,white)] border-cold/40",
-  ritual: "bg-fire/20 text-[color-mix(in_srgb,var(--dmg-fire)_80%,white)] border-fire/40",
+  ritual: "bg-fire/20 text-[color-mix(in_srgb,var(--dmg-fire)_65%,white)] border-fire/40",
   expedition: "bg-lightning/20 text-[color-mix(in_srgb,var(--dmg-lightning)_90%,white)] border-lightning/40",
 };
 
