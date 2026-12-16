@@ -11,13 +11,17 @@ const CHOICE_STEPS = ALL_STEPS.filter((s) => s.choice);
 /** Choice rows whose later change the guides disagree on (the Halls of the Dead tattoos today). */
 const UNSURE_CHOICES = CHOICE_STEPS.filter((s) => s.choice?.changeable !== "yes");
 
-const ELEMENT_TEXT: Record<Element, string> = { cold: "text-cold", lightning: "text-lightning", fire: "text-fire" };
+/** Element colour as a swatch only: fire red on the dark card fails text contrast, so labels stay in ink. */
+const ELEMENT_SWATCH: Record<Element, string> = { cold: "bg-cold", lightning: "bg-lightning", fire: "bg-fire" };
 
-function Stat({ label, got, total, unit = "", tone, id }: { label: string; got: number; total: number; unit?: string; tone?: string; id: string }) {
+function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got: number; total: number; unit?: string; swatch?: string; id: string }) {
   const full = got >= total;
   return (
     <div className="min-w-0 border border-line px-2.5 py-2" data-reward-stat={id} data-complete={full ? "" : undefined}>
-      <dt className={`truncate text-[length:var(--fs-11)] font-medium ${tone ?? "text-ink-mute"}`}>{label}</dt>
+      <dt className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-11)] font-medium text-ink-mute">
+        {swatch ? <span className={`size-2 shrink-0 ${swatch}`} aria-hidden="true" /> : null}
+        <span className="truncate">{label}</span>
+      </dt>
       <dd className="mt-0.5 font-mono text-sm tabular text-ink">
         <span className={full ? "text-accent" : undefined}>
           +{got}
@@ -65,7 +69,7 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
 
       <dl className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4">
         {(["cold", "lightning", "fire"] as const).map((e) => (
-          <Stat key={e} id={e} label={`${ELEMENT_NAME[e]} Resistance`} got={got.resistance[e]} total={total.resistance[e]} unit="%" tone={ELEMENT_TEXT[e]} />
+          <Stat key={e} id={e} label={`${ELEMENT_NAME[e]} Resistance`} got={got.resistance[e]} total={total.resistance[e]} unit="%" swatch={ELEMENT_SWATCH[e]} />
         ))}
         <Stat id="life" label="Maximum Life" got={got.life} total={total.life} />
         <Stat id="life-percent" label="Increased Life" got={got.lifePercent} total={total.lifePercent} unit="%" />
