@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08080a">
+<title>You're offline — PoE2 Endgame Companion</title>
+<!--
+  F4: the offline worker (public/sw.js) serves this for a page that isn't saved on this device, at that page's own
+  address, and puts links to the saved pages where the cached-pages marker is. No script, so csp-hashes gives it
+  script-src 'none'. Colours are tokens.css values (test/serviceWorker.test.ts checks); it can't load the site's CSS,
+  whose file names change every build.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #08080a; color: #f3eee4; font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { box-sizing: border-box; max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25; }
+  p { margin: 0 0 1rem; color: #b1aca3; }
+  section { margin-top: 1.5rem; padding: 1rem 1.25rem; background: #0d0d10; border: 1px solid #27262c; border-radius: 0.5rem; }
+  h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+  ul { margin: 0; padding-left: 1.25rem; }
+  li { margin: 0.25rem 0; color: #b1aca3; }
+  a { color: #e3b341; text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid #e3b341; outline-offset: 2px; }
+  .retry { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
+</head>
+<body>
+<main data-offline-page>
+  <h1>You're offline</h1>
+  <p>This page isn't saved on this device yet, so it can't open without a connection. Pages you've opened before still work.</p>
+  <a class="retry" href="">Try again</a>
+  <section aria-labelledby="saved-h">
+    <h2 id="saved-h">Saved on this device</h2>
+    <ul data-saved-pages><!-- cached-pages --></ul>
+  </section>
+</main>
+</body>
+</html>

@@ -34,6 +34,7 @@ function worker(
       const store = stores.get(name)!
       const key = (r: Request | string) => (typeof r === 'string' ? new URL(r, ORIGIN).href : r.url)
       return {
+        keys: async () => [...store.keys()].map((u) => new Request(u)),
         match: async (r: Request | string) => store.get(key(r))?.clone(),
         put: async (r: Request, res: Response) => void store.set(key(r), res),
       }
@@ -62,8 +63,9 @@ function worker(
       handlers.fetch({ request: new Request(url), waitUntil: () => {}, respondWith: () => (answered = true) })
       return answered
     },
-    get: async (path: string) => {
-      const request = new Request(`${ORIGIN}${path}`)
+    get: async (path: string, init?: { mode: 'navigate' }) => {
+      // A Request can't be built with mode 'navigate', so a navigation is a plain object the worker reads the same way.
+      const request = init ? { url: `${ORIGIN}${path}`, method: 'GET', mode: 'navigate' } : new Request(`${ORIGIN}${path}`)
       const res = (await settle('fetch', { request })) as Response
       await new Promise((r) => setTimeout(r, 0)) // cache.put runs after the response is handed back
       return res.text()
@@ -153,6 +155,7 @@ describe('offline worker', () => {
       `${ORIGIN}/icon-192.png`,
       `${ORIGIN}/icon.svg`,
       `${ORIGIN}/manifest.webmanifest`,
+      `${ORIGIN}/offline/`,
     ])
   })
 
@@ -200,5 +203,64 @@ describe('offline worker', () => {
     expect(w.answers('https://poe.ninja/poe2/api/profile')).toBe(false)
     expect(w.answers('https://fonts.example/font.woff2')).toBe(false)
     expect(w.answers(`${ORIGIN}/passive-tree.json`)).toBe(true)
+  })
+
+  // F4: offline, an unsaved page used to open with Home's HTML under its own address.
+  describe('a page that is not saved, offline', () => {
+    const OFFLINE_HTML = readFileSync(resolve(__dirname, '../public/offline/index.html'), 'utf8')
+    const pages: Record<string, string> = {
+      '/': '<title>PoE2 Endgame Companion</title>home page',
+      '/checklist/': '<title>Endgame Checklist — PoE2 Endgame Companion</title>checklist page',
+      '/offline/': OFFLINE_HTML,
+    }
+
+    async function savedThenOffline(open: string[]) {
+      const stores: Stores = new Map()
+      let online = true
+      const network = (url: string) => {
+        if (!online) throw new TypeError('Failed to fetch')
+        return new Response(pages[new URL(url).pathname] ?? 'other')
+      }
+      const w = worker('d1', stores, network, 'build1', open.map((p) => `${ORIGIN}${p}`))
+      await w.install()
+      online = false
+      return w
+    }
+
+    it('gets the offline page with links to the saved pages, not Home', async () => {
+      const w = await savedThenOffline(['/checklist/'])
+      const html = await w.get('/atlas/', { mode: 'navigate' })
+      expect(html).not.toContain('home page')
+      expect(html).toContain("You're offline")
+      expect(html).toContain('<li><a href="https://example.test/">Home</a></li>')
+      expect(html).toContain('<li><a href="https://example.test/checklist/">Endgame Checklist</a></li>')
+      expect(html).not.toContain('href="https://example.test/offline/"')
+      expect(html).not.toContain('<!-- cached-pages -->')
+    })
+
+    it('still opens a saved page from the cache', async () => {
+      const w = await savedThenOffline(['/checklist/'])
+      expect(await w.get('/checklist/', { mode: 'navigate' })).toContain('checklist page')
+    })
+
+    it('answers with a plain notice when even the offline page is not cached', async () => {
+      const w = worker('d1', new Map(), () => {
+        throw new TypeError('Failed to fetch')
+      }, 'build1')
+      expect(await w.get('/atlas/', { mode: 'navigate' })).toContain("this page isn't saved on this device")
+    })
+
+    it('a request that is not a navigation still fails offline', async () => {
+      const w = await savedThenOffline([])
+      await expect(w.get('/atlas/data.txt')).rejects.toThrow()
+    })
+
+    it('uses only token colours, since it cannot load the site CSS', () => {
+      const tokens = readFileSync(resolve(__dirname, '../src/app/tokens.css'), 'utf8').toLowerCase()
+      const hexes = OFFLINE_HTML.match(/#[0-9a-f]{3,8}\b/gi) ?? []
+      expect(hexes.length).toBeGreaterThan(0)
+      for (const hex of hexes) expect(tokens, hex).toContain(hex.toLowerCase())
+      expect(OFFLINE_HTML).not.toMatch(/<script\b/i)
+    })
   })
 })

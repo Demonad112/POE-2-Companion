@@ -3,6 +3,8 @@ import { expect, test } from './fixtures'
 test('builds: pending banner, AND filters, empty hint, Use this build persists', async ({ page }) => {
   await page.goto('builds/')
   await expect(page.getByTestId('pending-banner')).toBeVisible()
+  // F2: launch has passed, so the banner promises no date for the re-rank.
+  await expect(page.getByTestId('pending-banner')).not.toContainText(/after launch/i)
   const cards = page.getByTestId('build-card')
   const total = await cards.count()
   expect(total).toBeGreaterThan(3)

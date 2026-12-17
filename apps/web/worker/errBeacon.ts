@@ -14,8 +14,24 @@ import { API_CSP, json, readBody, utcDay, withHeaders, type Deps as ShareDeps } 
 export const ERR_KINDS = ['render', 'uncaught', 'rejection', 'analyze', 'engine'] as const
 export type ErrKind = (typeof ERR_KINDS)[number]
 
-/** First path segment the error happened under; anything else is counted as `other`. */
-export const ERR_ROUTES = ['home', 'character', 'atlas', 'checklist', 'dashboard', 'trade', 'whats-new', 'methodology', 'other'] as const
+/**
+ * First path segment the error happened under; anything else is counted as `other`. The page routes are the site's
+ * `SITE_ROUTES` (src/lib/routes.ts); test/errBeacon.test.ts keeps the two lists equal.
+ */
+export const ERR_ROUTES = [
+  'home',
+  'start',
+  'campaign',
+  'builds',
+  'checklist',
+  'atlas',
+  'dashboard',
+  'character',
+  'methodology',
+  'trade',
+  'whats-new',
+  'other',
+] as const
 export type ErrRoute = (typeof ERR_ROUTES)[number]
 
 export const ERR_MAX_BODY_BYTES = 512
