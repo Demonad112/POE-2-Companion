@@ -11,10 +11,10 @@
 
 import { useEffect, useState } from "react";
 import { TIER_LIST_PATCH, farmingStrategies } from "@/data/strategies";
-import { CURRENT_PATCH, LIVE_PATCH } from "@/lib/constants";
+import { LIVE_PATCH } from "@/lib/constants";
 import { pinnacleBosses } from "@/data/bosses";
-import { META_BUILDS } from "@/lib/metaBuildsLive";
-import { lineLabel } from "@/lib/patch";
+import { META_BUILDS, metaBuildsTab } from "@/lib/metaBuildsLive";
+import { lineLabel, predatesLine } from "@/lib/patch";
 import { currencyMilestones } from "@/data/currencyMilestones";
 import { StrategyTable } from "./StrategyTable";
 import { BossCard } from "./BossCard";
@@ -25,10 +25,12 @@ import { Segmented, tabPanelProps } from "@/components/shared/controls";
 
 type TabId = "strategies" | "bosses" | "builds" | "milestones";
 
-const TABS: { id: TabId; label: string; count: number }[] = [
+const BUILDS_TAB = metaBuildsTab(META_BUILDS);
+
+const TABS: { id: TabId; label: string; count?: number }[] = [
   { id: "strategies", label: "Strategies", count: farmingStrategies.length },
   { id: "bosses", label: "Pinnacle bosses", count: pinnacleBosses.length },
-  { id: "builds", label: "Meta builds", count: META_BUILDS.current.length },
+  { id: "builds", label: BUILDS_TAB.label, count: BUILDS_TAB.count },
   { id: "milestones", label: "Milestones", count: currencyMilestones.length },
 ];
 
@@ -86,8 +88,8 @@ export function DashboardTabs() {
           <>
             <Intro>
               Ranked by the {TIER_LIST_PATCH} creator tier list.
-              {TIER_LIST_PATCH !== CURRENT_PATCH
-                ? ` Not yet re-checked for ${CURRENT_PATCH}, so treat the ranks as a starting point.`
+              {predatesLine(TIER_LIST_PATCH, LIVE_PATCH)
+                ? ` Not yet re-checked for ${lineLabel(LIVE_PATCH)}, so treat the ranks as a starting point.`
                 : ""}{" "}
               Tap a strategy for its expected return and how to run it.
             </Intro>
@@ -110,9 +112,12 @@ export function DashboardTabs() {
             {META_BUILDS.older.length > 0 ? (
               <div className={META_BUILDS.current.length > 0 ? "mt-6" : undefined} data-testid="meta-builds-older">
                 <Intro>
+                  <span className="font-medium text-ink" data-testid="meta-builds-older-note">
+                    Older data ({BUILDS_TAB.olderLine}).
+                  </span>{" "}
                   {META_BUILDS.current.length === 0 ? `No ${lineLabel(LIVE_PATCH)} meta yet. ` : ""}
-                  These were the {lineLabel(META_BUILDS.older[0]!.source.asOfPatch)} meta, kept for reference: the{" "}
-                  {lineLabel(LIVE_PATCH)} trees and skills can change any of them.
+                  These were the {BUILDS_TAB.olderLine} meta, kept for reference: the {lineLabel(LIVE_PATCH)} trees and
+                  skills can change any of them.
                 </Intro>
                 <MetaBuildList builds={META_BUILDS.older} />
               </div>

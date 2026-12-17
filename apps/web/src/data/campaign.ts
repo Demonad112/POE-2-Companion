@@ -804,6 +804,20 @@ export const CAMPAIGN_STEP_IDS: string[] = campaignActs.flatMap((a) => a.steps.m
 /** The whole run's permanent rewards: 24 weapon set points, 100 Spirit, 10% of each resistance and so on. */
 export const CAMPAIGN_REWARD_TOTALS: RewardTotals = sumRewards(campaignActs.flatMap((a) => a.steps));
 
+const isBenchOnly = (s: CampaignStep): boolean => !isPermanentReward(s) && (s.rewards ?? []).some((r) => r.kind === "bench");
+
+/**
+ * How the reward steps split (B3): permanent stats or choices, and the bench unlocks that aren't stats. Together they
+ * are every step the reward tracker counts, so copy built from this always agrees with its "x of N claimed".
+ */
+export const REWARD_STEP_COUNTS: { permanent: number; bench: number } = {
+  permanent: campaignActs.flatMap((a) => a.steps).filter(isPermanentReward).length,
+  bench: campaignActs.flatMap((a) => a.steps).filter(isBenchOnly).length,
+};
+
+/** "26 permanent rewards + 2 bench unlocks", from the data. */
+export const REWARD_COUNT_LABEL = `${REWARD_STEP_COUNTS.permanent} permanent rewards + ${REWARD_STEP_COUNTS.bench} bench unlocks`;
+
 /**
  * The 0.x generic advice step ids, retired in the 1.0 rebuild. Never reuse them: a stored tick on one is ignored.
  * (`campaign-act3-reforge-bench` was kept and is not listed.)

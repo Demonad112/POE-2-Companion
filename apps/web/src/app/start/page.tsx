@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/pageMeta";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { GoToActButton } from "@/components/start/GoToActButton";
-import { START_CLASSES, START_CLASSES_SOURCE } from "@/data/startClasses";
+import { START_CLASSES } from "@/data/startClasses";
 import Link from "next/link";
 import { StagePicker } from "@/components/start/StagePicker";
 
@@ -27,8 +27,7 @@ export default function StartPage() {
       <section aria-labelledby="s1" className="flex flex-col gap-3">
         <h2 id="s1" className="text-2xl text-ink">1. Pick a class</h2>
         <p className="text-sm text-ink-dim">
-          You can&apos;t go badly wrong: each class can play several ways, and the build picker handles the rest.{" "}
-          <SourceFlag source={START_CLASSES_SOURCE} />
+          You can&apos;t go badly wrong: each class can play several ways, and the build picker handles the rest.
         </p>
         <ul className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 lg:grid-cols-5">
           {START_CLASSES.map((c) => (
@@ -41,6 +40,9 @@ export default function StartPage() {
               {c.ascendancies ? (
                 <span className="text-sm text-ink-mute">Ascendancies: {c.ascendancies.join(", ")}</span>
               ) : null}
+              <span className="mt-auto flex flex-wrap gap-1 empty:hidden" data-class-source>
+                <SourceFlag source={c.source} />
+              </span>
             </li>
           ))}
         </ul>
