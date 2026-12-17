@@ -89,7 +89,7 @@ One root cause: 0.5.x content under 1.0 labels.
 - **D5** Atlas: screenshot at default zoom first. If confirmed, move the legend into `.atlas-bar` or pad the fit bounds.
 - **D6** `/trade`: SSR intro plus a skeleton instead of a bare loading line.
 
-### Phase E — Backlog (no PR planned yet)
+### Phase E — Backlog (1 PR; Ideas not started)
 - sitemap `lastModified` and WebApplication JSON-LD.
 - Per-site id shapes in `pobLink.ts`.
 - Breakpoint convention cleanup.
