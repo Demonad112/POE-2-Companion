@@ -6,12 +6,13 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
-import { BUILD_SITE_ID } from '@poe2/core'
+import { BUILD_SITE_ID, BUILD_SITE_IDS } from '@poe2/core'
 import { memoryCounters } from '../worker/errBeacon'
 import {
   POB_LINK_COUNTER,
   POB_LINK_HIT_TTL_S,
   POB_LINK_ID,
+  POB_LINK_IDS,
   POB_LINK_MAX_BYTES,
   POB_LINK_MISS_TTL_S,
   POB_LINK_SITES,
@@ -70,6 +71,14 @@ describe('site table', () => {
     expect(POB_LINK_SITES.rentry('abc')).toBe('https://rentry.co/paste/abc/raw')
     expect(POB_LINK_ID.source).toBe(BUILD_SITE_ID.source)
   })
+
+  it('uses the same per-site id shapes as core, each inside the shared id rule', () => {
+    for (const site of Object.keys(POB_LINK_SITES) as (keyof typeof POB_LINK_SITES)[]) {
+      expect(POB_LINK_IDS[site].source, site).toBe(BUILD_SITE_IDS[site].source)
+      expect(POB_LINK_IDS[site].flags, site).toBe('')
+    }
+    expect(Object.keys(POB_LINK_IDS).sort()).toEqual(Object.keys(POB_LINK_SITES).sort())
+  })
 })
 
 describe('codeFromBody', () => {
@@ -95,6 +104,12 @@ describe('GET /api/pob-link', () => {
       ['pobbin', 'a.b'],
       ['pobbin', 'x'.repeat(41)],
       ['pobbin', ''],
+      ['pobbin', 'abc'],
+      ['pastebin', 'abc'],
+      ['pastebin', 'abcd12345'],
+      ['maxroll', 'ab_cd'],
+      ['poe2db', 'x'.repeat(17)],
+      ['rentry', 'a'],
     ] as const) {
       const res = await handlePobLink(get(site, id), deps)
       expect(res.status, `${site} ${id}`).toBe(400)
@@ -106,7 +121,7 @@ describe('GET /api/pob-link', () => {
 
   it('answers 405 for other methods', async () => {
     const { deps } = setup(() => new Response(code))
-    expect((await handlePobLink(get('pobbin', 'abc', 'POST'), deps)).status).toBe(405)
+    expect((await handlePobLink(get('pobbin', 'abcDEF', 'POST'), deps)).status).toBe(405)
   })
 
   it('returns the code, caches it for 30 days, and serves the next read from cache without counting', async () => {
@@ -144,7 +159,7 @@ describe('GET /api/pob-link', () => {
 
   it('passes busy upstreams on as 503 with a capped Retry-After, and never caches them', async () => {
     const { deps, cache, settle } = setup(() => new Response('slow down', { status: 429, headers: { 'Retry-After': '600' } }))
-    const res = await handlePobLink(get('maxroll', 'abc'), deps)
+    const res = await handlePobLink(get('maxroll', 'abcd'), deps)
     expect(res.status).toBe(503)
     expect(res.headers.get('Retry-After')).toBe('60')
     await settle()
@@ -153,14 +168,14 @@ describe('GET /api/pob-link', () => {
 
   it('answers 503 on a network error or timeout', async () => {
     const { deps } = setup(() => Promise.reject(new Error('timeout')))
-    const res = await handlePobLink(get('poe2db', 'abc'), deps)
+    const res = await handlePobLink(get('poe2db', 'abcd'), deps)
     expect(res.status).toBe(503)
     expect(res.headers.get('Retry-After')).toBe('10')
   })
 
   it('reports other upstream failures as 502 without caching', async () => {
     const { deps, cache, settle } = setup(() => new Response('oops', { status: 500 }))
-    const res = await handlePobLink(get('pobbin', 'abc'), deps)
+    const res = await handlePobLink(get('pobbin', 'abcDEF'), deps)
     expect(res.status).toBe(502)
     expect(((await res.json()) as { error: string }).error).toMatch(/answered 500/)
     await settle()
@@ -169,26 +184,26 @@ describe('GET /api/pob-link', () => {
 
   it('rejects an oversize body, declared or streamed', async () => {
     const declared = setup(() => new Response('x', { headers: { 'Content-Length': String(POB_LINK_MAX_BYTES + 1) } }))
-    expect((await handlePobLink(get('pobbin', 'abc'), declared.deps)).status).toBe(502)
+    expect((await handlePobLink(get('pobbin', 'abcDEF'), declared.deps)).status).toBe(502)
     const streamed = setup(() => new Response('x'.repeat(POB_LINK_MAX_BYTES + 1)))
-    expect((await handlePobLink(get('pobbin', 'abc'), streamed.deps)).status).toBe(502)
+    expect((await handlePobLink(get('pobbin', 'abcDEF'), streamed.deps)).status).toBe(502)
   })
 
   it('follows a redirect on the same host only', async () => {
     const same = setup((url) =>
-      url.endsWith('/abc') ? new Response(null, { status: 302, headers: { Location: '/pob/def' } }) : new Response(code),
+      url.endsWith('/abcDEF') ? new Response(null, { status: 302, headers: { Location: '/pob/def' } }) : new Response(code),
     )
-    expect((await handlePobLink(get('pobbin', 'abc'), same.deps)).status).toBe(200)
-    expect(same.fetch.mock.calls.map((c) => c[0])).toEqual(['https://pobb.in/pob/abc', 'https://pobb.in/pob/def'])
+    expect((await handlePobLink(get('pobbin', 'abcDEF'), same.deps)).status).toBe(200)
+    expect(same.fetch.mock.calls.map((c) => c[0])).toEqual(['https://pobb.in/pob/abcDEF', 'https://pobb.in/pob/def'])
     const other = setup(() => new Response(null, { status: 302, headers: { Location: 'http://169.254.169.254/latest' } }))
-    expect((await handlePobLink(get('pobbin', 'abc'), other.deps)).status).toBe(502)
+    expect((await handlePobLink(get('pobbin', 'abcDEF'), other.deps)).status).toBe(502)
     expect(other.fetch).toHaveBeenCalledTimes(1)
   })
 
   it('enforces the daily cap on upstream reads with 429 and Retry-After', async () => {
     const { deps, fetch } = setup(() => new Response(code), { dailyCap: 1, cache: null })
-    expect((await handlePobLink(get('pobbin', 'a'), deps)).status).toBe(200)
-    const res = await handlePobLink(get('pobbin', 'b'), deps)
+    expect((await handlePobLink(get('pobbin', 'aaaaaa'), deps)).status).toBe(200)
+    const res = await handlePobLink(get('pobbin', 'bbbbbb'), deps)
     expect(res.status).toBe(429)
     expect(res.headers.get('Retry-After')).toBe('60')
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -197,21 +212,21 @@ describe('GET /api/pob-link', () => {
   it('fails closed when the counter store is unavailable', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { deps, fetch } = setup(() => new Response(code), { counters: { bump: () => Promise.reject(new Error('no table')) } })
-    expect((await handlePobLink(get('pobbin', 'abc'), deps)).status).toBe(503)
+    expect((await handlePobLink(get('pobbin', 'abcDEF'), deps)).status).toBe(503)
     expect(fetch).not.toHaveBeenCalled()
     err.mockRestore()
   })
 
   it('works without a KV binding, reading upstream each time', async () => {
     const { deps, fetch } = setup(() => new Response(code), { cache: null })
-    await handlePobLink(get('pobbin', 'abc'), deps)
-    await handlePobLink(get('pobbin', 'abc'), deps)
+    await handlePobLink(get('pobbin', 'abcDEF'), deps)
+    await handlePobLink(get('pobbin', 'abcDEF'), deps)
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 })
 
 describe('pob-link outcome logging', () => {
-  const ID = 'Secret_Id-123'
+  const ID = 'SecretId123'
   const spy = () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)

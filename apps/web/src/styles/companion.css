@@ -25,7 +25,7 @@
   visibility: hidden;
 }
 
-@media (max-width: 720px) {
+@media (width < 721px) {
   .wraith {
     --wraith-size: 80px;
     top: calc(var(--nav-h) + var(--banner-h, 0px) + 6px);
@@ -210,7 +210,7 @@
   border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
-@media (max-width: 720px) {
+@media (width < 721px) {
   .wraith-bubble {
     order: 3;
     width: min(22rem, calc(100vw - 32px));
@@ -304,7 +304,7 @@
    content's right edge, at 48 px (the header dock's size), and scrolls with the page like the header dock below, so it
    never covers content; the page's top padding grows to fit it. This replaces the 480-720 px scroll-away slide
    (COMP-1). From 1320 px the figure fits in the margin and stays fixed. */
-@media (min-width: 480px) and (max-width: 1319.98px) {
+@media (width >= 480px) and (width < 1320px) {
   :root:has(.wraith) #main {
     padding-top: calc(var(--wraith-size-docked) + 10px);
   }
@@ -320,7 +320,7 @@
 /* HG1-5 (owner, 2026-11-17): under 480 px the figure docks in the header, centred in the empty middle of the nav
    row (logo left, search and patch right), at 48 px. It scrolls with the page like the nav, so it never sits over
    content, and the scroll-away slide is off. The bubble opens below it, centred. */
-@media (max-width: 479.98px) {
+@media (width < 480px) {
   .wraith {
     --wraith-size: 48px;
     position: absolute;
@@ -341,7 +341,7 @@
 /* Under 360 px the TopNav's badge and menu reach the middle of the bar: centre the figure in the gap between the logo
    (gutter + 36 px) and that group (badge, gap and menu, about 126 px) instead. The bubble stays centred on the
    screen, its tail still pointing at the figure. */
-@media (max-width: 359.98px) {
+@media (width < 360px) {
   .wraith {
     left: calc(50% - 35px);
   }

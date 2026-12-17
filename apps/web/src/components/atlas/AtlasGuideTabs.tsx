@@ -99,7 +99,7 @@ export function AtlasGuidePanel() {
       if (!found) return;
       setTab(found.tab);
       // Phones keep the list in a sheet: a deep link opens it so the target is on screen.
-      if (window.matchMedia("(max-width: 720px)").matches) setListOpen(true);
+      if (window.matchMedia("(width < 721px)").matches) setListOpen(true);
       if (found.mechanic) setMechanic(found.mechanic);
       // After the tab renders, bring the target into view.
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));

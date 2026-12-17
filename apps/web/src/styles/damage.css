@@ -8,7 +8,7 @@
   border-top-color: var(--line-strong);
   box-shadow: var(--lift-raised);
 }
-@media (min-width: 981px) {
+@media (width >= 981px) {
   .dm-primary {
     padding: 36px 40px;
   }
@@ -36,7 +36,7 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .dm-name {
     font-size: 56px;
   }
@@ -54,7 +54,7 @@
   flex-direction: column;
   gap: 6px;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .dm-hit {
     align-items: flex-end;
     text-align: right;
@@ -69,7 +69,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .dm-hit-value {
     font-size: 56px;
   }
@@ -103,7 +103,7 @@
 }
 /* A small segment's percentage stays over it only where it fits whole (about 7.3% at 16px); on a phone it is too
    narrow and the note under the bar carries the figure. */
-@container (max-width: 44px) {
+@container (width < 45px) {
   .dm-seg[data-minor] .dm-seg-pct {
     display: none;
   }
@@ -131,7 +131,7 @@
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
-@media (min-width: 640px) {
+@media (width >= 640px) {
   .dm-row {
     grid-template-columns: 220px minmax(0, 1fr) 104px;
     grid-template-areas: "name bar value" ". meta .";

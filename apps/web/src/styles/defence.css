@@ -7,7 +7,7 @@
   display: grid;
   gap: 8px;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .df-chain {
     grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
     gap: 0;
@@ -53,7 +53,7 @@
 .df-link {
   display: none;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .df-link {
     display: flex;
     align-items: center;
@@ -128,7 +128,7 @@
 .df-head {
   container: df-head / inline-size;
 }
-@container df-head (max-width: 699.98px) {
+@container df-head (width < 700px) {
   .df-head .vp-head {
     display: flex;
     flex-direction: column;

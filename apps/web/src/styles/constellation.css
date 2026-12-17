@@ -11,7 +11,7 @@
   position: relative;
   height: 128px;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .cst-field {
     height: 168px;
   }

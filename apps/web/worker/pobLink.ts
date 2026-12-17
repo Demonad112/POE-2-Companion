@@ -5,9 +5,9 @@
  * them server-side on the site's own origin. The client contract is `fetchSiteCode` in src/components/ImportBar.tsx:
  * 200 `{ code }`, 404 `{ error }` with a user-facing message, 429/503 with `Retry-After` when upstream is busy.
  *
- * No SSRF: `site` must be a key of the fixed table below and `id` must match BUILD_SITE_ID (packages/core) before any
- * URL is built, and the upstream URL is that site's fixed template plus the id. Redirects are followed only on the same
- * host, at most twice.
+ * No SSRF: `site` must be a key of the fixed table below and `id` must match BUILD_SITE_ID and that site's id shape
+ * (BUILD_SITE_IDS, packages/core) before any URL is built, and the upstream URL is that site's fixed template plus the
+ * id. Redirects are followed only on the same host, at most twice.
  *
  * Cache (optional KV binding `CACHE`): a code behind an id never changes, so hits skip upstream; "no build" answers are
  * kept briefly; busy and failed answers never are. Only upstream fetches count towards the daily cap.
@@ -29,6 +29,15 @@ export type PobLinkSite = keyof typeof POB_LINK_SITES
 
 /** Same as `BUILD_SITE_ID` in packages/core/src/pob/export.ts: no `.`, `/` or `%`, so an id cannot leave its template. */
 export const POB_LINK_ID = /^[A-Za-z0-9_-]{1,40}$/
+
+/** Each site's id shape, inside POB_LINK_ID; same as `BUILD_SITE_IDS` in packages/core (a web test checks it). */
+export const POB_LINK_IDS: Readonly<Record<PobLinkSite, RegExp>> = {
+  pobbin: /^[A-Za-z0-9_-]{6,20}$/,
+  maxroll: /^[A-Za-z0-9]{4,16}$/,
+  poe2db: /^[A-Za-z0-9]{4,16}$/,
+  pastebin: /^[A-Za-z0-9]{8}$/,
+  rentry: /^[A-Za-z0-9_-]{2,40}$/,
+}
 
 export const POB_LINK_MAX_BYTES = 2 * 1024 * 1024
 export const POB_LINK_TIMEOUT_MS = 8000
@@ -176,7 +185,7 @@ export async function handlePobLink(req: Request, deps: PobLinkDeps): Promise<Re
   const s = site as PobLinkSite
   const label = LABEL[s]
   const copy = `Open the ${label} link, copy its PoB code, and paste the code here.`
-  if (!POB_LINK_ID.test(id)) return json(deps, 400, { error: `That ${label} link has no build id. ${copy}` })
+  if (!POB_LINK_ID.test(id) || !POB_LINK_IDS[s].test(id)) return json(deps, 400, { error: `That ${label} link has no build id. ${copy}` })
 
   const key = cacheKey(s, id)
   const hit = deps.cache

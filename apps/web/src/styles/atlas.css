@@ -234,7 +234,7 @@
   left: var(--tip-left);
   top: var(--tip-top);
 }
-@media (max-width: 639px) {
+@media (width < 640px) {
   .atlas-tip {
     left: 8px;
     right: 8px;
@@ -441,7 +441,7 @@
   position: relative;
 }
 /* VR1-1: tabs and Exit on the first row, the step line and its buttons on a row of their own, so the name isn't cut. */
-@media (min-width: 721px) {
+@media (width >= 721px) {
   .atlas-stage[data-full] .atlas-bar-step {
     order: 1;
     flex-basis: 100%;
@@ -481,7 +481,7 @@
 }
 
 /* ---- Phones (AR7): the map fills the screen; a bottom peek bar carries the step; the list is a sheet. ---- */
-@media (max-width: 720px) {
+@media (width < 721px) {
   .atlas-stage {
     display: block;
   }

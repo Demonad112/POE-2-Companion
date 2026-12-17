@@ -80,7 +80,7 @@
   grid-column: 3;
   grid-row: 1;
 }
-@media (min-width: 900px) {
+@media (width >= 900px) {
   .strat-row {
     grid-template-columns: auto minmax(0, 1.5fr) 8.5rem 10rem 9.5rem minmax(0, 1fr) auto;
     column-gap: 14px;

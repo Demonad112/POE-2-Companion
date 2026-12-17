@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { looksLikePobCode, pobCodeGaps } from '../src/pob/analyze.js'
-import { parseBuildSiteLink, pobSiteLink, readPlayerStats, readPobSnapshotFromCode } from '../src/pob/export.js'
+import { BUILD_SITE_IDS, parseBuildSiteLink, pobSiteLink, readPlayerStats, readPobSnapshotFromCode } from '../src/pob/export.js'
 import type { CharModel } from '../src/model/types.js'
 import { mainPayload } from './helpers/main-build.js'
 
@@ -127,9 +127,27 @@ describe('parseBuildSiteLink', () => {
     expect(parseBuildSiteLink('https://pobb.in/')).toBeNull()
     expect(parseBuildSiteLink('https://pobb.in/a b')).toBeNull()
     expect(parseBuildSiteLink('https://pobb.in/%2e%2e')).toBeNull()
-    expect(parseBuildSiteLink('https://pobb.in/' + 'a'.repeat(41))).toBeNull()
-    expect(parseBuildSiteLink('https://pobb.in/' + 'a'.repeat(40))).toEqual({ site: 'pobbin', id: 'a'.repeat(40) })
+    expect(parseBuildSiteLink('https://rentry.co/' + 'a'.repeat(41))).toBeNull()
+    expect(parseBuildSiteLink('https://rentry.co/' + 'a'.repeat(40))).toEqual({ site: 'rentry', id: 'a'.repeat(40) })
     expect(parseBuildSiteLink('see https://pobb.in/abc please')).toBeNull()
     expect(parseBuildSiteLink('https://pobb.in/abc/def')).toBeNull()
+  })
+
+  it('rejects ids outside the shape each site hands out', () => {
+    expect(parseBuildSiteLink('https://pobb.in/abc')).toBeNull()
+    expect(parseBuildSiteLink('https://pobb.in/' + 'a'.repeat(21))).toBeNull()
+    expect(parseBuildSiteLink('https://pastebin.com/AbC1234')).toBeNull()
+    expect(parseBuildSiteLink('https://pastebin.com/AbC123456')).toBeNull()
+    expect(parseBuildSiteLink('https://pastebin.com/AbC_1234')).toBeNull()
+    expect(parseBuildSiteLink('https://maxroll.gg/poe2/pob/d71-zlp03')).toBeNull()
+    expect(parseBuildSiteLink('https://poe2db.tw/pob/abc')).toBeNull()
+    expect(parseBuildSiteLink('https://rentry.co/a')).toBeNull()
+    expect(parseBuildSiteLink('https://rentry.co/my_build-2')).toEqual({ site: 'rentry', id: 'my_build-2' })
+  })
+
+  it('keeps every per-site shape inside the shared id rule', () => {
+    for (const [site, re] of Object.entries(BUILD_SITE_IDS)) {
+      for (const id of ['a'.repeat(41), 'a.b', 'a/b', 'a%2e']) expect(re.test(id), `${site} ${id}`).toBe(false)
+    }
   })
 })

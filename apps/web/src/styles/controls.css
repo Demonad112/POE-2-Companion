@@ -89,7 +89,7 @@
   }
   /* Phones zoom the page into any field set under 16 px when it takes focus: text inputs, text areas (.input-area)
      and selects, including bare <select>/<textarea> that don't use the shared controls (the /builds filters). */
-  @media (max-width: 720px) {
+  @media (width < 721px) {
     .input,
     .input-area,
     .select,
@@ -219,7 +219,7 @@
     border-left: 1px solid var(--line);
   }
   /* 280 px phones: 14 px labels need tighter cells so a row of four still fits. */
-  @media (max-width: 340px) {
+  @media (width < 341px) {
     .seg-item {
       padding: 0 10px;
     }

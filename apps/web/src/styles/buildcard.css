@@ -8,7 +8,7 @@
   box-shadow: var(--lift-raised);
   padding: 20px;
 }
-@media (min-width: 981px) {
+@media (width >= 981px) {
   .bc {
     padding: 36px 40px 28px;
   }
@@ -33,7 +33,7 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .vp-verdict {
     font-size: var(--fs-36);
     line-height: 1.1;
@@ -77,7 +77,7 @@
     inset 0 0 0 8px var(--sunken),
     inset 0 0 0 10px var(--tone);
 }
-@media (min-width: 981px) {
+@media (width >= 981px) {
   .seal {
     --size: 88px;
   }

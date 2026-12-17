@@ -8,7 +8,7 @@
   display: none;
 }
 
-@media (max-width: 980px) {
+@media (width < 981px) {
   .tab-bar {
     display: block;
     position: fixed;
@@ -111,7 +111,7 @@
 }
 
 /* Very narrow phones (280px): labels step down so "Character" fits a fifth of the width. */
-@media (max-width: 340px) {
+@media (width < 341px) {
   .tab-bar a,
   .tab-bar button {
     font-size: 11px;
@@ -122,7 +122,7 @@
 .more-sheet {
   display: none;
 }
-@media (max-width: 980px) {
+@media (width < 981px) {
   :root:not([data-compact]) .more-sheet {
     display: block;
     position: fixed;

@@ -20,6 +20,7 @@ import { SKY_DIM_BOOTSTRAP } from '@/lib/skyDim'
 import { FX_TIER_BOOTSTRAP } from '@/lib/fxTier'
 import { RETURNING_BOOTSTRAP } from '@/lib/returning'
 import { CURRENT_PATCH } from '@/lib/constants'
+import { SITE_DESCRIPTION } from '@/lib/structuredData'
 
 // EB Garamond for display (headings, grade, skill and resistance labels), Inter
 // for reading, Geist Mono for figures and micro labels. Vendored in ./fonts (the
@@ -76,8 +77,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 // relative to the page.
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe2-companion.demonad.workers.dev'
 const title = 'PoE2 Endgame Companion'
-const description =
-  'Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist, Atlas planner and farming dashboard.'
+const description = SITE_DESCRIPTION
 const ogImage = { url: `${basePath}/images/og-cover.jpg`, width: 1200, height: 630, alt: title }
 
 export const metadata: Metadata = {

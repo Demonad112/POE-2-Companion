@@ -104,7 +104,7 @@
   --heading-tracking: 0.04em;
 
   /* Breakpoint-dependent values: MOBILE set (<= 980px). The desktop set is in
-     the single @media (min-width: 981px) block directly below. */
+     the single @media (width >= 981px) block directly below. */
   --fs-body: var(--fs-18); /* Z2 */
   --card-pad: 20px; /* S2 */
   --section-pad: 46px;
@@ -229,7 +229,7 @@
 }
 
 /* Desktop set (>= 981px): the one place breakpoint-dependent values change. */
-@media (min-width: 981px) {
+@media (width >= 981px) {
   :root {
     --fs-body: var(--fs-16); /* Z1 */
     --card-pad: 28px; /* S1 */

@@ -10,6 +10,7 @@ import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
 import { HomeHero, ModuleCard, ThreadRail, type ModuleCardProps } from "@/components/v2";
 import { strategyNames } from "@/lib/homeStats";
 import { progressTotals, stepSummaries } from "@/lib/stepSummary";
+import { SITE_DESCRIPTION, jsonLdScript, webApplicationJsonLd } from "@/lib/structuredData";
 
 type Module = Pick<ModuleCardProps, "icon" | "title" | "desc" | "href"> & { status: ToolStatusProps };
 
@@ -91,6 +92,8 @@ export default function Home() {
         <DataStatusList heading={story.statusHeading} note={story.statusNote} />
       </div>
       <CompactAlerts />
+      {/* schema.org WebApplication for search engines: a data block, not a script that runs. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(webApplicationJsonLd(SITE_DESCRIPTION)) }} />
     </div>
   );
 }

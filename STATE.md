@@ -11,13 +11,14 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 | C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ✅ done (#73); `oracle-data-7d6f530/` kept and `ONE_ZERO_CONFIRMED` left empty, reasons in the pob-1-0 handoff |
 | C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ✅ done (#74): `CharacterStatus` under the banner; core `disabledChecks`/`treeMismatchText`; `OneZeroNotice` retired, `EngineStatus` moved to banner level |
 | D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ✅ D1, D3–D6 done (#75); D2 not done (LCP not measured, so Cinzel stays unpreloaded) |
-| E | Backlog (sitemap/JSON-LD, pob-link id shapes, ideas) | not planned |
+| E | Backlog: sitemap `lastModified`, WebApplication JSON-LD, per-site build-link id shapes, breakpoint syntax, ninja dead-code size | ✅ done (#76); the plan's "Ideas" line (progress export/QR sync, snapshot diff, boss matrix, compact toggle, share_target callout) is unspecced feature work, not started |
 
 Key facts:
 - **The browser PoB engine is back on** (C1): `pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (3d6df1a), the same PoB2 commit as the data, so `engineMatchesData` is true and the full-engine e2e runs.
 - poe.ninja import is still blocked (`NINJA_IMPORT_BLOCKED`, `proxy.ts:31`).
 - Phase A notes: A5 keys the disabled "Coming after launch" CTA on a new `placeholder` flag (only the Duelist/Shadow slot), not on `risk10 === "unknown"`, which also covers three real builds. A7 also covers bare `<select>`/`<textarea>` (the /builds filters). A8's shipped list is `apps/web/scripts/data-files.json`; `test/swDataFiles.test.ts` keeps `sw.js` equal to it. A10 uses the `text-wrap-style` longhand so `truncate` still works.
 - Phase D notes: D1 lazy panels take an `anchors` list so deep links still open them; /checklist HTML went 411→355 KB, not the 150 KB target, because most of the rest is step data in the RSC payload. D3 keeps 11px (`--fs-11` is now 0.6875rem); the 11→12px bump is the owner's call (PX8). D5 puts the Atlas legend and search in a row above the canvas (`.atlas-tools`, then `.atlas-view`) inside `#atlas-map`.
+- Phase E notes: every sitemap route shares one `lastModified`, the newer of the newest What's new entry and `version.json` `extractedAt` (`siteLastModified`, `src/lib/structuredData.ts`); no page has its own edit date. Per-site id shapes live in core `BUILD_SITE_IDS` and the Worker's `POB_LINK_IDS`; a web test keeps them equal. Media and container queries use range syntax, `(width >= N)` / `(width < N)` with N the first pixel of the larger set (DESIGN.md, Layout); pixel-identical at whole widths, except the Home thread row's 4-across step now starts at 981px instead of overlapping the mobile set at 980px. Ninja dead code (poe.ninja URL import via `NinjaClient` and the ladder fetch, both unreachable while `NINJA_IMPORT_BLOCKED`): removing it would save 7.6 KB raw / 2.4 KB gzip of /character's initial JS (873.7→866.1 KB, 283.5→281.1 KB gzip), 0 on Home. Kept, since the flag is meant to flip back when poe.ninja access returns.
 - Dropped audit items: retuning the damage colours, CSP unification, the pob-link rate limit/cache (it already exists), the /builds redirect.
 
 ## Done
@@ -40,4 +41,4 @@ Decisions (owner, 2026-12-16):
 
 ## Resume prompt
 
-> Do Phase D of docs/plans/web-audit-2026-12.md. Browser-verify D4 and D5 before changing them.
+> The web audit plan (docs/plans/web-audit-2026-12.md) is done through Phase E. Its "Ideas" line needs a spec from the owner before any work.
