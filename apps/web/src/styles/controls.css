@@ -87,9 +87,14 @@
     padding-block: 10px;
     resize: vertical;
   }
-  /* Phones zoom the page into any field set under 16 px when it takes focus. */
+  /* Phones zoom the page into any field set under 16 px when it takes focus: text inputs, text areas (.input-area)
+     and selects, including bare <select>/<textarea> that don't use the shared controls (the /builds filters). */
   @media (max-width: 720px) {
-    .input {
+    .input,
+    .input-area,
+    .select,
+    select,
+    textarea {
       font-size: var(--fs-16);
     }
   }

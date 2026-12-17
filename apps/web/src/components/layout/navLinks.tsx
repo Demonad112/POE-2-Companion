@@ -106,7 +106,7 @@ export interface NavLink {
 
 /** Always visible: header (above 980px) and the phone tab bar's first four slots. */
 export const PRIMARY_LINKS: NavLink[] = [
-  { href: "/start", label: "Start here", short: "Start", icon: <StartIcon />, also: ["/"] },
+  { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
   { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
   { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
   { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
@@ -122,9 +122,9 @@ export const ENDGAME_LINKS: NavLink[] = [
 
 export const MORE_ICON = <MoreIcon />;
 
-/** True when `pathname` is this link's page (or one of its `also` pages, matched exactly). */
+/** True when `pathname` is this link's page or a page under it (or one of its `also` pages, matched exactly). Home marks no link. */
 export function isActive(link: NavLink, pathname: string | null): boolean {
   if (!pathname) return false;
   const p = pathname.replace(/\/+$/, "") || "/";
-  return p.startsWith(link.href) || (link.also ?? []).includes(p);
+  return p === link.href || p.startsWith(`${link.href}/`) || (link.also ?? []).includes(p);
 }

@@ -6,7 +6,7 @@
     "predev": "npm run build -w @poe2/core && npm run sync-data && npm run copy-tools && npm run fetch-pob-calc",
     "dev": "next dev",
     "//prebuild": "The core is consumed as built output, so it must exist before Next resolves @poe2/core. Building it here keeps `npm run build -w @poe2/web` working standalone.",
-    "prebuild": "npm run build -w @poe2/core && npm run sync-data && npm run copy-tools && npm run fetch-pob-calc",
+    "prebuild": "npm run build -w @poe2/core && npm run sync-data && npm run copy-tools -- --production && npm run fetch-pob-calc",
     "build": "next build && node scripts/csp-hashes.mjs",
     "sync-data": "node scripts/sync-data.mjs",
     "copy-tools": "node scripts/copy-tools.mjs",

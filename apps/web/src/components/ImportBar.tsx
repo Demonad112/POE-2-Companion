@@ -263,10 +263,14 @@ export function ImportBar({
   onResult,
   busy,
   setBusy,
+  error: pageError = null,
 }: {
   onResult: (r: ImportResult) => void
   busy: boolean
   setBusy: (b: boolean) => void
+  /** An error the page hit after the bar handed the import over (a code that won't analyse, a dead share link). It
+   *  shows under the bar's own button, where the eye already is, instead of below the whole box. */
+  error?: string | null
 }) {
   const [mode, setMode] = useState<'url' | 'paste'>(NINJA_IMPORT_BLOCKED ? 'paste' : 'url')
   const [url, setUrl] = useState('')
@@ -292,6 +296,13 @@ export function ImportBar({
   useEffect(() => {
     if (error) lastFieldRef.current?.focus()
   }, [error])
+  // The bar's own error wins: it is about what was typed just now.
+  const shownError = error ?? pageError
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // A page-side failure: back to the field that was used, or the first one, so a fix is one keystroke away.
+    if (pageError) (lastFieldRef.current ?? rootRef.current?.querySelector<HTMLElement>('textarea, input[type="url"]'))?.focus()
+  }, [pageError])
 
   async function importUrl(e: React.FormEvent) {
     e.preventDefault()
@@ -423,7 +434,7 @@ export function ImportBar({
   }
 
   return (
-    <div data-surface="data" className="card p-4 sm:p-5">
+    <div ref={rootRef} data-surface="data" className="card p-4 sm:p-5">
       <Segmented
         kind="tabs"
         label="Import method"
@@ -448,8 +459,8 @@ export function ImportBar({
                 onChange={(e) => setUrl(e.target.value)}
               placeholder="https://poe.ninja/poe2/profile/Account-1234/league/character/Name"
               aria-label="poe.ninja character URL"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? 'import-error' : undefined}
+              aria-invalid={shownError ? true : undefined}
+              aria-describedby={shownError ? 'import-error' : undefined}
               aria-busy={busy}
               className="flex-1"
             />
@@ -474,8 +485,8 @@ export function ImportBar({
                 rows={4}
                 placeholder="Path of Building code, a pobb.in or Maxroll link, or a character model JSON"
                 aria-label="Character model JSON or Path of Building code"
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? 'import-error' : undefined}
+                aria-invalid={shownError ? true : undefined}
+                aria-describedby={shownError ? 'import-error' : undefined}
                 aria-busy={busy}
                 className="font-mono"
               />
@@ -495,8 +506,8 @@ export function ImportBar({
                 rows={4}
                 placeholder="Path of Building 2 code"
                 aria-label="Path of Building 2 code"
-                aria-describedby={error ? 'import-pob-hint import-error' : 'import-pob-hint'}
-                aria-invalid={error ? true : undefined}
+                aria-describedby={shownError ? 'import-pob-hint import-error' : 'import-pob-hint'}
+                aria-invalid={shownError ? true : undefined}
                 aria-busy={busy}
                 className="font-mono"
               />
@@ -598,9 +609,9 @@ export function ImportBar({
           </p>
         ) : null}
 
-        {error ? (
+        {shownError ? (
           <p id="import-error" role="alert" className="mt-2 text-xs leading-relaxed text-danger">
-            {error}
+            {shownError}
           </p>
         ) : null}
         {error && canPaste && mode === 'url' ? (

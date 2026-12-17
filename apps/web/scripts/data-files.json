@@ -1,0 +1,5 @@
+{
+  "//": "Every JSON file sync-data.mjs puts in public/: the set next.config.ts fingerprints and public/sw.js caches as DATA_FILES. test/swDataFiles.test.ts keeps sw.js in step with this list.",
+  "copied": ["monk-gloves.json", "passive-tree.json", "monster-stats.json", "pob-skills.json", "bases.json", "atlas-tree.json", "skill-levels.json"],
+  "built": ["trade2-stats.json", "trade-map.json", "mod-tiers.json", "mod-display.json"]
+}

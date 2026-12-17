@@ -422,12 +422,17 @@ export default function Home() {
   const collapsed = Boolean(a || busy)
   // With a character shown, its banner carries "Load another character" and the box's own row steps aside.
   const shown = Boolean(a && !busy)
+  // The import bar shows the page's errors (ImportBar's `error`), so an error opens the box even over a shown character.
+  const boxShown = boxOpen || Boolean(error)
   const loadAnother = useCallback(() => {
-    setBoxOpen((o) => {
-      if (!o) requestAnimationFrame(() => document.getElementById('import-box')?.scrollIntoView({ block: 'nearest' }))
-      return !o
-    })
-  }, [])
+    if (boxShown) {
+      setBoxOpen(false)
+      setError(null)
+      return
+    }
+    setBoxOpen(true)
+    requestAnimationFrame(() => document.getElementById('import-box')?.scrollIntoView({ block: 'nearest' }))
+  }, [boxShown])
 
   return (
     <>
@@ -451,10 +456,13 @@ export default function Home() {
       <details
         id="import-box"
         data-surface={collapsed ? 'data' : undefined}
-        className={shown ? (boxOpen ? 'card group' : 'hidden') : collapsed ? 'card ct-import group' : 'group'}
-        open={collapsed ? boxOpen : true}
+        className={shown ? (boxShown ? 'card group' : 'hidden') : collapsed ? 'card ct-import group' : 'group'}
+        open={collapsed ? boxShown : true}
         onToggle={(e) => {
-          if (collapsed) setBoxOpen(e.currentTarget.open)
+          if (!collapsed) return
+          setBoxOpen(e.currentTarget.open)
+          // Closing the box dismisses the error it holds, so the box can close.
+          if (!e.currentTarget.open) setError(null)
         }}
       >
         {/* Kept (hidden, empty) while the banner holds the button, so the browser adds no "Details" row of its own. */}
@@ -477,16 +485,10 @@ export default function Home() {
           ) : null}
         </summary>
         <div className={collapsed && !shown ? 'dbody border-t border-line' : undefined}>
-          <ImportBar onResult={handleResult} busy={busy} setBusy={setImportBusy} />
+          <ImportBar onResult={handleResult} busy={busy} setBusy={setImportBusy} error={error} />
           <NinjaHandoffHelp />
         </div>
       </details>
-
-      {error ? (
-        <p role="alert" className="mt-4 border border-danger/40 px-4 py-3 text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
 
       <div className="mt-2">
         {busy ? <Skeleton /> : null}
@@ -515,7 +517,7 @@ export default function Home() {
             tab={tab}
             target={target}
             onTab={selectTab}
-            importOpen={boxOpen}
+            importOpen={boxShown}
             onLoadAnother={loadAnother}
           />
         ) : null}

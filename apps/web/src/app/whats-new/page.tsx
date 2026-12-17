@@ -21,7 +21,7 @@ export default function WhatsNewPage() {
         description="App changes and data updates, newest first. Each release says what wasn&apos;t checked against the current patch."
       />
 
-      <DataStatusList heading="What works right now" />
+      <DataStatusList heading="What works right now" forceOpen />
 
       <ol aria-label="Changes, newest first" className="flex flex-col gap-5 border-l border-line pl-5 sm:pl-7">
         {entries.map((entry) => (

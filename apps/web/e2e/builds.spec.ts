@@ -33,3 +33,10 @@ test('the chosen build shows on /campaign', async ({ page }) => {
   await page.goto('campaign/')
   await expect(page.getByTestId('campaign-build')).toContainText('Grim Pillars')
 })
+
+test('the placeholder 1.0 class card cannot be chosen yet', async ({ page }) => {
+  await page.goto('builds/')
+  const card = page.getByTestId('build-card').filter({ hasText: 'Duelist and Shadow' })
+  await expect(card.getByRole('button', { name: 'Coming after launch' })).toBeDisabled()
+  await expect(card.getByRole('button', { name: 'Use this build' })).toHaveCount(0)
+})

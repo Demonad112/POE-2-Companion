@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { usePrefs } from "@/hooks/usePrefs";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import {
@@ -60,18 +59,31 @@ function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onU
           <a className="block text-accent underline" href={b.guideUrl} rel="noopener noreferrer" target="_blank">Guide</a>
         ) : null}
       </p>
-      <button type="button" className="btn btn-primary mt-auto" onClick={onUse} aria-pressed={chosen}>
-        {chosen ? "Your build" : "Use this build"}
-      </button>
+      {b.placeholder ? (
+        // Nothing to play yet: a disabled button keeps the card's shape and says when it can be picked.
+        <button type="button" className="btn btn-primary mt-auto" disabled data-testid="build-coming">
+          Coming after launch
+        </button>
+      ) : (
+        <button type="button" className="btn btn-primary mt-auto" onClick={onUse} aria-pressed={chosen}>
+          {chosen ? "Your build" : "Use this build"}
+        </button>
+      )}
     </li>
   );
 }
 
 export function BuildPicker() {
   const { chosenBuildId, setChosenBuildId, proDetail } = usePrefs();
-  // /start links here with ?difficulty=easy&leaguestart=1.
-  const query = useSearchParams().toString();
-  const [filters, setFilters] = useState<BuildFilters>(() => filtersFromQuery(query));
+  // The static HTML is the unfiltered list (no Suspense bailout, so the cards are in out/builds/index.html). The
+  // query (/start links here with ?difficulty=easy&leaguestart=1) is applied after hydration, so the first client
+  // render matches the HTML.
+  const [filters, setFilters] = useState<BuildFilters>(NO_FILTERS);
+  useEffect(() => {
+    const query = window.location.search.replace(/^\?/, "");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
+    if (query) setFilters(filtersFromQuery(query));
+  }, []);
 
   const shown = filterBuilds(STARTER_BUILDS, filters);
   const chosen = STARTER_BUILDS.find((b) => b.id === chosenBuildId);

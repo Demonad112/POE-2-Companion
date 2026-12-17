@@ -35,7 +35,7 @@ const BUILD = params.get('b') || 'b0'
 const SHELL_CACHE = `poe2-shell-${BUILD}`
 const DATA_CACHE = `poe2-data-${VERSION}`
 
-/** Immutable per deploy. Cache-first. */
+/** Immutable per deploy. Cache-first. Must list every file in scripts/data-files.json (test/swDataFiles.test.ts). */
 const DATA_FILES = [
   '/passive-tree.json',
   '/mod-tiers.json',
@@ -46,6 +46,8 @@ const DATA_FILES = [
   '/trade2-stats.json',
   '/trade-map.json',
   '/atlas-tree.json',
+  '/skill-levels.json',
+  '/monk-gloves.json',
 ]
 
 /** Content-hashed build output: the URL changes whenever the bytes do, so a hit is always right. Cache-first. */

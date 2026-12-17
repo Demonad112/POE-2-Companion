@@ -26,6 +26,8 @@ export interface StarterBuild {
   guideUrl?: string;
   /** "pending" = prelaunch pick, shown under the Pending banner until a re-rank on live 1.0. */
   status: "pending" | "ranked";
+  /** A slot with no real build behind it yet (the new 1.0 classes). It can't be chosen until it is rated. */
+  placeholder?: boolean;
   source: SourceRef;
 }
 
@@ -124,6 +126,7 @@ export const STARTER_BUILDS: StarterBuild[] = [
     whyEasy: "Unknown until launch: the two new 1.0 classes have no data to rank yet.",
     watchOut: "Not rated. Check back after the re-rank.",
     status: "pending",
+    placeholder: true,
     source: prelaunch("Both are new in 1.0; difficulty and budget here are placeholders, not a rating."),
   },
 ];
