@@ -1,0 +1,14 @@
+{
+  "name": "poe2-companion",
+  "owner": {
+    "name": "Demonad112"
+  },
+  "description": "Claude Code plugins for the PoE2 Endgame Companion repo.",
+  "plugins": [
+    {
+      "name": "poe2-ui",
+      "source": "./tools/claude-plugins/poe2-ui",
+      "description": "UI design, polish and review skills for this site (Gilded Atlas v2)."
+    }
+  ]
+}

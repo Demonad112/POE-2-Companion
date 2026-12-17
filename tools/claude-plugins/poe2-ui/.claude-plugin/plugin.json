@@ -1,0 +1,8 @@
+{
+  "name": "poe2-ui",
+  "version": "0.2.2",
+  "description": "UI design, polish and review skills for the PoE2 Endgame Companion site (Gilded Atlas look, Next.js static export on Cloudflare Workers).",
+  "author": { "name": "Addy" },
+  "license": "MIT",
+  "homepage": "https://poe2-companion.demonad.workers.dev/"
+}
