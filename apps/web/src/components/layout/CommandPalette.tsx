@@ -1,6 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER } from "./searchStyles";
 
 /** Loaded on first open — see SearchDialog. */
 const loadSearchDialog = () => import("./SearchDialog");
@@ -13,12 +14,15 @@ export const OPEN_SEARCH_EVENT = "app:open-search";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
+  // What was typed into the shell while the dialog's chunk loaded; the dialog starts from it.
+  const [draft, setDraft] = useState("");
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         preloadSearch();
+        setDraft("");
         setOpen((o) => !o);
       } else if (e.key === "Escape") {
         setOpen(false);
@@ -26,6 +30,7 @@ export function CommandPalette() {
     };
     const onOpenEvent = () => {
       preloadSearch();
+      setDraft("");
       setOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -38,14 +43,38 @@ export function CommandPalette() {
 
   if (!open) return null;
   return (
-    <Suspense
-      fallback={
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm">
-          <div className="card h-14 w-full max-w-xl" />
-        </div>
-      }
-    >
-      <SearchDialog onClose={() => setOpen(false)} />
+    <Suspense fallback={<SearchShell value={draft} onChange={setDraft} onClose={() => setOpen(false)} />}>
+      <SearchDialog initialQuery={draft} onClose={() => setOpen(false)} />
     </Suspense>
+  );
+}
+
+/**
+ * The dialog's frame and input, shown until its chunk arrives (first open on a slow link): no blank flash, and
+ * typing already works. Same classes as SearchDialog's frame, so nothing moves when it swaps in.
+ */
+function SearchShell({ value, onChange, onClose }: { value: string; onChange: (v: string) => void; onClose: () => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  return (
+    <div className={SEARCH_BACKDROP} onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Search" aria-busy="true" className={SEARCH_FRAME} onClick={(e) => e.stopPropagation()}>
+        <input
+          ref={inputRef}
+          aria-label="Search the guide"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={SEARCH_PLACEHOLDER}
+          className={SEARCH_INPUT}
+        />
+        <div className="h-[21rem]" aria-hidden="true" />
+        <div className={SEARCH_FOOTER} aria-hidden="true">
+          <span>↑↓ to navigate · Enter to select</span>
+          <span>Esc to close</span>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -16,10 +16,14 @@ const FACT_ICON: Record<string, IconName> = {
   "primer-atlas-points": "atlas-node",
 };
 
+const primerIds = ["one-zero-changes", ...primerFacts.map((f) => f.id), ...oneZeroChanges.map((f) => f.id)];
+
 export function MechanicsPrimer() {
   return (
     <Accordion
       id="mechanics-primer"
+      lazy
+      anchors={primerIds}
       title="Before your first map — how the endgame works"
       summary="Tiers and area level, what Waystone mods cost you, tablet slots, how you climb tiers, and what changed in 1.0."
     >

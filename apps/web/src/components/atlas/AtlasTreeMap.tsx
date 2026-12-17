@@ -76,6 +76,7 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
   const { isClusterAllocated, isForkAllocated, toggleCluster, toggleFork } = useAtlasProgress()
 
   const wrapRef = useRef<HTMLDivElement>(null)
+  const viewRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [viewport, setViewportRaw] = useState<Viewport | null>(null)
@@ -126,8 +127,9 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
   )
 
   // --- sizing and framing ---------------------------------------------------
+  // The canvas box, not #atlas-map: the toolbar row above it is not drawing space.
   useEffect(() => {
-    const el = wrapRef.current
+    const el = viewRef.current
     if (!el) return
     const observer = new ResizeObserver(([entry]) => {
       const r = entry!.contentRect
@@ -365,23 +367,8 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
         data-cy={viewport ? Math.round(viewport.cy) : undefined}
         aria-label="Atlas map. Keys: plus to zoom in, minus to zoom out, 0 to fit the whole tree, L to find the current step."
         onKeyDown={onMapKey}
-        className="atlas-map relative w-full touch-none overflow-hidden border border-line bg-surface-sunken select-none"
+        className="atlas-map relative w-full overflow-hidden border border-line bg-surface-sunken"
       >
-        <canvas
-          ref={canvasRef}
-          className="block h-full w-full cursor-grab active:cursor-grabbing"
-          style={{ width: size.width || undefined, height: size.height || undefined }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onPointerLeave={(e) =>
-            e.pointerType === 'mouse' && !request && !tipRef.current?.contains(e.relatedTarget as Node | null) && setHovered(null)
-          }
-          role="img"
-          aria-label={`Atlas passive tree: ${guide.size} guide nodes, ${trap.size} trap nodes, ${allocated.size} ticked. Drag to pan, scroll or pinch to zoom.`}
-        />
-
         <div className="atlas-tools">
           <ul className="atlas-legend" aria-label="Map legend">
             {(
@@ -450,94 +437,111 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
           </div>
         </div>
 
-        <div className="map-ctl" role="group" aria-label="Map zoom">
-          {[
-            { label: 'Zoom in', key: '+', text: '+', on: () => zoomBy(1.4) },
-            { label: 'Zoom out', key: '-', text: '−', on: () => zoomBy(1 / 1.4) },
-            { label: 'Locate step', key: 'L', text: '◎', on: locate },
-            { label: 'Fit whole tree', key: '0', text: 'fit', on: showWhole },
-          ].map((b) => (
-            <button key={b.label} type="button" onClick={b.on} aria-label={b.label} aria-keyshortcuts={b.key}>
-              <span className={b.text === 'fit' ? 'map-fit-text' : undefined} aria-hidden="true">
-                {b.text}
-              </span>
-              <span className="map-tip" aria-hidden="true">
-                {b.label} <kbd>{b.key}</kbd>
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {show.route && legChips.length ? (
-          <ul className="atlas-leg-legend" aria-label="Route legs">
-            {legChips.map((l) => (
-              <li key={l}>
-                <span className="atlas-leg-chip" style={{ background: `var(--leg-${((l - 1) % 6) + 1})` }} aria-hidden="true" />
-                Leg {l}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {request ? (
-          <div className="absolute bottom-2 left-1/2 flex max-w-[50%] -translate-x-1/2 items-center gap-2 border border-accent-line bg-surface-raised/90 px-2.5 py-1 text-xs text-ink">
-            <span className="truncate">Showing {request.label}</span>
-            <button type="button" onClick={clear} aria-label="Clear" className="hit-area text-ink-mute hover:text-ink">
-              ✕
-            </button>
-          </div>
-        ) : null}
-
-        {hovered && tipAt ? (
-          <div
-            ref={tipRef}
-            className="atlas-tip absolute z-10 w-60 max-w-[80%] border border-line bg-surface-raised/95 p-2.5 shadow-[var(--lift-raised)]"
-            style={
-              {
-                '--tip-left': `${Math.min(Math.max(8, tipAt.x + 14), Math.max(8, size.width - 248))}px`,
-                '--tip-top': `${Math.min(Math.max(8, tipAt.y + 14), Math.max(8, size.height - 150))}px`,
-              } as React.CSSProperties
+        <div ref={viewRef} className="atlas-view">
+          <canvas
+            ref={canvasRef}
+            className="block h-full w-full cursor-grab active:cursor-grabbing"
+            style={{ width: size.width || undefined, height: size.height || undefined }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onPointerLeave={(e) =>
+              e.pointerType === 'mouse' && !request && !tipRef.current?.contains(e.relatedTarget as Node | null) && setHovered(null)
             }
-            onPointerLeave={(e) => e.pointerType === 'mouse' && !request && e.relatedTarget !== canvasRef.current && setHovered(null)}
-          >
-            {item ? (
-              <div className="text-[length:var(--fs-11)] font-semibold tracking-wide text-accent uppercase">
-                {TAB_NOUN[tab]} {item.num}
-                {item.name !== hovered.name ? ` · ${item.name}` : ''}
-              </div>
-            ) : null}
-            <div className="text-xs font-semibold text-ink">{hovered.name || 'Atlas'}</div>
-            {subtitle && subtitle !== hovered.name ? <div className="mt-0.5 text-[length:var(--fs-11)] text-ink-mute">{subtitle}</div> : null}
-            {stats.length ? (
-              <ul className="mt-1.5 space-y-0.5 text-[length:var(--fs-11)] leading-snug text-ink-dim">
-                {stats.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            ) : null}
-            {tags.length ? (
-              <div className="mt-1.5 flex flex-wrap gap-1">
-                {tags.map((t) => (
-                  <span key={t.label} className={`border px-1.5 py-px text-[length:var(--fs-11)] ${t.tone}`}>
-                    {t.label}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-            {item ? (
-              <div className="mt-2 flex gap-1.5">
-                <Button size="sm" variant={itemDone ? 'secondary' : 'primary'} aria-pressed={itemDone} onClick={() => (item.kind === 'cluster' ? toggleCluster(item.id) : toggleFork(item.id))}>
-                  {itemDone ? '✓ Ticked' : 'Tick'}
-                </Button>
-                {route.length > 1 ? (
-                  <Button size="sm" onClick={goNext}>
-                    Next →
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
+            role="img"
+            aria-label={`Atlas passive tree: ${guide.size} guide nodes, ${trap.size} trap nodes, ${allocated.size} ticked. Drag to pan, scroll or pinch to zoom.`}
+          />
+
+          <div className="map-ctl" role="group" aria-label="Map zoom">
+            {[
+              { label: 'Zoom in', key: '+', text: '+', on: () => zoomBy(1.4) },
+              { label: 'Zoom out', key: '-', text: '−', on: () => zoomBy(1 / 1.4) },
+              { label: 'Locate step', key: 'L', text: '◎', on: locate },
+              { label: 'Fit whole tree', key: '0', text: 'fit', on: showWhole },
+            ].map((b) => (
+              <button key={b.label} type="button" onClick={b.on} aria-label={b.label} aria-keyshortcuts={b.key}>
+                <span className={b.text === 'fit' ? 'map-fit-text' : undefined} aria-hidden="true">
+                  {b.text}
+                </span>
+                <span className="map-tip" aria-hidden="true">
+                  {b.label} <kbd>{b.key}</kbd>
+                </span>
+              </button>
+            ))}
           </div>
-        ) : null}
+
+          {show.route && legChips.length ? (
+            <ul className="atlas-leg-legend" aria-label="Route legs">
+              {legChips.map((l) => (
+                <li key={l}>
+                  <span className="atlas-leg-chip" style={{ background: `var(--leg-${((l - 1) % 6) + 1})` }} aria-hidden="true" />
+                  Leg {l}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {request ? (
+            <div className="absolute bottom-2 left-1/2 flex max-w-[50%] -translate-x-1/2 items-center gap-2 border border-accent-line bg-surface-raised/90 px-2.5 py-1 text-xs text-ink">
+              <span className="truncate">Showing {request.label}</span>
+              <button type="button" onClick={clear} aria-label="Clear" className="hit-area text-ink-mute hover:text-ink">
+                ✕
+              </button>
+            </div>
+          ) : null}
+
+          {hovered && tipAt ? (
+            <div
+              ref={tipRef}
+              className="atlas-tip absolute z-10 w-60 max-w-[80%] border border-line bg-surface-raised/95 p-2.5 shadow-[var(--lift-raised)]"
+              style={
+                {
+                  '--tip-left': `${Math.min(Math.max(8, tipAt.x + 14), Math.max(8, size.width - 248))}px`,
+                  '--tip-top': `${Math.min(Math.max(8, tipAt.y + 14), Math.max(8, size.height - 150))}px`,
+                } as React.CSSProperties
+              }
+              onPointerLeave={(e) => e.pointerType === 'mouse' && !request && e.relatedTarget !== canvasRef.current && setHovered(null)}
+            >
+              {item ? (
+                <div className="text-[length:var(--fs-11)] font-semibold tracking-wide text-accent uppercase">
+                  {TAB_NOUN[tab]} {item.num}
+                  {item.name !== hovered.name ? ` · ${item.name}` : ''}
+                </div>
+              ) : null}
+              <div className="text-xs font-semibold text-ink">{hovered.name || 'Atlas'}</div>
+              {subtitle && subtitle !== hovered.name ? <div className="mt-0.5 text-[length:var(--fs-11)] text-ink-mute">{subtitle}</div> : null}
+              {stats.length ? (
+                <ul className="mt-1.5 space-y-0.5 text-[length:var(--fs-11)] leading-snug text-ink-dim">
+                  {stats.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {tags.length ? (
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {tags.map((t) => (
+                    <span key={t.label} className={`border px-1.5 py-px text-[length:var(--fs-11)] ${t.tone}`}>
+                      {t.label}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              {item ? (
+                <div className="mt-2 flex gap-1.5">
+                  <Button size="sm" variant={itemDone ? 'secondary' : 'primary'} aria-pressed={itemDone} onClick={() => (item.kind === 'cluster' ? toggleCluster(item.id) : toggleFork(item.id))}>
+                    {itemDone ? '✓ Ticked' : 'Tick'}
+                  </Button>
+                  {route.length > 1 ? (
+                    <Button size="sm" onClick={goNext}>
+                      Next →
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   )

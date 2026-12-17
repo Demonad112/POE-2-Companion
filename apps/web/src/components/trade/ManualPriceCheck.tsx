@@ -116,7 +116,7 @@ export function ManualPriceCheck() {
     }
   }
 
-  if (load.state === 'loading') return <p data-surface="data" className="card min-h-[840px] text-sm text-ink-dim md:min-h-[660px]">Loading trade data…</p>
+  if (load.state === 'loading') return <TradeSkeleton />
   if (load.state === 'error')
     return (
       <p data-surface="data" className="card text-sm text-warn" role="alert">
@@ -282,9 +282,50 @@ export function ManualPriceCheck() {
           </span>
           <ProvenanceBadge label="observed" />
         </p>
-        <p>
-          The ?q= link prefills filters on trade2 (checked 2026-11-02). Console realms are unverified.
-        </p>
+        <TradeNote />
+      </div>
+    </div>
+  )
+}
+
+const TradeNote = () => <p>The ?q= link prefills filters on trade2 (checked 2026-11-02). Console realms are unverified.</p>
+
+/**
+ * The page's shape while the stat snapshot and bases load (D6): the section titles and field labels are real
+ * (they are in the static HTML), the inputs and chips are still blocks. The min-height matches the loaded page.
+ */
+function TradeSkeleton() {
+  return (
+    <div className="flex min-h-[840px] flex-col gap-5 md:min-h-[660px]" role="status" aria-busy="true" data-testid="trade-skeleton">
+      <span className="sr-only">Loading trade data…</span>
+      <section data-surface="data" className="card space-y-4" aria-hidden="true">
+        <p className="section-title !mb-0">Search</p>
+        <div className="space-y-2">
+          <p className="label-metric">Base type</p>
+          <div className="skeleton h-11 w-full" />
+          <div className="skeleton h-7 w-56" />
+        </div>
+        <div className="space-y-2">
+          <p className="label-metric">Mods</p>
+          <div className="flex flex-wrap gap-2">
+            {[44, 36, 52, 40, 32].map((w) => (
+              <div key={w} className="skeleton h-7" style={{ width: `${w * 4}px`, maxWidth: '100%' }} />
+            ))}
+          </div>
+          <div className="skeleton h-11 w-full" />
+        </div>
+      </section>
+      <section data-surface="data" className="card space-y-3" aria-hidden="true">
+        <p className="section-title !mb-0">Link</p>
+        <div className="skeleton h-4 w-44" />
+        <div className="flex flex-wrap gap-2">
+          <div className="skeleton h-11 w-40" />
+          <div className="skeleton h-11 w-28" />
+        </div>
+      </section>
+      <div data-surface="data" className="card space-y-2 text-sm text-ink-dim" aria-hidden="true">
+        <div className="skeleton h-4 w-72 max-w-full" />
+        <TradeNote />
       </div>
     </div>
   )

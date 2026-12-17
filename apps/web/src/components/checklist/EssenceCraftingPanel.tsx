@@ -2,10 +2,14 @@ import { essenceRules, essences } from "@/data/endgameUpdate";
 import { Accordion } from "@/components/shared/Accordion";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 
+const essenceIds = essences.map((e) => e.id);
+
 export function EssenceCraftingPanel() {
   return (
     <Accordion
       id="essence-crafting"
+      lazy
+      anchors={essenceIds}
       title="Essence crafting — Perfect and Corrupted Essences"
       summary="The 3-prefix / 3-suffix isolation rule, the Crystallisation Omens, and the high-impact endgame essences."
       badge={

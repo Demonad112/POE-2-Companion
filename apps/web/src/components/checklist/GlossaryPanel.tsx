@@ -2,10 +2,14 @@ import { glossary } from "@/data/glossary";
 import { Accordion } from "@/components/shared/Accordion";
 import { ProSwap } from "@/components/shared/ProToggle";
 
+const glossaryIds = glossary.map((g) => g.id);
+
 export function GlossaryPanel() {
   return (
     <Accordion
       id="glossary"
+      lazy
+      anchors={glossaryIds}
       title="Glossary — endgame terms"
       summary="Waystones, Powerful Map Bosses, tablets, Crisis Fragments, Origin Cores, Masters, Honour and more."
       badge={

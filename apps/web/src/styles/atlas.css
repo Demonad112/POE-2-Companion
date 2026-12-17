@@ -1,21 +1,35 @@
 /* Atlas: the stage layout (command bar, map, list, aside), the map's tools overlay, the vertical map controls and the node chip.
    Components: atlas/AtlasStage.tsx, AtlasCommandBar.tsx, AtlasTreeMap.tsx. No backdrop-filter anywhere: the fills are near-opaque instead. */
 
-.atlas-tools {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 15;
+/* The map is a column: the tools row on top, then the canvas box (.atlas-view) that fills the rest.
+   The tools sit in their own row so they never cover nodes or route numbers at the default zoom (audit D5). */
+.atlas-map {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  width: min(22rem, calc(100% - var(--tap-min) - 24px));
+}
+.atlas-tools {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
 }
 .atlas-tools .atlas-search {
-  width: 100%;
-  max-width: none;
-  flex: none;
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+.atlas-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
 }
 .atlas-legend {
   display: flex;
@@ -108,10 +122,19 @@
 .atlas-search-clear:hover {
   color: var(--ink);
 }
+/* Under the box, over the map's top edge, so the tools row keeps its height while a search runs. */
 .atlas-search-count {
-  margin: 4px 0 0;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  margin: 0;
   color: var(--ink-mute);
   font-size: var(--fs-11);
+}
+.atlas-search-count:not(:empty) {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  background: var(--raised);
 }
 
 /* Vertical square button group, joined by 1px lines. */
@@ -497,6 +520,18 @@
   }
   .atlas-leg-legend {
     display: none;
+  }
+  /* One row of legend toggles that scrolls sideways, the search on its own row under it. */
+  .atlas-legend {
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .atlas-tools .atlas-search {
+    flex-basis: 100%;
+    max-width: none;
   }
   .atlas-aside {
     padding-bottom: calc(var(--atlas-peek-h) + 12px);

@@ -10,13 +10,14 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 | B | Patch-labelling pass: 0.5.x content under 1.0 labels (hero vs farm card, /start badge, 26/28 rewards, Meta builds 0) | ✅ B1–B4 done (B5 skipped: it touches `BuildPicker.tsx`, which Phase A also changes) |
 | C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ✅ done (#73); `oracle-data-7d6f530/` kept and `ONE_ZERO_CONFIRMED` left empty, reasons in the pob-1-0 handoff |
 | C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ✅ done (#74): `CharacterStatus` under the banner; core `disabledChecks`/`treeMismatchText`; `OneZeroNotice` retired, `EngineStatus` moved to banner level |
-| D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ⬜ |
+| D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ✅ D1, D3–D6 done (#75); D2 not done (LCP not measured, so Cinzel stays unpreloaded) |
 | E | Backlog (sitemap/JSON-LD, pob-link id shapes, ideas) | not planned |
 
 Key facts:
 - **The browser PoB engine is back on** (C1): `pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (3d6df1a), the same PoB2 commit as the data, so `engineMatchesData` is true and the full-engine e2e runs.
 - poe.ninja import is still blocked (`NINJA_IMPORT_BLOCKED`, `proxy.ts:31`).
 - Phase A notes: A5 keys the disabled "Coming after launch" CTA on a new `placeholder` flag (only the Duelist/Shadow slot), not on `risk10 === "unknown"`, which also covers three real builds. A7 also covers bare `<select>`/`<textarea>` (the /builds filters). A8's shipped list is `apps/web/scripts/data-files.json`; `test/swDataFiles.test.ts` keeps `sw.js` equal to it. A10 uses the `text-wrap-style` longhand so `truncate` still works.
+- Phase D notes: D1 lazy panels take an `anchors` list so deep links still open them; /checklist HTML went 411→355 KB, not the 150 KB target, because most of the rest is step data in the RSC payload. D3 keeps 11px (`--fs-11` is now 0.6875rem); the 11→12px bump is the owner's call (PX8). D5 puts the Atlas legend and search in a row above the canvas (`.atlas-tools`, then `.atlas-view`) inside `#atlas-map`.
 - Dropped audit items: retuning the damage colours, CSP unification, the pob-link rate limit/cache (it already exists), the /builds redirect.
 
 ## Done

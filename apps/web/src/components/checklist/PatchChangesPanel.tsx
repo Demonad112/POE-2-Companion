@@ -10,6 +10,7 @@ function DeltaPanel({
   nowLabel,
   deltas,
   defaultOpen,
+  lazy,
 }: {
   id: string;
   title: string;
@@ -17,6 +18,8 @@ function DeltaPanel({
   nowLabel: string;
   deltas: PatchDelta[];
   defaultOpen?: boolean;
+  /** Mount the rows on first open (or idle); a hash naming a row still opens it. */
+  lazy?: boolean;
 }) {
   return (
     <Accordion
@@ -24,6 +27,8 @@ function DeltaPanel({
       title={title}
       summary={summary}
       defaultOpen={defaultOpen}
+      lazy={lazy}
+      anchors={lazy ? deltas.map((d) => d.id) : undefined}
       badge={
         <span className="border border-line px-1.5 py-0.5 text-[length:var(--fs-11)] text-ink-mute">
           {deltas.length} changes
@@ -76,6 +81,7 @@ export function PatchChangesPanel() {
       summary="If an older guide disagrees with this app, check here first: 2 Divinity kills, boss resistances, Rakiata's Flow, Expedition, Delirium."
       nowLabel="0.5.5"
       deltas={patchDeltas}
+      lazy
     />
   );
 }

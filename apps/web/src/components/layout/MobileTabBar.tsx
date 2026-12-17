@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { keyboardOpen } from "@/lib/keyboardOpen";
-import { OPEN_SEARCH_EVENT } from "./CommandPalette";
+import { OPEN_SEARCH_EVENT, preloadSearch } from "./CommandPalette";
 import { ProToggle } from "@/components/shared/ProToggle";
 import { ENDGAME_LINKS, MORE_ICON, PRIMARY_LINKS, isActive } from "./navLinks";
 
@@ -54,6 +54,9 @@ export function MobileTabBar() {
                 setMore(false);
                 window.dispatchEvent(new Event(OPEN_SEARCH_EVENT));
               }}
+              // Warm the lazily loaded dialog before the tap lands.
+              onPointerDown={preloadSearch}
+              onFocus={preloadSearch}
             >
               Search
             </button>

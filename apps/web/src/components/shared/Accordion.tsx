@@ -24,6 +24,7 @@ export function Accordion({
   instrument,
   defaultOpen = false,
   lazy = false,
+  anchors,
   children,
 }: {
   id?: string;
@@ -37,10 +38,12 @@ export function Accordion({
   defaultOpen?: boolean;
   /**
    * Mount the content on first open instead of up front. For heavy panels
-   * only: lazy content isn't in the page until opened, so browser find and
-   * links to ids inside it can't reach it.
+   * only: lazy content isn't in the page until opened (or the browser is
+   * idle), so list its inner ids in `anchors` to keep links to them working.
    */
   lazy?: boolean;
+  /** With `lazy`: the ids inside the content. A URL hash naming one opens and mounts the panel. */
+  anchors?: readonly string[];
   children: ReactNode;
 }) {
   return (
@@ -87,7 +90,7 @@ export function Accordion({
       </summary>
 
       <div className="dbody border-t border-line">
-        {lazy ? <LazyMount>{children}</LazyMount> : children}
+        {lazy ? <LazyMount anchors={anchors}>{children}</LazyMount> : children}
       </div>
     </details>
   );
