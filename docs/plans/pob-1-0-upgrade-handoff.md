@@ -1,27 +1,27 @@
 # Handoff: PoE2 1.0 / PoB2 0.26.0 upgrade
 
-Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-14. Update this file at the end of every batch.
+Plan: `docs/plans/pob-1-0-upgrade.md`. State as of 2026-12-17. Update this file at the end of every batch.
 
 ## State
 
 | Piece | Value | Target |
 |---|---|---|
 | Generated data (`packages/data/generated/version.json`) | **done**: PoB2 0.26.0 `3d6df1a`, game 1.0.0, tree `1_0` (PR #50) | PoB2 0.26.0 `3d6df1a`, game 1.0.0, tree `1_0` |
-| Engine lock (`apps/web/pob-calc.lock.json`) | `v0.23.1-1` / `7d6f530` (repo `Demonad112/disco-pob-calc`), **not bumped yet** | `pob-calc-v0.26.0-1` / `3d6df1a`, repo `Demonad112/POE-2-Companion` |
+| Engine lock (`apps/web/pob-calc.lock.json`) | **done**: `pob-calc-v0.26.0-1` / `3d6df1a`, repo `Demonad112/POE-2-Companion` (web audit Phase C1) | `pob-calc-v0.26.0-1` / `3d6df1a`, repo `Demonad112/POE-2-Companion` |
 | Engine source | **moved into this repo**: `packages/pob-calc` (`@poe2/pob-calc`), copied from disco-pob-calc `6c48496` (PR #33 head). Branch `claude/focused-planck-lh6z8z`, draft PR open, not merged | merged; disco-pob-calc retired |
-| Engine release | none from this repo yet. Tag scheme `pob-calc-vX.Y.Z-N` on `main` → `.github/workflows/pob-calc-release.yml` | `pob-calc-v0.26.0-1` published |
+| Engine release | **done**: `pob-calc-v0.26.0-1` published. Tag scheme `pob-calc-vX.Y.Z-N` on `main` → `.github/workflows/pob-calc-release.yml` | `pob-calc-v0.26.0-1` published |
 | Extractor | **done**: in this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`), PIN `3d6df1a` | ported to this repo (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`) |
-| Oracle-era data for accuracy tests | `packages/core/test/reference/oracle-data-7d6f530/` (0.5 data, gzipped) | deleted once the oracles run on the 1.0 engine |
+| Oracle-era data for accuracy tests | `packages/core/test/reference/oracle-data-7d6f530/` (0.5 data, gzipped): **kept** (see Batch 2) | deleted once `offence-accuracy.test.ts` measures a 1.0 code (Batch 3) |
 | Live line on the site | 1.0 (`LIVE_PATCH` defaults to the data's 1.0.0): 0.5 meta builds demoted | unchanged; Batch 4 sets `NEXT_PUBLIC_LEAGUES` |
-| 1.0 reference code | owner's shared 1.0 Shadow build with PoB2 0.26.0 oracles | run against the published browser engine |
-| `ONE_ZERO_CONFIRMED` | empty | confirmed checks only |
+| 1.0 reference code | owner's shared 1.0 Shadow build with PoB2 0.26.0 oracles; the browser-engine e2e runs it now that the lock matches | run against the published browser engine |
+| `ONE_ZERO_CONFIRMED` | empty: with 1.0 data a 1.0 code is same-line, so the set gates only a newer line (`capabilities.test.ts`) | confirmed checks only |
 | PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream v0.26.0 | no change needed |
 
 ## Batches
 
 - [x] Batch 0: plan and handoff. The TypeScript core stays the calculator, PoB2 is the only PoB data source, and the repo stays MIT.
 - [x] Batch 1: extractor in-repo, regenerate PoB-derived data at 0.26.0, pin core class tables against generated data, derive mod stat ids from PoB2, gate the browser engine on `pinCommit === pobCommit` (PR #50).
-- [ ] Batch 2 (part 1 in progress: engine moved into `packages/pob-calc`; part 2 next): engine bump and `v0.26.0-1` tag (Claude may push the tag), a public 1.0 fixture as the PoB answer key, 1.0 decode deltas. Also: delete `test/reference/oracle-data-7d6f530/` and point `offence-accuracy.test.ts` back at `packages/data/generated` (its guard test fails when the lock moves); drop `KNOWN_DATA_GAPS` in `tree.test.ts` once the 0.5 codes are legacy fixtures; un-skip the full-engine e2e test.
+- [x] Batch 2 (part 1: engine moved into `packages/pob-calc`; part 2: lock re-pinned in web audit Phase C1): engine bump and `v0.26.0-1` tag (Claude may push the tag), a public 1.0 fixture as the PoB answer key, 1.0 decode deltas. Also: delete `test/reference/oracle-data-7d6f530/` and point `offence-accuracy.test.ts` back at `packages/data/generated` (its guard test fails when the lock moves); drop `KNOWN_DATA_GAPS` in `tree.test.ts` once the 0.5 codes are legacy fixtures; un-skip the full-engine e2e test.
 - [ ] Batch 3: port the 0.26 mechanics from PoB's Calc*.lua into core's TypeScript, renamed and removed gems, hand tables, capability confirmation. Also: Brutality I/II 1.0 stats (`non_skill_base_all_damage_%_to_gain_as_physical`, `support_steel_infusion_elemental_damage_+%_final`) are unmapped; a "legacy roll" match for 0.5 rolls outside 1.0 ranges (today they are text only, drop out of the item score and skip dead-stat and upgrade advice); wire `gemLevelRequirements` in `app/character/page.tsx`; Duelist and Shadow constellation art.
 - [ ] Batch 4: Workers Builds patch-day variables (confirm first), non-PoB data, guide content.
 
@@ -40,7 +40,7 @@ Batch 2 is split in two chats (owner, 2026-12-14).
 
 Remaining for part 1: CI green on the draft PR (first run of the `pob-calc` job; watch the emsdk and Chromium steps), then ask the owner before merging; after the merge, ask before pushing `pob-calc-v0.26.0-1` on `main`; once the release is published, update this file.
 
-**Part 2 (next chat, after part 1 merges and the release exists):** `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-v0.26.0-1`, `npm run pob2:oracle`, full browser check against the 1.0 Shadow fixture, delete `oracle-data-7d6f530/` and point `offence-accuracy.test.ts` at `packages/data/generated`, un-skip the full-engine e2e test, then tick Batch 2.
+**Part 2 (done in web audit Phase C1, 2026-12-17):** the lock pins `pob-calc-v0.26.0-1`. `pob2:oracle` changes nothing: only `pob2-1-0` follows PIN.json and its oracles are already at `3d6df1a`; `ninja-default` and `pob2-own` stay pinned at `7d6f530` in `legacy-oracles.json`, because their stored PlayerStats are 0.23.1's and the oracle must reproduce them. For the same reason `oracle-data-7d6f530/` stays: pointing `offence-accuracy.test.ts` at the 1.0 data fails 12 of its 30 checks (e.g. Tempest Bell 40% off), since it then measures the 0.5→1.0 data change, not the mini-calc. It moves when that test gets a 1.0 code (Batch 3). The full-engine e2e skips itself only while the lock and data differ, so it runs now. `ONE_ZERO_CONFIRMED` stays empty (see State). Original plan: `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-v0.26.0-1`, `npm run pob2:oracle`, full browser check against the 1.0 Shadow fixture, delete `oracle-data-7d6f530/` and point `offence-accuracy.test.ts` at `packages/data/generated`, un-skip the full-engine e2e test, then tick Batch 2.
 
 Ideas from reviewing `pobredux/pob-redux` (MIT, PoB2 desktop app on real LuaJIT via Rust/mlua) are in `docs/plans/pob-redux-review.md`.
 

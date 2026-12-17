@@ -8,13 +8,13 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 |---|---|---|
 | A | Quick defects: whats-new mobile list, nav active state, /builds SSR, placeholder build CTA, character error placement, select 16px, sw.js DATA_FILES, userscript @match, text-wrap | ✅ done (#72) |
 | B | Patch-labelling pass: 0.5.x content under 1.0 labels (hero vs farm card, /start badge, 26/28 rewards, Meta builds 0) | ✅ B1–B4 done (B5 skipped: it touches `BuildPicker.tsx`, which Phase A also changes) |
-| C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ⬜ |
+| C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ✅ done (#73); `oracle-data-7d6f530/` kept and `ONE_ZERO_CONFIRMED` left empty, reasons in the pob-1-0 handoff |
 | C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ⬜ |
 | D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ⬜ |
 | E | Backlog (sitemap/JSON-LD, pob-link id shapes, ideas) | not planned |
 
 Key facts:
-- **The browser PoB engine is OFF on live.** `pob-calc.lock.json` pins `v0.23.1-1` (7d6f530). The data is PoB2 0.26.0 (3d6df1a), so `engineMatchesData` is false. The `pob-calc-v0.26.0-1` release exists, so C1 is unblocked.
+- **The browser PoB engine is back on** (C1): `pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (3d6df1a), the same PoB2 commit as the data, so `engineMatchesData` is true and the full-engine e2e runs.
 - poe.ninja import is still blocked (`NINJA_IMPORT_BLOCKED`, `proxy.ts:31`).
 - Phase A notes: A5 keys the disabled "Coming after launch" CTA on a new `placeholder` flag (only the Duelist/Shadow slot), not on `risk10 === "unknown"`, which also covers three real builds. A7 also covers bare `<select>`/`<textarea>` (the /builds filters). A8's shipped list is `apps/web/scripts/data-files.json`; `test/swDataFiles.test.ts` keeps `sw.js` equal to it. A10 uses the `text-wrap-style` longhand so `truncate` still works.
 - Dropped audit items: retuning the damage colours, CSP unification, the pob-link rate limit/cache (it already exists), the /builds redirect.
@@ -39,4 +39,4 @@ Decisions (owner, 2026-12-16):
 
 ## Resume prompt
 
-> Do Phase C1 (engine re-pin to pob-calc-v0.26.0-1) per docs/plans/web-audit-2026-12.md and docs/plans/pob-1-0-upgrade-handoff.md Part 2.
+> Do Phase C2–C4 (character engine/data line, disabled-checks list, staleReason) of docs/plans/web-audit-2026-12.md.
