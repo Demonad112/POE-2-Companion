@@ -11,6 +11,7 @@
     "sync-data": "node scripts/sync-data.mjs",
     "copy-tools": "node scripts/copy-tools.mjs",
     "fetch-pob-calc": "node scripts/fetch-pob-calc.mjs",
+    "js-budget": "node scripts/js-budget.mjs",
     "preview": "wrangler dev",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "lint": "eslint",

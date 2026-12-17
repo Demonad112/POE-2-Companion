@@ -13,6 +13,7 @@ npm run check                            # typecheck + lint + all unit tests (CI
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests against apps/web/out; build first
+npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
 ```

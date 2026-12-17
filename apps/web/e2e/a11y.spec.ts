@@ -1,10 +1,21 @@
 import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
 import { CHARACTER_TABS, type CharacterTabId, PROFILE_URL, expect, openTab, test } from './fixtures'
 
-// Automated WCAG A/AA rules only. This catches missing names, roles and contrast
+// Automated WCAG 2.0, 2.1 and 2.2 A/AA rules (F7). This catches missing names, roles and contrast
 // regressions; it is not a substitute for a manual pass (audit I-5).
 // Add a rule id here only for a known, unfixed violation, with the reason.
 const KNOWN = new Set<string>()
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+// `target-size` (WCAG 2.2, 2.5.8) has its own scan below, which leaves out the hit-area step toggles.
+const wcagScan = (page: Page) => new AxeBuilder({ page }).withTags(WCAG).disableRules(['target-size'])
+
+const blockingOf = (violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) =>
+  violations
+    .filter((v) => (v.impact === 'serious' || v.impact === 'critical') && !KNOWN.has(v.id))
+    .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)
 
 const pages: Array<[string, string]> = [
   ['home', ''],
@@ -31,13 +42,44 @@ for (const [name, path] of pages) {
     if (name === 'builds') await expect(page.getByTestId('build-card').first()).toBeVisible()
     // The wraith loads after idle; scan it too.
     await page.getByRole('button', { name: /^Companion/ }).waitFor()
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-    const blocking = results.violations.filter((v) => (v.impact === 'serious' || v.impact === 'critical') && !KNOWN.has(v.id))
-    expect(
-      blocking.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`),
-    ).toEqual([])
+    expect(blockingOf((await wcagScan(page).analyze()).violations)).toEqual([])
   })
 }
+
+// States the page scans above never reach: the site 404, the open search dialog and the phone menus.
+test('the 404 page has no serious or critical accessibility violations', async ({ page }) => {
+  const res = await page.goto('no-such-page/')
+  expect(res?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: /^Companion/ }).waitFor()
+  expect(blockingOf((await wcagScan(page).analyze()).violations)).toEqual([])
+})
+
+test('the open search dialog has no serious or critical accessibility violations', async ({ page }) => {
+  await page.goto('')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('Control+k')
+  const dialog = page.getByRole('dialog', { name: 'Search' })
+  // The palette loads lazily: scan the dialog itself, with a query typed so results are in it.
+  await page.getByPlaceholder(/Search steps/).fill('Atlas')
+  await expect(dialog.getByRole('option').first()).toBeVisible()
+  expect(blockingOf((await wcagScan(page).include('[role="dialog"][aria-label="Search"]').analyze()).violations)).toEqual([])
+})
+
+test('the open phone menus have no serious or critical accessibility violations', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'More' }).click()
+  const more = page.getByRole('region', { name: 'More' })
+  await expect(more).toBeVisible()
+  expect(blockingOf((await wcagScan(page).analyze()).violations)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(more).toBeHidden()
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'Menu' }).click()
+  await expect(page.getByRole('region', { name: 'What changed' })).toBeVisible()
+  expect(blockingOf((await wcagScan(page).analyze()).violations)).toEqual([])
+})
 
 // The character page mounts one tab panel at a time, so the scan above sees Overview only. Scan each other tab.
 for (const id of Object.keys(CHARACTER_TABS) as CharacterTabId[]) {
@@ -46,11 +88,7 @@ for (const id of Object.keys(CHARACTER_TABS) as CharacterTabId[]) {
     await page.goto(`character/?import=${encodeURIComponent(PROFILE_URL)}`)
     await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
     await openTab(page, id)
-    const results = await new AxeBuilder({ page }).include(`#panel-${id}`).withTags(['wcag2a', 'wcag2aa']).analyze()
-    const blocking = results.violations.filter((v) => (v.impact === 'serious' || v.impact === 'critical') && !KNOWN.has(v.id))
-    expect(
-      blocking.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`),
-    ).toEqual([])
+    expect(blockingOf((await wcagScan(page).include(`#panel-${id}`).analyze()).violations)).toEqual([])
   })
 }
 
@@ -89,9 +127,17 @@ test('a step toggle flips from a click just outside its visible circle', async (
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('checklist has no target-size violations beyond the hit-area toggles', async ({ page }) => {
-  await page.goto('checklist/')
-  await expect(page.locator(STEP_TOGGLE).first()).toBeVisible()
-  const results = await new AxeBuilder({ page }).withRules(['target-size']).exclude(STEP_TOGGLE).analyze()
-  expect(results.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([])
-})
+// WCAG 2.2 target size (2.5.8, AA) on every page, minus the hit-area toggles proved above.
+for (const [name, path] of pages) {
+  test(`${name} has no target-size violations beyond the hit-area toggles`, async ({ page }) => {
+    await page.goto(path)
+    if (name === 'character') {
+      await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
+    }
+    if (name === 'builds') await expect(page.getByTestId('build-card').first()).toBeVisible()
+    if (name === 'checklist') await expect(page.locator(STEP_TOGGLE).first()).toBeVisible()
+    await page.getByRole('button', { name: /^Companion/ }).waitFor()
+    const results = await new AxeBuilder({ page }).withRules(['target-size']).exclude(STEP_TOGGLE).analyze()
+    expect(results.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')))).toEqual([])
+  })
+}

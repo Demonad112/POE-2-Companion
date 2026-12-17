@@ -221,7 +221,7 @@
   .topnav-account { width: var(--tap-min); height: var(--tap-min); }
   .topnav-in > .badge { flex: none; }
   /* 981-1239px: the bar at 1180px doesn't fit five links, the search field and the badge, so they tighten; below
-     1100px the search is its icon (the button keeps its name) and the badge drops the word "Patch". */
+     1100px the search is its icon (its word stays as the hidden accessible name) and the badge drops the word "Patch". */
   .topnav-search > span { white-space: nowrap; }
   @media (width < 1240px) {
     .topnav-in { gap: 12px; }
@@ -232,14 +232,17 @@
   }
   @media (width < 1100px) {
     .topnav-search { width: var(--tap-min); padding: 0; justify-content: center; }
-    .topnav-search > span, .topnav-in > .badge .patch-word { display: none; }
+    .topnav-in > .badge .patch-word { display: none; }
+    /* Visually hidden, not display:none: the word is the button's accessible name (no aria-label, WCAG 2.5.3). */
+    .topnav-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   /* Dense (the farming player's eight inline links from 1100px): the logo alone and the search as its icon. */
   @media (width >= 1100px) {
     .topnav[data-dense] .topnav-brand { padding-right: 16px; }
     .topnav[data-dense] .wordmark { display: none; }
     .topnav[data-dense] .topnav-search { flex: none; width: var(--tap-min); padding: 0; justify-content: center; }
-    .topnav[data-dense] .topnav-search > span, .topnav[data-dense] .topnav-search kbd { display: none; }
+    .topnav[data-dense] .topnav-search kbd { display: none; }
+    .topnav[data-dense] .topnav-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (width < 981px) {
     .topnav-in { gap: 12px; }

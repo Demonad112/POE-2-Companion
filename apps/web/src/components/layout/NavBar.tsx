@@ -104,13 +104,16 @@ export function NavBar() {
           // Warm the lazily loaded dialog before the click lands.
           onPointerEnter={preloadSearch}
           onFocus={preloadSearch}
-          aria-label="Search"
+          // Named by its word, not an aria-label: WCAG 2.5.3 wants the name to hold the visible text, and an
+          // aria-label of "Search" didn't hold the visible "Ctrl K". Below 1100px the word is visually hidden (v2.css).
+          // The shortcut is announced through aria-keyshortcuts, so the kbd is hidden from the name.
+          aria-keyshortcuts="Control+K Meta+K"
           className="topnav-search nav-search"
         >
           <Icon name="search" size={16} />
           <span>Search</span>
           {/* Keyboard hint is noise on touch devices, which never see this field (it hides at 980px). */}
-          <kbd>{shortcut}</kbd>
+          <kbd aria-hidden="true">{shortcut}</kbd>
         </button>
       }
       status={<OfflineChip />}

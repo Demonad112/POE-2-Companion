@@ -170,6 +170,10 @@ jobs:
           # The fixtures (e2e/fixtures.ts) answer /api/character on any offsite host. Without a proxy base the build
           # turns poe.ninja import off (lib/proxy.ts) and every import spec times out.
           NEXT_PUBLIC_NINJA_PROXY_BASE: https://proxy.e2e.invalid
+      - name: First-load JS budget
+        # F6: gzip JS each page loads up front, against apps/web/js-budget.json (size when set + 5%). To accept intended
+        # growth, run the script with --update after a build and commit the file.
+        run: npm run js-budget --workspace @poe2/web
       - name: Upload the built site
         uses: actions/upload-artifact@v6
         with:

@@ -1,0 +1,19 @@
+{
+  "unit": "gzip bytes",
+  "headroom": 1.05,
+  "routes": {
+    "/": 210944,
+    "/404": 205824,
+    "/atlas/": 232448,
+    "/builds/": 210944,
+    "/campaign/": 226304,
+    "/character/": 305152,
+    "/checklist/": 228352,
+    "/dashboard/": 251904,
+    "/methodology/": 207872,
+    "/offline/": 0,
+    "/start/": 206848,
+    "/trade/": 216064,
+    "/whats-new/": 205824
+  }
+}
