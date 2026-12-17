@@ -84,7 +84,8 @@ export function NavMenu() {
             </span>
           </label>
           <h2 className="eyebrow mt-3 border-t border-line pt-3">What changed</h2>
-          <ol className="mt-2 max-h-72 space-y-3 overflow-y-auto">
+          {/* It scrolls, so keyboard users need to reach it (axe scrollable-region-focusable). */}
+          <ol tabIndex={0} aria-label="What changed, newest first" className="mt-2 max-h-72 space-y-3 overflow-y-auto">
             {CHANGELOG.map((entry) => (
               <li key={`${entry.patch}-${entry.date}`}>
                 <div className="font-mono text-xs text-ink-dim">
