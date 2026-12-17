@@ -126,6 +126,15 @@ h4 {
   text-wrap: balance;
 }
 
+/* Body copy avoids one-word last lines. The longhand on purpose: the `text-wrap` shorthand also resets
+   text-wrap-mode, which would undo `truncate`/`whitespace-nowrap` on a p or li. In the base layer so any utility wins. */
+@layer base {
+  p,
+  li {
+    text-wrap-style: pretty;
+  }
+}
+
 /* The home title keeps its pre-restyle font and colours (see --hero-title-*). */
 h1.hero-title {
   font-family: var(--hero-title-font);

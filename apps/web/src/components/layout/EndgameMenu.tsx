@@ -35,6 +35,7 @@ export function EndgameMenu() {
         type="button"
         aria-expanded={open}
         aria-controls="endgame-menu"
+        aria-current={current ? "true" : undefined}
         onClick={() => setOpen((v) => !v)}
         data-current={current ? "" : undefined}
         className="topnav-menu"

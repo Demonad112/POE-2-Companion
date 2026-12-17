@@ -54,11 +54,23 @@ test('the tool tab bar is absent on desktop', async ({ page }) => {
   await expect(tabBar(page)).toBeHidden()
   const header = page.getByRole('navigation', { name: 'Primary' })
   await expect(header.getByRole('link')).toContainText(['Start here', 'Campaign', 'Builds', 'Character'])
-  await expect(header.getByRole('link', { name: 'Start here' })).toHaveAttribute('aria-current', 'page')
+  // Home is no tool's page, so no header link is marked current there.
+  await expect(header.locator('[aria-current]')).toHaveCount(0)
   await expect(header.getByRole('button', { name: 'Search' })).toBeVisible()
   await header.getByRole('button', { name: 'Endgame' }).click()
   await expect(header.getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
   await expect(header.getByRole('link', { name: 'Checklist' })).toBeVisible()
+})
+
+test('desktop: Start here is current on /start, and the Endgame button on its pages', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('start/')
+  const header = page.getByRole('navigation', { name: 'Primary' })
+  await expect(header.getByRole('link', { name: 'Start here' })).toHaveAttribute('aria-current', 'page')
+  await expect(header.getByRole('button', { name: 'Endgame' })).not.toHaveAttribute('aria-current', /.+/)
+  await page.goto('checklist/')
+  await expect(header.getByRole('button', { name: 'Endgame' })).toHaveAttribute('aria-current', 'true')
+  await expect(header.getByRole('link', { name: 'Start here' })).not.toHaveAttribute('aria-current', /.+/)
 })
 
 test('compact mode hides the tab bar and keeps the header icons', async ({ page }) => {

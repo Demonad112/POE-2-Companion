@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/pageMeta";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -15,9 +14,7 @@ export default function BuildsPage() {
         accent="builds"
         description="Pick something easy and cheap for your first league. This is not the ladder meta."
       />
-      <Suspense fallback={null}>
-        <BuildPicker />
-      </Suspense>
+      <BuildPicker />
     </div>
   );
 }

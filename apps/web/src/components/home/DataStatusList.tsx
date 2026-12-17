@@ -28,26 +28,39 @@ function Row({ row }: { row: DataStatusRow }) {
   );
 }
 
-/** The readiness list: the full list from sm up; phones get the count line and the What's new link. `note` says which data the site runs on. */
-export function DataStatusList({ heading = "What works right now", note = null }: { heading?: string; note?: string | null }) {
+/**
+ * The readiness list: the full list from sm up; phones get the count line and the What's new link. `note` says which data the site runs on.
+ * `forceOpen` shows the full list on every width and drops that link, for /whats-new itself (the link would point back to the same page).
+ */
+export function DataStatusList({
+  heading = "What works right now",
+  note = null,
+  forceOpen = false,
+}: {
+  heading?: string;
+  note?: string | null;
+  forceOpen?: boolean;
+}) {
   return (
     <section aria-labelledby="data-status-h" className="card" data-surface="data">
       <h2 id="data-status-h" className="text-base text-ink">
         {heading}
       </h2>
       {note ? <p className="mt-1 text-sm text-ink-dim" data-status-note>{note}</p> : null}
-      <ul className="ds-list mt-4 hidden sm:grid">
+      <ul className={forceOpen ? "ds-list mt-4 grid" : "ds-list mt-4 hidden sm:grid"} data-testid="data-status-list">
         {DATA_STATUS.map((row) => (
           <Row key={row.id} row={row} />
         ))}
       </ul>
-      <p className="mt-2 text-sm text-ink-dim sm:hidden">
-        {DATA_STATUS.filter((r) => r.state === "ready").length} of {DATA_STATUS.length} parts are fully ready; the rest are limited, pending or
+      {forceOpen ? null : (
+        <p className="mt-2 text-sm text-ink-dim sm:hidden">
+          {DATA_STATUS.filter((r) => r.state === "ready").length} of {DATA_STATUS.length} parts are fully ready; the rest are limited, pending or
         0.5 reference.{" "}
         <Link href="/whats-new" className="text-accent underline underline-offset-2">
-          See the list
-        </Link>
-      </p>
+            See the list
+          </Link>
+        </p>
+      )}
     </section>
   );
 }
