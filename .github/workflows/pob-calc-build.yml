@@ -19,8 +19,8 @@ jobs:
       run:
         working-directory: packages/pob-calc
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -28,7 +28,7 @@ jobs:
         working-directory: .
       - name: Restore PoB2 source
         id: pob2-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: vendor/pob2
           # Same key as ci.yml's pob2-data job: either job's sync serves the other.
@@ -41,7 +41,7 @@ jobs:
         run: npm run pob2:verify
       - name: Save PoB2 source
         if: steps.pob2-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: vendor/pob2
           key: ${{ steps.pob2-cache.outputs.cache-primary-key }}
@@ -51,7 +51,7 @@ jobs:
         run: |
           npm run test:model
           node --test test/data-fresh.test.mjs test/affix-tiers.test.mjs test/modrange.test.mjs test/decode.test.mjs test/gem-data.test.mjs
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: ~/emsdk
           key: emsdk-${{ env.EMSDK_VERSION }}-${{ runner.os }}
@@ -82,7 +82,7 @@ jobs:
       - name: Job summary
         if: always()
         run: node scripts/summary.mjs >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pob-calc-reports
@@ -98,7 +98,7 @@ jobs:
           retention-days: 14
       - name: Release tarball (runtime files, reproducible)
         run: scripts/release-tarball.sh dist release
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: pob-calc-release
           path: packages/pob-calc/release/

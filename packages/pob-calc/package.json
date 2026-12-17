@@ -23,7 +23,7 @@
     "serve": "node scripts/serve.mjs dist 8080"
   },
   "devDependencies": {
-    "playwright": "^1.65.0"
+    "playwright": "^1.66.0"
   },
   "engines": {
     "node": ">=22"

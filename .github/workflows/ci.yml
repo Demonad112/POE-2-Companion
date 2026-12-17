@@ -22,8 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -52,7 +52,7 @@ jobs:
       pob2: ${{ steps.filter.outputs.pob2 }}
       pobcalc: ${{ steps.filter.outputs.pobcalc }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: filter
@@ -94,15 +94,15 @@ jobs:
       # Lua tools run in the tests image (digest in vendor/pob2/PIN.json), never in a LuaJIT built on the runner.
       POB2_RUNNER: docker
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Restore PoB2 source
         id: pob2-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: vendor/pob2
           key: pob2-${{ hashFiles('vendor/pob2/PIN.json') }}
@@ -113,7 +113,7 @@ jobs:
       - name: Save PoB2 source
         # Saved right after verify, not at job end: a red later step must not cost the next run another 8-15 minute sync.
         if: steps.pob2-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: vendor/pob2
           # The key restore computed: sync may rewrite PIN.json, and a re-hash here would save under a key no restore asks for.
@@ -134,7 +134,7 @@ jobs:
           fi
       - name: Upload the regenerated data
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: regenerated-data
           path: packages/data/generated
@@ -150,14 +150,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Cache Next.js build cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: apps/web/.next/cache
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/web/src/**', 'apps/web/public/**', 'apps/web/*.ts', 'apps/web/*.mjs', 'packages/core/src/**', 'packages/data/generated/**') }}
@@ -175,7 +175,7 @@ jobs:
         # growth, run the script with --update after a build and commit the file.
         run: npm run js-budget --workspace @poe2/web
       - name: Upload the built site
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: web-out
           path: apps/web/out
@@ -193,8 +193,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -204,12 +204,12 @@ jobs:
       - name: Build @poe2/core (for the e2e fixtures)
         run: npm run build --workspace @poe2/core
       - name: Download the built site
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: web-out
           path: apps/web/out
       - name: Cache Playwright browsers
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -227,14 +227,14 @@ jobs:
         run: npm run e2e --workspace @poe2/web -- --trace off --grep @perf --project mobile --workers 1 --reporter list
       - name: Upload the smoke-test report
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ strategy.job-index }}
           path: apps/web/playwright-report
           retention-days: 7
       - name: Upload new visual baselines
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: visual-baselines-${{ strategy.job-index }}
           path: apps/web/e2e/visual.spec.ts-snapshots
