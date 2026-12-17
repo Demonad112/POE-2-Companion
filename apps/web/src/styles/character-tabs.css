@@ -98,3 +98,40 @@
   transform: translateY(-2px) rotate(45deg);
   background: var(--accent);
 }
+
+/* Web audit C2/C3: the engine/data line and what is off for this character, one quiet row above the tabs
+   (character/CharacterStatus.tsx). The reasons open from the row; the engine's progress line sits under it. */
+.char-status {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  color: var(--ink-mute);
+}
+.char-status > p {
+  margin: 0;
+}
+.char-status summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4em;
+  min-height: var(--tap-min);
+}
+.char-status .cs-off {
+  color: var(--warn-ink);
+}
+.char-status ul {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding-left: 1.1em;
+  list-style: disc;
+  color: var(--ink-dim);
+}
+.char-status li strong {
+  font-weight: 500;
+  color: var(--ink);
+}

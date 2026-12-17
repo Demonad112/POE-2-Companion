@@ -39,7 +39,7 @@ import type { ModTiersState } from '@/lib/useModTiers'
 import type { PassiveTreeState } from '@/lib/usePassiveTree'
 import type { SupportCatalogState } from '@/lib/useSupportCatalog'
 
-import { OneZeroNotice } from './OneZeroNotice'
+import { CharacterStatus } from './CharacterStatus'
 const lazyTab = (load: () => Promise<{ default: (p: PanelProps) => React.ReactNode }>) =>
   dynamic(load, { ssr: false, loading: () => <Skeleton /> })
 const SheetTab = lazyTab(() => import('./tabs/SheetTab'))
@@ -228,9 +228,17 @@ export function CharacterResults({
   }, [tab, target])
 
   return (
-    <>
-    <OneZeroNotice analysis={a} />
-    <CharacterTabs tabs={TABS} active={tab} onSelect={onTab} frame={(tablist) => <CharacterBanner analysis={a} actions={actions} tabs={tablist} />}>
+    <CharacterTabs
+      tabs={TABS}
+      active={tab}
+      onSelect={onTab}
+      frame={(tablist) => (
+        <>
+          <CharacterBanner analysis={a} actions={actions} tabs={tablist} />
+          <CharacterStatus analysis={a} />
+        </>
+      )}
+    >
       {tab === 'overview' ? <OverviewPanel {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
@@ -239,6 +247,5 @@ export function CharacterResults({
       {tab === 'progress' ? <ProgressTab {...props} /> : null}
       {tab === 'advanced' ? <AdvancedTab {...props} /> : null}
     </CharacterTabs>
-    </>
   )
 }

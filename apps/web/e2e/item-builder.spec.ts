@@ -15,7 +15,8 @@ async function openRingBuilder(page: Page, paste: string) {
 test('the item builder explains why a legacy character is blocked', async ({ page }) => {
   const sheet = await openRingBuilder(page, mainCode)
   const reason = sheet.getByTestId('ib-stale')
-  await expect(reason).toContainText('This character uses PassiveTree-0.5 and the data here uses PassiveTree-1.0')
+  await expect(reason).toContainText('This character uses an older passive tree (PassiveTree-0.5) than the data here (PassiveTree-1.0)')
+  await expect(reason).not.toContainText('newer')
   await expect(reason).toContainText('The item builder needs matching game data')
 })
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseLaunchAt } from "@/lib/constants";
 import { DAY_MS, formatLaunchLocal, launchPhase, launchText } from "@/lib/launch";
 import { DATA_STATUS, STATE_LABEL } from "@/data/dataStatus";
-import { unsupportedNotice } from "@/components/character/tabs/EngineStatus";
+import { engineTreeText } from "@poe2/core";
 
 const LAUNCH = Date.parse("2026-12-11T19:00:00Z");
 
@@ -58,20 +58,14 @@ describe("day-one status list", () => {
   });
 });
 
-describe("1.0 import notice", () => {
-  it("is plain for a 1.0 tree and still names the trees", () => {
-    const t = unsupportedNotice("PassiveTree-1.0", "PassiveTree-0.5");
-    expect(t).toContain("This is a 1.0 character");
-    expect(t).toContain("PassiveTree-1.0");
-    expect(t).toContain("PassiveTree-0.5");
+describe("engine tree notice", () => {
+  it("names both trees and calls an older league's tree older, not newer", () => {
+    const t = engineTreeText("PassiveTree-0.5", "PassiveTree-1.0@3d6df1a");
+    expect(t).toContain("older passive tree (PassiveTree-0.5)");
+    expect(t).toContain("PassiveTree-1.0)");
+    expect(t).not.toContain("newer");
   });
-  it("does not claim 1.0 for another tree", () => {
-    expect(unsupportedNotice("PassiveTree-0.6", "PassiveTree-0.5")).not.toContain("1.0 character");
-  });
-  it("calls an older league's tree older, not newer", () => {
-    const t = unsupportedNotice("PassiveTree-0.5", "PassiveTree-1.0");
-    expect(t).toContain("older passive tree");
-    expect(t).not.toContain("1.0 character");
-    expect(t).not.toContain("until the data update");
+  it("calls a newer tree newer", () => {
+    expect(engineTreeText("PassiveTree-1.1", "PassiveTree-1.0")).toContain("newer passive tree");
   });
 });
