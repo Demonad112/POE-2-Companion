@@ -104,8 +104,9 @@ export function NavBar() {
           // Warm the lazily loaded dialog before the click lands.
           onPointerEnter={preloadSearch}
           onFocus={preloadSearch}
-          // Named by its visible word (WCAG 2.5.3: an aria-label of "Search" no longer held the visible "Ctrl K").
-          // The shortcut is exposed as aria-keyshortcuts instead of being read as part of the name.
+          // Named by its word, not an aria-label: WCAG 2.5.3 wants the name to hold the visible text, and an
+          // aria-label of "Search" didn't hold the visible "Ctrl K". Below 1100px the word is visually hidden (v2.css).
+          // The shortcut is announced through aria-keyshortcuts, so the kbd is hidden from the name.
           aria-keyshortcuts="Control+K Meta+K"
           className="topnav-search nav-search"
         >
