@@ -35,5 +35,9 @@
         ]
       }
     ]
-  }
+  },
+  "extraKnownMarketplaces": {
+    "poe2-companion": { "source": { "source": "github", "repo": "Demonad112/POE-2-Companion" } }
+  },
+  "enabledPlugins": { "poe2-ui@poe2-companion": true }
 }
