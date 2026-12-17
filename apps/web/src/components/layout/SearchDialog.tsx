@@ -8,6 +8,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchIndex, type SearchCategory, type SearchEntry } from "@/lib/searchIndex";
+import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER } from "./searchStyles";
+
+const LISTBOX_ID = "search-results";
+const optionId = (i: number) => `search-result-${i}`;
 
 const CATEGORY_COLORS: Record<SearchCategory, string> = {
   Checklist: "text-[var(--good)]",
@@ -21,14 +25,20 @@ const CATEGORY_COLORS: Record<SearchCategory, string> = {
   Page: "text-ink-dim",
 };
 
-export default function SearchDialog({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = useState("");
+export default function SearchDialog({ onClose, initialQuery = "" }: { onClose: () => void; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   useEffect(() => {
-    requestAnimationFrame(() => inputRef.current?.focus());
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      // Text typed into the loading shell carries over; keep the caret after it.
+      input.setSelectionRange(input.value.length, input.value.length);
+    });
   }, []);
 
   const results = useMemo(() => {
@@ -53,6 +63,11 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       .map((r) => r.entry);
   }, [query]);
 
+  // Arrow keys can move the highlight past the list's scroll box: keep it in view.
+  useEffect(() => {
+    document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
+
   const goTo = (entry: SearchEntry) => {
     onClose();
     const samePage = window.location.pathname.replace(/\/$/, "").endsWith(entry.href);
@@ -73,20 +88,16 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm"
-      onClick={() => onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search"
-        className="w-full max-w-xl overflow-hidden card shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className={SEARCH_BACKDROP} onClick={() => onClose()}>
+      <div role="dialog" aria-modal="true" aria-label="Search" className={SEARCH_FRAME} onClick={(e) => e.stopPropagation()}>
         <input
           ref={inputRef}
+          role="combobox"
           aria-label="Search the guide"
+          aria-expanded="true"
+          aria-controls={LISTBOX_ID}
+          aria-autocomplete="list"
+          aria-activedescendant={results[activeIndex] ? optionId(activeIndex) : undefined}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -104,22 +115,29 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
               if (results[activeIndex]) goTo(results[activeIndex]);
             }
           }}
-          placeholder="Search steps, strategies, bosses, builds..."
-          className="w-full border-b border-[var(--line)] bg-transparent px-4 py-3.5 text-sm text-ink [--focus-offset:-2px] placeholder:text-ink-mute"
+          placeholder={SEARCH_PLACEHOLDER}
+          className={SEARCH_INPUT}
         />
-        <ul className="max-h-80 overflow-y-auto py-2">
-          {results.length === 0 && (
-            <li className="px-4 py-6 text-center text-sm text-ink-mute">
-              No results
-            </li>
-          )}
+        {results.length === 0 && (
+          <p className="px-4 py-6 text-center text-sm text-ink-mute" role="status">
+            No results
+          </p>
+        )}
+        <ul id={LISTBOX_ID} role="listbox" aria-label="Search results" className="max-h-80 overflow-y-auto py-2" hidden={results.length === 0}>
           {results.map((entry, i) => (
-            <li key={entry.id}>
+            <li key={entry.id} role="presentation">
               <button
+                id={optionId(i)}
+                type="button"
+                role="option"
+                aria-selected={i === activeIndex}
+                tabIndex={-1}
                 onClick={() => goTo(entry)}
-                onMouseEnter={() => setActiveIndex(i)}
+                // Move, not enter: a list scrolled by the arrow keys slides rows under a still pointer, and
+                // mouseenter would then steal the highlight back.
+                onMouseMove={() => i !== activeIndex && setActiveIndex(i)}
                 className={`flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors ${
-                  i === activeIndex ? "bg-surface-sunken" : ""
+                  i === activeIndex ? "bg-[var(--accent-soft)] shadow-[inset_3px_0_0_var(--accent)]" : ""
                 }`}
               >
                 <span
@@ -139,7 +157,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[length:var(--fs-11)] text-ink-mute">
+        <div className={SEARCH_FOOTER}>
           <span>↑↓ to navigate · Enter to select</span>
           <span>Esc to close</span>
         </div>

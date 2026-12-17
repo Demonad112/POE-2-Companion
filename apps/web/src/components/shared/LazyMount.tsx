@@ -16,10 +16,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * (and auto-expands) closed <details>, but only content that exists. Panels
  * mount one per idle slot, so first render stays as light as before and no
  * single frame takes all of them.
+ *
+ * `anchors` lists the ids inside the content. A URL hash naming one (on load or
+ * by a later `hashchange`, e.g. a search result) opens the panel and mounts it
+ * at once, so the hash highlighter finds its target.
  */
-export function LazyMount({ children }: { children: ReactNode }) {
+export function LazyMount({ children, anchors }: { children: ReactNode; anchors?: readonly string[] }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [mounted, setMounted] = useState(false);
+  // A string key, so a new array with the same ids doesn't re-run the effect.
+  const anchorKey = anchors?.join("\n") ?? "";
 
   useEffect(() => {
     const details = ref.current?.closest("details");
@@ -31,14 +37,24 @@ export function LazyMount({ children }: { children: ReactNode }) {
     const onToggle = () => {
       if (details.open) mount();
     };
+    const ids = anchorKey ? anchorKey.split("\n") : [];
+    const onHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id || !ids.includes(id)) return;
+      details.open = true;
+      mount();
+    };
+    onHash();
     onToggle();
     details.addEventListener("toggle", onToggle);
+    window.addEventListener("hashchange", onHash);
     const cancelIdle = whenIdle(mount);
     return () => {
       details.removeEventListener("toggle", onToggle);
+      window.removeEventListener("hashchange", onHash);
       cancelIdle();
     };
-  }, []);
+  }, [anchorKey]);
 
   return mounted ? <>{children}</> : <span ref={ref} hidden />;
 }
