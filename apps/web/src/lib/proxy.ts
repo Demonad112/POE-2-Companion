@@ -25,8 +25,9 @@ export const PROXY_ENABLED = PROXY_BASE !== ''
  * challenge on 2026-11-18 (NP1-1), so URL import and the ladder grade fail
  * every time. While this is true the import box opens on Paste and the ladder
  * request is skipped (it would only cost a request and up to LADDER_GRACE_MS
- * per analysis). The URL tab, share target and `?import=` links stay, so set
- * this to false when sanctioned access returns and they work again.
+ * per analysis). The URL tab is hidden (F10, `URL_TAB_SHOWN` in ImportBar);
+ * its code, the share target and `?import=` links stay, so set this to false
+ * when sanctioned access returns and the tab comes back with them.
  */
 export const NINJA_IMPORT_BLOCKED = true
 
@@ -37,5 +38,5 @@ export const IMPORT_PROMPT = NINJA_IMPORT_BLOCKED
 
 /** The empty state under the import box. */
 export const EMPTY_PROMPT = NINJA_IMPORT_BLOCKED
-  ? 'Paste a PoB code above and press Analyse pasted data.'
+  ? 'Paste a PoB code above and press Analyse code.'
   : 'Paste a poe.ninja URL above and press Analyse.'

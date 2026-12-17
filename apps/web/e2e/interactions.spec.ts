@@ -1,5 +1,5 @@
 import { mainCode } from './main-payload'
-import { expect, openList, test } from './fixtures'
+import { URL_TAB_SHOWN, expect, openList, test } from './fixtures'
 
 test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => {
   await page.goto('atlas/')
@@ -59,10 +59,10 @@ test('"Hide completed" hides a ticked step, and reset clears progress', async ({
 test('a Path of Building code gets the full analysis, with what a code lacks named', async ({ page }) => {
   const code = mainCode
   await page.goto('character/')
-  // Paste is the default tab while poe.ninja blocks URL imports (NP1-1).
-  await expect(page.getByRole('tab', { name: 'Paste data' })).toHaveAttribute('aria-selected', 'true')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(code)
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  // Paste is the default (and, F10, the only) method while poe.ninja blocks URL imports (NP1-1).
+  if (URL_TAB_SHOWN) await expect(page.getByRole('tab', { name: 'Paste data' })).toHaveAttribute('aria-selected', 'true')
+  await page.getByLabel('PoB code, build link or character JSON').fill(code)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   // NP1-6: the same build card, grade and Top 3 as a poe.ninja import, labelled with its source.
   // B1: the verdict plate leads with one sentence from core's verdict(), the class and level under it.
   await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
