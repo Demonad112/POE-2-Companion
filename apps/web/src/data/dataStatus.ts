@@ -1,4 +1,5 @@
 import type { SourceRef } from "@/lib/types";
+import { REWARD_COUNT_LABEL } from "./campaign";
 
 /** How ready a part of the site is. Always shown as a word, never colour alone. */
 export type DataStatusState = "ready" | "draft" | "pending" | "limited" | "reference" | "new";
@@ -66,7 +67,7 @@ export const DATA_STATUS: DataStatusRow[] = [
     id: "campaign",
     label: "Campaign checklist (Acts 1-6)",
     state: "draft",
-    note: "All 26 permanent rewards and the Act 5 route, checked against 1.0 guide sites. The Act 6 route comes after a live run.",
+    note: `All ${REWARD_COUNT_LABEL} and the Act 5 route, checked against 1.0 guide sites. The Act 6 route comes after a live run.`,
     href: "/campaign",
     source: site("Rewards and Act 5 route rebuilt for 1.0; not yet checked on a live run."),
   },

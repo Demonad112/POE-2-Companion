@@ -24,6 +24,28 @@ export function lineLabel(patch: string): string {
   return p ? `${p[0]}.${p[1]}` : patch
 }
 
+/** Orders two patch strings by their numbers ("0.5.4b" < "0.5.5" < "1.0"); a trailing hotfix letter breaks ties. */
+function comparePatch(a: string, b: string): number {
+  const nums = (p: string) => (p.match(/\d+/g) ?? []).map(Number)
+  const x = nums(a)
+  const y = nums(b)
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0)
+    if (d !== 0) return d
+  }
+  return a.localeCompare(b)
+}
+
+/**
+ * The newest `asOfPatch` among rows, so a label like "Ranked by the 0.5.5 tier list" comes from the rows themselves and
+ * can't drift from them. Unparseable patches ("0.5.x" counts as 0.5) still sort; null for no rows.
+ */
+export function newestPatch(rows: readonly { source: { asOfPatch: string } }[]): string | null {
+  let best: string | null = null
+  for (const r of rows) if (best === null || comparePatch(r.source.asOfPatch, best) > 0) best = r.source.asOfPatch
+  return best
+}
+
 /** The league line the readiness list is written against. */
 const NEXT_LINE = '1.0'
 
@@ -34,16 +56,46 @@ const NEXT_LINE = '1.0'
  *   live ahead of the data → "What works on 1.0 so far", the data still from the older patch;
  *   live and data agree   → "What works right now", no note.
  */
-export function patchStory(live: string, data: string): { heroPatch: string; statusHeading: string; statusNote: string | null } {
+export interface PatchStory {
+  heroPatch: string
+  /** The Home hero's one line. It claims no more than the readiness list below it. */
+  lede: string
+  statusHeading: string
+  statusNote: string | null
+}
+
+const LEDE_TAIL = 'what to do next and why, in a line or two.'
+
+/**
+ * `guidesPatch` is the patch the hand-written guides were last sourced on (the farm rows' newest `asOfPatch`). When it
+ * predates the live line, the readiness list shows those guides as references, so the lede says so too (B1).
+ */
+export function patchStory(live: string, data: string, guidesPatch: string | null = null): PatchStory {
   if (predatesLine(live, NEXT_LINE)) {
-    return { heroPatch: live, statusHeading: `Getting ready for ${NEXT_LINE}`, statusNote: `This site runs on ${live} data until ${NEXT_LINE} launches.` }
+    return {
+      heroPatch: live,
+      lede: `Your ${live} endgame guide: ${LEDE_TAIL}`,
+      statusHeading: `Getting ready for ${NEXT_LINE}`,
+      statusNote: `This site runs on ${live} data until ${NEXT_LINE} launches.`,
+    }
   }
   if (predatesLine(data, live)) {
     return {
       heroPatch: live,
+      lede: `Your ${live} endgame guide, on ${data} data for now: what to do next and why.`,
       statusHeading: `What works on ${lineLabel(live)} so far`,
       statusNote: `Game data is still from ${data} until the ${lineLabel(live)} update lands.`,
     }
   }
-  return { heroPatch: live, statusHeading: 'What works right now', statusNote: null }
+  const lede =
+    guidesPatch && predatesLine(guidesPatch, live)
+      ? `Your ${live} endgame guide: what to do next and why. Some guides are still ${lineLabel(guidesPatch)} references.`
+      : `Your ${live} endgame guide: ${LEDE_TAIL}`
+  return { heroPatch: live, lede, statusHeading: 'What works right now', statusNote: null }
+}
+
+/** The Farming Dashboard card's line on Home: names the live line only when the ranks were sourced on it (B1). */
+export function farmCardDesc(tierPatch: string | null, live: string): string {
+  if (tierPatch && predatesLine(tierPatch, live)) return `What to farm and what each boss needs. Ranks are from ${lineLabel(tierPatch)}.`
+  return `What to farm in ${lineLabel(live)}, and what each boss needs.`
 }

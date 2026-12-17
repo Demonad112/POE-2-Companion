@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { CAMPAIGN_REWARD_TOTALS, campaignActs, sumRewards, type Element } from "@/data/campaign";
+import { CAMPAIGN_REWARD_TOTALS, REWARD_COUNT_LABEL, campaignActs, sumRewards, type Element } from "@/data/campaign";
 import { Gauge } from "@/components/shared/Gauge";
 import { ELEMENT_NAME, isRewardStep } from "./rewardLabels";
 
@@ -59,6 +59,9 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
           {claimed} of {REWARD_STEPS.length} claimed
         </span>
       </div>
+      <p className="-mt-2 text-sm text-ink-mute" data-reward-breakdown>
+        {REWARD_COUNT_LABEL}
+      </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div data-reward-stat="points">

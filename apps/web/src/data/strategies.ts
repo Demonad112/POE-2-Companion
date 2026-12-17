@@ -1,12 +1,6 @@
 import type { FarmingStrategy } from "@/lib/types";
+import { newestPatch } from "@/lib/patch";
 import { patchSource, strategySource, videoSource } from "./sourceMeta";
-
-/**
- * The patch the tier ranks below were sourced on. Deliberately not
- * CURRENT_PATCH: bumping the game patch must not relabel an old ranking as
- * current. Change it only when the tiers themselves are re-sourced.
- */
-export const TIER_LIST_PATCH = "0.5.5";
 
 export const farmingStrategies: FarmingStrategy[] = [
   {
@@ -251,3 +245,11 @@ export const farmingStrategies: FarmingStrategy[] = [
     source: videoSource(["2IvZ4D9b5bs@05:29", "-oMeaRoAX-o@01:32"]),
   },
 ];
+
+/**
+ * The patch the tier ranks were sourced on: the newest `asOfPatch` among the ranked rows (B1). Deliberately not
+ * CURRENT_PATCH or LIVE_PATCH: bumping the game patch must not relabel an old ranking as current, and re-sourcing a
+ * row's tier (with its new source) moves this label with it.
+ */
+export const TIER_LIST_PATCH: string =
+  newestPatch(farmingStrategies.filter((s) => s.tier)) ?? newestPatch(farmingStrategies) ?? "unknown";

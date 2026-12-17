@@ -1,6 +1,6 @@
 import { metaBuilds } from "@/data/metaBuilds";
 import { LIVE_PATCH } from "@/lib/constants";
-import { predatesLine } from "@/lib/patch";
+import { lineLabel, newestPatch, predatesLine } from "@/lib/patch";
 import type { MetaBuild } from "@/lib/types";
 
 /**
@@ -22,3 +22,14 @@ export function splitMetaBuilds(builds: readonly MetaBuild[], livePatch: string)
 
 /** The shipped list against this build's `LIVE_PATCH`. */
 export const META_BUILDS: MetaBuildSplit = splitMetaBuilds(metaBuilds, LIVE_PATCH);
+
+/**
+ * The Dashboard's Builds tab (B4). With no meta for the live line, a "0" count would read as "no builds", so the tab
+ * drops its count and names the older line instead ("Meta builds (0.5.x)"); with current rows it counts only those.
+ */
+export function metaBuildsTab(split: MetaBuildSplit): { label: string; count?: number; olderLine: string | null } {
+  const newestOlder = newestPatch(split.older);
+  const olderLine = newestOlder ? `${lineLabel(newestOlder)}.x` : null;
+  if (split.current.length === 0 && olderLine) return { label: `Meta builds (${olderLine})`, olderLine };
+  return { label: "Meta builds", count: split.current.length, olderLine };
+}

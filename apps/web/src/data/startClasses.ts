@@ -1,4 +1,5 @@
 import type { SourceRef } from "@/lib/types";
+import { guides10Source } from "./sourceMeta";
 
 /**
  * The ten classes on the Start page. Play styles are one plain line, no numbers. The eight early-access classes
@@ -14,30 +15,38 @@ export interface StartClass {
   newIn?: "1.0";
   /** Ascendancy names, listed for the classes new in 1.0. */
   ascendancies?: string[];
+  /** Where the row comes from, per class (B2): a 0.5 archetype is flagged "Written for 0.5" on 1.0; a 1.0 row isn't. */
+  source: SourceRef;
 }
 
-export const START_CLASSES_SOURCE: SourceRef = {
+/** The eight early-access classes: general archetypes written for 0.5 and not re-checked against 1.0. */
+const EA: SourceRef = {
   sourceDoc: "site-status",
   asOfPatch: "0.5",
-  verified: "unverified",
-  note: "The eight early-access classes use general archetypes not checked against 1.0. Duelist and Shadow are from 1.0 class guides.",
+  verified: "confirmed",
+  note: "A general 0.5 archetype, not checked against 1.0.",
 };
 
+const CLASS_GUIDES_10 = guides10Source(
+  "Play style from ConquestCapped (Dec 11) and Pixel Twelve (Dec 5) 1.0 class pages; ascendancy names from ConquestCapped, KeenGamer and poe-vault 1.0 patch notes.",
+);
+
 export const START_CLASSES: StartClass[] = [
-  { id: "warrior", name: "Warrior", playStyle: "Slow, heavy melee. Tough and forgiving." },
-  { id: "mercenary", name: "Mercenary", playStyle: "Crossbow ranged fighter with gadgets." },
-  { id: "ranger", name: "Ranger", playStyle: "Bows from a distance. Fast and mobile." },
-  { id: "huntress", name: "Huntress", playStyle: "Spears and a companion. Mobile melee." },
-  { id: "witch", name: "Witch", playStyle: "Spells and minions. Others do the fighting." },
-  { id: "sorceress", name: "Sorceress", playStyle: "Elemental spells. Strong but fragile." },
-  { id: "monk", name: "Monk", playStyle: "Quarterstaff strikes and spells up close." },
-  { id: "druid", name: "Druid", playStyle: "Shapeshifting, totems and nature spells." },
+  { id: "warrior", name: "Warrior", playStyle: "Slow, heavy melee. Tough and forgiving.", source: EA },
+  { id: "mercenary", name: "Mercenary", playStyle: "Crossbow ranged fighter with gadgets.", source: EA },
+  { id: "ranger", name: "Ranger", playStyle: "Bows from a distance. Fast and mobile.", source: EA },
+  { id: "huntress", name: "Huntress", playStyle: "Spears and a companion. Mobile melee.", source: EA },
+  { id: "witch", name: "Witch", playStyle: "Spells and minions. Others do the fighting.", source: EA },
+  { id: "sorceress", name: "Sorceress", playStyle: "Elemental spells. Strong but fragile.", source: EA },
+  { id: "monk", name: "Monk", playStyle: "Quarterstaff strikes and spells up close.", source: EA },
+  { id: "druid", name: "Druid", playStyle: "Shapeshifting, totems and nature spells.", source: EA },
   {
     id: "duelist",
     name: "Duelist",
     playStyle: "Swords and stances. Wait for an opening, then strike.",
     newIn: "1.0",
     ascendancies: ["Knight", "Master at Arms"],
+    source: CLASS_GUIDES_10,
   },
   {
     id: "shadow",
@@ -45,5 +54,6 @@ export const START_CLASSES: StartClass[] = [
     playStyle: "Daggers, traps and stealth. Set up, then strike.",
     newIn: "1.0",
     ascendancies: ["Assassin", "Infiltrator"],
+    source: CLASS_GUIDES_10,
   },
 ];

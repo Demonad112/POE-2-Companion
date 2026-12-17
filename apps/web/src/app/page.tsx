@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CURRENT_PATCH, LIVE_PATCH } from "@/lib/constants";
-import { patchStory } from "@/lib/patch";
+import { farmCardDesc, patchStory } from "@/lib/patch";
 import { TIER_LIST_PATCH } from "@/data/strategies";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
 import { DataStatusList } from "@/components/home/DataStatusList";
@@ -41,7 +41,7 @@ function modules(): Module[] {
     {
       icon: "coins",
       title: "Farming Dashboard",
-      desc: `What to farm in ${TIER_LIST_PATCH}, and what each boss needs.`,
+      desc: farmCardDesc(TIER_LIST_PATCH, LIVE_PATCH),
       href: "/dashboard",
       status: { tool: "dashboard", strategyNames: strategyNames() },
     },
@@ -49,7 +49,7 @@ function modules(): Module[] {
 }
 
 export default function Home() {
-  const story = patchStory(LIVE_PATCH, CURRENT_PATCH);
+  const story = patchStory(LIVE_PATCH, CURRENT_PATCH, TIER_LIST_PATCH);
   const steps = stepSummaries().map(({ id, title }) => ({ id, title }));
   return (
     // Gilded Atlas v2 Home: the hero over the star map, one progress line, the four modules on the gold thread, then
@@ -58,7 +58,7 @@ export default function Home() {
       <HomeHero
         data-draw-in
         data-compact-hide
-        lede={`Your ${story.heroPatch} endgame guide: what to do next and why, in a line or two.`}
+        lede={story.lede}
         primary={
           <Link href="/character" className="btn btn-primary">
             Analyse my character
