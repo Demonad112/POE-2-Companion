@@ -20,10 +20,10 @@ async function expectNoBlankCategory(page: import('@playwright/test').Page) {
 }
 
 for (const [name, code] of [['ninja-default', mainCode], ['pob2-own', ownCode]] as const) {
-  test(`${name}: the poe.ninja code box fills the sheet, with what is missing named`, async ({ page }) => {
+  test(`${name}: a code under poe.ninja config fills the sheet, with what is missing named`, async ({ page }) => {
     await page.goto('character/')
-    await page.getByLabel('Character model JSON or Path of Building code').fill(code)
-    await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+    await page.getByLabel('PoB code, build link or character JSON').fill(code)
+    await page.getByRole('button', { name: 'Analyse code' }).click()
     await openTab(page, 'sheet')
     const sheet = page.getByTestId('character-sheet')
     await expect(sheet).toHaveAttribute('data-box', 'ninja')
@@ -39,8 +39,9 @@ for (const [name, code] of [['ninja-default', mainCode], ['pob2-own', ownCode]] 
     else await expect(page.getByTestId('sheet-missing')).toContainText('League')
   })
 
-  // V1 criterion 1: both reference codes, in each box and each toggle state.
-  test(`${name}: the PoB2 code box and each config toggle render every category`, async ({ page }) => {
+  // V1 criterion 1: both reference codes, in each toggle state. F12: one box; poe.ninja config is the poe.ninja code
+  // path (box ninja), own or no config the PoB2 path (box pob).
+  test(`${name}: each config toggle renders every category`, async ({ page }) => {
     await page.goto('character/')
     for (const [label, mode] of [
       ['poe.ninja config', 'ninja'],
@@ -48,11 +49,11 @@ for (const [name, code] of [['ninja-default', mainCode], ['pob2-own', ownCode]] 
       ['No config', 'none'],
     ] as const) {
       await page.getByRole('button', { name: label, exact: true }).click()
-      await page.getByLabel('Path of Building 2 code').fill(code)
-      await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+      await page.getByLabel('PoB code, build link or character JSON').fill(code)
+      await page.getByRole('button', { name: 'Analyse code' }).click()
       await openTab(page, 'sheet')
       const sheet = page.getByTestId('character-sheet')
-      await expect(sheet).toHaveAttribute('data-box', 'pob', { timeout: 30_000 })
+      await expect(sheet).toHaveAttribute('data-box', mode === 'ninja' ? 'ninja' : 'pob', { timeout: 30_000 })
       await expect(sheet).toHaveAttribute('data-config', mode)
       await expectNoBlankCategory(page)
       // The toggle never changes a number read from the code.
@@ -67,8 +68,8 @@ for (const [name, code] of [['ninja-default', mainCode], ['pob2-own', ownCode]] 
 test('a PoB2 code with its own config lists that config as PoB shows it', async ({ page }) => {
   await page.goto('character/')
   await page.getByRole('button', { name: 'My own config', exact: true }).click()
-  await page.getByLabel('Path of Building 2 code').fill(ownCode)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(ownCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'sheet')
   await expect(page.getByTestId('character-sheet')).toHaveAttribute('data-config', 'own', { timeout: 30_000 })
   await expectNoBlankCategory(page)
@@ -80,8 +81,8 @@ test('a PoB2 code with its own config lists that config as PoB shows it', async 
 
 test('Pro detail adds roll ranges, tiers and the raw PlayerStats', async ({ page }) => {
   await page.goto('character/')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'sheet')
   await expect(page.locator('#sheet-raw')).toHaveCount(0)
   await page.getByRole('button', { name: 'Simple / Pro' }).click()

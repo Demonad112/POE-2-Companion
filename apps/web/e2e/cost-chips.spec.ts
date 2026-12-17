@@ -8,8 +8,8 @@ import { expect, openTab, test } from './fixtures'
 test('next steps show cost chips from core on the reference build (pob2-own)', async ({ page }) => {
   await page.goto('character/')
   await page.getByRole('button', { name: 'My own config', exact: true }).click()
-  await page.getByLabel('Path of Building 2 code').fill(ownCode)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(ownCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'overview')
   const steps = page.locator('[data-next-steps]:not([data-pending]) li[data-step-area]')
   await expect(steps.first()).toBeVisible({ timeout: 30_000 })

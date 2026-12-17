@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { mainPayload } from './main-payload'
-import { PROFILE_URL, expect, openTab, test } from './fixtures'
+import { expect, openTab, test } from './fixtures'
 
 /**
  * Unique/corrupted mods have no craftable ladder; their text comes from mod-display.json,
@@ -14,19 +14,16 @@ const body = JSON.stringify(fixture)
 const TEXT = /Creates Ignited Ground for 4 seconds/
 const RAW_ID = /UniqueCharmIgniteEnemiesInPresence1/
 
-// The service worker would answer from cache and bypass the routes below.
+// The service worker would answer from cache and bypass the mod-display.json routes below.
 test.use({ serviceWorkers: 'block' })
-
-test.beforeEach(async ({ page }) => {
-  await page.route('**/api/character**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body }))
-})
 
 async function importCharacter(page: Page) {
   const box = page.locator('main details').first()
   if ((await box.getAttribute('open')) === null) await page.getByText('Load another character').click()
-  await page.getByRole('tab', { name: 'poe.ninja URL' }).click()
-  await page.getByLabel('poe.ninja character URL').fill(PROFILE_URL)
-  await page.getByRole('button', { name: 'Analyse', exact: true }).click()
+  // The character JSON goes in the paste box: the poe.ninja URL tab is hidden while poe.ninja blocks imports (F10),
+  // and the JSON is the same model the proxy would return.
+  await page.getByLabel('PoB code, build link or character JSON').fill(body)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   // The name heading is on Overview; a second import keeps the tab from the URL hash.
   await openTab(page, 'overview')
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })

@@ -1,5 +1,5 @@
 import { emptyRunesCode, mainCode, useRatesPayloadJson } from './main-payload'
-import { PROFILE_URL, expect, openTab, test } from './fixtures'
+import { PROFILE_URL, URL_TAB_SHOWN, expect, openTab, test } from './fixtures'
 
 const importUrl = `character/?import=${encodeURIComponent(PROFILE_URL)}`
 const PANEL_IDS = ['overview', 'sheet', 'defences', 'damage', 'gear', 'progress', 'advanced'] as const
@@ -7,11 +7,13 @@ const PANEL_IDS = ['overview', 'sheet', 'defences', 'damage', 'gear', 'progress'
 test('?import= analyses the character and records it for the home page', async ({ page }) => {
   await page.goto(importUrl)
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
-  // The recent-character chip lives in the collapsed "Load another character".
-  await page.getByText('Load another character').click()
-  // Re-import chips are poe.ninja URLs, so they sit on the URL tab (paste is the default while NP1-1 holds).
-  await page.getByRole('tab', { name: 'poe.ninja URL' }).click()
-  await expect(page.getByRole('button', { name: /^Main/ })).toBeVisible()
+  // The recent-character chip lives in the collapsed "Load another character". Re-import chips are poe.ninja URLs, so
+  // they sit on the URL tab, which is hidden while poe.ninja blocks imports (F10).
+  if (URL_TAB_SHOWN) {
+    await page.getByText('Load another character').click()
+    await page.getByRole('tab', { name: 'poe.ninja URL' }).click()
+    await expect(page.getByRole('button', { name: /^Main/ })).toBeVisible()
+  }
 
   await page.goto('')
   const card = page.getByRole('region', { name: /Main/ })
@@ -22,6 +24,7 @@ test('?import= analyses the character and records it for the home page', async (
 })
 
 test('a typed import collapses the box for its length, so the skeleton sits where the panels land', async ({ page }) => {
+  test.skip(!URL_TAB_SHOWN, 'the URL tab is hidden while poe.ninja blocks imports (F10); the paste test below covers the collapse')
   // Held long enough to see the busy state; then the fixture's own handler answers.
   await page.route('**/api/character**', async (route) => {
     await new Promise((s) => setTimeout(s, 1_500))
@@ -43,7 +46,20 @@ test('a typed import collapses the box for its length, so the skeleton sits wher
   await expect(box).not.toHaveAttribute('open')
 })
 
+test('a pasted code collapses the box while it is analysed, and the result lands', async ({ page }) => {
+  await page.goto('character/')
+  const box = page.locator('main details').first()
+  await expect(box).toHaveAttribute('open')
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
+  await expect(box).not.toHaveAttribute('open')
+  await expect(page.getByText('Load another character')).toBeVisible()
+  await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  await expect(box).not.toHaveAttribute('open')
+})
+
 test('a failed import keeps the box open with the URL and the error', async ({ page }) => {
+  test.skip(!URL_TAB_SHOWN, 'the URL tab is hidden while poe.ninja blocks imports (F10)')
   await page.route('**/api/character**', (route) =>
     route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"not found"}' }),
   )
@@ -57,6 +73,7 @@ test('a failed import keeps the box open with the URL and the error', async ({ p
 })
 
 test('a blocked import offers the paste box in one click, and a PoB code pasted there analyses', async ({ page }) => {
+  test.skip(!URL_TAB_SHOWN, 'the URL tab is hidden while poe.ninja blocks imports (F10)')
   const code = mainCode
   // The proxy answers poe.ninja's 403 challenge with a 502.
   await page.route('**/api/character**', (route) =>
@@ -72,10 +89,10 @@ test('a blocked import offers the paste box in one click, and a PoB code pasted 
   await page.getByRole('button', { name: 'Analyse', exact: true }).click()
   await expect(page.locator('main [role=alert]:not(:empty)').first()).toBeVisible({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Paste a code instead' }).click()
-  const box = page.getByLabel('Character model JSON or Path of Building code')
+  const box = page.getByLabel('PoB code, build link or character JSON')
   await expect(box).toBeFocused()
   await box.fill(code)
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   // B1: the verdict plate leads with one sentence from core's verdict(), the class and level under it.
   await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
   await expect(page.locator('.bc-source')).toContainText('From a Path of Building code')
@@ -83,28 +100,45 @@ test('a blocked import offers the paste box in one click, and a PoB code pasted 
 
 test('a rejected paste marks its field invalid, links the error and returns focus to it', async ({ page }) => {
   await page.goto('character/')
-  const box = page.getByLabel('Path of Building 2 code')
+  const box = page.getByLabel('PoB code, build link or character JSON')
   await box.fill('this is not a build code')
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   const alert = page.locator('#import-error')
-  await expect(alert).toContainText('Paste a Path of Building 2 code here')
+  await expect(alert).toContainText('That isn’t a Path of Building code or a supported link.')
   await expect(box).toHaveAttribute('aria-invalid', 'true')
   await expect(box).toHaveAttribute('aria-describedby', /import-error/)
   await expect(box).toBeFocused()
-  const other = page.getByLabel('Character model JSON or Path of Building code')
-  await other.fill('{ nope')
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
-  await expect(alert).toContainText('That isn’t a Path of Building code or a supported link.')
-  await expect(other).toHaveAttribute('aria-invalid', 'true')
-  await expect(other).toBeFocused()
+  // An empty box says what to paste, in the same place.
+  await box.fill('')
+  await page.getByRole('button', { name: 'Analyse code' }).click()
+  await expect(alert).toContainText('Paste the PoB code from poe.ninja')
+  await expect(box).toBeFocused()
+})
+
+test('F12: one paste box, with the config toggle and one Analyse button', async ({ page }) => {
+  await page.goto('character/')
+  await expect(page.getByRole('textbox', { name: 'PoB code, build link or character JSON' })).toHaveCount(1)
+  await expect(page.locator('main textarea')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Analyse code' })).toHaveCount(1)
+  await expect(page.getByRole('group', { name: 'Config the numbers use' })).toBeVisible()
+})
+
+test('F10: while poe.ninja blocks imports the bar shows Paste alone, with no dead URL tab', async ({ page }) => {
+  test.skip(URL_TAB_SHOWN, 'poe.ninja imports work again: the URL tab tests above cover the bar')
+  await page.goto('character/')
+  await expect(page.getByRole('tablist', { name: 'Import method' })).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: 'poe.ninja URL' })).toHaveCount(0)
+  await expect(page.getByText('poe.ninja blocks URL imports right now')).toHaveCount(0)
+  await expect(page.getByText('Paste a PoB code above and press Analyse code.')).toBeVisible()
+  await expect(page.getByLabel('PoB code, build link or character JSON')).toBeVisible()
 })
 
 test('the poe.ninja PoB code pasted with a name: seven tabs, holding-up rows, named resist fix, gear tiers', async ({ page }) => {
   await page.goto('character/')
-  await expect(page.getByText("poe.ninja code: paste the PoB code from poe.ninja's character page", { exact: true })).toBeVisible()
-  await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
+  await expect(page.getByText('PoB code, build link or character JSON', { exact: true })).toBeVisible()
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
   await page.getByLabel('Character name (optional)').fill('Main')
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
 
   // A resistance fix names the item to change (the reference code is 22% short on chaos).
@@ -131,8 +165,8 @@ test('the poe.ninja PoB code pasted with a name: seven tabs, holding-up rows, na
 test('an empty rune socket shows as a fix (CP-2)', async ({ page }) => {
   // The reference code fills every socket, so this pastes a variant with Skull Song's 2 runes removed.
   await page.goto('character/')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(emptyRunesCode())
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(emptyRunesCode())
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   const fixes = page.locator('[data-next-steps]:not([data-pending])')
   await fixes.getByRole('button', { name: /^Show all/ }).click({ timeout: 30_000 })
   await expect(fixes.getByText('Fill the 2 empty rune sockets in Skull Song.').first()).toBeVisible()
@@ -300,8 +334,8 @@ test('phone first screen: the verdict and the defence grade card sit above the f
 })
 
 test('the example button has a verb in its name and fills the URL box', async ({ page }) => {
+  test.skip(!URL_TAB_SHOWN, 'the URL tab is hidden while poe.ninja blocks imports (F10)')
   await page.goto('character/')
-  await expect(page.getByText('Paste a PoB code above and press Analyse pasted data.')).toBeVisible()
   await page.getByRole('tab', { name: 'poe.ninja URL' }).click()
   await page.getByRole('button', { name: /^Use this example: https:\/\/poe\.ninja\// }).click()
   await expect(page.getByRole('textbox').first()).toHaveValue(/^https:\/\/poe\.ninja\/poe2\/profile\//)

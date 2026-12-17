@@ -20,8 +20,8 @@ function codeWithTotalDps(code: string, totalDps: number): string {
 async function pastePob(page: import('@playwright/test').Page, config: string, code: string) {
   await page.goto('character/')
   await page.getByRole('button', { name: config, exact: true }).click()
-  await page.getByLabel('Path of Building 2 code').fill(code)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(code)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'damage')
 }
 

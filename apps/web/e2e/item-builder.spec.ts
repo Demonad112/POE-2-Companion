@@ -4,9 +4,9 @@ import { mainCode, mainPayload } from './main-payload'
 
 async function openRingBuilder(page: Page, paste: string) {
   await page.goto('character/')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(paste)
+  await page.getByLabel('PoB code, build link or character JSON').fill(paste)
   await page.getByLabel('Character name (optional)').fill('Main')
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'gear')
   await page.getByTestId('relic-slot-8').click({ timeout: 30_000 })
   return page.getByTestId('item-builder')

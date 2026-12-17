@@ -1,11 +1,12 @@
-import { expect, test } from './fixtures'
+import { URL_TAB_SHOWN, expect, test } from './fixtures'
 
 // U13 (U4-1): tab rows follow the WAI-ARIA tabs pattern. One Tab stop per row (roving tabindex), arrows move the
 // selection, and the panel is labelled by the selected tab.
 for (const { route, list } of [
   { route: 'dashboard/', list: 'Dashboard sections' },
   { route: 'atlas/', list: 'Atlas guide sections' },
-  { route: 'character/', list: 'Import method' },
+  // F10: the import bar has one method, and no tab row, while poe.ninja blocks imports.
+  ...(URL_TAB_SHOWN ? [{ route: 'character/', list: 'Import method' }] : []),
 ]) {
   test(`${list}: one Tab stop, arrows move it, the panel names its tab`, async ({ page }) => {
     await page.goto(route)
