@@ -27,10 +27,14 @@ test('the engine stays off, and says why, while it runs another PoB2 release tha
   await page.goto('character/')
   await page.getByLabel('Path of Building 2 code').fill(mainCode)
   await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  // C2/C3: the reason sits in the disabled-checks list under the banner, naming both PoB2 versions.
+  const list = page.getByTestId('disabled-checks')
+  await list.locator('summary').click({ timeout: 30_000 })
+  const engine = list.locator('[data-group="engine"]')
+  await expect(engine).toContainText(/runs PoB2 \S+ and the site data is PoB2 \S+/)
+  await expect(engine).toContainText('labeled estimates')
+  await expect(page.getByTestId('engine-line')).toContainText(/· off$/)
   await openTab(page, 'damage')
-  const status = page.locator('#panel-damage [role="status"]').filter({ hasText: 'Path of Building' })
-  await expect(status).toContainText('engine and site data use the same release', { timeout: 30_000 })
-  await expect(status).toContainText('labeled estimates')
   await expect(page.locator('#panel-damage')).not.toContainText('others calculated by PoB')
 })
 
@@ -48,7 +52,8 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
   await openTab(page, 'damage')
 
-  const status = page.locator('#panel-damage [role="status"]').filter({ hasText: 'Path of Building' })
+  // C3: the engine's progress line sits under the banner on every tab.
+  const status = page.getByTestId('engine-status')
   await expect(status).toBeVisible({ timeout: 30_000 })
   await expect(status).toContainText(/calculated \d+ more skills? from your code/, { timeout: 120_000 })
   // The browser engine must agree with the 1.0 reference export.

@@ -22,6 +22,7 @@ import {
   normalizeState,
   planLines,
   replaceSlotItem,
+  treeMismatchText,
   type Analysis,
   type BuilderContext,
   type BuilderMode,
@@ -49,12 +50,8 @@ export function staleReason(a: Pick<Analysis, 'treeCheck' | 'newerLine'>): strin
   if (a.newerLine) {
     return `This character is on the ${a.newerLine.character} line and the item data here is ${a.newerLine.data}. Affixes and their tiers can change between lines, so planned items would be wrong. The builder is off until the data is updated.`
   }
-  if (a.treeCheck.status === 'stale') {
-    const why = a.treeCheck.declared
-      ? `This character uses ${a.treeCheck.declared} and the data here uses ${a.treeCheck.treeName}.`
-      : `The data here (${a.treeCheck.treeName}) is missing ${a.treeCheck.missing.length} of this character's passive nodes.`
-    return `${why} The item builder needs matching game data because affixes and their tiers can change between patches.`
-  }
+  // C4: core words the tree mismatch, so an older (0.5) tree is never called newer than the data.
+  if (a.treeCheck.status === 'stale') return `${treeMismatchText(a.treeCheck)} The item builder needs matching game data because affixes and their tiers can change between patches.`
   return null
 }
 

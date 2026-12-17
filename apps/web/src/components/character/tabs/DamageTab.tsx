@@ -6,7 +6,6 @@ import { DamageReview } from '@/components/DamageReview'
 import { DpsMatrix } from '@/components/DpsMatrix'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { DamageEstimates, useSkillEstimates } from './DamageEstimates'
-import { EngineStatus } from './EngineStatus'
 import { Panel } from './Panel'
 import type { PanelProps } from './types'
 
@@ -29,7 +28,6 @@ export default function DamageTab({ analysis: a, tiersState, catalogState, outli
         // A code's config is the one its own DPS was computed under; poe.ninja's figure only when PoB agrees with it.
         configApplies={a.source === 'pob-export' || a.reconciliation?.checks.find((c) => c.stat.startsWith('dps:'))?.severity === 'match'}
       />
-      <EngineStatus analysis={a} />
       <DamageEstimates estimates={estimates} listSkills={!calcListed} />
       <Accordion
         id="damage-review"

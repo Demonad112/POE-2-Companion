@@ -9,7 +9,7 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 | A | Quick defects: whats-new mobile list, nav active state, /builds SSR, placeholder build CTA, character error placement, select 16px, sw.js DATA_FILES, userscript @match, text-wrap | ✅ done (#72) |
 | B | Patch-labelling pass: 0.5.x content under 1.0 labels (hero vs farm card, /start badge, 26/28 rewards, Meta builds 0) | ✅ B1–B4 done (B5 skipped: it touches `BuildPicker.tsx`, which Phase A also changes) |
 | C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ✅ done (#73); `oracle-data-7d6f530/` kept and `ONE_ZERO_CONFIRMED` left empty, reasons in the pob-1-0 handoff |
-| C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ⬜ |
+| C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ✅ done (#74): `CharacterStatus` under the banner; core `disabledChecks`/`treeMismatchText`; `OneZeroNotice` retired, `EngineStatus` moved to banner level |
 | D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ⬜ |
 | E | Backlog (sitemap/JSON-LD, pob-link id shapes, ideas) | not planned |
 
@@ -39,4 +39,4 @@ Decisions (owner, 2026-12-16):
 
 ## Resume prompt
 
-> Do Phase C2–C4 (character engine/data line, disabled-checks list, staleReason) of docs/plans/web-audit-2026-12.md.
+> Do Phase D of docs/plans/web-audit-2026-12.md. Browser-verify D4 and D5 before changing them.

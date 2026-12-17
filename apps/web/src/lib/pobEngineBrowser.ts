@@ -16,7 +16,7 @@ import dataVersion from '../../../../packages/data/generated/version.json'
 import { BASE_PATH } from './basePath'
 
 /** `sha256` is null until a release is pinned, so its JSON type would be `null` alone. */
-const lock: { pinCommit: string; sha256: string | null } = lockJson
+const lock: { tag?: string; pinCommit: string; sha256: string | null } = lockJson
 const sha = typeof lock.sha256 === 'string' && /^[0-9a-f]{64}$/.test(lock.sha256) ? lock.sha256 : null
 
 /**
@@ -30,6 +30,36 @@ export const POB_CALC_DIR = `${BASE_PATH}/pob-calc/${sha ? sha.slice(0, 16) : 'u
 export const ENGINE_POB_COMMIT: string = lock.pinCommit
 /** The PoB2 commit the shipped data was extracted from (`generated/version.json` `pobCommit`). */
 export const DATA_POB_COMMIT: string | null = (dataVersion as { pobCommit?: string }).pobCommit ?? null
+
+/** `pob-calc-v0.26.0-1` or `v0.23.1-1` → `0.26.0`; null for a tag with no version. Exported for tests. */
+export function versionOfTag(tag: string | null | undefined): string | null {
+  return /v(\d+\.\d+\.\d+)(?:-\d+)?$/.exec(tag ?? '')?.[1] ?? null
+}
+
+/** The PoB2 version the pinned engine release runs (from its tag), else its commit's short id. */
+export const ENGINE_POB_VERSION: string = versionOfTag(lock.tag) ?? lock.pinCommit.slice(0, 7)
+/** The PoB2 version the shipped data was extracted from (`version.json` `pobVersion`), else its commit's short id. */
+export const DATA_POB_VERSION: string = (dataVersion as { pobVersion?: string }).pobVersion ?? DATA_POB_COMMIT?.slice(0, 7) ?? 'unknown'
+/** The shipped tree's version (`version.json` `treeVersion`, `1_0` → `1.0`). */
+export const DATA_TREE_VERSION: string = String((dataVersion as { treeVersion?: string }).treeVersion ?? 'unknown').replace(/_/g, '.')
+
+/**
+ * C2: the one line under the character banner naming the engine and the data, e.g.
+ * "Calc engine PoB2 0.26.0 · Data PoB2 0.26.0 / tree 1.0 · on". `on` is whether this build runs the engine at all.
+ */
+export function engineDataLine({
+  engine = ENGINE_POB_VERSION,
+  data = DATA_POB_VERSION,
+  tree = DATA_TREE_VERSION,
+  on,
+}: {
+  engine?: string
+  data?: string
+  tree?: string
+  on: boolean
+}): string {
+  return `Calc engine PoB2 ${engine} · Data PoB2 ${data} / tree ${tree} · ${on ? 'on' : 'off'}`
+}
 
 /**
  * True when the engine and the data come from the same PoB2 commit. When they differ (the data moved to a new PoB

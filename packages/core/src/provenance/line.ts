@@ -26,3 +26,15 @@ export function newerLineThanData(declared: string | null | undefined, data: str
   const newer = c[0] > d[0] || (c[0] === d[0] && c[1] > d[1])
   return newer ? { character: `${c[0]}.${c[1]}`, data: `${d[0]}.${d[1]}` } : null
 }
+
+/**
+ * How line `a` orders against line `b`: -1 older, 0 same, 1 newer; null when either has no version. Works on tree
+ * names too (`PassiveTree-0.5`, `PassiveTree-1.0@3d6df1a`), since a tree is named for its line.
+ */
+export function lineOrder(a: string | null | undefined, b: string | null | undefined): -1 | 0 | 1 | null {
+  const x = leagueLineOf(a)
+  const y = leagueLineOf(b)
+  if (!x || !y) return null
+  const d = x[0] - y[0] || x[1] - y[1]
+  return d < 0 ? -1 : d > 0 ? 1 : 0
+}

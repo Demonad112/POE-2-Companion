@@ -55,6 +55,13 @@ export function pickTransport({
   return null
 }
 
+/**
+ * C2: whether this build runs Path of Building's engine for a pasted code at all: the engine release and the data come
+ * from the same PoB2 commit, and there is a way to run it (engine files shipped, or a server engine). A build-time
+ * constant, so the page renders the same on the server and on first client render.
+ */
+export const ENGINE_ON: boolean = engineMatchesData() && (POB_CALC_AVAILABLE || POB_ENGINE_BASE !== '')
+
 /** Browser errors after which the server is worth a try: no engine files, or a crash / out of memory. */
 const fallsBack = (err: Error & { kind?: string }) => err.kind === 'load' || err.kind === 'fatal'
 
