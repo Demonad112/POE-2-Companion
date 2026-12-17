@@ -12,6 +12,7 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 | C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ✅ done (#74): `CharacterStatus` under the banner; core `disabledChecks`/`treeMismatchText`; `OneZeroNotice` retired, `EngineStatus` moved to banner level |
 | D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ✅ D1, D3–D6 done (#75); D2 not done (LCP not measured, so Cinzel stays unpreloaded) |
 | E | Backlog: sitemap `lastModified`, WebApplication JSON-LD, per-site build-link id shapes, breakpoint syntax, ninja dead-code size | ✅ done (#76); the plan's "Ideas" line (progress export/QR sync, snapshot diff, boss matrix, compact toggle, share_target callout) is unspecced feature work, not started |
+| F | New findings after Phase E: status rows, /builds date, one route list, offline page, CI build-once, JS budget, axe coverage, Dependabot, example character, share previews, one paste box, 1.0 content refresh | 📝 planned (owner picks; items marked Owner need a decision first) |
 
 Key facts:
 - **The browser PoB engine is back on** (C1): `pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (3d6df1a), the same PoB2 commit as the data, so `engineMatchesData` is true and the full-engine e2e runs.
@@ -41,4 +42,4 @@ Decisions (owner, 2026-12-16):
 
 ## Resume prompt
 
-> The web audit plan (docs/plans/web-audit-2026-12.md) is done through Phase E. Its "Ideas" line needs a spec from the owner before any work.
+> The web audit plan (docs/plans/web-audit-2026-12.md) is done through Phase E. Phase F is planned and waits for the owner to pick items. The Phase E "Ideas" line needs a spec from the owner before any work.
