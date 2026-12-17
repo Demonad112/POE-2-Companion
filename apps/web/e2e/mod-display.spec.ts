@@ -17,6 +17,9 @@ const RAW_ID = /UniqueCharmIgniteEnemiesInPresence1/
 // The service worker would answer from cache and bypass the mod-display.json routes below.
 test.use({ serviceWorkers: 'block' })
 
+/** Rendered text only: the pasted JSON in the import box carries the raw id too. */
+const shown = (page: Page, text: RegExp) => page.getByText(text).and(page.locator(':not(textarea)'))
+
 async function importCharacter(page: Page) {
   const box = page.locator('main details').first()
   if ((await box.getAttribute('open')) === null) await page.getByText('Load another character').click()
@@ -38,7 +41,7 @@ async function importCharacter(page: Page) {
 async function expectShown(page: Page, text: RegExp) {
   await expect(async () => {
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
-    await expect(page.getByText(text)).toBeVisible({ timeout: 1_000 })
+    await expect(shown(page, text)).toBeVisible({ timeout: 1_000 })
   }).toPass({ timeout: 10_000 })
 }
 
@@ -51,11 +54,11 @@ test('a unique mod shows its text, and still does after a second import in the s
   await page.goto('character/')
   await importCharacter(page)
   await expectShown(page, TEXT)
-  await expect(page.getByText(RAW_ID)).toHaveCount(0)
+  await expect(shown(page, RAW_ID)).toHaveCount(0)
 
   await importCharacter(page)
   await expectShown(page, TEXT)
-  await expect(page.getByText(RAW_ID)).toHaveCount(0)
+  await expect(shown(page, RAW_ID)).toHaveCount(0)
   expect(fetches, 'the latch fetches the text once, not per import').toBe(1)
 })
 
