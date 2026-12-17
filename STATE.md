@@ -7,7 +7,7 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 | Phase | Scope | Status |
 |---|---|---|
 | A | Quick defects: whats-new mobile list, nav active state, /builds SSR, placeholder build CTA, character error placement, select 16px, sw.js DATA_FILES, userscript @match, text-wrap | ⬜ next |
-| B | Patch-labelling pass: 0.5.x content under 1.0 labels (hero vs farm card, /start badge, 26/28 rewards, Meta builds 0) | ⬜ |
+| B | Patch-labelling pass: 0.5.x content under 1.0 labels (hero vs farm card, /start badge, 26/28 rewards, Meta builds 0) | ✅ B1–B4 done (B5 skipped: it touches `BuildPicker.tsx`, which Phase A also changes) |
 | C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ⬜ |
 | C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ⬜ |
 | D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ⬜ |

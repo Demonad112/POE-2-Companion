@@ -49,6 +49,7 @@ describe('patchStory (A3)', () => {
   it('before 1.0: getting ready, on the live patch data', () => {
     expect(patchStory('0.5.5', '0.5.5')).toEqual({
       heroPatch: '0.5.5',
+      lede: 'Your 0.5.5 endgame guide: what to do next and why, in a line or two.',
       statusHeading: 'Getting ready for 1.0',
       statusNote: 'This site runs on 0.5.5 data until 1.0 launches.',
     })
@@ -56,11 +57,17 @@ describe('patchStory (A3)', () => {
   it('1.0 live, data still 0.5.5: the hero says 1.0 and the list says the data lags', () => {
     expect(patchStory('1.0.0', '0.5.5')).toEqual({
       heroPatch: '1.0.0',
+      lede: 'Your 1.0.0 endgame guide, on 0.5.5 data for now: what to do next and why.',
       statusHeading: 'What works on 1.0 so far',
       statusNote: 'Game data is still from 0.5.5 until the 1.0 update lands.',
     })
   })
   it('live and data on one line: no note', () => {
-    expect(patchStory('1.0.1', '1.0.0')).toEqual({ heroPatch: '1.0.1', statusHeading: 'What works right now', statusNote: null })
+    expect(patchStory('1.0.1', '1.0.0')).toEqual({
+      heroPatch: '1.0.1',
+      lede: 'Your 1.0.1 endgame guide: what to do next and why, in a line or two.',
+      statusHeading: 'What works right now',
+      statusNote: null,
+    })
   })
 })
