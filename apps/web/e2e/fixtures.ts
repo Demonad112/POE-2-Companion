@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { mainPayloadJson } from './main-payload'
+import { NINJA_IMPORT_BLOCKED } from '../src/lib/proxy'
 
 /**
  * Every test runs offline: requests leaving the site under test are refused,
@@ -13,6 +14,9 @@ const character = mainPayloadJson
 const siteHost = process.env.E2E_BASE_URL ? new URL(process.env.E2E_BASE_URL).host : 'localhost'
 const offsite = (url: URL) =>
   (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== 'localhost' && url.host !== siteHost
+
+/** F10: the import bar's poe.ninja URL tab is hidden while poe.ninja blocks imports (lib/proxy), and returns with the flag. */
+export const URL_TAB_SHOWN = !NINJA_IMPORT_BLOCKED
 
 export const PROFILE_URL = 'https://poe.ninja/poe2/profile/Demonad112-2589/runesofaldur/character/Main'
 

@@ -15,8 +15,8 @@ const newerCode = b64(
 
 test('a code on a newer tree lists every unconfirmed check as off, with the newer-line reason (C3)', async ({ page }) => {
   await page.goto('character/')
-  await page.getByLabel('Path of Building 2 code').fill(newerCode)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(newerCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   const status = page.getByTestId('character-status')
   await expect(status.getByTestId('engine-line')).toContainText(/^Calc engine PoB2 \S+ · Data PoB2 \S+ \/ tree \S+ · (on|off)$/)
   const list = status.getByTestId('disabled-checks')
@@ -30,8 +30,8 @@ test('a code on a newer tree lists every unconfirmed check as off, with the newe
 
 test('the 0.5 reference code lists the tree checks as off and calls its tree older, never newer (C3/C4)', async ({ page }) => {
   await page.goto('character/')
-  await page.getByLabel('Path of Building 2 code').fill(mainCode)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await expect(page.getByRole('tab').first()).toBeVisible()
   const list = page.getByTestId('disabled-checks')
   await expect(list.locator('[data-group="newer-line"]')).toHaveCount(0)

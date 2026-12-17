@@ -43,8 +43,8 @@ for (const width of [1440, 1024, 800, 390, 360]) {
 
     await page.goto('character/')
     await page.getByRole('button', { name: 'My own config', exact: true }).click()
-    await page.getByLabel('Path of Building 2 code').fill(ownCode)
-    await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+    await page.getByLabel('PoB code, build link or character JSON').fill(ownCode)
+    await page.getByRole('button', { name: 'Analyse code' }).click()
     await openTab(page, 'overview')
     await expect(page.locator('[data-showcase]')).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('.wraith-launcher')).toBeVisible()

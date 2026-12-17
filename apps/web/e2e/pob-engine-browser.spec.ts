@@ -25,8 +25,8 @@ test('the engine stays off, and says why, while it runs another PoB2 release tha
   test.skip(info.project.name !== 'desktop', 'desktop only (memory)')
   test.skip(engineMatchesData, 'the engine runs the data’s PoB2 commit: the next test covers it')
   await page.goto('character/')
-  await page.getByLabel('Path of Building 2 code').fill(mainCode)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   // C2/C3: the reason sits in the disabled-checks list under the banner, naming both PoB2 versions.
   const list = page.getByTestId('disabled-checks')
   await list.locator('summary').click({ timeout: 30_000 })
@@ -48,8 +48,8 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   test.setTimeout(150_000)
   await page.goto('character/')
 
-  await page.getByLabel('Path of Building 2 code').fill(currentReference)
-  await page.getByRole('button', { name: 'Analyse PoB2 code' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(currentReference)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'damage')
 
   // C3: the engine's progress line sits under the banner on every tab.

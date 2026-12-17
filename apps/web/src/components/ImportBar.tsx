@@ -18,7 +18,7 @@ const CONFIG_OPTIONS = [
 
 const CONFIG_KEY = 'poe2.import.configMode'
 
-/** The PoB2 box's config toggle is remembered between visits; storage can be blocked, so every access is guarded. */
+/** The paste box's config toggle is remembered between visits; storage can be blocked, so every access is guarded. */
 function savedConfigMode(): OutlineConfigMode {
   try {
     const v = window.localStorage.getItem(CONFIG_KEY)
@@ -32,6 +32,20 @@ const IMPORT_METHODS = [
   { value: 'url', label: 'poe.ninja URL' },
   { value: 'paste', label: 'Paste data' },
 ] as const
+
+/**
+ * F10: the URL tab only says "poe.ninja blocks URL imports" while NINJA_IMPORT_BLOCKED holds, so it is hidden and the
+ * bar shows Paste alone. The tab's code stays and comes back by itself when that flag flips (lib/proxy).
+ */
+export const URL_TAB_SHOWN = !NINJA_IMPORT_BLOCKED
+
+/**
+ * F12: one paste box. The config toggle decides which box the outline treats the code as: poe.ninja's config is the
+ * poe.ninja code path (`box: 'ninja'`), own or no config is the PoB2 path (`box: 'pob'`) with that toggle.
+ */
+export function pasteBox(config: OutlineConfigMode): { box: OutlineBox; config?: OutlineConfigMode } {
+  return config === 'ninja' ? { box: 'ninja' } : { box: 'pob', config }
+}
 
 export type ImportResult =
   /** `url` is set when it came from a poe.ninja profile URL, so it can be re-imported. */
@@ -275,7 +289,6 @@ export function ImportBar({
   const [mode, setMode] = useState<'url' | 'paste'>(NINJA_IMPORT_BLOCKED ? 'paste' : 'url')
   const [url, setUrl] = useState('')
   const [paste, setPaste] = useState('')
-  const [pobPaste, setPobPaste] = useState('')
   const [configMode, setConfigMode] = useState<OutlineConfigMode>('ninja')
   useEffect(() => {
     // Read after mount: the first render matches the server's.
@@ -380,7 +393,7 @@ export function ImportBar({
       const code = await resolveLink(link)
       if (code) {
         const named = name.trim()
-        onResult({ ok: true, kind: 'pob', code, box: 'ninja', ...(named ? { name: named } : {}) })
+        onResult({ ok: true, kind: 'pob', code, ...pasteBox(configMode), ...(named ? { name: named } : {}) })
       }
       return
     }
@@ -394,7 +407,7 @@ export function ImportBar({
     // figure. This used to be rejected on the false claim that it carried none.
     if (looksLikePobCode(text)) {
       const named = name.trim()
-      onResult({ ok: true, kind: 'pob', code: text, box: 'ninja', ...(named ? { name: named } : {}) })
+      onResult({ ok: true, kind: 'pob', code: text, ...pasteBox(configMode), ...(named ? { name: named } : {}) })
       return
     }
 
@@ -407,48 +420,24 @@ export function ImportBar({
     }
   }
 
-  async function importPobBox(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    const text = pobPaste.trim()
-    const link = fetchableSiteLink(text)
-    if (link) {
-      const code = await resolveLink(link)
-      if (code) {
-        const named = name.trim()
-        onResult({ ok: true, kind: 'pob', code, box: 'pob', config: configMode, ...(named ? { name: named } : {}) })
-      }
-      return
-    }
-    const linkError = siteLinkError(text)
-    if (linkError) {
-      setError(linkError)
-      return
-    }
-    if (!looksLikePobCode(text)) {
-      setError('Paste a Path of Building 2 code here: in PoB2, Import/Export, then Generate and Copy.')
-      return
-    }
-    const named = name.trim()
-    onResult({ ok: true, kind: 'pob', code: text, box: 'pob', config: configMode, ...(named ? { name: named } : {}) })
-  }
-
   return (
     <div ref={rootRef} data-surface="data" className="card p-4 sm:p-5">
-      <Segmented
-        kind="tabs"
-        label="Import method"
-        options={IMPORT_METHODS}
-        value={mode}
-        onChange={(m) => {
-          setMode(m)
-          setError(null)
-        }}
-        idBase="import"
-        className="mb-3"
-      />
+      {URL_TAB_SHOWN ? (
+        <Segmented
+          kind="tabs"
+          label="Import method"
+          options={IMPORT_METHODS}
+          value={mode}
+          onChange={(m) => {
+            setMode(m)
+            setError(null)
+          }}
+          idBase="import"
+          className="mb-3"
+        />
+      ) : null}
 
-      <div {...tabPanelProps('import', mode)}>
+      <div {...(URL_TAB_SHOWN ? tabPanelProps('import', mode) : {})}>
         {mode === 'url' ? (
           <form onSubmit={importUrl} className="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -472,94 +461,72 @@ export function ImportBar({
             </Button>
           </form>
         ) : (
-          <div className="flex flex-col gap-4">
-            <form onSubmit={(e) => void importPaste(e)} className="flex flex-col gap-2" aria-label="poe.ninja code">
-              <label htmlFor="import-paste" className="text-sm text-ink">
-                poe.ninja code: paste the PoB code from poe.ninja&apos;s character page
-              </label>
-              <Textarea
-                value={paste}
-                onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
-                onChange={(e) => setPaste(e.target.value)}
-                id="import-paste"
-                rows={4}
-                placeholder="Path of Building code, a pobb.in or Maxroll link, or a character model JSON"
-                aria-label="Character model JSON or Path of Building code"
-                aria-invalid={shownError ? true : undefined}
-                aria-describedby={shownError ? 'import-error' : undefined}
-                aria-busy={busy}
-                className="font-mono"
-              />
+          <form onSubmit={(e) => void importPaste(e)} className="flex flex-col gap-2" aria-label="Paste a code">
+            <label htmlFor="import-paste" className="text-sm text-ink">
+              PoB code, build link or character JSON
+            </label>
+            <Textarea
+              value={paste}
+              onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
+              onChange={(e) => setPaste(e.target.value)}
+              id="import-paste"
+              rows={4}
+              placeholder="From poe.ninja's character page, or Import/Export, then Generate in the PoB2 app"
+              aria-invalid={shownError ? true : undefined}
+              aria-describedby={shownError ? 'import-pob-hint import-error' : 'import-pob-hint'}
+              aria-busy={busy}
+              className="font-mono"
+            />
+            <Segmented
+              kind="toggle"
+              label="Config the numbers use"
+              options={CONFIG_OPTIONS}
+              value={configMode}
+              onChange={(m) => {
+                setConfigMode(m)
+                try {
+                  window.localStorage.setItem(CONFIG_KEY, m)
+                } catch {
+                  // The toggle still works for this visit.
+                }
+              }}
+              scroll
+            />
+            <p id="import-pob-hint" className="text-xs leading-relaxed text-ink-dim">
+              {configMode === 'ninja' ? (
+                <>
+                  A poe.ninja code already uses{' '}
+                  <Link href="/methodology#pob-config" className="text-accent underline underline-offset-2">
+                    poe.ninja&apos;s rules
+                  </Link>
+                  . From the PoB2 app, export with Config set to them, or pick My own config.
+                </>
+              ) : configMode === 'own' ? (
+                'The sheet lists the config saved in your code and adds no other conditions.'
+              ) : (
+                'No config is assumed. The sheet shows the numbers as your code has them.'
+              )}
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+              <div className="flex flex-1 flex-col gap-1">
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Character name (optional)"
+                  aria-label="Character name (optional)"
+                  aria-describedby="import-name-hint"
+                  autoComplete="off"
+                  maxLength={40}
+                />
+                <p id="import-name-hint" className="text-xs leading-relaxed text-ink-dim">
+                  {name.trim() ? 'Saved to your history under this name.' : "Add a name to save it to history; without one it won't be saved."}
+                </p>
+              </div>
               <Button type="submit" variant="primary" disabled={busy} className="self-start">
-                Analyse pasted data
+                Analyse code
               </Button>
-            </form>
-            <form onSubmit={(e) => void importPobBox(e)} className="flex flex-col gap-2" aria-label="PoB2 code">
-              <label htmlFor="import-paste-pob" className="text-sm text-ink">
-                PoB2 code: paste a code from the Path of Building 2 app
-              </label>
-              <Textarea
-                value={pobPaste}
-                onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
-                onChange={(e) => setPobPaste(e.target.value)}
-                id="import-paste-pob"
-                rows={4}
-                placeholder="Path of Building 2 code"
-                aria-label="Path of Building 2 code"
-                aria-describedby={shownError ? 'import-pob-hint import-error' : 'import-pob-hint'}
-                aria-invalid={shownError ? true : undefined}
-                aria-busy={busy}
-                className="font-mono"
-              />
-              <Segmented
-                kind="toggle"
-                label="Config the numbers use"
-                options={CONFIG_OPTIONS}
-                value={configMode}
-                onChange={(m) => {
-                  setConfigMode(m)
-                  try {
-                    window.localStorage.setItem(CONFIG_KEY, m)
-                  } catch {
-                    // The toggle still works for this visit.
-                  }
-                }}
-                scroll
-              />
-              <p id="import-pob-hint" className="text-xs leading-relaxed text-ink-dim">
-                {configMode === 'ninja' ? (
-                  <>
-                    Export from PoB2 with Config set to{' '}
-                    <Link href="/methodology#pob-config" className="text-accent underline underline-offset-2">
-                      poe.ninja&apos;s rules
-                    </Link>
-                    . The numbers are the code&apos;s either way.
-                  </>
-                ) : configMode === 'own' ? (
-                  'The sheet lists the config saved in your code and adds no other conditions.'
-                ) : (
-                  'No config is assumed. The sheet shows the numbers as your code has them.'
-                )}
-              </p>
-              <Button type="submit" variant="primary" disabled={busy} className="self-start">
-                Analyse PoB2 code
-              </Button>
-            </form>
-            <div className="flex flex-col gap-2">
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Character name (optional)"
-                aria-label="Character name (optional)"
-                aria-describedby="import-name-hint"
-                autoComplete="off"
-                maxLength={40}
-              />
-              <p id="import-name-hint" className="text-xs leading-relaxed text-ink-dim">
-                {name.trim() ? 'Saved to your history under this name.' : "Add a name to save it to history; without one it won't be saved."}
-              </p>
             </div>
-          </div>
+          </form>
         )}
 
         {mode === 'url' && NINJA_IMPORT_BLOCKED ? (
