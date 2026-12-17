@@ -9,8 +9,8 @@ import { expect, openTab, test } from './fixtures'
 
 test('the reference code shows the defence, gear and over-cap review', async ({ page }) => {
   await page.goto('character/')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
 
   // Overview: three grade cards, each graded on its own (no overall letter, B2). Gear is graded on load, not "—".
   await expect(page.locator('[data-seal="defence"] [data-seal-letter]')).toHaveText('A', { timeout: 30_000 })
@@ -65,8 +65,8 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
 test('the Overview bars grow once, and stand still under reduced motion (v2)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('character/')
-  await page.getByLabel('Character model JSON or Path of Building code').fill(mainCode)
-  await page.getByRole('button', { name: 'Analyse pasted data' }).click()
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   await expect(page.locator('[data-seal="defence"] [data-seal-letter]')).toHaveText('A', { timeout: 30_000 })
   const fill = page.getByTestId('resistances').locator('.meter-fill').first()
   await expect(fill).toBeVisible()

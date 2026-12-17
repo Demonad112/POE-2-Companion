@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { mainPayload } from './main-payload'
-import { PROFILE_URL, expect, openTab, test } from './fixtures'
+import { expect, openTab, test } from './fixtures'
 
 /**
  * Unique/corrupted mods have no craftable ladder; their text comes from mod-display.json,
@@ -14,19 +14,19 @@ const body = JSON.stringify(fixture)
 const TEXT = /Creates Ignited Ground for 4 seconds/
 const RAW_ID = /UniqueCharmIgniteEnemiesInPresence1/
 
-// The service worker would answer from cache and bypass the routes below.
+// The service worker would answer from cache and bypass the mod-display.json routes below.
 test.use({ serviceWorkers: 'block' })
 
-test.beforeEach(async ({ page }) => {
-  await page.route('**/api/character**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body }))
-})
+/** Rendered text only: the pasted JSON in the import box carries the raw id too. */
+const shown = (page: Page, text: RegExp) => page.getByText(text).and(page.locator(':not(textarea)'))
 
 async function importCharacter(page: Page) {
   const box = page.locator('main details').first()
   if ((await box.getAttribute('open')) === null) await page.getByText('Load another character').click()
-  await page.getByRole('tab', { name: 'poe.ninja URL' }).click()
-  await page.getByLabel('poe.ninja character URL').fill(PROFILE_URL)
-  await page.getByRole('button', { name: 'Analyse', exact: true }).click()
+  // The character JSON goes in the paste box: the poe.ninja URL tab is hidden while poe.ninja blocks imports (F10),
+  // and the JSON is the same model the proxy would return.
+  await page.getByLabel('PoB code, build link or character JSON').fill(body)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
   // The name heading is on Overview; a second import keeps the tab from the URL hash.
   await openTab(page, 'overview')
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
@@ -41,7 +41,7 @@ async function importCharacter(page: Page) {
 async function expectShown(page: Page, text: RegExp) {
   await expect(async () => {
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)))
-    await expect(page.getByText(text)).toBeVisible({ timeout: 1_000 })
+    await expect(shown(page, text)).toBeVisible({ timeout: 1_000 })
   }).toPass({ timeout: 10_000 })
 }
 
@@ -54,11 +54,11 @@ test('a unique mod shows its text, and still does after a second import in the s
   await page.goto('character/')
   await importCharacter(page)
   await expectShown(page, TEXT)
-  await expect(page.getByText(RAW_ID)).toHaveCount(0)
+  await expect(shown(page, RAW_ID)).toHaveCount(0)
 
   await importCharacter(page)
   await expectShown(page, TEXT)
-  await expect(page.getByText(RAW_ID)).toHaveCount(0)
+  await expect(shown(page, RAW_ID)).toHaveCount(0)
   expect(fetches, 'the latch fetches the text once, not per import').toBe(1)
 })
 
