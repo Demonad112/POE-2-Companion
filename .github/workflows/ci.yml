@@ -145,14 +145,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.pobcalc == 'true'
     uses: ./.github/workflows/pob-calc-build.yml
-  e2e:
-    # Four parallel shards: the smoke suite is most of the wall time, and each shard builds the site itself.
+  build-web:
+    # The static export, built once per run and shared by the four e2e shards (F5): they used to build it each.
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: true
-      matrix:
-        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -175,10 +171,43 @@ jobs:
           # turns poe.ninja import off (lib/proxy.ts) and every import spec times out.
           NEXT_PUBLIC_NINJA_PROXY_BASE: https://proxy.e2e.invalid
       - name: First-load JS budget
-        # F6: gzip JS each page loads up front, against apps/web/js-budget.json (size when set + 5%). One shard is
-        # enough: every shard builds the same site. To accept intended growth, run the script with --update and commit.
-        if: matrix.shard == 1
+        # F6: gzip JS each page loads up front, against apps/web/js-budget.json (size when set + 5%). To accept intended
+        # growth, run the script with --update after a build and commit the file.
         run: npm run js-budget --workspace @poe2/web
+      - name: Upload the built site
+        uses: actions/upload-artifact@v6
+        with:
+          name: web-out
+          path: apps/web/out
+          # The export has no dotfiles today; keep any it gains, since the shards serve exactly this tree.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+  e2e:
+    # Four parallel shards: the smoke suite is most of the wall time. Each shard tests the one build from build-web.
+    needs: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      # Playwright and the specs' own imports (reference codes, version.json) come from the checkout; the site comes from
+      # build-web. The fixtures read the reference character through @poe2/core's dist (e2e/lib/main-payload.mjs).
+      - run: npm ci
+      - name: Build @poe2/core (for the e2e fixtures)
+        run: npm run build --workspace @poe2/core
+      - name: Download the built site
+        uses: actions/download-artifact@v7
+        with:
+          name: web-out
+          path: apps/web/out
       - name: Cache Playwright browsers
         uses: actions/cache@v5
         with:

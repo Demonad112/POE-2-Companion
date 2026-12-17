@@ -64,11 +64,11 @@ function gzipBytes(url) {
 const sizes = {}
 for (const file of htmlFiles(out)) {
   const urls = scriptUrls(readFileSync(file, 'utf8'))
-  if (urls.size === 0) throw new Error(`js-budget: ${routeOf(file)} loads no _next scripts; is ${out} a Next export?`)
+  // A page with no scripts (the static /offline/ page) gets a 0 budget, so JS added to it later fails.
   sizes[routeOf(file)] = [...urls].reduce((sum, url) => sum + gzipBytes(url), 0)
 }
 const routes = Object.keys(sizes).sort()
-if (routes.length === 0) throw new Error(`js-budget: no pages under ${out}`)
+if (!routes.some((r) => sizes[r] > 0)) throw new Error(`js-budget: no page under ${out} loads _next scripts; is it a Next export?`)
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`
 

@@ -92,7 +92,7 @@ export function BuildPicker() {
   return (
     <div className="flex flex-col gap-5">
       <p role="note" className="card border-[var(--warn)] px-4 py-3 text-sm text-ink" data-testid="pending-banner">
-        <strong>Pending.</strong> These are prelaunch picks from early-access play. They get re-ranked on live 1.0 a few days after launch.
+        <strong>Pending.</strong> These are prelaunch picks from early-access play. They haven&apos;t been re-ranked on live 1.0 yet, so treat them as a starting point.
       </p>
 
       {chosen ? (

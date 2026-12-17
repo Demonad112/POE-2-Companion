@@ -1,3 +1,4 @@
+import { SITE_ROUTES } from './routes'
 import { shareApiRoot } from './shareApi'
 
 /**
@@ -10,7 +11,7 @@ import { shareApiRoot } from './shareApi'
  */
 export type ErrKind = 'render' | 'uncaught' | 'rejection' | 'analyze' | 'engine'
 
-const ROUTES = new Set(['character', 'atlas', 'checklist', 'dashboard', 'trade', 'whats-new', 'methodology'])
+const ROUTES = new Set<string>(SITE_ROUTES.filter((r) => r !== ''))
 
 /** The first path segment as the Worker counts it: `home`, a known section, or `other`. */
 export function errRoute(pathname: string, basePath: string = process.env.NEXT_PUBLIC_BASE_PATH ?? ''): string {
