@@ -8,11 +8,15 @@ test('?import= analyses the character and records it for the home page', async (
   await page.goto(importUrl)
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
   // The recent-character chip lives in the collapsed "Load another character". Re-import chips are poe.ninja URLs, so
-  // they sit on the URL tab, which is hidden while poe.ninja blocks imports (F10).
+  // they sit on the URL tab, which is hidden while poe.ninja blocks imports (F10); then wait for the stored row.
   if (URL_TAB_SHOWN) {
     await page.getByText('Load another character').click()
     await page.getByRole('tab', { name: 'poe.ninja URL' }).click()
     await expect(page.getByRole('button', { name: /^Main/ })).toBeVisible()
+  } else {
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('poe2-endgame-companion:recent-characters:v1') ?? ''), { timeout: 30_000 })
+      .toContain('"name":"Main"')
   }
 
   await page.goto('')
