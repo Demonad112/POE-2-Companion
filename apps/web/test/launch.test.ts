@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { parseLaunchAt } from "@/lib/constants";
 import { DAY_MS, formatLaunchLocal, launchPhase, launchText } from "@/lib/launch";
-import { DATA_STATUS, STATE_LABEL } from "@/data/dataStatus";
+import { DATA_STATUS, STATE_LABEL, gameDataState } from "@/data/dataStatus";
+import { restLabel } from "@/components/home/DataStatusList";
+import dataVersion from "../../../packages/data/generated/version.json";
 import { engineTreeText } from "@poe2/core";
 
 const LAUNCH = Date.parse("2026-12-11T19:00:00Z");
@@ -49,6 +51,32 @@ describe("NEXT_PUBLIC_LAUNCH_AT parsing", () => {
 });
 
 describe("day-one status list", () => {
+  // F1: the game-data and paste-import rows follow version.json, so they can't keep saying "pending" after the data lands.
+  it("game data is ready when the shipped tree is on the live patch's line, pending otherwise", () => {
+    expect(gameDataState({ treeVersion: "1_0" }, "1.0.0")).toBe("ready");
+    expect(gameDataState({ treeVersion: "1_0" }, "1.0.2b")).toBe("ready");
+    expect(gameDataState({ treeVersion: "0_5" }, "1.0.0")).toBe("pending");
+    expect(gameDataState({ treeVersion: "1_0" }, "1.1.0")).toBe("pending");
+    expect(gameDataState({}, "1.0.0")).toBe("pending");
+  });
+
+  it("the shipped rows match version.json", () => {
+    const state = gameDataState(dataVersion, dataVersion.gameVersion);
+    const data = DATA_STATUS.find((r) => r.id === "game-data")!;
+    const paste = DATA_STATUS.find((r) => r.id === "paste-import")!;
+    expect(data.state).toBe(state);
+    expect(paste.state).toBe(state === "ready" ? "ready" : "limited");
+    if (state === "ready") {
+      expect(data.note).toContain(dataVersion.pobVersion);
+      expect(data.note).toContain(dataVersion.extractedAt);
+    }
+  });
+
+  it("the phone summary names only states that are in the list", () => {
+    expect(restLabel([{ state: "reference" }, { state: "draft" }, { state: "ready" }] as never)).toBe("0.5 reference or draft");
+    expect(restLabel([{ state: "limited" }, { state: "pending" }, { state: "draft" }] as never)).toBe("limited, pending or draft");
+  });
+
   it("has unique ids, a label for every state, and a source on every row", () => {
     expect(new Set(DATA_STATUS.map((r) => r.id)).size).toBe(DATA_STATUS.length);
     for (const r of DATA_STATUS) {

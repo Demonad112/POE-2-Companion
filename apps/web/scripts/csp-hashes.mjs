@@ -44,14 +44,17 @@ for (const file of htmlFiles(out)) {
   for (const m of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
     hashes.add(`'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
   }
-  if (hashes.size === 0) throw new Error(`csp-hashes: no inline scripts found in ${file}`)
+  // A hand-written page with no script at all (public/offline/index.html) runs nothing: script-src 'none'.
+  const scriptless = !/<script\b/i.test(html)
+  if (hashes.size === 0 && !scriptless) throw new Error(`csp-hashes: no inline scripts found in ${file}`)
   // The policy must come before the first script, and after the charset, which has to stay in the first 1024 bytes.
   const charset = CHARSET.exec(html)
   if (!charset || html.slice(0, charset.index).includes('<script')) {
     throw new Error(`csp-hashes: no <meta charset> before the scripts in ${file}`)
   }
   const at = charset.index + charset[0].length
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${[...pageSources, ...hashes].join(' ')}"/>`
+  const policy = scriptless ? "script-src 'none'" : [...pageSources, ...hashes].join(' ')
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}"/>`
   writeFileSync(file, html.slice(0, at) + meta + html.slice(at))
   pages++
 }

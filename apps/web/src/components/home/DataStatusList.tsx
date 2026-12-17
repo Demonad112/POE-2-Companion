@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { DATA_STATUS, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
 
+/** The non-ready states in list order, as words: "0.5 reference or draft". */
+export function restLabel(rows: readonly DataStatusRow[] = DATA_STATUS): string {
+  const words = [...new Set(rows.filter((r) => r.state !== "ready").map((r) => STATE_LABEL[r.state].toLowerCase()))];
+  if (words.length <= 1) return words[0] ?? "ready too";
+  return `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
+}
+
 function Row({ row }: { row: DataStatusRow }) {
   // A quiet line per part: the state as a small toned word (never colour alone), the part, and its note on the line
   // under it. No chip frames and no middle-dot joins, so the panel stays a level below Up next (DESIGN.md).
@@ -54,8 +61,7 @@ export function DataStatusList({
       </ul>
       {forceOpen ? null : (
         <p className="mt-2 text-sm text-ink-dim sm:hidden">
-          {DATA_STATUS.filter((r) => r.state === "ready").length} of {DATA_STATUS.length} parts are fully ready; the rest are limited, pending or
-        0.5 reference.{" "}
+          {DATA_STATUS.filter((r) => r.state === "ready").length} of {DATA_STATUS.length} parts are fully ready; the rest are {restLabel()}.{" "}
         <Link href="/whats-new" className="text-accent underline underline-offset-2">
             See the list
           </Link>

@@ -58,4 +58,10 @@ describe('scripts/csp-hashes.mjs', () => {
   it('fails on a page with no inline script', () => {
     expect(() => build({ _headers: headers, 'index.html': page() })).toThrow(/no inline scripts/)
   })
+
+  it("gives a page with no script at all script-src 'none' (the offline page)", () => {
+    const plain = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Offline</title></head><body>x</body></html>'
+    build({ _headers: headers, 'index.html': page('a()'), 'offline/index.html': plain })
+    expect(metas('offline/index.html')).toEqual(["script-src 'none'"])
+  })
 })

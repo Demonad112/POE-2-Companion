@@ -23,6 +23,12 @@
  * serving a stale sheet as if it were current is exactly the kind of quietly
  * wrong answer this project avoids. Offline means the tree and the last analysis
  * you loaded — not a stale character presented as fresh.
+ *
+ * ## Pages that aren't saved
+ *
+ * Offline, a page that isn't in the shell cache gets the offline page (public/offline/index.html, F4) at its own
+ * address, with links to the pages that are saved. Never another page's content: Home's HTML under /atlas/ would
+ * look like the site works while showing the wrong page.
  */
 
 // The page registers this worker as sw.js?v=<data fingerprint>&b=<build id>
@@ -52,6 +58,14 @@ const DATA_FILES = [
 
 /** Content-hashed build output: the URL changes whenever the bytes do, so a hit is always right. Cache-first. */
 const isHashedAsset = (url) => url.pathname.includes('/_next/static/')
+
+/** The page an uncached navigation gets offline, cached with the shell on install. Relative to the root. */
+const OFFLINE_PAGE = 'offline/'
+/** Where the offline page's list of saved pages goes. */
+const SAVED_PAGES_MARK = '<!-- cached-pages -->'
+/** When even the offline page isn't cached (a worker that never finished installing). */
+const OFFLINE_FALLBACK =
+  '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>You\'re offline</title><p>You\'re offline, and this page isn\'t saved on this device. Reconnect and reload.</p>'
 
 /** Install metadata, cached with the shell (relative to the root, so it follows the base path). */
 const INSTALL_FILES = ['manifest.webmanifest', 'icon.svg', 'icon-192.png']
@@ -102,13 +116,13 @@ async function pruneOldCaches() {
  *
  * Those pages were loaded through the previous worker, so their shell sits in
  * the cache activate is about to delete; without this, an offline reload
- * straight after an update finds nothing. Only the open pages and the root
- * (the offline fallback for navigations), which a reload would fetch anyway.
+ * straight after an update finds nothing. Only the open pages, the root and
+ * the offline page (served for navigations that aren't saved).
  */
 async function cacheOpenPages() {
   const cache = await caches.open(SHELL_CACHE)
   const root = new URL('./', self.location.href).href
-  const pages = new Set([root])
+  const pages = new Set([root, new URL(OFFLINE_PAGE, root).href])
   for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
     const url = new URL(client.url)
     if (url.origin === self.location.origin) pages.add(url.origin + url.pathname + url.search)
@@ -196,11 +210,46 @@ async function networkFirst(request, event) {
   } catch (err) {
     const hit = await lookup(cache, request)
     if (hit) return hit
-    // Navigations fall back to the app shell so a deep link still opens offline.
-    if (request.mode === 'navigate') {
-      const shell = await lookup(cache, './')
-      if (shell) return shell
-    }
+    // An unsaved page gets the offline page at its own address, never another page's HTML.
+    if (request.mode === 'navigate') return offlineResponse(cache)
     throw err
   }
+}
+
+async function offlineResponse(cache) {
+  const root = new URL('./', self.location.href)
+  const page = await lookup(cache, new URL(OFFLINE_PAGE, root).href)
+  const html = page ? await page.text().catch(() => null) : null
+  const body = html?.includes(SAVED_PAGES_MARK) ? html.replace(SAVED_PAGES_MARK, await savedPageLinks(cache, root)) : (html ?? OFFLINE_FALLBACK)
+  return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
+}
+
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+/** The page's own title without the site name: "Atlas Tree Planner — PoE2 Endgame Companion" → "Atlas Tree Planner". */
+const pageName = (title, root, url) => {
+  const name = title?.split(' — ')[0].trim()
+  if (url.pathname === root.pathname) return 'Home'
+  return name || url.pathname.slice(root.pathname.length).replace(/\/$/, '')
+}
+
+/** List items linking to every page in the shell cache (pages, not chunks), Home first. */
+async function savedPageLinks(cache, root) {
+  const offline = new URL(OFFLINE_PAGE, root).href
+  const keys = cache ? await cache.keys().catch(() => []) : []
+  const pages = new Map()
+  for (const key of keys) {
+    const url = new URL(key.url)
+    if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname) || !url.pathname.endsWith('/')) continue
+    const href = url.origin + url.pathname
+    if (href === offline || pages.has(href)) continue
+    const hit = await lookup(cache, key)
+    // Titles come from our own HTML, already entity-escaped; [^<] keeps markup out.
+    const title = hit ? (await hit.text().catch(() => '')).match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] : undefined
+    pages.set(href, pageName(title, root, url))
+  }
+  if (pages.size === 0) return '<li>None yet. Pages you open while online are saved for next time.</li>'
+  return [...pages]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([href, name]) => `<li><a href="${escapeHtml(href)}">${name}</a></li>`)
+    .join('')
 }

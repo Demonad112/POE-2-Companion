@@ -2,11 +2,16 @@ import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { isIosSafari } from '../src/lib/installPrompt'
+import { SITE_DESCRIPTION } from '../src/lib/structuredData'
 
 const pub = (f: string) => resolve(__dirname, '../public', f)
 const manifest = JSON.parse(readFileSync(pub('manifest.webmanifest'), 'utf8'))
 
 describe('manifest', () => {
+  it('describes the site in the same words as the meta description (F1)', () => {
+    expect(manifest.description).toBe(SITE_DESCRIPTION)
+  })
+
   it('is relative throughout, so basePath builds work', () => {
     const urls = [manifest.start_url, manifest.scope, manifest.id, ...manifest.icons.map((i: { src: string }) => i.src)]
     for (const s of manifest.shortcuts) urls.push(s.url, ...s.icons.map((i: { src: string }) => i.src))

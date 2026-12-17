@@ -10,7 +10,9 @@ test('home lists what works on day one, with a text label per state', async ({ p
   if (isMobile) {
     await expect(list.getByRole('link', { name: 'See the list' })).toBeVisible()
   } else {
-    await expect(list.getByText('Pending').first()).toBeVisible()
+    // F1: the shipped data is 1.0, so the import and game-data rows read Ready, not Limited/Pending.
+    await expect(list.getByRole('link', { name: /Passive tree, items and gem data/ })).toContainText('Ready')
+    await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).toContainText('Ready')
     await expect(list.getByText('0.5 reference').first()).toBeVisible()
   }
 })

@@ -5,9 +5,10 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ERR_TOTAL, errCounterName, handleErr, memoryCounters, type ErrDeps } from '../worker/errBeacon'
+import { ERR_ROUTES, ERR_TOTAL, errCounterName, handleErr, memoryCounters, type ErrDeps } from '../worker/errBeacon'
 import { parseSecurityHeaders } from '../worker/shares'
 import { errRoute, reportError, resetErrorBeacon } from '@/lib/errBeacon'
+import { SITE_ROUTES } from '@/lib/routes'
 
 const securityHeaders = parseSecurityHeaders(readFileSync(fileURLToPath(new URL('../public/_headers', import.meta.url)), 'utf8'))
 const ORIGIN = 'https://site.test'
@@ -110,5 +111,19 @@ describe('client beacon', () => {
     vi.stubGlobal('navigator', { sendBeacon })
     expect(reportError('render', { base: '' })).toBe(false)
     expect(sendBeacon).not.toHaveBeenCalled()
+  })
+})
+
+describe('one route list (F3)', () => {
+  it("the Worker counts exactly the site's routes, plus home and other", () => {
+    const site = SITE_ROUTES.filter((r) => r !== '')
+    expect([...ERR_ROUTES].sort()).toEqual(['home', ...site, 'other'].sort())
+  })
+
+  it('the client names every site route instead of folding it into other', () => {
+    for (const r of SITE_ROUTES) expect(errRoute(`/${r}/`)).toBe(r || 'home')
+    expect(errRoute('/start/')).toBe('start')
+    expect(errRoute('/campaign/')).toBe('campaign')
+    expect(errRoute('/builds/')).toBe('builds')
   })
 })

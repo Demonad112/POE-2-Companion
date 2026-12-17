@@ -2,7 +2,7 @@
   "name": "PoE2 Endgame Companion",
   "lang": "en",
   "short_name": "Endgame",
-  "description": "Path of Exile 2 endgame companion: character analysis grounded in poe.ninja's own computed data, plus a progression checklist, Atlas planner and farming dashboard.",
+  "description": "Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist, Atlas planner and farming dashboard.",
   "id": "./",
   "start_url": ".",
   "scope": ".",
