@@ -13,7 +13,7 @@
 .char-head .cb-actions [role='status']:empty {
   display: none;
 }
-@media (max-width: 980px) {
+@media (width < 981px) {
   .char-head .cb-head {
     flex-wrap: wrap;
     gap: 14px 16px;
@@ -49,7 +49,7 @@
   font-size: 0.62em;
 }
 
-@media (max-width: 559.98px) {
+@media (width < 560px) {
   /* Phones: the name gets the width and the actions share one row, so the first grade card stays on the first screen. */
   .char-head .cb-avatar {
     display: none;
@@ -132,7 +132,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-@media (max-width: 980px) {
+@media (width < 981px) {
   .ov2-grades {
     grid-template-columns: minmax(0, 1fr);
     row-gap: calc(var(--medallion) / 2 + var(--card-gap));

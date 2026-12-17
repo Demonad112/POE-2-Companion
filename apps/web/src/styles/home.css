@@ -29,7 +29,7 @@
   margin-top: 0.5rem;
 }
 /* A rail of four nodes over one column of cards would point at nothing: phones drop it. */
-@media (max-width: 559.98px) {
+@media (width < 560px) {
   .home-modules .module-grid {
     --cols: 1;
   }
@@ -43,7 +43,7 @@
     margin-top: 20px;
   }
 }
-@media (max-width: 980px) {
+@media (width < 981px) {
   .home-v2 .home-hero {
     padding-block: 32px 8px;
   }
@@ -56,7 +56,7 @@
   }
 }
 /* The progress line wraps on a phone: the label on its own line, the track under it full width. */
-@media (max-width: 559.98px) {
+@media (width < 560px) {
   .home-v2 .progress-strip {
     flex-wrap: wrap;
   }
@@ -89,7 +89,7 @@
   gap: 0.25rem 2rem;
   font-size: var(--fs-14);
 }
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   .ds-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

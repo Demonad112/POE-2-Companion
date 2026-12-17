@@ -61,6 +61,21 @@ export interface BuildSiteLink {
 /** Ids are matched against this before they reach any URL: the proxy builds upstream URLs from a fixed table plus this. */
 export const BUILD_SITE_ID = /^[A-Za-z0-9_-]{1,40}$/
 
+/**
+ * The id shape each site hands out, inside BUILD_SITE_ID, so a mistyped or cut-off link is turned away here instead of
+ * costing an upstream read. Kept loose where a site's ids vary: pobb.in ids are base64url (`_f7tT-Q58NvD`), Maxroll and
+ * poe2db alphanumeric (`d71zlp03`, `YBbCaM3DdT`), Pastebin keys exactly 8 alphanumerics, and Rentry also takes custom
+ * names with `_` and `-`. The Worker's `POB_LINK_IDS` (apps/web/worker/pobLink.ts) must match; a web test checks it.
+ */
+export const BUILD_SITE_IDS: Readonly<Record<BuildSiteKey, RegExp>> = {
+  pobbin: /^[A-Za-z0-9_-]{6,20}$/,
+  maxroll: /^[A-Za-z0-9]{4,16}$/,
+  poeninja: BUILD_SITE_ID,
+  poe2db: /^[A-Za-z0-9]{4,16}$/,
+  pastebin: /^[A-Za-z0-9]{8}$/,
+  rentry: /^[A-Za-z0-9_-]{2,40}$/,
+}
+
 const ID = String.raw`([^/?#\s]+)`
 const TAIL = String.raw`\/?(?:[?#]\S*)?$`
 const HEAD = String.raw`^(?:https?:\/\/)?(?:www\.)?`
@@ -80,7 +95,7 @@ export function parseBuildSiteLink(text: string): BuildSiteLink | null {
   if (!t || t.length > 300) return null
   for (const [site, re] of SITE_PATTERNS) {
     const id = re.exec(t)?.[1]
-    if (id !== undefined) return BUILD_SITE_ID.test(id) ? { site, id } : null
+    if (id !== undefined) return BUILD_SITE_ID.test(id) && BUILD_SITE_IDS[site].test(id) ? { site, id } : null
   }
   return null
 }

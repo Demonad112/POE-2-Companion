@@ -40,7 +40,7 @@ export function ModSheet({
     if (!dlg) return;
     const chip = document.querySelector<HTMLElement>(anchor);
     if (!dlg.open) dlg.showModal();
-    if (window.matchMedia("(min-width: 721px)").matches && chip) {
+    if (window.matchMedia("(width >= 721px)").matches && chip) {
       const r = chip.getBoundingClientRect();
       const h = dlg.offsetHeight;
       const w = dlg.offsetWidth;

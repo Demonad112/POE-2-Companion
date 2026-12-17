@@ -60,7 +60,7 @@
   font-size: var(--fs-micro);
 }
 /* Phones: the trade button gets its own full-width line instead of squeezing the reasons into a narrow column. */
-@media (max-width: 639px) {
+@media (width < 640px) {
   .gear-row .gear-trade {
     flex-basis: 100%;
   }
@@ -72,7 +72,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-@media (min-width: 621px) {
+@media (width >= 621px) {
   .progress-tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

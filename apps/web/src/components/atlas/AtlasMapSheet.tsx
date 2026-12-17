@@ -3,7 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { useAtlasMap } from './AtlasMapContext'
 
-const PHONE = '(max-width: 720px)'
+const PHONE = '(width < 721px)'
 const subscribePhone = (cb: () => void) => {
   const mq = window.matchMedia(PHONE)
   mq.addEventListener('change', cb)
