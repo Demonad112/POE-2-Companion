@@ -1,6 +1,6 @@
 {
-  "repo": "Demonad112/disco-pob-calc",
-  "tag": "v0.23.1-1",
-  "pinCommit": "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
-  "sha256": "82507c9d9d1b3e19c0b5d39fe959390cd695f21c94abde6567b90126e696a031"
+  "repo": "Demonad112/POE-2-Companion",
+  "tag": "pob-calc-v0.26.0-1",
+  "pinCommit": "3d6df1a6600976d50131baa5698e606f31e51db5",
+  "sha256": "ca6a99979e400784f55a95e9aa328352bd9eeae2fc3c663506fe6097d545f257"
 }

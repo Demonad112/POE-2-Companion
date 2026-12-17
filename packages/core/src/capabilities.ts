@@ -1,9 +1,9 @@
 /**
  * F7: which character checks still read correctly, given the line the character is on and the data shipped.
  *
- * A character on a NEWER league line than the data (a 1.0 code on 0.5 data) is trusted only for checks listed in
- * `ONE_ZERO_CONFIRMED`. That set is empty until each check has been run against a real 1.0 PoB code (see
- * `test/reference/pob2-1-0/README.md`): unconfirmed means "not yet", never a guess. On the same line as the data the
+ * A character on a NEWER league line than the data is trusted only for checks listed in `ONE_ZERO_CONFIRMED`.
+ * Unconfirmed means "not yet", never a guess. Since pob-1-0 Batch 2 the data is 1.0, so a 1.0 code (the
+ * `test/reference/pob2-1-0` fixture) is on the same line and every check works; the set gates only a newer line. On the same line as the data the
  * checks work, except that the tree-based ones also need the tree check to be current.
  */
 import { newerLineThanData } from './provenance/line.js'
@@ -42,8 +42,10 @@ const ORDER: CapabilityId[] = ['resistances', 'life', 'gearSlots', 'gemLinks', '
 const TREE_BASED: ReadonlySet<CapabilityId> = new Set(['tree', 'keystones'])
 
 /**
- * Checks confirmed against a real 1.0 PoB code. EMPTY on purpose: no 1.0 code existed when this was written
- * (launch 2026-12-11). Add an id only with a passing check in `test/capabilities.test.ts` on a committed 1.0 code.
+ * Checks confirmed for a character on a newer line than the data. EMPTY on purpose: it was meant for 1.0 codes on
+ * 0.5 data, and the data is 1.0 now (pob-1-0 Batch 2), so a 1.0 code takes the same-line path instead
+ * (`test/capabilities.test.ts`). A check confirmed on 1.0 says nothing about a 1.1 code; add an id only with a passing
+ * check on a committed code of that newer line.
  */
 export const ONE_ZERO_CONFIRMED: ReadonlySet<CapabilityId> = new Set()
 
