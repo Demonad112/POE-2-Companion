@@ -194,8 +194,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Playwright and the specs' own imports (reference codes, version.json) come from the checkout; no build here.
+      # Playwright and the specs' own imports (reference codes, version.json) come from the checkout; the site comes from
+      # build-web. The fixtures read the reference character through @poe2/core's dist (e2e/lib/main-payload.mjs).
       - run: npm ci
+      - name: Build @poe2/core (for the e2e fixtures)
+        run: npm run build --workspace @poe2/core
       - name: Download the built site
         uses: actions/download-artifact@v7
         with:
