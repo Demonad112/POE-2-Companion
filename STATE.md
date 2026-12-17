@@ -11,7 +11,7 @@ Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits aga
 | C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ✅ done (#73); `oracle-data-7d6f530/` kept and `ONE_ZERO_CONFIRMED` left empty, reasons in the pob-1-0 handoff |
 | C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ✅ done (#74): `CharacterStatus` under the banner; core `disabledChecks`/`treeMismatchText`; `OneZeroNotice` retired, `EngineStatus` moved to banner level |
 | D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ✅ D1, D3–D6 done (#75); D2 not done (LCP not measured, so Cinzel stays unpreloaded) |
-| E | Backlog: sitemap `lastModified`, WebApplication JSON-LD, per-site build-link id shapes, breakpoint syntax, ninja dead-code size | ✅ done (#PR_E); the plan's "Ideas" line (progress export/QR sync, snapshot diff, boss matrix, compact toggle, share_target callout) is unspecced feature work, not started |
+| E | Backlog: sitemap `lastModified`, WebApplication JSON-LD, per-site build-link id shapes, breakpoint syntax, ninja dead-code size | ✅ done (#76); the plan's "Ideas" line (progress export/QR sync, snapshot diff, boss matrix, compact toggle, share_target callout) is unspecced feature work, not started |
 
 Key facts:
 - **The browser PoB engine is back on** (C1): `pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (3d6df1a), the same PoB2 commit as the data, so `engineMatchesData` is true and the full-engine e2e runs.
