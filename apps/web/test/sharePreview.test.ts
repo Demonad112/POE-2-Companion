@@ -10,7 +10,7 @@ const securityHeaders = parseSecurityHeaders(readFileSync(fileURLToPath(new URL(
 const ORIGIN = 'https://site.test'
 const T0 = Date.UTC(2026, 11, 1, 12)
 const DISCORD = 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)'
-const PREVIEW = { cls: 'Witch', asc: 'Lich', level: 96, skill: 'Essence Drain' }
+const PREVIEW = { name: 'Zaltys', cls: 'Witch', asc: 'Lich', level: 96, skill: 'Essence Drain' }
 
 const STATIC_PAGE = '<html><head><title>Character Import</title></head><body>generic</body></html>'
 
@@ -52,12 +52,12 @@ describe('F11 share previews: storing', () => {
     expect(store.rows.get(`preview:${plain}`)!.expiresAt).toBe(T0 + TTL_MS)
   })
 
-  it('keeps only the four fields: a character name or markup in the request never reaches storage', async () => {
+  it('keeps only the five fields: an account name, markup or a bad name in the request never reaches storage', async () => {
     const { deps, store } = setup()
-    const id = await create(deps, { preview: { ...PREVIEW, name: 'SecretName', asc: '<img src=x onerror=alert(1)>', skill: 'Essence Drain' } })
+    const id = await create(deps, { preview: { ...PREVIEW, name: '<b>x</b>', account: 'SecretAcct', asc: '<img src=x onerror=alert(1)>', skill: 'Essence Drain' } })
     const stored = JSON.parse(store.rows.get(`preview:${id}`)!.body)
-    expect(stored).toEqual({ cls: 'Witch', asc: null, level: 96, skill: 'Essence Drain' })
-    expect(store.rows.get(`preview:${id}`)!.body).not.toMatch(/SecretName|<img/)
+    expect(stored).toEqual({ name: null, cls: 'Witch', asc: null, level: 96, skill: 'Essence Drain' })
+    expect(store.rows.get(`preview:${id}`)!.body).not.toMatch(/SecretAcct|<img|<b>/)
   })
 
   it('stores nothing for a missing or empty preview, and the preview row is not readable as a share', async () => {
@@ -80,18 +80,18 @@ describe('F11 share previews: the card', () => {
     expect(res.headers.get('Vary')).toBe('User-Agent')
     expect(written).toEqual([
       {
-        title: 'Level 96 Lich — PoE2 Endgame Companion',
+        title: 'Zaltys, Level 96 Lich — PoE2 Endgame Companion',
         description: 'Lich (Witch), level 96, main skill Essence Drain. Open the build to see what to fix first.',
         url: `${ORIGIN}/character/${id}`,
       },
     ])
   })
 
-  it('never writes a character name: the tags come from the four preview fields only', async () => {
+  it('never writes an account name: the tags come from the five preview fields only', async () => {
     const { deps, written } = setup()
-    const id = await create(deps, { preview: { ...PREVIEW, name: 'SecretName' } })
+    const id = await create(deps, { preview: { ...PREVIEW, account: 'SecretAcct' } })
     await handle(short(id), deps)
-    expect(JSON.stringify(written)).not.toContain('SecretName')
+    expect(JSON.stringify(written)).not.toContain('SecretAcct')
   })
 
   it('keeps the redirect for browsers, so the short link opens the build', async () => {
