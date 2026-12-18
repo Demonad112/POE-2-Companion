@@ -185,6 +185,9 @@ export function parseModLine(raw: string): Mod[] | null {
       { kind: 'flag', flag: 'ArmourBreakLightningDamageTaken', value: 1, text },
     ]
 
+  // Keystone Forced Outcome (PoE2 1.0): PoB ModParser.lua:3521 `["inevitable critical hits"] = { flag("InevitableCriticalHits") }`.
+  if (/^inevitable critical hits$/i.test(text)) return [{ kind: 'flag', flag: 'InevitableCriticalHits', value: 1, text }]
+
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []
   if (NOT_OFFENCE.test(text) && !/penetrat|as extra|^adds \d|level of all|^legacy of/i.test(text) && !/^\d+(?:\.\d+)?% (?:increased|reduced|more|less) .*(?:damage|critical|speed)/i.test(text)) return []

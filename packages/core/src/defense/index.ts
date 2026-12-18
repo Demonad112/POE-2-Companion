@@ -66,6 +66,11 @@ export interface DefenseSummary {
    * pool from PoE2 1.0 (PoB2 0.25.0), summed first by `effectivePool`.
    */
   ward: number | null
+  /**
+   * PoE2 1.0 Guard (PoB2 PlayerStat `sharedGuardAbsorb`): absorbs a share of each hit until spent, before energy
+   * shield and life (CalcDefence.lua:515-581). Null when the payload did not report it, which is most characters.
+   */
+  guard: number | null
   /** Null when the payload did not report it. Counts toward the pool only under Mind Over Matter. */
   mana: number | null
   /** Pool against chaos: chaos drains ES at 2x, so ES counts half. Null when life or ES is unknown. */
@@ -233,6 +238,7 @@ export function analyzeDefense(model: Pick<CharModel, 'defensiveStats'>): Defens
     life,
     energyShield,
     ward: num(s, 'ward'),
+    guard: num(s, 'guard'),
     mana: num(s, 'mana'),
     chaosRawPool: life === null || energyShield === null ? null : chaosRawPool(life, energyShield),
 

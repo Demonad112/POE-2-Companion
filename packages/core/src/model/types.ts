@@ -160,6 +160,8 @@ export interface NinjaDefensiveStats {
   life?: number
   energyShield?: number
   ward?: number
+  /** PoB2 PlayerStat `sharedGuardAbsorb` (PoE2 1.0 Guard); poe.ninja has no field for it. */
+  guard?: number
   mana?: number
   spirit?: number
   movementSpeed?: number
