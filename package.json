@@ -26,7 +26,7 @@
     "pob2:oracle": "node scripts/pob2/run.mjs --oracle",
     "pob2:spec": "node scripts/pob2/run.mjs --spec",
     "pob2:run": "node scripts/pob2/run.mjs",
-    "data:build": "node packages/data/scripts/build-mod-tiers-pob.mjs && node packages/data/scripts/build-pob-skills.mjs && node packages/data/scripts/build-skill-levels.mjs && node packages/data/scripts/build-tree-pob.mjs"
+    "data:build": "node packages/data/scripts/build-mod-tiers-pob.mjs && node packages/data/scripts/build-pob-skills.mjs && node packages/data/scripts/build-skill-levels.mjs && node packages/data/scripts/build-soul-cores.mjs && node packages/data/scripts/build-tree-pob.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

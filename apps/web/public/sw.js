@@ -53,6 +53,7 @@ const DATA_FILES = [
   '/trade-map.json',
   '/atlas-tree.json',
   '/skill-levels.json',
+  '/soul-cores.json',
   '/monk-gloves.json',
 ]
 

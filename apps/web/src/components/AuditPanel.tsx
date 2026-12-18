@@ -17,6 +17,7 @@ import {
   type GemLevelRow,
   type ItemAnalysis,
   type RequirementShortfall,
+  type SoulCoreLimits,
 } from '@poe2/core'
 import type { ModTiersState } from '@/lib/useModTiers'
 import { Empty, Panel, fmt } from './ui'
@@ -25,6 +26,7 @@ export function AuditPanel({
   model,
   pobStats,
   state,
+  soulCoreLimits = null,
   bare = false,
   requirements = [],
   gemLevels = [],
@@ -36,11 +38,13 @@ export function AuditPanel({
   /** Corrupted or over-level gems (`Analysis.gemLevels`). */
   gemLevels?: GemLevelRow[]
   state: ModTiersState
+  /** `soul-cores.json` `limits`; null until loaded. */
+  soulCoreLimits?: SoulCoreLimits | null
   bare?: boolean
 }) {
   const report = useMemo(
-    () => auditCharacter(model, state.status === 'ready' ? state.tiers : null, pobStats),
-    [model, pobStats, state],
+    () => auditCharacter(model, state.status === 'ready' ? state.tiers : null, pobStats, soulCoreLimits),
+    [model, pobStats, state, soulCoreLimits],
   )
 
   const nothingFound =
@@ -98,7 +102,7 @@ export function AuditPanel({
                   <span className="font-medium">{c.name}</span>
                   <span className="ml-2 text-ink-mute">
                     {c.socketed} socketed ({c.slotLabels.join(', ')}) · limit {c.limit} · {c.excess} wasted
-                    {c.limitSource === 'patch-0.5.5' ? ' · limit per 0.5.5 patch notes' : ''}
+                    {c.limitSource === 'pob' ? ' · limit per Path of Building data' : ''}
                   </span>
                 </li>
               ))}

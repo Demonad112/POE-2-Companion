@@ -5,6 +5,7 @@ import { PanelControls } from '@/components/shared/PanelControls'
 import { StatusChip } from '@/components/shared/Instruments'
 import { Attribution } from '@/components/Attribution'
 import { AuditPanel } from '@/components/AuditPanel'
+import { useDataFile } from '@/lib/useDataFile'
 import { Reconciliation } from '@/components/Reconciliation'
 import { TreePanel } from '@/components/tree/TreePanel'
 import { CharacterNotes } from '../CharacterNotes'
@@ -12,6 +13,7 @@ import { Panel } from './Panel'
 import type { PanelProps } from './types'
 
 export default function AdvancedTab({ analysis: a, tiersState, treeState }: PanelProps) {
+  const soulCores = useDataFile<{ limits: Record<string, number> }>('soul-cores.json')
   const overcapped = a.attribution.stats.filter((st) => st.overcap > 0)
   return (
     <Panel id="advanced" title="Advanced">
@@ -20,7 +22,7 @@ export default function AdvancedTab({ analysis: a, tiersState, treeState }: Pane
       </div>
       <div id="checks-list" className="grid-cards">
         <Accordion id="detail-checks" title="Detail checks" summary="Sockets, gem levels, requirements, jewels and spare attributes">
-          <AuditPanel model={a.model} pobStats={a.pobStats} state={tiersState} requirements={a.itemRequirements} gemLevels={a.gemLevels} bare />
+          <AuditPanel model={a.model} pobStats={a.pobStats} state={tiersState} soulCoreLimits={soulCores?.limits ?? null} requirements={a.itemRequirements} gemLevels={a.gemLevels} bare />
         </Accordion>
         <Accordion id="character-notes" title="Ailments and inactive weapon set" summary="Immunities, main-skill note, idle gear">
           <CharacterNotes analysis={a} />

@@ -12,6 +12,7 @@
     "bases.json",
     "pob-skills.json",
     "skill-levels.json",
+    "soul-cores.json",
     "passive-tree.json"
   ]
 }
