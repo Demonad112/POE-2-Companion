@@ -46,13 +46,13 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 | `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` | Done in code; owner checks the dashboard | `apps/web/src/lib/constants.ts:12,18,25`: LIVE_PATCH defaults to the data's `1.0.0`, LEAGUES defaults to Conquerors of Wraeclast + Standard, the outdated flag defaults off. Only stale overrides in Workers Builds (prod and Previews) could undo this |
 | `atlas-tree.json` | Open | `treeName: Atlas-0.5.5` from poe2db `atlas-skill-tree/4.5`; no builder in the repo |
 | `monster-stats.json` | Open | Built from RePoE (`generatedFrom`); no builder in the repo. PoB has the monster tables (`Data/Misc.lua:6-15`); map levels (WorldAreas) do not come from PoB |
-| `apps/web/src/data/*` at 0.5.x | Open (with F13) | `sourceMeta.ts` (6 sources at 0.5.x), `startClasses.ts:25`, `starterBuilds.ts:36` |
+| `apps/web/src/data/*` at 0.5.x | Partly: `starterBuilds.ts` is 1.0 (#95); rest open (with G3) | `sourceMeta.ts` (6 sources at 0.5.x), `startClasses.ts:25` |
 
 ### Web audit
 | Item | Status | Evidence |
 |---|---|---|
 | F11 share-link OG previews | Done (#89); character name added 2026-12-18 at the owner's request | `apps/web/worker/shares.ts`, `packages/core/src/share/preview.ts` |
-| F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Open (approved: Gemini research) | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/starterBuilds.ts:36` |
+| F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Partly: `/builds` done in #95 (owner's 5 1.0 codes, rough rank from poe.ninja, ConquestCapped, KeenGamer, ARPG Meta, 2026-12-18). Left for G3: Duelist/Shadow starters in `startClasses.ts` and Farm tiers | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/startClasses.ts` |
 | D2 Cinzel preload | Dropped | `apps/web/src/app/layout.tsx:71` `preload: false` is deliberate; LCP is unmeasured |
 | PX8 11px → 12px | Dropped | `apps/web/src/app/tokens.css:91,121` |
 | Phase E ideas | Dropped | Unspecced |
@@ -135,7 +135,7 @@ Sessions: **S1** (Sonnet, PRs 1–3, independent), **S2** (Opus, PRs 4–7, stac
 - **Goldens:** `monster-stats.json`, damage-axis expectations.
 
 ### Batch G: Gemini (large-context research; after S2 merges)
-Three draft PRs, prompt in §5: G1 the 1.0 atlas tree builder, G2 `trade2-stats.json` refetch, G3 the F13 1.0 re-rank. Then a short Sonnet session reviews and fixes them.
+Three draft PRs, prompt in §5: G1 the 1.0 atlas tree builder, G2 `trade2-stats.json` refetch, G3 the rest of F13 (Duelist/Shadow starters and Farm tiers; `/builds` was done in #95). Then a short Sonnet session reviews and fixes them.
 
 ### Owner-only step
 Workers Builds → `poe2-companion` → Variables, for **Production and Previews**: delete any `NEXT_PUBLIC_LIVE_PATCH` set to `0.5.x`, any `NEXT_PUBLIC_LEAGUES` naming a 0.5 league, and any `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED`. Then retry the build. Keep `NEXT_PUBLIC_NINJA_PROXY_BASE` as is.
@@ -185,6 +185,6 @@ Always: `npx vitest run -u` (or `UPDATE_GOLDEN=1` for `gear-score-reference`), r
 >
 > **G2: trade stats refetch.** `packages/data/trade2-stats.json` is `{patch: "0.5.5", fetchedAt, source: "https://www.pathofexile.com/api/trade2/data/stats", entries}`. Add `packages/data/scripts/fetch-trade2-stats.mjs` (a descriptive User-Agent with no personal data, one request) that rewrites it in the same shape with `patch: "1.0.0"`. Run it, commit the result, then run `node apps/web/scripts/sync-data.mjs` and the core and web tests. List added and removed stat ids (counts plus 10 examples) in the PR body.
 >
-> **G3: F13 1.0 re-rank.** Files: `apps/web/src/data/starterBuilds.ts` (6 starter builds, asOfPatch 0.5), `apps/web/src/data/startClasses.ts` (asOfPatch 0.5; Duelist and Shadow are new in 1.0), the Farm tier data behind `apps/web/src/lib/patch.ts:99` (`farmCardDesc`; trace where `tierPatch` comes from), and `apps/web/src/data/sourceMeta.ts`. First write `docs/plans/f13-proposal.md`: for each build or farm strategy, its proposed 1.0 rank, a one-line reason, and 1–3 sources (poe.ninja 1.0 league usage, official 1.0 patch notes, well-known creator tier lists), each with URL and fetch date. Include Duelist and Shadow starters. Commit the proposal **first** as its own commit and stop in the PR body with "Awaiting owner approval of the proposal". Only after the owner comments approval, apply it to the data files with `SourceRef asOfPatch: "1.0"` and new `sourceMeta` entries, and update the related unit and e2e expectations (`grep -rn "starterBuilds\|startClasses" apps/web/test apps/web/e2e`).
+> **G3: rest of F13 1.0 re-rank.** `/builds` (`apps/web/src/data/starterBuilds.ts`) is done in #95: it lists the owner's five 1.0 codes; do not touch it. Files: `apps/web/src/data/startClasses.ts` (Duelist and Shadow starter rows; the eight early-access classes are asOfPatch 0.5), the Farm tier data behind `apps/web/src/lib/patch.ts:99` (`farmCardDesc`; trace where `tierPatch` comes from), and `apps/web/src/data/sourceMeta.ts`. First write `docs/plans/f13-proposal.md`: for each class starter or farm strategy, its proposed 1.0 rank, a one-line reason, and 1–3 sources (poe.ninja 1.0 league usage, official 1.0 patch notes, well-known creator tier lists), each with URL and fetch date. A rough rank is fine (owner, 2026-12-18). Commit the proposal **first** as its own commit and stop in the PR body with "Awaiting owner approval of the proposal". Only after the owner comments approval, apply it to the data files with `SourceRef asOfPatch: "1.0"` and new `sourceMeta` entries, and update the related unit and e2e expectations (`grep -rn "startClasses\|farm" apps/web/test apps/web/e2e`).
 >
 > When done, reply with: the three PR links, test results, every row you could not source, and anything you changed outside the files named here (there should be nothing).

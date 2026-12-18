@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePrefs } from "@/hooks/usePrefs";
-import { SourceFlag } from "@/components/shared/SourceFlag";
 import {
   NO_FILTERS,
+  RANKED_ON,
+  RANK_SOURCES,
   STARTER_BUILDS,
   filterBuilds,
   filtersFromQuery,
@@ -16,7 +17,7 @@ import {
 const CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Witch", "Sorceress", "Monk", "Druid", "Duelist", "Shadow"];
 
 const SELECTS: { key: "playStyle" | "difficulty" | "budget" | "className"; label: string; options: [string, string][] }[] = [
-  { key: "playStyle", label: "Play style", options: [["minions", "Minions"], ["totems", "Totems"], ["ranged", "Ranged"], ["melee", "Melee"], ["caster", "Caster"]] },
+  { key: "playStyle", label: "Play style", options: [["minions", "Minions"], ["totems", "Totems"], ["ranged", "Ranged"], ["melee", "Melee"], ["caster", "Caster"], ["traps", "Traps"]] },
   { key: "difficulty", label: "Difficulty", options: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] },
   { key: "budget", label: "Budget", options: [["start", "League start"], ["mid", "Mid"], ["high", "High"]] },
   { key: "className", label: "Class", options: CLASSES.map((c) => [c, c]) },
@@ -24,12 +25,20 @@ const SELECTS: { key: "playStyle" | "difficulty" | "budget" | "className"; label
 
 const DOTS = { easy: 1, medium: 2, hard: 3 } as const;
 const BUDGET = { start: "League start", mid: "Mid", high: "High" } as const;
-const RISK = { low: "Low", medium: "Medium", high: "High", unknown: "Unknown" } as const;
+
+/** "2026-12-18" → "Dec 18, 2026" without time-zone drift. */
+function shortDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
 
 function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onUse: () => void; pro: boolean }) {
   return (
     <li className="card flex flex-col gap-3 p-4" data-testid="build-card">
       <div>
+        <p className="text-xs font-medium text-ink-dim" data-testid="build-rank">
+          #{b.rank} · <span title="League-start tier of the ascendancy">Tier {b.tier}</span>
+        </p>
         <h2 className="text-lg font-semibold text-ink">{b.name}</h2>
         <p className="text-sm text-ink-dim">{b.ascendancy ? `${b.className} · ${b.ascendancy}` : b.className}</p>
       </div>
@@ -46,31 +55,20 @@ function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onU
           <dd className="text-ink">{BUDGET[b.budget]}</dd>
         </div>
         <div>
-          <dt className="text-ink-dim">1.0 risk</dt>
-          <dd className="text-ink" data-testid="risk-badge">{RISK[b.risk10]}</dd>
+          <dt className="text-ink-dim">Level</dt>
+          <dd className="text-ink">{b.level}</dd>
         </div>
       </dl>
-      <p className="text-sm text-ink"><strong>Why it&apos;s easy:</strong> {b.whyEasy}</p>
+      <p className="text-sm text-ink"><strong>Why this rank:</strong> {b.whyRank}</p>
+      <p className="text-sm text-ink"><strong>How it plays:</strong> {b.whyEasy}</p>
       <p className="text-sm text-ink-dim"><strong>Watch out:</strong> {b.watchOut}</p>
       <div className="flex flex-col gap-1 text-xs text-ink-dim">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <SourceFlag source={b.source} compact />
-        </div>
+        <a className="text-accent underline" href={b.pobUrl} rel="noopener noreferrer" target="_blank">PoB on poe2db</a>
         {pro && b.source.note ? <span className="block">{b.source.note}</span> : null}
-        {pro && b.guideUrl ? (
-          <a className="block text-accent underline" href={b.guideUrl} rel="noopener noreferrer" target="_blank">Guide</a>
-        ) : null}
       </div>
-      {b.placeholder ? (
-        // Nothing to play yet: a disabled button keeps the card's shape and says when it can be picked.
-        <button type="button" className="btn btn-primary mt-auto" disabled data-testid="build-coming">
-          Coming after launch
-        </button>
-      ) : (
-        <button type="button" className="btn btn-primary mt-auto" onClick={onUse} aria-pressed={chosen}>
-          {chosen ? "Your build" : "Use this build"}
-        </button>
-      )}
+      <button type="button" className="btn btn-primary mt-auto" onClick={onUse} aria-pressed={chosen}>
+        {chosen ? "Your build" : "Use this build"}
+      </button>
     </li>
   );
 }
@@ -93,9 +91,19 @@ export function BuildPicker() {
 
   return (
     <div className="flex flex-col gap-5">
-      <p role="note" className="card border-[var(--warn)] px-4 py-3 text-sm text-ink" data-testid="pending-banner">
-        <strong>Pending.</strong> These are prelaunch picks from early-access play. They haven&apos;t been re-ranked on live 1.0 yet, so treat them as a starting point.
-      </p>
+      <div role="note" className="card px-4 py-3 text-sm text-ink" data-testid="rank-banner">
+        <p>
+          <strong>Ranked on live 1.0, {shortDate(RANKED_ON)}.</strong> Five 1.0 builds, ordered by where these sources agree.
+          Difficulty and budget are our judgement.
+        </p>
+        <ul className="mt-1 list-disc pl-5 text-ink-dim">
+          {RANK_SOURCES.map((s) => (
+            <li key={s.url}>
+              <a className="text-accent underline" href={s.url} rel="noopener noreferrer" target="_blank">{s.name}</a>, {shortDate(s.date)}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {chosen ? (
         <p className="card flex flex-wrap items-center gap-x-3 px-4 py-3 text-sm" data-testid="chosen-build">
