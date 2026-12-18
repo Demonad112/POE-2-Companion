@@ -1,5 +1,5 @@
 /**
- * `GET /api/pob-link?site=<site>&id=<id>`: the PoB code behind a build-site link (Tier 1, docs/cloudflare-roadmap.md §2).
+ * `GET /api/pob-link?site=<site>&id=<id>`: the PoB code behind a build-site link (Tier 1, docs/runbooks/cloudflare.md §2).
  *
  * pobb.in, Maxroll, poe2db, Pastebin and Rentry send no CORS headers, so the page cannot read them; this route reads
  * them server-side on the site's own origin. The client contract is `fetchSiteCode` in src/components/ImportBar.tsx:

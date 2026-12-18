@@ -178,7 +178,7 @@ components:
 
 # Design System: PoE2 Endgame Companion — Gilded Atlas v2
 
-The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJdz`): its `README.md`, `tokens.css` and the "Gilded Atlas v2" block at the end of `components/bundle.css`. This file says how the site applies it. Copy values from those files; never guess one. The rollout plan and the owner's decisions are in `docs/plans/gilded-atlas-v2.md`.
+The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJdz`): its `README.md`, `tokens.css` and the "Gilded Atlas v2" block at the end of `components/bundle.css`. This file says how the site applies it. Copy values from those files; never guess one. The rollout plan was completed and removed; see git history for `docs/plans/gilded-atlas-v2.md`.
 
 ## Overview
 
