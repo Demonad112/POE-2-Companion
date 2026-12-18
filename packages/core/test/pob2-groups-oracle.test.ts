@@ -48,6 +48,7 @@ const groupsPath = (file: string) => file.replace(/code\.txt$/, 'groups.oracle.j
  */
 const FOLDED: Record<string, Record<number, number>> = {
   'reference/pob2-1-0/code.txt': { 2: 3 }, // The two exported Shrapnel Trap groups share one PoB group.
+  'reference/poe2db-shadow-fire-trap-22/code.txt': { 1: 4 }, // Its two Shrapnel Trap groups (1 and 5) share PoB's group 4.
 }
 
 const label = (file: string) => file.replace(/^.*\/test\//, '')
@@ -83,7 +84,8 @@ describe('PoB2 groups oracle (CP-7)', () => {
           expect(row.TotalDPS).toBe(recomputed.PlayerStat.TotalDPS)
         }
         const stated = readPlayerStats(snap).TotalDPS!
-        expect(Math.abs(row.TotalDPS! - stated) / stated).toBeLessThan(1e-9)
+        // A DoT main skill (Essence Drain) states TotalDPS 0; compare absolutely there.
+        expect(Math.abs(row.TotalDPS! - stated)).toBeLessThanOrEqual(stated * 1e-9)
       })
 
       it('has a row for every <Skill> group in the code', () => {

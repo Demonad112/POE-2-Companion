@@ -11,7 +11,7 @@ Consolidated from `docs/plans/pob-1-0-upgrade.md` and `docs/plans/pob-1-0-upgrad
 | Engine release & lock (`apps/web/pob-calc.lock.json`) | **Done** (#73 / Phase C1): `pob-calc-v0.26.0-1` (`3d6df1a`), `engineMatchesData === true` | Done |
 | Extractor (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`) | **Done** (#50): PoB2-only stat ids (`mod_stats.lua`), no RePoE | Done |
 | 1.0 reference builds | **Committed** (#81): 5 poe2db codes in `packages/core/test/pob2/poe2db-1-0/` | Wire into oracles & `offence-accuracy.test.ts` |
-| Oracle-era 0.5 data (`packages/core/test/reference/oracle-data-7d6f530/`) | **Kept** (0.5 `offence-accuracy` fails 12/30 checks on 1.0 data) | Delete once `offence-accuracy.test.ts` uses a 1.0 code |
+| Oracle-era 0.5 data (`packages/core/test/reference/oracle-data-7d6f530/`) | **Deleted** (finish-1-0 PR 5) | `offence-accuracy.test.ts` uses the 1.0 codes |
 | `ONE_ZERO_CONFIRMED` (`packages/core/src/capabilities.ts`) | **Empty** (same-line 1.0 checks run; gates only a newer line) | Populate per verified check |
 | PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream `v0.26.0` | No change needed |
 
