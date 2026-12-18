@@ -1,8 +1,10 @@
 -- luajit tools/pob2/export/skills.lua > skills.json
 -- Support gems and active skills from PoB's loaded data (data.skills, data.gems). Per socketable support: gem tier,
 -- family, the requireSkillTypes / excludeSkillTypes postfix expressions (as SkillType names), and the first stat set's
--- constantStats, flag stats and its OWN statMap (the globally mapped stats are deliberately not pulled in: reading
--- statMap[stat] would trigger PoB's lazy global lookup, so only rawget/pairs are used). Per active: its skill types.
+-- constantStats, flag stats, its OWN statMap and, for each constant stat with no own entry, PoB's global mapping from
+-- data.skillStatMap (Data/SkillStatMap.lua, the table Modules/Data.lua:961-974 copies in on a statMap miss). Reading
+-- statMap[stat] would trigger that lazy lookup and mutate the effect, so the own map is read with rawget/pairs and the
+-- global one straight from data.skillStatMap. Per active: its skill types.
 -- Feeds packages/data/scripts/build-pob-skills.mjs.
 local dir = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\]") or "."
 local L = dofile(dir .. "/lib.lua")
@@ -120,6 +122,17 @@ local function supportRow(id, ge)
 			statMap[stat] = flatten(list)
 		end
 	end
+	-- Constant stats PoB resolves through its global map (Modules/Data.lua:962-974: a statMap miss falls back to
+	-- data.skillStatMap[stat]). Read the global table directly so the effect's own statMap is left untouched.
+	local globalStatMap = L.object()
+	for _, c in ipairs(set.constantStats or {}) do
+		local stat = c[1]
+		local own = set.statMap and rawget(set.statMap, stat)
+		local global = data.skillStatMap[stat]
+		if type(stat) == "string" and own == nil and type(global) == "table" and globalStatMap[stat] == nil then
+			globalStatMap[stat] = flatten(global)
+		end
+	end
 	local family = ge.gemFamily
 	if type(family) == "string" then
 		family = { family }
@@ -136,6 +149,7 @@ local function supportRow(id, ge)
 		constantStats = constants,
 		stats = L.list(set.stats) or L.array(),
 		statMap = statMap,
+		globalStatMap = globalStatMap,
 	}
 end
 

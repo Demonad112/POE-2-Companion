@@ -44,8 +44,9 @@ export interface PobSupport {
   lineage: boolean
   /** Gem tier (I = 1, II = 2 …, per PoB's Gems.lua). */
   tier: number
-  effects: { stat: string; value: number; mods: PobEffectMod[] }[]
-  /** Constant stats with no local modifier mapping — mostly plain "increased" stats. */
+  /** `global`: mapped through PoB's Data/SkillStatMap.lua, the stat has no entry in the gem's own statMap. */
+  effects: { stat: string; value: number; mods: PobEffectMod[]; global?: boolean }[]
+  /** Constant stats PoB maps to no modifier, locally or globally. */
   unmapped?: { stat: string; value: number }[]
   /** Plain stat flags, e.g. `deal_no_elemental_damage`. */
   flags: string[]
@@ -241,9 +242,11 @@ export function supportValue(
     }
   }
 
-  // Plain "increased" stats PoB maps globally. Their worth depends on how much
-  // of the same stat the character already has, so they're named, not valued.
-  for (const u of support.unmapped ?? []) {
+  // Plain "increased" stats (PoB maps them globally to INC mods) and stats PoB
+  // maps nowhere. Their worth depends on how much of the same stat the
+  // character already has, so they're named, not valued.
+  const increased = support.effects.filter((e) => e.global && e.mods.some((m) => m.type === 'INC'))
+  for (const u of [...(support.unmapped ?? []), ...increased]) {
     if (!/(damage|speed)/.test(u.stat) || /taken|duration|_life_|mana|movement|penalty|every_x/.test(u.stat)) continue
     offensive = true
     quantified = false
