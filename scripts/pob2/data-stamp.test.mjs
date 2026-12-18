@@ -13,7 +13,7 @@ const generated = (name) => join(ROOT, 'packages', 'data', 'generated', name);
 const read = (name) => JSON.parse(readFileSync(generated(name), 'utf8'));
 
 test('exportData rejects a name that has no exporter', () => {
-  assert.deepEqual(EXPORTS, ['mods', 'bases', 'skills', 'skill-levels', 'soul-cores', 'tree', 'constants']);
+  assert.deepEqual(EXPORTS, ['mods', 'bases', 'skills', 'skill-levels', 'soul-cores', 'monster-stats', 'tree', 'constants']);
   assert.throws(() => exportData('nope', 'luajit'), /unknown export "nope"/);
 });
 
@@ -52,4 +52,14 @@ test('every PoB-built artifact names the pinned commit', () => {
   const tree = read('passive-tree.json');
   assert.equal(tree.treeName, `PassiveTree-${pin.latestTreeVersion.replace('_', '.')}@${pobCommitShort}`);
   assert.match(tree.generatedFrom, new RegExp(`^${pobSource} `));
+});
+
+test('monster-stats.json takes its per-level tables from PoB and its map levels from the sourced input', () => {
+  const m = read('monster-stats.json');
+  assert.match(m.generatedFrom, /^PathOfBuilding-PoE2@[0-9a-f]{7} Data\/Misc\.lua/);
+  for (const key of ['life', 'physicalDamage', 'armour', 'evasion', 'accuracy', 'ailmentThreshold', 'poiseThreshold']) {
+    assert.equal(Object.keys(m[key]).length, 100, key);
+  }
+  const src = JSON.parse(readFileSync(join(ROOT, 'packages', 'data', 'sources', 'monster-map-levels.json'), 'utf8'));
+  for (const key of ['tiers', 'enemyLevels', 'mapLevels', 'mapsByLevel']) assert.deepEqual(m[key], src[key], key);
 });

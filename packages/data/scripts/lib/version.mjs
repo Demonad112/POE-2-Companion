@@ -25,7 +25,7 @@ export const GAME_PATCH = (flagAt > 0 ? process.argv[flagAt + 1] : undefined) ??
 if (!/^\d+\.\d+(\.\d+)*[a-z]?$/.test(GAME_PATCH)) throw new Error(`--game-patch ${GAME_PATCH} is not a patch number like 1.0.0`)
 
 /** Every artifact built from PoB's data; each is rebuilt by `npm run data:build`. */
-export const POB_ARTIFACTS = ['mod-tiers.json', 'bases.json', 'pob-skills.json', 'skill-levels.json', 'soul-cores.json', 'passive-tree.json']
+export const POB_ARTIFACTS = ['mod-tiers.json', 'bases.json', 'pob-skills.json', 'skill-levels.json', 'soul-cores.json', 'monster-stats.json', 'passive-tree.json']
 
 /** True when a game patch label belongs to PoB's tree version: "1.0.0" and "1.0" extend "1_0", "0.5.5" extends "0_5". */
 export function patchMatchesTree(patch, treeVersion) {
