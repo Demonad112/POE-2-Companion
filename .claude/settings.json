@@ -18,26 +18,4 @@
       "PowerShell(npx playwright test *)",
       "PowerShell(npx wrangler deploy --dry-run *)"
     ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-generated.mjs\"", "timeout": 10 }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/rebuild-core.mjs\"", "timeout": 180 }
-        ]
-      }
-    ]
-  },
-  "extraKnownMarketplaces": {
-    "poe2-companion": { "source": { "source": "github", "repo": "Demonad112/POE-2-Companion" } }
-  },
-  "enabledPlugins": { "poe2-ui@poe2-companion": true }
-}
+  }
