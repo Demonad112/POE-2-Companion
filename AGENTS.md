@@ -45,7 +45,7 @@ Gotchas:
 
 - `NEXT_PUBLIC_*` variables are inlined at build time, so changing one needs a rebuild. `NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES` and `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` (in `apps/web/src/lib/constants.ts`; see README) are the patch-day switches.
 - The tree check in `core/src/tree/index.ts` (`checkTreeVersion`) marks a character stale if node ids are missing **or** the character's declared tree version differs from the data's `treeName`. When it is stale, keystones aren't trusted from the tree. Keep that gate whenever the tree data is touched.
-- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook is `docs/cloudflare-roadmap.md` §1; the 1.0 upgrade's state is in `docs/plans/pob-1-0-upgrade-handoff.md`.
+- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook is `docs/runbooks/cloudflare.md` §1; the 1.0 upgrade's state is in `docs/plans/pob-1-0-upgrade.md`.
 - The browser engine runs only while `pob-calc.lock.json` `pinCommit` equals `version.json` `pobCommit` (`engineMatchesData` in `apps/web/src/lib/pobEngineBrowser.ts`): moving the data to a new PoB2 turns it off until the engine is re-pinned.
 
 ### Tests

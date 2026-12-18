@@ -1,48 +1,60 @@
 # STATE
 
-## Current work: web audit fixes (plan approved 2026-12-17)
+Last verified on `main` @ `c6fe52c` (2026-12-18). Keep this file current at the end of every merged PR so new sessions can start without re-auditing history.
 
-Plan: `docs/plans/web-audit-2026-12.md`. It cross-checks two external audits against the source: confirmed defects, refuted claims, and minimal tasks per phase. One PR per phase. UI phases need a green e2e run.
+## Live State at a Glance
+- **Site / Worker:** `poe2-companion` on Cloudflare Workers Builds (`main`). `preview_urls: true`, isolated preview D1 `poe2-shares-preview` (`0bd40ae9-…`), prod D1 `poe2-shares` (`c32f66a9-…`, migrations `0001`–`0002`), KV `poe2-cache` bound as `CACHE`.
+- **Game data:** PoB2 `0.26.0` (`3d6df1a`), game `1.0.0`, tree `1_0`, in-repo extractor (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`). No RePoE; PoB2 (MIT) is the sole data source.
+- **Browser PoB engine:** **ON.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (`3d6df1a`, matching the data, `engineMatchesData === true`). Source lives in-repo at `packages/pob-calc`.
+- **poe.ninja URL import:** **OFF** (`NINJA_IMPORT_BLOCKED = true`, `apps/web/src/lib/proxy.ts:31`). Build-site link import (`/api/pob-link`) is live in prod; unset in Previews.
+- **1.0 reference builds (#81):** 5 poe2db codes stored byte-for-byte in `packages/core/test/pob2/poe2db-1-0/` (Shadow 22 Fire Trap, Smith of Kitava 99 Shield Wall, Lich 96 Despair, Lich 96 Essence Drain, Oracle 90 Detonate Dead). Not wired into tests, oracles, or UI yet.
+- **CI:** `build-web` builds once and runs `npm run js-budget -w @poe2/web` (no Lighthouse CI); 4 e2e shards download `web-out`. `a11y.spec` covers WCAG 2.0/2.1/2.2 A/AA + 404, Ctrl K dialog, mobile More/Menu sheets.
+- **Repo cleanup (2026-12-18):** `.github/dependabot.yml` deleted (`c6fe52c`; PR `#82` still open), `.claude/hooks/{block-generated,rebuild-core}.mjs` deleted, `.claude/skills/cloudflare-ops` deleted (removed dead pointer from `CLAUDE.md`).
 
-| Phase | Scope | Status |
-|---|---|---|
-| A | Quick defects: whats-new mobile list, nav active state, /builds SSR, placeholder build CTA, character error placement, select 16px, sw.js DATA_FILES, userscript @match, text-wrap | ✅ done (#72) |
-| B | Patch-labelling pass: 0.5.x content under 1.0 labels (hero vs farm card, /start badge, 26/28 rewards, Meta builds 0) | ✅ B1–B4 done (B5 skipped: it touches `BuildPicker.tsx`, which Phase A also changes) |
-| C1 | Engine re-pin to `pob-calc-v0.26.0-1` (Batch 2 part 2) | ✅ done (#73); `oracle-data-7d6f530/` kept and `ONE_ZERO_CONFIRMED` left empty, reasons in the pob-1-0 handoff |
-| C2–C4 | /character engine/data line, one disabled-checks list, ItemBuilder staleReason | ✅ done (#74): `CharacterStatus` under the banner; core `disabledChecks`/`treeMismatchText`; `OneZeroNotice` retired, `EngineStatus` moved to banner level |
-| D | /checklist lazy panels, Cinzel preload, rem font tokens, Ctrl K, atlas overlay, /trade skeleton | ✅ D1, D3–D6 done (#75); D2 not done (LCP not measured, so Cinzel stays unpreloaded) |
-| E | Backlog: sitemap `lastModified`, WebApplication JSON-LD, per-site build-link id shapes, breakpoint syntax, ninja dead-code size | ✅ done (#76); the plan's "Ideas" line (progress export/QR sync, snapshot diff, boss matrix, compact toggle, share_target callout) is unspecced feature work, not started |
-| F | New findings after Phase E: status rows, /builds date, one route list, offline page, CI build-once, JS budget, axe coverage, Dependabot, example character, share previews, one paste box, 1.0 content refresh | ✅ owner picked F1–F8, F10, F12 (2026-12-17): F1–F5 done (#80), F6–F8 done (#78), F10, F12 done (#79); F9, F11, F13 wait on owner input |
+## Completed Tracks
+- **Gilded Atlas v2 redesign:** PRs #56–#61 (all screens + Home + Character Overview). Source of truth: `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
+- **1.0 League & Campaign/Endgame content:** Conquerors of Wraeclast (#62), campaign 1.0 rewards/routes/bench (#63, #64, #66, #67), 1.0 primer & Duelist/Shadow on `/start` (#65), endgame 1.0 Atlas points (#68), `poe2-ui` plugin (#69).
+- **Cloudflare follow-ups:** T1 docs, T2 `/api/pob-link` hit/miss logging (#11), T3 isolated preview builds (#12–#13). Runbook: `docs/runbooks/cloudflare.md`.
+- **PoB 1.0 Upgrade:** Batch 0 (decisions), Batch 1 (in-repo extractor + 0.26 data, #50), Batch 2 (engine in `packages/pob-calc` + `pob-calc-v0.26.0-1` lock re-pin, #73).
+- **Web Audit (2026-12):** A (#72), B1–B4 (#71), C1 (#73), C2–C4 (#74), D1 & D3–D6 (#75), E (#76), F1–F5 (#80), F6–F7 (#78; F8 later removed in `c6fe52c`), F10 & F12 (#79). Dropped items recorded in `docs/plans/web-audit-2026-12.md`.
 
-Key facts:
-- **The browser PoB engine is back on** (C1): `pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (3d6df1a), the same PoB2 commit as the data, so `engineMatchesData` is true and the full-engine e2e runs.
-- poe.ninja import is still blocked (`NINJA_IMPORT_BLOCKED`, `proxy.ts:31`).
-- Phase A notes: A5 keys the disabled "Coming after launch" CTA on a new `placeholder` flag (only the Duelist/Shadow slot), not on `risk10 === "unknown"`, which also covers three real builds. A7 also covers bare `<select>`/`<textarea>` (the /builds filters). A8's shipped list is `apps/web/scripts/data-files.json`; `test/swDataFiles.test.ts` keeps `sw.js` equal to it. A10 uses the `text-wrap-style` longhand so `truncate` still works.
-- Phase D notes: D1 lazy panels take an `anchors` list so deep links still open them; /checklist HTML went 411→355 KB, not the 150 KB target, because most of the rest is step data in the RSC payload. D3 keeps 11px (`--fs-11` is now 0.6875rem); the 11→12px bump is the owner's call (PX8). D5 puts the Atlas legend and search in a row above the canvas (`.atlas-tools`, then `.atlas-view`) inside `#atlas-map`.
-- Phase E notes: every sitemap route shares one `lastModified`, the newer of the newest What's new entry and `version.json` `extractedAt` (`siteLastModified`, `src/lib/structuredData.ts`); no page has its own edit date. Per-site id shapes live in core `BUILD_SITE_IDS` and the Worker's `POB_LINK_IDS`; a web test keeps them equal. Media and container queries use range syntax, `(width >= N)` / `(width < N)` with N the first pixel of the larger set (DESIGN.md, Layout); pixel-identical at whole widths, except the Home thread row's 4-across step now starts at 981px instead of overlapping the mobile set at 980px. Ninja dead code (poe.ninja URL import via `NinjaClient` and the ladder fetch, both unreachable while `NINJA_IMPORT_BLOCKED`): removing it would save 7.6 KB raw / 2.4 KB gzip of /character's initial JS (873.7→866.1 KB, 283.5→281.1 KB gzip), 0 on Home. Kept, since the flag is meant to flip back when poe.ninja access returns.
-- Phase F1–F5 notes: the paste-import and game-data rows on Home/What's new follow `version.json` (`gameDataState` in `src/data/dataStatus.ts`: ready when `treeVersion` is on the live patch's major.minor), so a data update moves them with no edit. `src/lib/routes.ts` is the one route list (sitemap, client beacon); the Worker's `ERR_ROUTES` is a copy held equal by `errBeacon.test`. Offline, an unsaved page gets `public/offline/index.html` at its own address with links to the saved pages (`sw.js` fills them in); `csp-hashes.mjs` gives a scriptless page `script-src 'none'`. CI's `build-web` job builds once and the e2e shards download `web-out`.
-- Phase F10/F12 notes: F10 hides the poe.ninja URL tab with `URL_TAB_SHOWN = !NINJA_IMPORT_BLOCKED` (ImportBar); with one method there is no tab row. Flipping `NINJA_IMPORT_BLOCKED` in `lib/proxy.ts` brings the tab, its recents chips and the e2e URL-tab specs back (they skip on `URL_TAB_SHOWN` from `e2e/fixtures.ts`). F12 merges the two paste boxes into one (`PoB code, build link or character JSON`, button `Analyse code`) with the config toggle under it; `pasteBox()` maps poe.ninja config to `box: 'ninja'` (the old poe.ninja box) and own/no config to `box: 'pob'` with that toggle, so the old "PoB2 code under poe.ninja config" combination is gone.
-- Phase F6–F8 notes: `npm run js-budget -w @poe2/web` checks each page's first-load JS (gzip, each `_next` chunk once) against `apps/web/js-budget.json` (2026-12-17 size + 5%; /character 283.9 KB of 298 KB) in CI's `build-web` job; `-- --update` after a build accepts intended growth. No Lighthouse (owner). `a11y.spec` now runs WCAG 2.0/2.1/2.2 A/AA tags plus the 404, the open search dialog and the phone More sheet and Menu panel; `target-size` runs on every page minus the hit-area step toggles. The new scans found two issues, both fixed: the header Search button's `aria-label` didn't hold its visible "Ctrl K" (now named by its word, visually hidden below 1100px, shortcut in `aria-keyshortcuts`), and the Menu panel's scrolling What changed list wasn't keyboard-reachable (`tabIndex=0`). Dependabot (`.github/dependabot.yml`) sends one grouped npm + Actions PR on Mondays.
-- Dropped audit items: retuning the damage colours, CSP unification, the pob-link rate limit/cache (it already exists), the /builds redirect.
+## Open Work
 
-## Done
-- Gilded Atlas v2 redesign, PR 1–6 merged (#56–#61). Plan: `docs/plans/gilded-atlas-v2.md`. The per-PR implementation notes are in git history (STATE.md before this commit) and in `apps/web/DESIGN.md` / `TASTE.md`.
-- Since then: Conquerors of Wraeclast league (#62), campaign 1.0 rewards/routes/bench (#63, #64, #66, #67), 1.0 primer and Duelist/Shadow on /start (#65), endgame 1.0 atlas points (#68), and the poe2-ui Claude plugin (#69).
-- PoB 1.0 upgrade: Batch 1 done (#50). For Batch 2 part 2 onward, see `docs/plans/pob-1-0-upgrade-handoff.md` (Phase C1 above).
+### 1. PoB 1.0 Upgrade — Batch 3 & 4 (`docs/plans/pob-1-0-upgrade.md`)
+- [ ] Port PoB `0.26` mechanics to `@poe2/core`: Guard pool (Guard → ES → Ward → Life), Runic Ward regen/cost, block formula, Critical Weakness per stack, Inevitable crits, Decay, ailment durations/bleed rate, leech rework, jewel radius `0.84`, trap limit.
+- [ ] Map unmapped Brutality I/II 1.0 stats; update renamed/removed gems (Brutality III → Pure Brutality) & hand tables (`SOUL_CORE_*`, `waystone`, `BASE_SLUGS`, `compare-target`, `bases`, `trade-stat-map`, `trade2-stats.json`).
+- [ ] Legacy-roll match for 0.5 rolls outside 1.0 ranges; wire `gemLevelRequirements` in `app/character/page.tsx`; add `sharedGuardAbsorb` to `engineAgreement`; Duelist & Shadow constellation art.
+- [ ] Replace `packages/core/test/reference/oracle-data-7d6f530/` and re-point `offence-accuracy.test.ts` at `packages/data/generated` using the 1.0 fixtures from `#81`; fill `ONE_ZERO_CONFIRMED` per verified check; drop `KNOWN_DATA_GAPS` in `tree.test.ts`.
+- [ ] Batch 4 (owner confirm first): Workers Builds patch-day vars (`NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES`, `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED`) + non-PoB data (`atlas-tree.json`, `monster-stats.json`).
 
-## Design system
+### 2. Web Audit — Remaining Items (`docs/plans/web-audit-2026-12.md`)
+- **F9 (owner picks build):** "Try an example character" button on `/character` — 5 poe2db 1.0 codes already committed in `packages/core/test/pob2/poe2db-1-0/`.
+- **F11 (owner decision):** Discord/Reddit OG previews on `/character/<id>` via Worker `HTMLRewriter` (default: omit character name).
+- **F13 (owner/content):** 1.0 re-rank of the 6 starter builds (plus Duelist/Shadow) and Farm tiers (`lib/patch.ts:99`).
+- **Optional / unspecced:** B5 (`/builds` single patch pill), D2 (Cinzel preload — unmeasured), PX8 (11px → 12px bump), Phase E Ideas (progress export/QR, snapshot diff, boss matrix, compact toggle, `share_target` callout).
 
-Sources of truth:
-- Design system: https://claude.ai/artifact/Br4dRWWZjVDKYkiK7TUJdz (version 1797398759-2c1e). Read `project/README.md`, `project/tokens.css` and the "Gilded Atlas v2" block at the end of `project/components/bundle.css`, plus `project/components/<Name>/README.md`.
-- Mockups: https://claude.ai/artifact/1mCi7onUfzbPGPEyABj4SW (`project/Main.dc.html` = Home 1440×1180, `project/Character.dc.html` = Overview 1440×1560).
-- Icon asset ids (DS artifact): defence 961d7b61…, gear 68e3fd5f…, damage ff04c53e…, physical 3409d6c5…, elemental a1beee9b…, chaos acd9dc9d…, avoid 578ccb32…, absorb 5a228e3e…, breaks 6b4b02af…, holding-up 8bfd254c…, gaps 3870643c…, share d14ddffd…, search e3138111…, map fa8b70a0…, cog 1cbead21…, atlas a73d9a60…, coins a53b58f4…; starmap.svg 76c8fca7…; mockup JPEGs a9d9b5f9…, 3fefd4b5…, 9c9fde61…
+### 3. Optional Follow-ups & Hygiene
+- [ ] Close or handle Dependabot PR `#82`.
+- [ ] Verify `pob2-data` CI job no longer sets `REPOE_MODS` or excludes `mod-tiers.json`/`bases.json`.
+- [ ] `docs/plans/pob-redux-review.md`: optional `patches/pob2/*.patch` queue in `pob2:sync` + larger 1.0 golden corpus.
+- [ ] Optional live Cloudflare check (ask first): verify KV hit & negative-cache write on `/api/pob-link`.
 
-Decisions (owner, 2026-12-16):
-1. Shared re-skin (Panel, Button, Tag, headings, inputs, radius) is site-wide.
-2. The live constellation sky and astrolabe stay on every page; starmap.svg is added only in the Home hero and CharBanner.
-3. Home matches the mockup but keeps LastCharacterCard and DataStatusList.
-4. Character data: change only what's available. No new core fields, and nothing currently on the Overview is removed. A mockup slot with no data is left out.
+## Key Gotchas (Do Not Re-learn)
+- `packages/pob-calc/vendor/pob2` is a symlink to `../../../vendor/pob2`; Emscripten NODEFS must mount `realpathSync(...)`.
+- Never `wrangler versions upload` a test build — with `preview_urls: true`, it uses prod bindings. Test branches via `wrangler preview` only.
+- Previews inherit **no** bindings/vars from top level; new Worker bindings/vars must be duplicated under `previews`, and D1 migrations must be applied to `poe2-shares-preview` manually.
+- `poe2brain` is GPL-3.0-only. Keep this repo MIT — use PoB2 (MIT) only.
+- 0.26 `itemBases` are keyed by metadata id (names repeat); never key by bare base name.
+- `LIVE_PATCH` defaults to `version.json` `gameVersion`; `dataStatus.ts` `gameDataState` follows `treeVersion` automatically.
+- `gear-score-reference.test.ts` goldens update with `UPDATE_GOLDEN=1`, not `-u`.
+- Local e2e: build with `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid` and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
 
-## Resume prompt
+## Owner Decisions (Locked)
+- Core TypeScript stays the calculator; browser PoB engine is the answer key.
+- Gilded Atlas v2: site-wide shared re-skin, live constellation sky/astrolabe on every page (`starmap.svg` only in Home hero + CharBanner), Home keeps `LastCharacterCard` + `DataStatusList`, no fake data for empty mockup slots.
+- Breakpoints use range syntax `(width >= N)` / `(width < N)` (single primary breakpoint at 980px).
+- Keep ninja dead code (~2.4 KB gzip on `/character`) until `NINJA_IMPORT_BLOCKED` can flip back.
+- Keep 21 life-regen mods in `unresolvedStatIds` (per-second text floors).
 
-> The web audit plan (docs/plans/web-audit-2026-12.md) is done through Phase E. Phase F is planned and waits for the owner to pick items. The Phase E "Ideas" line needs a spec from the owner before any work.
+## Resume Prompt
+> Read `STATE.md` and `AGENTS.md`. Web audit phases A–E, F1–F8 (note: Dependabot removed in `c6fe52c`), F10, and F12 are done, and the browser PoB engine is back on (`pob-calc-v0.26.0-1`). Five 1.0 poe2db reference builds are in `packages/core/test/pob2/poe2db-1-0/`. Ask the owner which track to run next: (1) PoB 1.0 Batch 3 (`docs/plans/pob-1-0-upgrade.md`), or (2) remaining Web Audit owner items F9/F11/F13 (`docs/plans/web-audit-2026-12.md`).
