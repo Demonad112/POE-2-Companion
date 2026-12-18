@@ -175,7 +175,7 @@
 
   /* Gilded Atlas v2 (design system tokens.css, copied verbatim). Only the tokens this file
      didn't have; every shared value above already matched. Nothing reads these until the
-     v2 re-skin and components land (docs/plans/gilded-atlas-v2.md). */
+     v2 re-skin and components land. */
   --card: #16171b; /* fill of every v2 data card; ink 15.5:1, ink-mute 6:1, accent 9.2:1 */
   --card-hi: #1c1d22; /* top stop of the card fill (card-hi → card); never a text ground alone */
   --line-gold: #3d3526; /* default v2 card border: warm gold hairline, decorative (1.5:1) */

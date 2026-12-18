@@ -145,7 +145,7 @@ function useRatesOf(entry: NinjaSkillDps, dps: number): SkillDamage['useRates'] 
 }
 
 function toSkillDamage(entry: NinjaSkillDps, skill: NinjaSkill): SkillDamage | null {
-  // Meta/trigger setups (Mirage Archer, Freezing Mark) carry a dps block with
+  // Meta/trigger setups (Projected Mirage, Freezing Mark) carry a dps block with
   // no name. They are gem containers, not castable skills — skip rather than
   // inventing a label for them.
   const name = typeof entry.name === 'string' ? entry.name.trim() : ''
