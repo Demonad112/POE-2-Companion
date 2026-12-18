@@ -15,7 +15,6 @@ import { readPlayerStats, readPobSnapshotFromCode } from '../src/pob/export.js'
 import { ModTiers, type ModTierData } from '../src/gear/tiers.js'
 import {
   MAX_GEM_QUALITY,
-  SOUL_CORE_LIMITS,
   SOUL_CORE_VALUE_CHANGES,
   TIGHT_ATTRIBUTE_MARGIN,
   auditAttributes,
@@ -40,7 +39,10 @@ const tiers = new ModTiers(
   ) as ModTierData,
 )
 const pobStats = readPlayerStats(await readPobSnapshotFromCode(model.pathOfBuildingExport!))
-const audit = auditCharacter(model, tiers, pobStats)
+const soulCores = JSON.parse(
+  readFileSync(fileURLToPath(new URL('../../data/generated/soul-cores.json', import.meta.url)), 'utf8'),
+) as { limits: Record<string, number> }
+const audit = auditCharacter(model, tiers, pobStats, soulCores.limits)
 
 describe('jewels', () => {
   it('resolves jewel modifiers, which the item-domain filter used to drop', () => {
@@ -231,16 +233,16 @@ describe('soul core limits', () => {
       raw: { itemSlot: 0, itemData: { socketedItems } },
     }) as unknown as Parameters<typeof auditSoulCoreLimits>[0][number]
 
-  it('flags a Limit-1 core socketed twice, citing the 0.5.5 table', () => {
+  it('flags a Limit-1 core socketed twice, citing the PoB limits', () => {
     const report = auditSoulCoreLimits([
       gear('Helmet', [core('Soul Core of Tzamoto')]),
       gear('Boots', [core('Soul Core of Tzamoto')]),
-    ])
+    ], soulCores.limits)
     expect(report).toEqual([
       {
         name: 'Soul Core of Tzamoto',
         limit: 1,
-        limitSource: 'patch-0.5.5',
+        limitSource: 'pob',
         socketed: 2,
         excess: 1,
         slotLabels: ['Helmet', 'Boots'],
@@ -254,14 +256,24 @@ describe('soul core limits', () => {
         gear('Helmet', [core('Soul Core of Tzamoto')]),
         gear('Body Armour', [core('Soul Core of Citaqualotl'), core('Soul Core of Citaqualotl')]),
         gear('Weapon 2', [core('Soul Core of Tzamoto')], false),
-      ]),
+      ], soulCores.limits),
     ).toEqual([])
   })
 
   it('prefers a limit the payload states over the table', () => {
     const limited = core('Soul Core of Citaqualotl', [{ name: '[Limit]', values: [['1', 0]] }])
-    const report = auditSoulCoreLimits([gear('Helmet', [limited]), gear('Gloves', [limited])])
+    const report = auditSoulCoreLimits([gear('Helmet', [limited]), gear('Gloves', [limited])], soulCores.limits)
     expect(report).toMatchObject([{ name: 'Soul Core of Citaqualotl', limit: 1, limitSource: 'payload', excess: 1 }])
+  })
+
+  it('checks nothing without limits data', () => {
+    const twice = [gear('Helmet', [core('Soul Core of Tzamoto')]), gear('Boots', [core('Soul Core of Tzamoto')])]
+    expect(auditSoulCoreLimits(twice, null)).toEqual([])
+  })
+
+  it("reads limits from PoB's export: whole numbers, with the known Limit-1 cores present", () => {
+    expect(soulCores.limits['Soul Core of Tzamoto']).toBe(1)
+    for (const limit of Object.values(soulCores.limits)) expect(Number.isInteger(limit) && limit > 0).toBe(true)
   })
 
   it('finds nothing on the real pre-0.5.5 character', () => {
@@ -286,9 +298,5 @@ describe('soul core value changes', () => {
 
   it('ignores unlisted cores and the inactive weapon set', () => {
     expect(auditSoulCoreChanges([gear('Helmet', ['Soul Core of Nobody']), gear('Weapon 2', ['Soul Core of Tzamoto'], false)])).toEqual([])
-  })
-
-  it('every limited core also has a recorded value change', () => {
-    for (const name of Object.keys(SOUL_CORE_LIMITS)) expect(SOUL_CORE_VALUE_CHANGES[name]).toBeDefined()
   })
 })

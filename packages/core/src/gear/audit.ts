@@ -259,25 +259,10 @@ export function auditSpirit(pobStats: Record<string, number> | null): SpiritRepo
 // ---------------------------------------------------------------------------
 
 /**
- * Soul Cores with a Limit, from the Path of Exile 2 0.5.5 patch notes
- * (2026-09-04), which gave each of these "a Limit of 1". A core over its limit
- * grants nothing for the extra copies.
- *
- * A fallback only. A payload that states the limit itself (a `Limit` property
- * on the socketed item) wins, so this table goes stale safely: a later patch
- * that changes a limit is read from the item, and one that is not in the table
- * is simply not checked.
+ * Soul Core name -> its Limit, as `generated/soul-cores.json` (`limits`) carries it, from PoB's Data/ModRunes.lua.
+ * A core over its limit grants nothing for the extra copies. A core absent from the map has no limit.
  */
-export const SOUL_CORE_LIMITS: Readonly<Record<string, number>> = Object.freeze({
-  'Soul Core of Jiquani': 1,
-  'Soul Core of Opiloti': 1,
-  'Soul Core of Puhuarte': 1,
-  'Soul Core of Ticaba': 1,
-  'Soul Core of Topotante': 1,
-  'Soul Core of Tzamoto': 1,
-  'Soul Core of Xopec': 1,
-  'Soul Core of Zalatl': 1,
-})
+export type SoulCoreLimits = Readonly<Record<string, number>>
 
 /** One effect of a Soul Core whose value the 0.5.5 patch notes changed. */
 export interface SoulCoreValueChange {
@@ -387,7 +372,7 @@ export interface SoulCoreLimitReport {
   name: string
   limit: number
   /** Where the limit came from: the item itself, or the 0.5.5 table above. */
-  limitSource: 'payload' | 'patch-0.5.5'
+  limitSource: 'payload' | 'pob'
   socketed: number
   /** Copies beyond the limit, which grant nothing. */
   excess: number
@@ -412,7 +397,7 @@ function statedLimit(data: NinjaItemData): number | null {
  * gear actually in use. The inactive weapon set is excluded: its sockets do
  * nothing while it is swapped out.
  */
-export function auditSoulCoreLimits(items: EquippedItem[]): SoulCoreLimitReport[] {
+export function auditSoulCoreLimits(items: EquippedItem[], limits: SoulCoreLimits | null): SoulCoreLimitReport[] {
   const seen = new Map<string, { limit: number; limitSource: SoulCoreLimitReport['limitSource']; slots: string[] }>()
 
   for (const item of items) {
@@ -423,12 +408,12 @@ export function auditSoulCoreLimits(items: EquippedItem[]): SoulCoreLimitReport[
       const name = core?.typeLine || core?.baseType
       if (!name) continue
       const stated = statedLimit(core)
-      const tabled = SOUL_CORE_LIMITS[name]
+      const tabled = limits?.[name]
       const limit = stated ?? tabled
       if (limit === undefined) continue
       const entry = seen.get(name) ?? {
         limit,
-        limitSource: stated !== null ? ('payload' as const) : ('patch-0.5.5' as const),
+        limitSource: stated !== null ? ('payload' as const) : ('pob' as const),
         slots: [],
       }
       entry.slots.push(item.slotLabel)
@@ -464,6 +449,7 @@ export function auditCharacter(
   model: CharModel,
   tiers: ModTiers | null,
   pobStats: Record<string, number> | null,
+  soulCoreLimits: SoulCoreLimits | null = null,
 ): AuditReport {
   const unavailable: string[] = []
   if (!tiers) unavailable.push('Jewel modifier tiers need the affix data, which is not loaded.')
@@ -477,7 +463,7 @@ export function auditCharacter(
   return {
     jewels: tiers ? analyzeJewels(model, tiers) : [],
     emptySockets: findEmptySockets(normalizeItems(model)),
-    soulCoreLimits: auditSoulCoreLimits(normalizeItems(model)),
+    soulCoreLimits: auditSoulCoreLimits(normalizeItems(model), soulCoreLimits),
     soulCoreChanges: auditSoulCoreChanges(normalizeItems(model)),
     gemQuality: auditGemQuality(model),
     attributes: auditAttributes(pobStats),
