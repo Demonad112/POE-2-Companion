@@ -250,7 +250,7 @@ async function create(req: Request, deps: Deps): Promise<Response> {
   const ok = await deps.store.put(id, JSON.stringify(body), now, now + TTL_MS)
   if (!ok) return json(deps, 409, { error: 'id collision' })
   // The preview is not part of the body (and so not of the id): the same build shared twice keeps one id. It is
-  // optional, re-validated here (never trust the client), and only four short fields are ever stored.
+  // optional, re-validated here (never trust the client), and only five short fields are ever stored.
   const preview = sanitizeSharePreview((input as Record<string, unknown>).preview)
   if (sharePreviewText(preview)) await deps.store.putPreview(id, JSON.stringify(preview), now, now + TTL_MS)
   return json(deps, 201, { id })

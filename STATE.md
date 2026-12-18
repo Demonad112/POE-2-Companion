@@ -23,7 +23,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 
 **Single source of order: `docs/plans/finish-1-0.md`** (status table with file:line evidence, PRs 1–7, Gemini batch G, owner step).
 
-- **S1 (Sonnet):** PR 1 dependency updates replacing #82 (+ NavBar view-transition fix), PR 2 F11 share previews (build only, no character name), PR 3 Soul Core limits from PoB `ModRunes.lua`.
+- **S1 (Sonnet):** PR 1 dependency updates replacing #82 (+ NavBar view-transition fix), PR 2 F11 share previews (#89; character name added 2026-12-18), PR 3 Soul Core limits from PoB `ModRunes.lua`.
 - **PR 1 (open, draft, #88):** replaces Dependabot #82 with the safe bumps (Next 16.5.1, vitest 5.1.2, playwright 1.66, …; TS 5.9 and @types/node 22 stay) and fixes the NavBar view-transition race (skipped transitions no longer throw; no second transition while one is active). Close #82 after merge.
 - **S2 (Opus):** PR 4 export PoB's global `SkillStatMap` (Brutality I/II, Elemental Penetration, …), PR 5 1.0 oracles replace `oracle-data-7d6f530`, PR 6 Guard pool + Inevitable crits, PR 7 monster tables from PoB.
 - **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch, F13 1.0 re-rank (proposal first).
@@ -49,7 +49,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 - Breakpoints use range syntax `(width >= N)` / `(width < N)` (single primary breakpoint at 980px).
 - Keep ninja dead code (~2.4 KB gzip on `/character`) until `NINJA_IMPORT_BLOCKED` can flip back.
 - Keep 21 life-regen mods in `unresolvedStatIds` (per-second text floors).
-- F11 previews show class, ascendancy, level and main skill only (no character name). F13 rankings are researched by Gemini and approved by the owner before they are applied. Batch 4 goes full: monster tables from PoB, trade stats refetched, 1.0 atlas tree.
+- F11 previews show character name (when the import has one), class, ascendancy, level and main skill; never the account (owner changed this 2026-12-18). F13 rankings are researched by Gemini and approved by the owner before they are applied. Batch 4 goes full: monster tables from PoB, trade stats refetched, 1.0 atlas tree.
 
 ## Resume Prompt
 > Read `STATE.md`, `AGENTS.md` and `docs/plans/finish-1-0.md`. Pick the first PR in finish-1-0 §2 that is not merged, use the matching prompt in §5, and follow its Files, Tests and Done. Update this file when it merges.
