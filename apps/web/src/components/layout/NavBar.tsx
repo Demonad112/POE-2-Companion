@@ -32,6 +32,8 @@ function useShortcutLabel() {
 function useRouteTransitions(pathname: string) {
   const router = useRouter();
   const done = useRef<(() => void) | null>(null);
+  // True from startViewTransition until its `finished` settles: never start a second one on top of it.
+  const active = useRef(false);
 
   useEffect(() => {
     done.current?.();
@@ -41,7 +43,7 @@ function useRouteTransitions(pathname: string) {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (active.current || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const a = (e.target as Element | null)?.closest?.("a[href]");
       if (!(a instanceof HTMLAnchorElement) || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const url = new URL(a.href);
@@ -51,7 +53,8 @@ function useRouteTransitions(pathname: string) {
       if (path.replace(/\/$/, "") === here.replace(/\/$/, "")) return;
       // Ahead of Link's own handler, which skips a prevented click.
       e.preventDefault();
-      document.startViewTransition(
+      active.current = true;
+      const transition = document.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
             done.current = resolve;
@@ -60,6 +63,14 @@ function useRouteTransitions(pathname: string) {
             router.push(path + url.search + url.hash);
           })
       );
+      // A transition that gets skipped (a full-page load or another transition took over, as on a route Next can't
+      // resolve client-side) rejects these promises; that is a harmless fallback to plain navigation, not a page error.
+      const ignore = () => {};
+      transition.ready.catch(ignore);
+      transition.updateCallbackDone.catch(ignore);
+      transition.finished.then(ignore, ignore).then(() => {
+        active.current = false;
+      });
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
