@@ -142,7 +142,7 @@ export function auditGemQuality(model: CharModel): GemQualityReport[] {
     const block = Array.isArray((setup as { dps?: { name?: string }[] }).dps)
       ? (setup as { dps: { name?: string }[] }).dps[0]
       : undefined
-    // Triggered setups — a Mark, a Mirage Archer — carry no dps block, so the
+    // Triggered setups — a Mark, a Projected Mirage — carry no dps block, so the
     // first levelled gem names them. Falling back to "unknown skill" made five
     // of eleven setups unidentifiable in the output.
     const skillName = block?.name ?? gems.find((g) => g?.name && (g.level ?? 0) > 0)?.name ?? 'unnamed setup'

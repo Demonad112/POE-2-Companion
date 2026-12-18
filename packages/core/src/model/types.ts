@@ -49,7 +49,7 @@ export type DamageType = (typeof DAMAGE_TYPES)[number]
  * caller-supplied modifiers. It arrives free. Read it.
  */
 export interface NinjaSkillDps {
-  /** Absent on meta/trigger gem setups (Mirage Archer, Freezing Mark, ...). */
+  /** Absent on meta/trigger gem setups (Projected Mirage, Freezing Mark, ...). */
   name?: string
   /** Hit DPS. Exactly 0 for buff/herald skills, which carry only `dotDps`. */
   dps?: number

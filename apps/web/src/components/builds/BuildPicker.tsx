@@ -52,13 +52,15 @@ function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onU
       </dl>
       <p className="text-sm text-ink"><strong>Why it&apos;s easy:</strong> {b.whyEasy}</p>
       <p className="text-sm text-ink-dim"><strong>Watch out:</strong> {b.watchOut}</p>
-      <p className="text-xs text-ink-dim">
-        Pending · as of patch {b.source.asOfPatch} <SourceFlag source={b.source} />
+      <div className="flex flex-col gap-1 text-xs text-ink-dim">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <SourceFlag source={b.source} compact />
+        </div>
         {pro && b.source.note ? <span className="block">{b.source.note}</span> : null}
         {pro && b.guideUrl ? (
           <a className="block text-accent underline" href={b.guideUrl} rel="noopener noreferrer" target="_blank">Guide</a>
         ) : null}
-      </p>
+      </div>
       {b.placeholder ? (
         // Nothing to play yet: a disabled button keeps the card's shape and says when it can be picked.
         <button type="button" className="btn btn-primary mt-auto" disabled data-testid="build-coming">

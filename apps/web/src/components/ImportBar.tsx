@@ -7,9 +7,11 @@ import { NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { useLocalStore } from '@/lib/localStore'
 import { recentCharacters, type RecentCharacter } from '@/lib/recentCharacters'
 import { isOffline } from '@/lib/online'
+import { BASE_PATH } from '@/lib/basePath'
 import { Button, Input, Segmented, Textarea, tabPanelProps } from './shared/controls'
 
 const EXAMPLE = 'https://poe.ninja/poe2/profile/Demonad112-2589/forbiddenrites/character/Yykiuy'
+const EXAMPLE_CODE_URL = `${BASE_PATH}/examples/smith-of-kitava-shield-wall-99.code.txt`
 const CONFIG_OPTIONS = [
   { value: 'ninja', label: 'poe.ninja config' },
   { value: 'own', label: 'My own config' },
@@ -380,10 +382,9 @@ export function ImportBar({
     return null
   }
 
-  async function importPaste(e: React.FormEvent) {
-    e.preventDefault()
+  async function submitPasteText(rawText: string) {
     setError(null)
-    const text = paste.trim()
+    const text = rawText.trim()
     if (!text) {
       setError("Paste the PoB code from poe.ninja's character page, or a Path of Building export code.")
       return
@@ -417,6 +418,31 @@ export function ImportBar({
       setError(
         'That isn’t a Path of Building code or a supported link.',
       )
+    }
+  }
+
+  async function importPaste(e: React.FormEvent) {
+    e.preventDefault()
+    await submitPasteText(paste)
+  }
+
+  async function tryExample() {
+    setError(null)
+    setBusy(true)
+    try {
+      const res = await fetch(EXAMPLE_CODE_URL)
+      if (!res.ok) {
+        setBusy(false)
+        setError('Could not load the example character.')
+        return
+      }
+      const code = (await res.text()).trim()
+      setBusy(false)
+      setPaste(code)
+      await submitPasteText(code)
+    } catch {
+      setBusy(false)
+      setError('Could not load the example character.')
     }
   }
 
@@ -522,9 +548,14 @@ export function ImportBar({
                   {name.trim() ? 'Saved to your history under this name.' : "Add a name to save it to history; without one it won't be saved."}
                 </p>
               </div>
-              <Button type="submit" variant="primary" disabled={busy} className="self-start">
-                Analyse code
-              </Button>
+              <div className="flex flex-wrap items-center gap-2 self-start">
+                <Button type="button" disabled={busy} onClick={() => void tryExample()}>
+                  Try an example character
+                </Button>
+                <Button type="submit" variant="primary" disabled={busy}>
+                  Analyse code
+                </Button>
+              </div>
             </div>
           </form>
         )}
