@@ -4,8 +4,9 @@
  * Output: generated/pob-skills.json
  *
  *   supports[]  name, gem family, required/excluded skill-type expressions,
- *               and every constant "+%_final" effect with the PoB modifier it
- *               maps to (name, MORE/INC, flags, and whether it's conditional)
+ *               and every constant effect with the PoB modifier it maps to
+ *               (name, MORE/INC/BASE, flags, whether it's conditional, and
+ *               `global` when the mapping comes from PoB's Data/SkillStatMap.lua)
  *   actives{}   active skill name -> its skill types
  *
  * ## Why PoB, and why only this much
@@ -17,9 +18,10 @@
  * rule PoB itself evaluates (calcLib.canGrantedEffectSupportActiveSkill), and
  * `constantStats` holds each support's own fixed values.
  *
- * Only constant values are extracted. Effects that scale with gem level, or
- * whose stat has no local `statMap` entry, are left out rather than guessed —
- * the consumer reports those supports as "not quantified".
+ * Only constant values are extracted. A stat with no local `statMap` entry
+ * takes PoB's global mapping (the same fallback PoB's statMap metatable uses).
+ * Effects that scale with gem level, or that PoB maps nowhere, are left out
+ * rather than guessed; the consumer reports those as "not quantified".
  *
  * ## How it reads PoB
  *
@@ -71,15 +73,18 @@ function toMod(m) {
 
 function toSupport(s) {
   const effects = []
-  // Constant stats with no local statMap entry: PoB maps them globally, and
-  // most are plain "increased" modifiers (e.g. attack_speed_+%). Kept raw so
-  // the consumer can describe them without pretending to value them.
+  // Constant stats that neither the support's own statMap nor PoB's global
+  // Data/SkillStatMap.lua map to a modifier (or only to skill data). Kept raw
+  // so the consumer can describe them without pretending to value them.
   const unmapped = []
   for (const [stat, value] of s.constantStats) {
     // `skill("x", v)` entries set skill data rather than a modifier; they are not damage or speed effects.
-    const mods = (s.statMap[stat] ?? []).filter((m) => m.name !== 'SkillData').map(toMod)
-    if (!mods.length) unmapped.push({ stat, value })
-    else effects.push({ stat, value, mods })
+    const own = (s.statMap[stat] ?? []).filter((m) => m.name !== 'SkillData').map(toMod)
+    // A stat with no own entry falls back to PoB's global map (Modules/Data.lua:962-974), marked `global`.
+    const global = own.length ? [] : (s.globalStatMap?.[stat] ?? []).filter((m) => m.name !== 'SkillData').map(toMod)
+    if (own.length) effects.push({ stat, value, mods: own })
+    else if (global.length) effects.push({ stat, value, mods: global, global: true })
+    else unmapped.push({ stat, value })
   }
   return {
     id: s.id,

@@ -48,8 +48,7 @@ describe('typeExpressionMatches', () => {
 })
 
 describe('supportValue', () => {
-  // 1.0 reworked Brutality I/II into "gain as Physical" with less elemental damage, stats core does not map yet
-  // (Batch 3), so the typed "more" case is Pure Brutality: 30% more Physical, no elemental or chaos damage.
+  // The typed "more" case is Pure Brutality: 30% more Physical, no elemental or chaos damage.
   const brutality = catalog.support('Pure Brutality')!
 
   it('weighs a typed "more" by the skill\'s own damage split', () => {
@@ -64,9 +63,12 @@ describe('supportValue', () => {
     expect(mixed.dps).toBeLessThan(1)
   })
 
-  it('values a support whose 1.0 stats are not mapped as no measured change, never a guess', () => {
+  // PoB maps Brutality I's 1.0 stats globally (Data/SkillStatMap.lua:985,1271): gain 25% as physical, 50% less elemental.
+  it('values Brutality I from its globally mapped 1.0 stats', () => {
     const v = supportValue(catalog.support('Brutality I')!, types('Attack', 'Damage'), [{ type: 'physical', percent: 100 }])
-    expect(v.damage).toBe(1)
+    expect(v.damage).toBeCloseTo(1.25)
+    const fire = supportValue(catalog.support('Brutality I')!, types('Attack', 'Damage'), [{ type: 'fire', percent: 100 }])
+    expect(fire.damage).toBeCloseTo(1.25 * 0.5)
   })
 
   it('averages every-Nth-use effects', () => {

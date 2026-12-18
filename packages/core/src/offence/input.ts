@@ -7,7 +7,7 @@
  * the estimate says what it was built without.
  */
 
-import { parseModLine, type DamageType, type Mod } from './parse.js'
+import { ELEMENTS, parseModLine, type DamageType, type Mod } from './parse.js'
 import { zeroTypes, type TypeMap } from './conversion.js'
 import type { PassInput, PassSkill, Weapon } from './pass.js'
 import { typeExpressionMatches } from '../gems/catalog.js'
@@ -32,6 +32,8 @@ export interface SupportEffect {
   stat: string
   value: number
   mods: { name: string; type: string; flags: string[]; conditional: boolean; conditions?: string[]; tags?: ModTag[] }[]
+  /** The mapping comes from PoB's global Data/SkillStatMap.lua (the stat has no entry in the support's own statMap). */
+  global?: boolean
 }
 /** One of PoB's mod tags as `pob-skills.json` carries it (Condition, MultiplierThreshold, DistanceRamp, ...). */
 export interface ModTag {
@@ -264,7 +266,11 @@ function tagFactor(tags: readonly ModTag[], g: Gates): number | null {
 /** A support's effects as mods. A conditional effect applies when its PoB tags hold in the config; else it is reported. */
 function supportMods(row: SupportRow, unread: string[], gates: Gates, skipConditionalGain = false): Mod[] {
   const out: Mod[] = []
+  let pen: RegExpExecArray | null
   for (const e of row.effects) {
+    const before = out.length
+    const unreadBefore = unread.length
+    let skipped = false
     for (const m of e.mods) {
       let value = e.value
       if (m.conditional) {
@@ -277,18 +283,33 @@ function supportMods(row: SupportRow, unread: string[], gates: Gates, skipCondit
         value = e.value * f
       }
       // An active conditional gain buff is applied once, from the all-groups buff pass.
-      if (skipConditionalGain && m.conditional && /^DamageGainAs/.test(m.name)) continue
+      if (skipConditionalGain && m.conditional && /^DamageGainAs/.test(m.name)) {
+        skipped = true
+        continue
+      }
       const text = `${row.name}: ${e.stat}`
       const kind = m.type === 'MORE' ? 'more' : m.type === 'INC' ? 'inc' : null
-      if (!kind && !(m.type === 'BASE' && m.name.startsWith('DamageGainAs'))) continue
+      if (!kind && !(m.type === 'BASE' && (m.name.startsWith('DamageGainAs') || m.name.endsWith('Penetration')))) continue
       const flag = { ...(m.flags.includes('Attack') ? { scope: 'attack' as const } : {}), ...(m.flags.includes('Melee') ? { melee: true as const } : {}), ...(m.flags.includes('Area') ? { area: true as const } : {}) }
       if (m.name in SUPPORT_DAMAGE) out.push({ kind: kind!, stat: 'damage', value, dmg: SUPPORT_DAMAGE[m.name], text, ...flag })
       else if (/^DamageGainAs(Physical|Fire|Cold|Lightning|Chaos)$/.test(m.name) && m.type === 'BASE')
         out.push({ kind: 'gain', value, to: m.name.slice('DamageGainAs'.length).toLowerCase() as DamageType, text, ...flag })
-      else if (m.name === 'Speed') out.push({ kind: kind!, stat: 'speed', value, scope: 'skill', text })
+      else if (m.name === 'Speed') {
+        // A globally mapped speed stat carries PoB's ModFlag (Data/SkillStatMap.lua:2214 `attack_speed_+%` → Attack).
+        const scope = e.global && m.flags.includes('Attack') ? 'attack' : e.global && m.flags.includes('Cast') ? 'spell' : 'skill'
+        out.push({ kind: kind!, stat: 'speed', value, scope, text })
+      }
       else if (m.name === 'CritChance') out.push({ kind: kind!, stat: 'critChance', value, text, ...flag })
       else if (m.name === 'CritMultiplier') out.push({ kind: kind!, stat: 'critBonus', value, text, ...flag })
+      // PoB's <Type>Penetration BASE (Data/SkillStatMap.lua:1107 `base_penetrate_elemental_resistances_%` →
+      // ElementalPenetration); CalcOffence subtracts it from the enemy resistance like core's pass.ts `pen`.
+      else if (m.type === 'BASE' && (pen = /^(Fire|Cold|Lightning|Chaos|Elemental)Penetration$/.exec(m.name))) {
+        const types = pen[1] === 'Elemental' ? ELEMENTS : [pen[1]!.toLowerCase() as DamageType]
+        for (const dmg of types) out.push({ kind: 'pen', value, dmg, text, ...flag })
+      }
     }
+    // A global mapping core has no reader for: report damage stats rather than drop them silently.
+    if (e.global && !skipped && out.length === before && unread.length === unreadBefore && /damage|penetrat/.test(e.stat) && e.value !== 0) unread.push(`${row.name}: ${e.stat}`)
   }
   for (const u of row.unmapped) {
     if (u.stat === 'attack_speed_+%') out.push({ kind: 'inc', stat: 'speed', value: u.value, scope: 'attack', text: `${row.name}: ${u.stat}` })
