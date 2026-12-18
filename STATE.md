@@ -24,6 +24,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 **Single source of order: `docs/plans/finish-1-0.md`** (status table with file:line evidence, PRs 1–7, Gemini batch G, owner step).
 
 - **S1 (Sonnet):** PR 1 dependency updates replacing #82 (+ NavBar view-transition fix), PR 2 F11 share previews (build only, no character name), PR 3 Soul Core limits from PoB `ModRunes.lua`.
+- **PR 1 (open, draft, #88):** replaces Dependabot #82 with the safe bumps (Next 16.5.1, vitest 5.1.2, playwright 1.66, …; TS 5.9 and @types/node 22 stay) and fixes the NavBar view-transition race (skipped transitions no longer throw; no second transition while one is active). Close #82 after merge.
 - **S2 (Opus):** PR 4 export PoB's global `SkillStatMap` (Brutality I/II, Elemental Penetration, …), PR 5 1.0 oracles replace `oracle-data-7d6f530`, PR 6 Guard pool + Inevitable crits, PR 7 monster tables from PoB.
 - **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch, F13 1.0 re-rank (proposal first).
 - **Owner:** clear stale `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` overrides in Workers Builds (prod + Previews); code defaults are already 1.0. Optional live KV check on `/api/pob-link` (runbook §3).
@@ -38,7 +39,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 - 0.26 `itemBases` are keyed by metadata id (names repeat); never key by bare base name.
 - `LIVE_PATCH` defaults to `version.json` `gameVersion`; `dataStatus.ts` `gameDataState` follows `treeVersion` automatically.
 - `gear-score-reference.test.ts` goldens update with `UPDATE_GOLDEN=1`, not `-u`.
-- PR #82's 404 e2e failure (`Transition was skipped`) is deterministic on both projects, not a flake: it comes from the Next 16.5.1 bump racing `NavBar.tsx` `useRouteTransitions`. TypeScript 7 breaks typescript-eslint; stay on 5.9.x.
+- PR #82's 404 e2e failure (`Transition was skipped`) is deterministic on both projects, not a flake: it surfaced with the Next 16.5.1 bump; Next only starts view transitions through React `<ViewTransition>` (unused here), so the skipped transition was our own `document.startViewTransition` in `NavBar.tsx` `useRouteTransitions` with unhandled rejections. Fixed in PR 1. TypeScript 7 breaks typescript-eslint; stay on 5.9.x.
 - Core reads defence, block, ailment and DoT values from PoB output; port a PoB mechanic into core only when a core calc consumes it.
 - Local e2e: build with `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid` and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
 
