@@ -52,7 +52,7 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 | Item | Status | Evidence |
 |---|---|---|
 | F11 share-link OG previews | Open (approved: build only, no character name) | No `HTMLRewriter`/`og:` handling in `apps/web/worker` |
-| F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Open (approved: Gemini research) | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/starterBuilds.ts:36` |
+| F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Partly: `/builds` done 2026-12-18 (owner's 5 codes, ranked from poe.ninja, ConquestCapped, KeenGamer, ARPG Meta); Farm tiers open | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/starterBuilds.ts:36` |
 | D2 Cinzel preload | Dropped | `apps/web/src/app/layout.tsx:71` `preload: false` is deliberate; LCP is unmeasured |
 | PX8 11px → 12px | Dropped | `apps/web/src/app/tokens.css:91,121` |
 | Phase E ideas | Dropped | Unspecced |

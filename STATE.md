@@ -7,7 +7,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 - **Game data:** PoB2 `0.26.0` (`3d6df1a`), game `1.0.0`, tree `1_0`, in-repo extractor (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`). No RePoE; PoB2 (MIT) is the sole data source.
 - **Browser PoB engine:** **ON.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (`3d6df1a`, matching the data, `engineMatchesData === true`). Source lives in-repo at `packages/pob-calc`.
 - **poe.ninja URL import:** **OFF** (`NINJA_IMPORT_BLOCKED = true`, `apps/web/src/lib/proxy.ts:31`). Build-site link import (`/api/pob-link`) is live in prod; unset in Previews.
-- **1.0 reference builds (#81):** 5 poe2db codes stored byte-for-byte in `packages/core/test/pob2/poe2db-1-0/` (Shadow 22 Fire Trap, Smith of Kitava 99 Shield Wall, Lich 96 Despair, Lich 96 Essence Drain, Oracle 90 Detonate Dead). Not wired into tests, oracles, or UI yet.
+- **1.0 reference builds (#81):** 5 poe2db codes stored byte-for-byte in `packages/core/test/pob2/poe2db-1-0/` (Shadow 22 Fire Trap, Smith of Kitava 99 Shield Wall, Lich 96 Despair, Lich 96 Essence Drain, Oracle 90 Detonate Dead). They are the `/builds` list (F13): metadata in `apps/web/src/data/starterBuilds.ts`, one row per code file (unit test checks the files exist). Not wired into oracles yet.
 - **CI:** `build-web` builds once and runs `npm run js-budget -w @poe2/web` (no Lighthouse CI); 4 e2e shards download `web-out`. `a11y.spec` covers WCAG 2.0/2.1/2.2 A/AA + 404, Ctrl K dialog, mobile More/Menu sheets.
 - **Repo cleanup (2026-12-18):** `.github/dependabot.yml` deleted (`c6fe52c`; PR `#82` still open, to be replaced by finish-1-0 PR 1), `.claude/hooks/{block-generated,rebuild-core}.mjs` deleted, `.claude/skills/cloudflare-ops` deleted (removed dead pointer from `CLAUDE.md`).
 
@@ -16,7 +16,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 - **1.0 League & Campaign/Endgame content:** Conquerors of Wraeclast (#62), campaign 1.0 rewards/routes/bench (#63, #64, #66, #67), 1.0 primer & Duelist/Shadow on `/start` (#65), endgame 1.0 Atlas points (#68), `poe2-ui` plugin (#69).
 - **Cloudflare follow-ups:** T1 docs, T2 `/api/pob-link` hit/miss logging (#11), T3 isolated preview builds (#12–#13). Runbook: `docs/runbooks/cloudflare.md`.
 - **PoB 1.0 Upgrade:** Batch 0 (decisions), Batch 1 (in-repo extractor + 0.26 data, #50), Batch 2 (engine in `packages/pob-calc` + `pob-calc-v0.26.0-1` lock re-pin, #73).
-- **Web Audit (2026-12):** A (#72), B1–B4 (#71), C1 (#73), C2–C4 (#74), D1 & D3–D6 (#75), E (#76), F1–F5 (#80), F6–F7 (#78; F8 later removed in `c6fe52c`), F10 & F12 (#79), F9 & B5 (#84). Dropped items recorded in `docs/plans/web-audit-2026-12.md` and `docs/plans/finish-1-0.md` §4.
+- **Web Audit (2026-12):** A (#72), B1–B4 (#71), C1 (#73), C2–C4 (#74), D1 & D3–D6 (#75), E (#76), F1–F5 (#80), F6–F7 (#78; F8 later removed in `c6fe52c`), F10 & F12 (#79), F9 & B5 (#84), F13 /builds re-rank (owner's 5 1.0 codes ranked on 2026-12-18 from poe.ninja usage, ConquestCapped, KeenGamer, ARPG Meta). Dropped items recorded in `docs/plans/web-audit-2026-12.md` and `docs/plans/finish-1-0.md` §4.
 - **1.0 prep (#84):** `gemLevelRequirements` wired into `/character` (attack gems; spells fall back to level compare), Mirage Archer → Projected Mirage comments.
 
 ## Open Work
@@ -26,7 +26,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 - **S1 (Sonnet):** PR 1 dependency updates replacing #82 (+ NavBar view-transition fix), PR 2 F11 share previews (build only, no character name), PR 3 Soul Core limits from PoB `ModRunes.lua`.
 - **PR 1 (open, draft, #88):** replaces Dependabot #82 with the safe bumps (Next 16.5.1, vitest 5.1.2, playwright 1.66, …; TS 5.9 and @types/node 22 stay) and fixes the NavBar view-transition race (skipped transitions no longer throw; no second transition while one is active). Close #82 after merge.
 - **S2 (Opus):** PR 4 export PoB's global `SkillStatMap` (Brutality I/II, Elemental Penetration, …), PR 5 1.0 oracles replace `oracle-data-7d6f530`, PR 6 Guard pool + Inevitable crits, PR 7 monster tables from PoB.
-- **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch, F13 1.0 re-rank (proposal first).
+- **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch. F13 is done for `/builds`; the Farm tier re-rank (`lib/patch.ts` `farmCardDesc`) is still open.
 - **Owner:** clear stale `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` overrides in Workers Builds (prod + Previews); code defaults are already 1.0. Optional live KV check on `/api/pob-link` (runbook §3).
 - **Watch:** PoB2 fork `dev` is 11 commits past the pin (Fox Idol, Flame Breath, Corrupted Blood, Enfeeble fixes). Re-pin data + engine + oracles together on the next release tag (runbook §1).
 - **Dropped (2026-12-18):** D2, PX8, Phase E ideas, patch queue + golden corpus, Duelist/Shadow constellation art, legacy-roll matching. Obsolete: block/ailment/leech/radius/trap/Decay ports (PoB engine supplies them), `ONE_ZERO_CONFIRMED` (gates only a newer line now), one-zero e2e, `KNOWN_DATA_GAPS` (removed in #53).
@@ -49,7 +49,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 - Breakpoints use range syntax `(width >= N)` / `(width < N)` (single primary breakpoint at 980px).
 - Keep ninja dead code (~2.4 KB gzip on `/character`) until `NINJA_IMPORT_BLOCKED` can flip back.
 - Keep 21 life-regen mods in `unresolvedStatIds` (per-second text floors).
-- F11 previews show class, ascendancy, level and main skill only (no character name). F13 rankings are researched by Gemini and approved by the owner before they are applied. Batch 4 goes full: monster tables from PoB, trade stats refetched, 1.0 atlas tree.
+- F11 previews show class, ascendancy, level and main skill only (no character name). F13: the owner chose the sources step and asked (2026-12-18) for his 5 supplied 1.0 builds to be the `/builds` list; the old prelaunch picks are gone. Batch 4 goes full: monster tables from PoB, trade stats refetched, 1.0 atlas tree.
 
 ## Resume Prompt
 > Read `STATE.md`, `AGENTS.md` and `docs/plans/finish-1-0.md`. Pick the first PR in finish-1-0 §2 that is not merged, use the matching prompt in §5, and follow its Files, Tests and Done. Update this file when it merges.
