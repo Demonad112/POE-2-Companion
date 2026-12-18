@@ -1,4 +1,4 @@
-/** PoE2 1.0 (PoB2 0.25.0) offence rules: Critical Weakness, Fully Broken Armour, conditions, Inevitable Crits. */
+/** PoE2 1.0 (PoB2 0.25.0) offence rules: Critical Weakness, Fully Broken Armour, conditions. Inevitable Crits: guard-inevitable.test.ts. */
 
 import { describe, expect, it } from 'vitest'
 import { CONDITION_KEYS, parseModLine, type Mod } from '../src/offence/parse.js'
@@ -85,12 +85,6 @@ describe('1.0 conditions', () => {
   it('labels the new config rows', () => {
     const snap = readPobSnapshot('<PathOfBuilding><Config activeConfigSet="1"><ConfigSet id="1"><Input name="conditionEnemyCriticalWeakness" boolean="true"/></ConfigSet></Config></PathOfBuilding>')
     expect(JSON.stringify(readPobConfig(snap))).toContain('critically weak')
-  })
-})
-
-describe('Inevitable Crits', () => {
-  it('is not modelled: the line is reported unread, never guessed', () => {
-    expect(parseModLine('Inevitable Critical Hits')).toBeNull()
   })
 })
 

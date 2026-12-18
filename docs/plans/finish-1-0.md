@@ -18,12 +18,12 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 ### PoB 1.0 Batch 3
 | Item | Status | Evidence |
 |---|---|---|
-| Guard pool (`effectivePool`) | Open | `packages/core/src/keystones/index.ts:364-400` sums Ward, life, ES, mana; no Guard. PoB: `Modules/CalcDefence.lua:517-580`; `sharedGuardAbsorb` is a PlayerStat (`Modules/BuildDisplayStats.lua:195`) |
-| `sharedGuardAbsorb` in `engineAgreement` | Partly | `packages/core/src/pob/engine.ts:95-108` already compares every PlayerStat in the code, so Guard is checked once it is exported. What's missing is reading it into `defense` (PR 6) |
+| Guard pool (`effectivePool`) | Done (PR 6) | `packages/core/src/keystones/index.ts:364-400` sums Ward, life, ES, mana; no Guard. PoB: `Modules/CalcDefence.lua:517-580`; `sharedGuardAbsorb` is a PlayerStat (`Modules/BuildDisplayStats.lua:195`) |
+| `sharedGuardAbsorb` in `engineAgreement` | Done (PR 6) | `packages/core/src/pob/engine.ts:95-108` already compares every PlayerStat in the code, so Guard is checked once it is exported. What's missing is reading it into `defense` (PR 6) |
 | Runic Ward | Done | `keystones/index.ts:381-384`, `defense/index.ts:64-67` |
 | Block formula, ailment constants (bleed/poison/ignite/impale), leech rework, jewel radius 0.84, `TrapBaseLimit` | Obsolete for core | Core reads these values from PoB output and calculates none of them (`defense/index.ts:196` reads `blockChance`; no ailment DoT, leech, radius or trap calc in `packages/core/src`). The browser PoB engine supplies them |
 | Critical Weakness | Done | `packages/core/src/offence/input.ts:89-97`, `offence/pass.ts:209-210` |
-| Inevitable crits | Open | Absent from core. PoB: `Modules/CalcOffence.lua:4072-4090`, `data.inevitableCritDamageBonusPerReroll = -50` (`Data/Misc.lua:521`) |
+| Inevitable crits | Done (PR 6) | Absent from core. PoB: `Modules/CalcOffence.lua:4072-4090`, `data.inevitableCritDamageBonusPerReroll = -50` (`Data/Misc.lua:521`) |
 | Decay | Obsolete for core | PoB DoT debuff (`Modules/CalcOffence.lua:6345`). Core takes DoT DPS from PoB (`pob/engine.ts`, `dotDps`) |
 | Brutality I/II 1.0 stats | Done (PR 4) | `packages/data/generated/pob-skills.json` lists `non_skill_base_all_damage_%_to_gain_as_physical` and `support_steel_infusion_elemental_damage_+%_final` under `unmapped`. PoB maps them in its global `Data/SkillStatMap.lua:985,1271`, which `tools/pob2/export/skills.lua:4-5` deliberately skips. Same gap: Elemental Penetration (`base_penetrate_elemental_resistances_%`, `SkillStatMap.lua:1107`), Overamplification (`shock_effect_+%`). 427 of 628 supports have unmapped stats |
 | Renamed/removed gems | Done | No `Mirage Archer`, `Overcharge`, `Brutality III`, `Fire/Cold/Lightning Penetration` left in `packages/core/src` or `apps/web/src`; Darkness→Nightguard import migration at `packages/core/src/pob/export.ts:228` |

@@ -103,6 +103,9 @@ export function enemyPhysicalReduction(armour: number, hit: number, flat = 0): n
 export type PassOutput = Record<string, number>
 
 const round2 = (n: number): number => Math.round(n * 100) / 100
+
+/** PoB2 `data.inevitableCritDamageBonusPerReroll` (Data/Misc.lua:521): each Inevitable re-roll's crit bonus change. */
+export const INEVITABLE_CRIT_BONUS_PER_REROLL = -50
 const cap = (t: DamageType): string => t[0]!.toUpperCase() + t.slice(1)
 
 export function calcPass(input: PassInput): PassOutput {
@@ -209,7 +212,26 @@ export function calcPass(input: PassInput): PassOutput {
   // Critical Weakness (PoE2 1.0) adds flat total crit chance after increased and more, before the cap.
   const weakness = Math.min(10, Math.max(0, input.enemy.criticalWeaknessStacks ?? 0))
   out.CritChance = Math.min(100, baseCrit * (1 + critInc / 100) * list.more(ctx, 'critChance') + weakness)
-  const bonus = 100 * (1 + list.sum(ctx, 'inc', 'critBonus') / 100) * list.more(ctx, 'critBonus')
+  let critBonusMore = list.more(ctx, 'critBonus')
+  // Inevitable Critical Hits (keystone Forced Outcome; PoB CalcOffence.lua:4072-4101): a non-crit re-rolls until it
+  // crits, each re-roll costing 50% of the crit bonus (data.inevitableCritDamageBonusPerReroll, Data/Misc.lua:521)
+  // until none is left. PoB folds the expected bonus into a rounded "less" CritMultiplier and then counts every hit
+  // as a crit.
+  if (flags.has('InevitableCriticalHits') && out.CritChance > 0) {
+    const chance = out.CritChance / 100
+    let expected = 0
+    for (let rerolls = 0; rerolls < 100; rerolls++) {
+      const b = 1 + (INEVITABLE_CRIT_BONUS_PER_REROLL / 100) * rerolls
+      if (b <= 0) break
+      expected += b * (1 - chance) ** rerolls * chance
+    }
+    // PoB's round(x, 0) = floor(x + 0.5) (Modules/Common.lua:732).
+    const less = Math.floor((1 - expected) * -100 + 0.5)
+    critBonusMore *= 1 + less / 100
+    out.InevitableCritLess = less
+    out.CritChance = 100
+  }
+  const bonus = 100 * (1 + list.sum(ctx, 'inc', 'critBonus') / 100) * critBonusMore
   out.CritMultiplier = 1 + Math.max(0, bonus) / 100
   const c = out.CritChance / 100
   // PoB's crit pass multiplies the hit before mitigation, so armour takes a smaller share of a crit's physical part.

@@ -45,6 +45,8 @@ const DIRECT: ReadonlyArray<readonly [keyof NinjaDefensiveStats, string]> = [
   ['life', 'Life'],
   ['energyShield', 'EnergyShield'],
   ['ward', 'Ward'],
+  // PoE2 1.0 Guard: PoB2 shows only the shared pool (Modules/BuildDisplayStats.lua:195); typed <Type>GuardAbsorb is not exported.
+  ['guard', 'sharedGuardAbsorb'],
   ['mana', 'Mana'],
   ['spirit', 'Spirit'],
   ['armour', 'Armour'],
