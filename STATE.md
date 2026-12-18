@@ -24,6 +24,7 @@ Last verified on `main` @ `54c1ea1` (2026-12-18, after PRs #83–#86; every item
 **Single source of order: `docs/plans/finish-1-0.md`** (status table with file:line evidence, PRs 1–7, Gemini batch G, owner step).
 
 - **S1 (Sonnet):** PR 1 dependency updates replacing #82 (+ NavBar view-transition fix), PR 2 F11 share previews (build only, no character name), PR 3 Soul Core limits from PoB `ModRunes.lua`.
+- **PR 2 (open, draft):** F11 previews. `sharePreview` in `@poe2/core` (class, ascendancy, level, main skill; never the name), stored as a `preview:<id>` row in `shares` (no migration), Worker rewrites tags for link-preview crawlers only (browsers keep the 302).
 - **S2 (Opus):** PR 4 export PoB's global `SkillStatMap` (Brutality I/II, Elemental Penetration, …), PR 5 1.0 oracles replace `oracle-data-7d6f530`, PR 6 Guard pool + Inevitable crits, PR 7 monster tables from PoB.
 - **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch, F13 1.0 re-rank (proposal first).
 - **Owner:** clear stale `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` overrides in Workers Builds (prod + Previews); code defaults are already 1.0. Optional live KV check on `/api/pob-link` (runbook §3).

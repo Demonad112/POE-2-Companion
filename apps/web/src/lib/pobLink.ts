@@ -1,4 +1,4 @@
-import { looksLikePobCode, type OutlineBox, type OutlineConfigMode, type OutlineNinjaFill } from '@poe2/core'
+import { looksLikePobCode, type OutlineBox, type OutlineConfigMode, type OutlineNinjaFill, type SharePreview } from '@poe2/core'
 import { importUrl } from './recentCharacters'
 import { NINJA_IMPORT_BLOCKED } from './proxy'
 import { shareApiRoot } from './shareApi'
@@ -152,14 +152,22 @@ async function fetchJson(url: URL, init: RequestInit, { fetchImpl = fetch, timeo
  */
 export async function createShortLink(
   href: string,
-  src: { code: string; box?: OutlineBox | undefined; config?: OutlineConfigMode | undefined; ninja?: OutlineNinjaFill | undefined },
+  src: {
+    code: string
+    box?: OutlineBox | undefined
+    config?: OutlineConfigMode | undefined
+    ninja?: OutlineNinjaFill | undefined
+    /** Class, ascendancy, level and main skill for the link's Discord/Reddit card (core's `sharePreview`); no name. */
+    preview?: SharePreview | undefined
+  },
   opts: ShareFetchOpts = {},
 ): Promise<string | null> {
   const root = shareApiRoot(href, opts.base)
   if (!root) return null
   const box: OutlineBox = src.box === 'pob' ? 'pob' : 'ninja'
   const body = { code: src.code.replace(/\s+/g, ''), box, config: box === 'pob' ? (src.config ?? 'ninja') : 'ninja', nf: encodeNinjaFill(src.ninja) }
-  const data = await fetchJson(new URL('api/shares', root), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, opts)
+  const payload = src.preview ? { ...body, preview: src.preview } : body
+  const data = await fetchJson(new URL('api/shares', root), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, opts)
   const id = data && typeof data === 'object' ? (data as { id?: unknown }).id : null
   if (typeof id !== 'string' || !SHARE_ID_RE.test(id)) return null
   return `${root.origin}/character/${id}`

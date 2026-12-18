@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import type { Analysis, AnalyzeOptions } from '@poe2/core'
-import { defenceAxis, healthChecks, nextSteps, provenImmunities, type DamageAxis, type DefenceAxis } from '@poe2/core'
+import { defenceAxis, healthChecks, nextSteps, provenImmunities, sharePreview, type DamageAxis, type DefenceAxis } from '@poe2/core'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { ProToggle } from '@/components/shared/ProToggle'
 import { BuildScore } from '@/components/BuildScore'
@@ -194,7 +194,7 @@ export function CharacterResults({
   const code = pobCode ?? outlineInput?.code
   const actions = (
     <>
-      {code ? <CopyLink url={sourceUrl} code={code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} /> : null}
+      {code ? <CopyLink url={sourceUrl} code={code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} preview={sharePreview(a)} /> : null}
       <ShareCard analysis={a} health={health} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
       <button type="button" className="btn btn-secondary btn-sm" aria-expanded={importOpen} aria-controls="import-box" onClick={onLoadAnother}>
         Load another<span className="sr-only"> character</span>

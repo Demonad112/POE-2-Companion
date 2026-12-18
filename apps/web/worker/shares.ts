@@ -8,6 +8,8 @@
  * (not_found_handling: "none" in wrangler.jsonc). So everything here is either an API call, a short link, or a 404.
  */
 
+import { sanitizeSharePreview, sharePreviewText, type SharePreview } from '@poe2/core/share-preview'
+
 export const MAX_BODY_BYTES = 64 * 1024
 export const MAX_NF_CHARS = 4 * 1024
 export const TTL_MS = 30 * 24 * 60 * 60 * 1000
@@ -36,6 +38,11 @@ export interface ShareStore {
    * the body is replaced). Returns false when a different, live body already holds the id (a hash collision).
    */
   put(id: string, body: string, now: number, expiresAt: number): Promise<boolean>
+  /**
+   * Stores (or replaces) the card preview of share `id` (F11) beside the shares, under the key `preview:<id>`: no
+   * migration, no change to the share's own row, and a 11-character id can never collide with it. Expires with it.
+   */
+  putPreview(id: string, preview: string, now: number, expiresAt: number): Promise<void>
   /** Adds one to today's create count and returns the new count. */
   countCreate(day: string): Promise<number>
   /** Deletes expired shares and create counts from before `oldestDay`. */
@@ -49,7 +56,24 @@ export interface Deps {
   dailyCap: number
   /** Header lines from the `/*` block of `_headers`: the security set every Worker response carries. */
   securityHeaders: Record<string, string>
+  /**
+   * Sets the title, description and URL tags of an HTML page (HTMLRewriter in production, which escapes every value).
+   * Absent: link-preview crawlers get the plain redirect, i.e. the generic card.
+   */
+  rewriteTags?: (page: Response, tags: PreviewTags) => Response
 }
+
+/** The values written into a page's `<title>`, `description`, `og:*` and `twitter:*` tags. Raw text: the rewriter escapes. */
+export interface PreviewTags {
+  title: string
+  description: string
+  url: string
+}
+
+/** Link-preview fetchers that read `og:*` tags and do not run scripts. Browsers keep the redirect. */
+const CRAWLER_RE = /Discordbot|redditbot|Twitterbot|Slackbot|TelegramBot|facebookexternalhit|WhatsApp|LinkedInBot|Mastodon|Bluesky|Embedly/i
+
+const PREVIEW_KEY = (id: string) => `preview:${id}`
 
 export const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
@@ -225,6 +249,10 @@ async function create(req: Request, deps: Deps): Promise<Response> {
   const id = await canonicalId(body)
   const ok = await deps.store.put(id, JSON.stringify(body), now, now + TTL_MS)
   if (!ok) return json(deps, 409, { error: 'id collision' })
+  // The preview is not part of the body (and so not of the id): the same build shared twice keeps one id. It is
+  // optional, re-validated here (never trust the client), and only four short fields are ever stored.
+  const preview = sanitizeSharePreview((input as Record<string, unknown>).preview)
+  if (sharePreviewText(preview)) await deps.store.putPreview(id, JSON.stringify(preview), now, now + TTL_MS)
   return json(deps, 201, { id })
 }
 
@@ -233,6 +261,31 @@ async function read(id: string, deps: Deps): Promise<Response> {
   const body = await deps.store.get(id, deps.now())
   if (!body) return json(deps, 404, { error: 'not found' })
   return json(deps, 200, JSON.parse(body))
+}
+
+/** The `/character/` page with this share's preview in its tags, or null (no crawler, no rewriter, no preview). */
+async function previewCard(req: Request, id: string, deps: Deps): Promise<Response | null> {
+  if (!deps.rewriteTags || !CRAWLER_RE.test(req.headers.get('User-Agent') ?? '')) return null
+  const now = deps.now()
+  const [share, raw] = await Promise.all([deps.store.get(id, now), deps.store.get(PREVIEW_KEY(id), now)])
+  if (!share || !raw) return null
+  let preview: SharePreview
+  try {
+    preview = sanitizeSharePreview(JSON.parse(raw))
+  } catch {
+    return null
+  }
+  const tags = sharePreviewText(preview)
+  if (!tags) return null
+  let page = await deps.assets.fetch(new URL('/character/', req.url))
+  const loc = page.headers.get('Location')
+  if (page.status >= 300 && page.status < 400 && loc) page = await deps.assets.fetch(new URL(loc, req.url))
+  if (!page.ok) return null
+  const res = new Response(req.method === 'HEAD' ? null : page.body, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', Vary: 'User-Agent' },
+  })
+  return withHeaders(deps.rewriteTags(res, { ...tags, url: `${new URL(req.url).origin}/character/${id}` }), deps)
 }
 
 const SHORT_RE = /^\/character\/([^/]+)\/?$/
@@ -251,8 +304,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (path.startsWith('/api/')) return json(deps, 404, { error: 'not found' })
   const short = SHORT_RE.exec(path)
   if (short && ID_RE.test(short[1]!) && (req.method === 'GET' || req.method === 'HEAD')) {
+    const card = await previewCard(req, short[1]!, deps)
+    if (card) return card
     return withHeaders(
-      new Response(null, { status: 302, headers: { Location: `/character/?s=${short[1]}`, 'Cache-Control': 'no-store' } }),
+      new Response(null, { status: 302, headers: { Location: `/character/?s=${short[1]}`, 'Cache-Control': 'no-store', Vary: 'User-Agent' } }),
       deps,
       API_CSP,
     )
@@ -281,6 +336,9 @@ export function memoryStore(): ShareStore & { rows: Map<string, { body: string; 
       if (r && r.body !== body && r.expiresAt > now) return false
       rows.set(id, { body, createdAt: r && r.body === body ? r.createdAt : now, expiresAt })
       return true
+    },
+    async putPreview(id, preview, now, expiresAt) {
+      rows.set(PREVIEW_KEY(id), { body: preview, createdAt: now, expiresAt })
     },
     async countCreate(day) {
       const n = (counts.get(day) ?? 0) + 1

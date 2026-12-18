@@ -8,6 +8,7 @@ import headersFile from '../out/_headers'
 import { handleErr, type CounterStore } from './errBeacon'
 import { handlePobLink, type PobLinkCache } from './pobLink'
 import { checkLimit, limitedRoute, type LimitedRoute, type Limiter } from './rateLimit'
+import { rewriteTags } from './previewTags'
 import { handle, parseSecurityHeaders, purgeExpired, utcDay, type ShareStore } from './shares'
 
 interface Env {
@@ -53,6 +54,15 @@ function d1Store(db: D1Database): ShareStore {
         .bind(id, body, now, expiresAt)
         .run()
       return r.meta.changes > 0
+    },
+    async putPreview(id, preview, now, expiresAt) {
+      await db
+        .prepare(
+          `INSERT INTO shares (id, body, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)
+           ON CONFLICT(id) DO UPDATE SET body = excluded.body, expires_at = excluded.expires_at`,
+        )
+        .bind(`preview:${id}`, preview, now, expiresAt)
+        .run()
     },
     async countCreate(day) {
       const row = await db
@@ -114,6 +124,7 @@ export default {
       now: Date.now,
       dailyCap: cap(env.SHARE_DAILY_CAP, 5000),
       securityHeaders,
+      rewriteTags,
     })
   },
   async scheduled(_controller, env) {
