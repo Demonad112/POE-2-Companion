@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePrefs } from "@/hooks/usePrefs";
-import { SourceFlag } from "@/components/shared/SourceFlag";
 import {
   NO_FILTERS,
   STARTER_BUILDS,
@@ -52,13 +51,21 @@ function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onU
       </dl>
       <p className="text-sm text-ink"><strong>Why it&apos;s easy:</strong> {b.whyEasy}</p>
       <p className="text-sm text-ink-dim"><strong>Watch out:</strong> {b.watchOut}</p>
-      <p className="text-xs text-ink-dim">
-        Pending · as of patch {b.source.asOfPatch} <SourceFlag source={b.source} />
+      <div className="flex flex-col gap-1 text-xs text-ink-dim">
+        <div>
+          <span
+            title={b.source.note ?? `Prelaunch pick as of patch ${b.source.asOfPatch}; not yet re-ranked on 1.0.`}
+            className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-medium text-[var(--warn)]"
+            data-testid="patch-status-pill"
+          >
+            Pending · patch {b.source.asOfPatch}
+          </span>
+        </div>
         {pro && b.source.note ? <span className="block">{b.source.note}</span> : null}
         {pro && b.guideUrl ? (
           <a className="block text-accent underline" href={b.guideUrl} rel="noopener noreferrer" target="_blank">Guide</a>
         ) : null}
-      </p>
+      </div>
       {b.placeholder ? (
         // Nothing to play yet: a disabled button keeps the card's shape and says when it can be picked.
         <button type="button" className="btn btn-primary mt-auto" disabled data-testid="build-coming">
