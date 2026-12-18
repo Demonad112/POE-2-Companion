@@ -51,7 +51,7 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 ### Web audit
 | Item | Status | Evidence |
 |---|---|---|
-| F11 share-link OG previews | Open (approved: build only, no character name) | No `HTMLRewriter`/`og:` handling in `apps/web/worker` |
+| F11 share-link OG previews | Done (#89); character name added 2026-12-18 at the owner's request | `apps/web/worker/shares.ts`, `packages/core/src/share/preview.ts` |
 | F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Open (approved: Gemini research) | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/starterBuilds.ts:36` |
 | D2 Cinzel preload | Dropped | `apps/web/src/app/layout.tsx:71` `preload: false` is deliberate; LCP is unmeasured |
 | PX8 11px → 12px | Dropped | `apps/web/src/app/tokens.css:91,121` |
