@@ -21,8 +21,8 @@ const tree = JSON.parse(
 };
 
 describe("atlas-tree.json", () => {
-  it("is the 0.5.5 tree, linked", () => {
-    expect(tree.nodeCount).toBeGreaterThanOrEqual(500);
+  it("is the 1.0 tree, linked", () => {
+    expect(tree.nodeCount).toBeGreaterThanOrEqual(250);
     expect(tree.edgeCount).toBeGreaterThanOrEqual(300);
     expect(tree.byName["Royal Lenience"]).toBeDefined();
   });

@@ -99,8 +99,8 @@ test.describe('atlas map panel', () => {
     await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
     await expect(map).toHaveAttribute('data-cx', /.+/)
     await openList(page)
-    await page.getByRole('button', { name: 'Show Trapped Subordinate on the Atlas tree' }).click()
-    await expect(page.getByText('Showing Trapped Subordinate')).toBeVisible()
+    await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
+    await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
     // Wait for the focus framing to settle, then note where the map is.
     const centre = async () => `${await map.getAttribute('data-cx')},${await map.getAttribute('data-cy')}`
     let last = ''
@@ -108,7 +108,7 @@ test.describe('atlas map panel', () => {
     const focused = await centre()
     await page.getByRole('group', { name: 'Route steps' }).getByRole('button', { name: 'Tick', exact: true }).click()
     await expect(page.getByRole('group', { name: 'Route steps' })).toContainText('2 of 17')
-    await expect(page.getByText('Showing Trapped Subordinate')).toHaveCount(0)
+    await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
     await expect.poll(centre).not.toBe(focused)
   })
 
@@ -118,8 +118,8 @@ test.describe('atlas map panel', () => {
     await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
     await expect(map).toHaveAttribute('data-cx', /.+/)
     await openList(page)
-    await page.getByRole('button', { name: 'Show Trapped Subordinate on the Atlas tree' }).click()
-    await expect(page.getByText('Showing Trapped Subordinate')).toBeVisible()
+    await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
+    await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
     const centre = async () => `${await map.getAttribute('data-cx')},${await map.getAttribute('data-cy')}`
     let last = ''
     await expect.poll(async () => { const now = await centre(); const settled = now === last; last = now; return settled }).toBe(true)
@@ -127,9 +127,9 @@ test.describe('atlas map panel', () => {
     // Before the fix only the bar's Tick cleared the focus; a row tick left the map frozen on it.
     // On phones the Map button closed the list sheet, so reopen it to reach the row.
     await openList(page)
-    await page.getByRole('checkbox', { name: 'Allocated Trapped Subordinate' }).check()
+    await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
     await expect(page.getByRole('group', { name: 'Route steps' })).toContainText('2 of 17')
-    await expect(page.getByText('Showing Trapped Subordinate')).toHaveCount(0)
+    await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
     await expect.poll(centre).not.toBe(focused)
   })
 
@@ -234,7 +234,7 @@ test.describe('atlas map panel', () => {
   test('the map panel uses no backdrop-filter', async ({ page }) => {
     await page.goto('atlas/')
     await openList(page)
-    await page.getByRole('button', { name: 'Show Trapped Subordinate on the Atlas tree' }).click()
+    await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
     const filters = await page.locator('#atlas-map, #atlas-map *').evaluateAll((els) =>
       els.map((e) => getComputedStyle(e).backdropFilter).filter((f) => f && f !== 'none'),
     )
@@ -323,4 +323,3 @@ test('R38: /dashboard/ (Farm) carries the level-only tier planner (no import nee
   await page.goto('atlas/')
   await expect(page.getByText('Which tier to run')).toHaveCount(0)
 })
-
