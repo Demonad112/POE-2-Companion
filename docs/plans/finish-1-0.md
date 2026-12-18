@@ -35,7 +35,7 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 | `trade2-stats.json` | Open (Batch 4) | `packages/data/trade2-stats.json` `patch: 0.5.5`, fetched 2026-11-02 from the GGG trade API; no fetch script in the repo |
 | Legacy-roll matching | Dropped | Text-only lines stay as they are (`packages/core/src/gear/text-mods.ts:249-270`) |
 | Duelist & Shadow constellation art | Dropped | Both use the generic figure (`apps/web/src/lib/constellationShapes.ts:6,117-118`) |
-| Replace `oracle-data-7d6f530`, re-point `offence-accuracy.test.ts` | Open | `packages/core/test/offence-accuracy.test.ts:7,18-27` uses 0.5 codes through `test/helpers/oracle-data.ts`. 1.0 inputs: 5 codes in `test/pob2/poe2db-1-0/`, plus `test/reference/pob2-1-0/` (with oracles) |
+| Replace `oracle-data-7d6f530`, re-point `offence-accuracy.test.ts` | Done (PR 5) | `packages/core/test/offence-accuracy.test.ts:7,18-27` uses 0.5 codes through `test/helpers/oracle-data.ts`. 1.0 inputs: 5 codes in `test/pob2/poe2db-1-0/`, plus `test/reference/pob2-1-0/` (with oracles) |
 | `ONE_ZERO_CONFIRMED` | Obsolete | `packages/core/src/capabilities.ts:4-7,50`: the data is 1.0, so a 1.0 code is on the same line and every check runs. The set now only gates a newer tree line; fill it on the next line bump |
 | `KNOWN_DATA_GAPS` | Done | Removed in #53 (`8c54a20`) |
 | Re-point `one-zero-notice` e2e | Obsolete | The spec was removed with `OneZeroNotice` in #74 |

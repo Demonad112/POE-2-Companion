@@ -2,7 +2,7 @@
 
 Five Path of Building 2 export codes the repository owner supplied on 2026-12-17, with the poe2db.tw page for each. Each `*.code.txt` is the pasted code, byte for byte, plus a trailing newline. The codes are the source of truth; the table below was read from each decoded XML and checked against the title on its poe2db page.
 
-No oracle uses these files yet. The `/builds` page lists all five (`apps/web/src/data/starterBuilds.ts`, F13), and `apps/web/test/starterBuilds.test.ts` checks each row has its file here. They are not under `../../reference/`, because every folder there must carry an `oracle.json`.
+Byte copies live in `../../reference/poe2db-<name>/code.txt` with their PoB oracles (finish-1-0 PR 5); `../../offence-accuracy.test.ts` uses them. The `/builds` page lists all five (`apps/web/src/data/starterBuilds.ts`, F13), and `apps/web/test/starterBuilds.test.ts` checks each row has its file here.
 
 | File | Class | Ascendancy | Level | Main skill | Tree | poe2db |
 |---|---|---|---:|---|---|---|

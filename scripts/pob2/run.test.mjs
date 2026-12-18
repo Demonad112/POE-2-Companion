@@ -47,8 +47,13 @@ test('the oracle reproduces every PlayerStat the reference code carries, and the
       assert.ok(Math.abs(got - want) <= Math.abs(want) * 1e-9 + 1e-9, `${code} ${stat}: code ${want}, oracle ${oracle[stat]}`);
     }
     const main = Number(/<Build [^>]*mainSocketGroup="(\d+)"/.exec(xml)[1]);
+    // The main group's selected active skill (a granted skill such as Despair's Dark Consequences can be the main one).
+    const setId = /<Skills [^>]*activeSkillSet="([^"]+)"/.exec(xml)?.[1];
+    const setXml = (setId && new RegExp(`<SkillSet [^>]*id="${setId}"[\\s\\S]*?</SkillSet>`).exec(xml)?.[0]) || xml;
+    const mainSkill = [...setXml.matchAll(/<Skill [^>]*>/g)][main - 1]?.[0] ?? '';
+    const active = Number(/mainActiveSkill="(\d+)"/.exec(mainSkill)?.[1] ?? 1);
     const groups = JSON.parse(readFileSync(groupsOraclePath(code), 'utf8'));
-    const row = groups.rows.find((r) => r.group === main && r.activeSkill === 1);
+    const row = groups.rows.find((r) => r.group === main && r.activeSkill === active);
     const total = Number(/<PlayerStat stat="TotalDPS" value="([^"]+)"/.exec(xml)[1]);
     assert.ok(Math.abs(row.TotalDPS - total) <= total * 1e-9, `${code} main group ${main}: ${row.TotalDPS} vs code ${total}`);
   }
