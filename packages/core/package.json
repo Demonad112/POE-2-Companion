@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./share-preview": {
+      "types": "./dist/share/preview.d.ts",
+      "default": "./dist/share/preview.js"
     }
   },
   "files": [

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import type { OutlineBox, OutlineConfigMode, OutlineNinjaFill } from '@poe2/core'
+import type { OutlineBox, OutlineConfigMode, OutlineNinjaFill, SharePreview } from '@poe2/core'
 import { characterShareLink, createShortLink, SHARE_API_BASE } from '@/lib/pobLink'
 import { Button } from '@/components/shared/controls'
 
@@ -27,6 +27,7 @@ export function CopyLink({
   config,
   ninja,
   name,
+  preview,
 }: {
   url: string | null
   code?: string | null
@@ -35,6 +36,8 @@ export function CopyLink({
   config?: OutlineConfigMode | undefined
   ninja?: OutlineNinjaFill | undefined
   name: string
+  /** Class, ascendancy, level and main skill, stored with a short link for its Discord/Reddit card. Never the name. */
+  preview?: SharePreview | undefined
 }) {
   const [status, setStatus] = useState<string | null>(null)
   // One short link per build: repeat taps reuse it instead of storing it again.
@@ -43,9 +46,9 @@ export function CopyLink({
 
   const shortLink = (): Promise<string | null> | null => {
     if (!shortOn || !code) return null
-    const key = JSON.stringify([code, box ?? null, config ?? null, ninja ?? null])
+    const key = JSON.stringify([code, box ?? null, config ?? null, ninja ?? null, preview ?? null])
     if (short.current?.key !== key) {
-      const link = createShortLink(window.location.href, { code, box, config, ninja })
+      const link = createShortLink(window.location.href, { code, box, config, ninja, preview })
       short.current = { key, link }
       // A failure is not cached: the next tap tries again.
       void link.then((l) => {
