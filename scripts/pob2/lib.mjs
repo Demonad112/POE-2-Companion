@@ -10,20 +10,6 @@ export const BRANCH = 'dev';
 export const VENDOR_DIR =
   process.env.POB2_VENDOR_DIR ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'pob2');
 export const PIN_NAME = 'PIN.json';
-export const PATCHES_DIR =
-  process.env.POB2_PATCHES_DIR ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'patches', 'pob2');
-
-/** Sorted list of `*.patch` filenames in `dir` (empty when the directory is missing or has no patches). */
-export function listPatchFiles(dir = PATCHES_DIR) {
-  try {
-    return readdirSync(dir, { withFileTypes: true })
-      .filter((e) => e.isFile() && e.name.endsWith('.patch'))
-      .map((e) => e.name)
-      .sort();
-  } catch {
-    return [];
-  }
-}
 
 /** A Docker image reference pinned by digest, e.g. ghcr.io/org/img@sha256:<64 hex>. Tags alone are rejected. */
 export const isTestsImageRef = (ref) =>

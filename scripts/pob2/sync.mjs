@@ -8,8 +8,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  BRANCH, PATCHES_DIR, PIN_NAME, REPO_URL, VENDOR_DIR, hashFiles, isTestsImageRef, isVendored, latestTreeVersion,
-  listPatchFiles, manifestVersion, syncUpToDate,
+  BRANCH, PIN_NAME, REPO_URL, VENDOR_DIR, hashFiles, isTestsImageRef, isVendored, latestTreeVersion,
+  manifestVersion, syncUpToDate,
 } from './lib.mjs';
 
 const arg = (name) => {
@@ -73,12 +73,6 @@ try {
   writeFileSync(join(work, 'paths.txt'), rels.join('\0'));
   git(work, 'checkout', '-q', commit, '--pathspec-from-file=paths.txt', '--pathspec-file-nul');
 
-  // Optional local patch queue (patches/pob2/*.patch). Applied inside the temp git worktree; no-op when empty.
-  const appliedPatches = listPatchFiles(PATCHES_DIR);
-  for (const name of appliedPatches) {
-    git(work, 'apply', '--whitespace=nowarn', join(PATCHES_DIR, name));
-  }
-
   // Replace vendor/pob2 wholesale (PIN.json is rewritten below).
   rmSync(VENDOR_DIR, { recursive: true, force: true });
   for (const r of rels) {
@@ -94,7 +88,6 @@ try {
     manifestVersion: manifestVersion(readFileSync(join(VENDOR_DIR, 'manifest.xml'), 'utf8')),
     latestTreeVersion: latestTreeVersion(readFileSync(join(VENDOR_DIR, 'src/GameVersions.lua'), 'utf8')),
     testsImage,
-    ...(appliedPatches.length ? { patches: appliedPatches } : {}),
     files: hashFiles(VENDOR_DIR, rels),
   };
   writeFileSync(join(VENDOR_DIR, PIN_NAME), JSON.stringify(pin, null, 2) + '\n');
