@@ -22,6 +22,8 @@ Consolidated from `docs/plans/pob-1-0-upgrade.md` and `docs/plans/pob-1-0-upgrad
 
 ## Remaining Batches
 
+> **2026-12-18:** re-audited at `54c1ea1`. Remaining work, status per item and order now live in [`finish-1-0.md`](finish-1-0.md); the lists below are background. Several Batch 3 items are obsolete (core reads them from PoB) or done; see that file's §1.
+
 ### Batch 3 — Port PoB 0.26 mechanics into `@poe2/core` & confirm checks
 1. **Core mechanics** (cite PoB `Modules/CalcDefence.lua` / `CalcOffence.lua` / `CalcPerform.lua` file:line + unit tests):
    - Guard pool in `defense/` (`effectivePool`, mitigation order Guard → ES → Ward → Life).

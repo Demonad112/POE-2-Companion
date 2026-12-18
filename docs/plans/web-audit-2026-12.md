@@ -13,6 +13,8 @@ Trimmed to remaining work after Phases A–F landed. Full historical cross-check
 
 ## Remaining / Waiting on Owner
 
+> **2026-12-18:** F9 and B5 are done (#84). F11 and F13 are approved and scheduled, and D2, PX8 and Phase E are dropped: see [`finish-1-0.md`](finish-1-0.md). The table below is the original record.
+
 | ID | Item | Status / Owner Decision Needed |
 |---|---|---|
 | **F9** | "Try an example character" button on `/character` | **Unblocked on data (#81):** 5 poe2db 1.0 codes are in `packages/core/test/pob2/poe2db-1-0/`. Owner picks which build to load (e.g. `smith-of-kitava-shield-wall-99` or `lich-essence-drain-96`). Verify: e2e clicks button and waits for verdict plate. |
