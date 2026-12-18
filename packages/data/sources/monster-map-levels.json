@@ -1,0 +1,153 @@
+{
+  "about": "Map and area levels for monster-stats.json that PoB2 does not carry (WorldAreas and waystone drop levels are not in PoB's data). Copied unchanged from the RePoE-built monster-stats.json this input replaces (finish-1-0 PR 7); build-monster-stats.mjs reads it as is. Not PoB data: re-source it when the atlas or waystones change.",
+  "generatedFrom": "https://repoe-fork.github.io/pob-data/poe2/WorldAreas.min.json + https://repoe-fork.github.io/poe2/base_items.min.json",
+  "limitation": "Map tier maps to area level as 64 + tier, matching every waystone base drop level for tiers 2-16 and corroborated by WorldAreas. Monster damage and life are for a BASE monster of that level: rare and unique monsters and map modifiers scale it further, and those multipliers are not modelled here.",
+  "tiers": [
+    {
+      "tier": 1,
+      "areaLevel": 65,
+      "dropLevel": 58,
+      "dropLevelMatches": false
+    },
+    {
+      "tier": 2,
+      "areaLevel": 66,
+      "dropLevel": 66,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 3,
+      "areaLevel": 67,
+      "dropLevel": 67,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 4,
+      "areaLevel": 68,
+      "dropLevel": 68,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 5,
+      "areaLevel": 69,
+      "dropLevel": 69,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 6,
+      "areaLevel": 70,
+      "dropLevel": 70,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 7,
+      "areaLevel": 71,
+      "dropLevel": 71,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 8,
+      "areaLevel": 72,
+      "dropLevel": 72,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 9,
+      "areaLevel": 73,
+      "dropLevel": 73,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 10,
+      "areaLevel": 74,
+      "dropLevel": 74,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 11,
+      "areaLevel": 75,
+      "dropLevel": 75,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 12,
+      "areaLevel": 76,
+      "dropLevel": 76,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 13,
+      "areaLevel": 77,
+      "dropLevel": 77,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 14,
+      "areaLevel": 78,
+      "dropLevel": 78,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 15,
+      "areaLevel": 79,
+      "dropLevel": 79,
+      "dropLevelMatches": true
+    },
+    {
+      "tier": 16,
+      "areaLevel": 80,
+      "dropLevel": 80,
+      "dropLevelMatches": true
+    }
+  ],
+  "enemyLevels": {
+    "source": "PathOfBuildingCommunity/PathOfBuilding-PoE2, src/Modules/ConfigOptions.lua, enemyLevel tooltip",
+    "maxNormalAndBoss": 85,
+    "pinnacleMinimum": 82,
+    "note": "Normal enemies and bosses default to the player level unless set. Pinnacle and uber pinnacle bosses are at least 82."
+  },
+  "mapLevels": [
+    35,
+    65,
+    74,
+    75,
+    79,
+    80
+  ],
+  "mapsByLevel": {
+    "35": [
+      "Boss Rush Area 1",
+      "Boss Rush Area 2",
+      "Boss Rush Area 3"
+    ],
+    "65": [
+      "Alpine Ridge",
+      "Ancient Gateway",
+      "Arid Plains",
+      "Arroyo",
+      "Augury",
+      "Azmerian Ranges"
+    ],
+    "74": [
+      "The Burning Monolith"
+    ],
+    "75": [
+      "The Copper Citadel",
+      "Western Enigma Chamber"
+    ],
+    "79": [
+      "Caer Tarth",
+      "Ruins of Kingsmarch",
+      "The Origin Tower",
+      "The Withered Willow"
+    ],
+    "80": [
+      "Crux of Nothingness",
+      "Eastern Enigma Chamber",
+      "Kalguuran Tomb",
+      "The Copper Citadel",
+      "The Iron Citadel",
+      "The Stone Citadel"
+    ]
+  }
+}

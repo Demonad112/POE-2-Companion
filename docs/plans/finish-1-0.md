@@ -45,7 +45,7 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 |---|---|---|
 | `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` | Done in code; owner checks the dashboard | `apps/web/src/lib/constants.ts:12,18,25`: LIVE_PATCH defaults to the data's `1.0.0`, LEAGUES defaults to Conquerors of Wraeclast + Standard, the outdated flag defaults off. Only stale overrides in Workers Builds (prod and Previews) could undo this |
 | `atlas-tree.json` | Open | `treeName: Atlas-0.5.5` from poe2db `atlas-skill-tree/4.5`; no builder in the repo |
-| `monster-stats.json` | Open | Built from RePoE (`generatedFrom`); no builder in the repo. PoB has the monster tables (`Data/Misc.lua:6-15`); map levels (WorldAreas) do not come from PoB |
+| `monster-stats.json` | Done (PR 7; map levels stay a sourced input) | Built from RePoE (`generatedFrom`); no builder in the repo. PoB has the monster tables (`Data/Misc.lua:6-15`); map levels (WorldAreas) do not come from PoB |
 | `apps/web/src/data/*` at 0.5.x | Partly: `starterBuilds.ts` is 1.0 (#95); rest open (with G3) | `sourceMeta.ts` (6 sources at 0.5.x), `startClasses.ts:25` |
 
 ### Web audit
