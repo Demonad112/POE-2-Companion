@@ -158,24 +158,27 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Allocate the sustain/tablet-unlock cluster",
     why: "These points only add Waystone drops and tablet unlocks. League mechanics here are the classic trap.",
     description:
-      "Allocate in this order — this block is 100% sustain and tablet unlocks, zero league mechanics. Eons of Domination unlocks Overseer Tablets; Atop the World unlocks generic Precursor Tablet drops while maxing Waystone drop chance. Putting early points into Abyss, Delirium or Breach here is the classic trap.",
+      "Allocate in this order — this block is 100% sustain and tablet unlocks, zero league mechanics. Eons of Domination unlocks Overseer Tablets; Eons of Contamination unlocks Irradiated Tablets. Putting early points into Abyss, Delirium or Breach here is the classic trap. (Updated for the 1.0 75-point Atlas tree overhaul.)",
     actionItems: [
-      "Trapped Subordinate",
-      "Pathkeepers",
+      "Edict's Aftermath",
+      "Eons of Escalation",
       "Eons of Domination",
-      "Valuable Paths",
+      "Mutating Monsters",
       "The Chosen Path: Essences",
       "The Journey Ahead: Effectiveness",
-      "Archaeological Interest",
-      "Expanding Hordes",
-      "Atop the World",
+      "Adaptive Biology",
+      "Nemesis Rising",
+      "Eons of Contamination",
       "Optional: search \"waystone\" in the Atlas tree and take every Waystone-drop node first",
     ],
     tips: [
-      "Undergeared? Scorpius's safer opener: shrine cluster → magic-monster circle → Eons of Contamination (irradiated tablets, area 70+) → Valuable Paths → Chosen Path (Rogue Exiles) → Journey Ahead → Archaeological Interest.",
+      "Undergeared? Scorpius's safer opener: shrine cluster → magic-monster circle → Eons of Contamination (irradiated tablets, area 70+) → Chosen Path (Rogue Exiles) → Journey Ahead.",
     ],
     relatedMistakeIds: ["m-difficulty-nodes", "m-atlas-trap-nodes"],
-    source: video05Source(["VSeDfybR3Cc@08:06", "lsu7-ITJe_M@04:04", "jOU2zNgLxJ0@08:22"]),
+    source: video05Source(["VSeDfybR3Cc@08:06", "lsu7-ITJe_M@04:04", "jOU2zNgLxJ0@08:22"], {
+      asOfPatch: "1.0",
+      note: "Node names verified against the 1.0 Atlas tree (https://poe2db.tw/data/atlas-skill-tree/1.0/data_us.json, fetched 2026-12-18).",
+    }),
   },
 
   // ─── Arbiter of Ash ─────────────────────────────────────────────────────
@@ -312,7 +315,7 @@ export const roadmapSteps: RoadmapStep[] = [
     tips: [
       "This kill will NOT unlock your full Atlas. In 1.0 no kill does: core points come from Fortress icon maps and quest objectives.",
       "Rakiata's Flow warning: on Fire or Tri-Elemental (Trinity) builds, unequip it for this fight. It inverts Fire Vulnerability into positive Fire Resistance. Lightning builds should bring Lightning Exposure or a curse instead.",
-      "The kill unlocks the top of the Atlas tree — finish that line (Partial Translation) for 4-modifier tablets.",
+      "Reach the top of the Atlas tree for Divine Power (+1 max Tablet modifier, Rare Tablets) and Patriarch's/Matriarch's Power.",
     ],
     benchmarkGateIds: ["b-pinnacle-readiness"],
     relatedMistakeIds: ["m-quest-divinity-expectation"],
@@ -328,21 +331,27 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Allocate the top-of-tree passives and memory forks",
     why: "These top-of-tree points give better tablets and early jewellery. Take them right after kill #1.",
     description:
-      "Reverse Transcription (Regal tablets) → Rogue Exile cluster (Competing Explorers, Competitive Archaeology — early jewellery) → essence/magic-monster paths → Mountain Mastery: Tablets, then the three memory forks. Grab them immediately after the first Divinity kill.",
+      "Divine Power (Rare tablets, +1 max mod) → Rogue Exile cluster (Fellow Outcasts, Dressed in Fineries) → essence/magic-monster paths → Mountain Mastery: Tablets, then the upper city/power forks (updated for the 1.0 Atlas tree).",
     actionItems: [
-      "Top-left fork: Risk and Reward, Enigmatic Intensification, Memories of the Vaal/Maraketh",
-      "Top-right fork: Controlled Climates, Hard-Won Treasures, Memories of the Ezomytes/Karui",
-      "Top fork: Desert Mastery: Effectiveness, Curiously Durable Stone, Partial Translation",
-      "Hidden Scars + From Distance Untold (Fracturing Orbs) — take them as you leave the Citadel area",
+      "Top-left fork: History of the Vaal, History of the Precursors, Patriarch's Power",
+      "Top-right fork: History of the Ezomytes, History of the Faridun, Matriarch's Power",
+      "Top fork: Desert Mastery, Divine Power, Environment of the Exceptional",
+      "Healing the Land (Fracturing Orbs from Cleansed Monsters)",
       "Anomaly-map Lineage Support drop nodes — before you run any anomaly map or Jado quest",
     ],
     relatedMistakeIds: ["m-lineage-nodes-late"],
-    source: video05Source([
-      "VSeDfybR3Cc@19:15",
-      "VSeDfybR3Cc@21:17",
-      "lsu7-ITJe_M@16:08",
-      "jOU2zNgLxJ0@12:12",
-    ]),
+    source: video05Source(
+      [
+        "VSeDfybR3Cc@19:15",
+        "VSeDfybR3Cc@21:17",
+        "lsu7-ITJe_M@16:08",
+        "jOU2zNgLxJ0@12:12",
+      ],
+      {
+        asOfPatch: "1.0",
+        note: "Node names verified against the 1.0 Atlas tree (https://poe2db.tw/data/atlas-skill-tree/1.0/data_us.json, fetched 2026-12-18).",
+      },
+    ),
   },
   {
     id: "step-repeat-divinity-loop",
@@ -606,4 +615,3 @@ export const roadmapSteps: RoadmapStep[] = [
     source: videoSource(["2IvZ4D9b5bs@01:40", "-oMeaRoAX-o@05:20", "yHLuC_pnFco@09:14"]),
   },
 ];
-
