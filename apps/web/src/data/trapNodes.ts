@@ -1,36 +1,19 @@
 import type { AtlasTrapNode } from "@/lib/types";
 import { digestSource, videoSource } from "./sourceMeta";
 
+const TREE_1_0_NOTE =
+  "Node name and effect verified against the 1.0 Atlas tree (https://poe2db.tw/data/atlas-skill-tree/1.0/data_us.json, fetched 2026-12-18).";
+
 /**
  * Atlas nodes that hurt more than they help. Atlas points can't be refunded,
  * so this list is shown before the allocation flow. Video-sourced entries come
  * first; web-digest-only entries are flagged unverified.
+ *
+ * Removed in 1.0 Atlas tree overhaul (no longer in atlas-tree.json):
+ * Man Trap, Survival of the Fittest, Escalating Rivalry (flee effect moved to
+ * Uncommon Alliances), Mysterious Transference, Worthy Hunter.
  */
 export const atlasTrapNodes: AtlasTrapNode[] = [
-  {
-    id: "trap-man-trap",
-    treeNodes: ["Man Trap"],
-    node: "Man Trap",
-    affects: "Essences",
-    problem:
-      "10% chance for Essence monsters to become Rogue Exiles. Still buggy: the Exiles can spawn away from the Essence and you have to walk back for them.",
-    avoidIf: "Always, until it's fixed",
-    severity: "avoid",
-    group: 2,
-    source: videoSource(["uMHfOL8sT6I@07:37", "5Vp_3gUFbwI@09:12"]),
-  },
-  {
-    id: "trap-survival-of-the-fittest",
-    treeNodes: ["Survival of the Fittest"],
-    node: "Survival of the Fittest",
-    affects: "Desert rares / Abyss",
-    problem:
-      "Merges rare packs into one tougher rare. Fewer rares means fewer Omens and less Expedition loot.",
-    avoidIf: "Always on the Atlas rush; it also cuts Omen of Light and Grand Expedition rare loot",
-    severity: "avoid",
-    group: 1,
-    source: videoSource(["uMHfOL8sT6I@08:23", "5Vp_3gUFbwI@09:12"]),
-  },
   {
     id: "trap-reactive-hive-breach",
     treeNodes: ["Reactive Hiveseeding"],
@@ -42,7 +25,8 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     severity: "avoid",
     group: 1,
     source: videoSource(["uMHfOL8sT6I@09:09"], {
-      note: "Node name confirmed against the Atlas tree data; the Unstable Breach and tablet-charge detail is from the 0.5.5 soft-brick thread.",
+      asOfPatch: "1.0",
+      note: `${TREE_1_0_NOTE} The Unstable Breach and tablet-charge detail is from the 0.5.5 soft-brick thread.`,
     }),
   },
   {
@@ -66,43 +50,63 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     avoidIf: "You run a Snaking or hybrid Vaal Temple layout",
     severity: "avoid",
     group: 1,
-    source: digestSource("Only the web digest (a Reddit 'soft brick nodes' thread) lists this; no creator video covers it. The node and its effect exist in the Atlas tree data — calling it a trap is the digest's judgement."),
+    source: {
+      ...digestSource(
+        `Only the web digest (a Reddit 'soft brick nodes' thread) lists this; no creator video covers it. ${TREE_1_0_NOTE} Calling it a trap is the digest's judgement.`
+      ),
+      asOfPatch: "1.0",
+    },
   },
   {
-    id: "trap-escalating-rivalry",
-    treeNodes: ["Escalating Rivalry"],
-    node: "Escalating Rivalry",
+    id: "trap-uncommon-alliances",
+    treeNodes: ["Uncommon Alliances"],
+    node: "Uncommon Alliances",
     affects: "Rogue Exiles",
     problem:
-      "Rogue Exiles get a 5% chance to flee to an adjacent map, taking the Azmeri Wisps and Abyss loot you collected with them.",
+      "Rogue Exiles have a 5% chance to flee to an adjacent map and upgrade their equipment (inherited from removed 0.5.5 node Escalating Rivalry), risking lost Wisp/Abyss loot.",
     avoidIf: "You rely on Rogue Exile or Azmeri Wisp loot",
     severity: "avoid",
     group: 1,
-    source: digestSource("Only the web digest lists this; no creator video covers it. The node and its effect exist in the Atlas tree data — calling it a trap is the digest's judgement."),
+    source: {
+      ...digestSource(
+        `Only the web digest lists the exile-flee risk; no creator video covers it. ${TREE_1_0_NOTE} In 1.0, Uncommon Alliances carries the 5% flee mod formerly on Escalating Rivalry.`
+      ),
+      asOfPatch: "1.0",
+    },
   },
   {
     id: "trap-hunt-the-apex",
-    treeNodes: ["Hunt the Apex"],
-    node: "Hunt the Apex",
+    treeNodes: ["Light of the Draíocht"],
+    node: "Light of the Draíocht",
     affects: "Azmeri Spirits / map bosses",
     problem:
-      "Azmeri Spirits can possess map bosses, making high-tier bosses much deadlier.",
+      "Azmeri Spirits may possess map bosses (renamed from 0.5.5's Hunt the Apex), making high-tier bosses much deadlier.",
     avoidIf: "Your build struggles with T14+ bosses",
     severity: "situational",
     group: 3,
-    source: digestSource("Only the web digest lists this; no creator video covers it. The node and its effect exist in the Atlas tree data — calling it a trap is the digest's judgement."),
+    source: {
+      ...digestSource(
+        `Only the web digest lists this; no creator video covers it. ${TREE_1_0_NOTE} Renamed from Hunt the Apex in 1.0; calling it a trap is the digest's judgement.`
+      ),
+      asOfPatch: "1.0",
+    },
   },
   {
     id: "trap-bring-me-your-leader",
-    treeNodes: ["Bring Me Your Leader"],
-    node: "Bring Me Your Leader",
+    treeNodes: ["Bring Forth the Unseen"],
+    node: "Bring Forth the Unseen",
     affects: "Ritual",
     problem:
-      "Chance for Ritual circles to spawn a Citadel boss inside the circle — dangerous for most builds.",
-    avoidIf: "Your build can't handle Citadel bosses in a confined space",
+      "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional boss when activated (replaces 0.5.5's Bring Me Your Leader).",
+    avoidIf: "Your build can't handle extra bosses in a confined Ritual circle",
     severity: "situational",
     group: 3,
-    source: digestSource("Only the web digest lists this; no creator video covers it. The node and its effect exist in the Atlas tree data — calling it a trap is the digest's judgement."),
+    source: {
+      ...digestSource(
+        `Only the web digest lists this; no creator video covers it. ${TREE_1_0_NOTE} Replaces Bring Me Your Leader in 1.0; calling it a trap is the digest's judgement.`
+      ),
+      asOfPatch: "1.0",
+    },
   },
   {
     id: "trap-armaments-of-evil",
@@ -110,36 +114,33 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Armaments of Evil",
     affects: "Abyss",
     problem:
-      "Forces a random Desecrated modifier onto Tier 5 Rare drops, overwriting a natural high-tier affix on 6-mod items.",
+      "Forces a random Desecrated modifier onto Tier 5 Rare drops from Abyssal monsters, overwriting a natural high-tier affix on 6-mod items.",
     avoidIf: "You sell or craft Abyss gear drops",
     severity: "situational",
     group: 2,
-    source: digestSource("Only the web digest lists this; no creator video covers it. The node and its effect exist in the Atlas tree data — calling it a trap is the digest's judgement."),
+    source: {
+      ...digestSource(
+        `Only the web digest lists this; no creator video covers it. ${TREE_1_0_NOTE} Calling it a trap is the digest's judgement.`
+      ),
+      asOfPatch: "1.0",
+    },
   },
   {
     id: "trap-living-metal",
-    treeNodes: ["Living Metal"],
-    node: "Living Metal",
-    affects: "Azmeri Spirits",
+    treeNodes: ["Symbiotic Strongboxes"],
+    node: "Symbiotic Strongboxes",
+    affects: "Azmeri Spirits / Strongboxes",
     problem:
-      "Spirits possess Strongboxes instead of monsters, pulling them away from packs and bosses.",
+      "Azmeri Spirits may seek out and possess Strongboxes instead of monsters (replaces 0.5.5's Living Metal), pulling them away from packs and bosses.",
     avoidIf: "You want Spirits on monsters",
     severity: "situational",
     group: 2,
-    source: digestSource("Only the web digest lists this; no creator video covers it. The node and its effect exist in the Atlas tree data — calling it a trap is the digest's judgement."),
-  },
-
-  {
-    id: "trap-mysterious-transference",
-    treeNodes: ["Mysterious Transference"],
-    node: "Mysterious Transference",
-    affects: "Swamp Essences",
-    problem:
-      "Essence monster mods can jump onto bosses, including nasty Ritual boss mechanics.",
-    avoidIf: "Always on the Atlas rush; a map-brick risk",
-    severity: "avoid",
-    group: 2,
-    source: digestSource("Only the 0.5.5 endgame update spec (citing a Reddit soft-brick thread) lists this; no creator video covers it. The node exists in the Atlas tree data — calling it a trap is the thread's judgement."),
+    source: {
+      ...digestSource(
+        `Only the web digest lists this; no creator video covers it. ${TREE_1_0_NOTE} Replaces Living Metal in 1.0; calling it a trap is the digest's judgement.`
+      ),
+      asOfPatch: "1.0",
+    },
   },
   {
     id: "trap-childhood-fears",
@@ -151,28 +152,11 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     avoidIf: "You farm the Simulacrum",
     severity: "situational",
     group: 2,
-    source: digestSource("Only the 0.5.5 endgame update spec lists this; no creator video covers it. The node exists in the Atlas tree data."),
-  },
-  {
-    id: "trap-uncommon-alliances",
-    treeNodes: ["Uncommon Alliances"],
-    node: "Uncommon Alliances",
-    affects: "Rogue Exiles",
-    problem: "Pairs Rogue Exiles, which scales their danger well beyond a single exile.",
-    avoidIf: "Your build struggles with paired exiles",
-    severity: "situational",
-    group: 3,
-    source: digestSource("Only the 0.5.5 endgame update spec lists this; no creator video covers it. The node exists in the Atlas tree data."),
-  },
-  {
-    id: "trap-worthy-hunter",
-    treeNodes: ["Worthy Hunter"],
-    node: "Worthy Hunter",
-    affects: "Azmeri Spirits",
-    problem: "Adds Fox Spirits, another source of extremely rippy monster scaling.",
-    avoidIf: "Your build struggles with T14+ monster scaling",
-    severity: "situational",
-    group: 3,
-    source: digestSource("Only the 0.5.5 endgame update spec lists this; no creator video covers it. The node exists in the Atlas tree data."),
+    source: {
+      ...digestSource(
+        `Only the 0.5.5 endgame update spec lists this; no creator video covers it. ${TREE_1_0_NOTE}`
+      ),
+      asOfPatch: "1.0",
+    },
   },
 ];

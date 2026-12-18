@@ -5,6 +5,9 @@
   "description": "Generated Path of Exile 2 game data. Consumed by reading files from generated/, never by importing this package.",
   "license": "MIT",
   "//": "Sits under the packages/* workspace glob, so it keeps a manifest. The web build copies generated/ into apps/web/public (apps/web/scripts/sync-data.mjs); there is no entry point.",
+  "scripts": {
+    "build:atlas-tree": "node scripts/build-atlas-tree.mjs"
+  },
   "engines": {
     "node": ">=22"
   }

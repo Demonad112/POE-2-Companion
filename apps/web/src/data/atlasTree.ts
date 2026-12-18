@@ -6,6 +6,9 @@ import {
   video05Source,
 } from "./sourceMeta";
 
+const TREE_1_0_NOTE =
+  "Verified against the 1.0 Atlas tree (https://poe2db.tw/data/atlas-skill-tree/1.0/data_us.json, fetched 2026-12-18).";
+
 /**
  * `order` is the recommended allocation sequence within a cluster's `group`,
  * NOT a spatial/pixel position — no real node-graph coordinates exist in the
@@ -13,24 +16,26 @@ import {
  * draws on didn't extract as structured data, only their written notes did).
  */
 export const atlasClusters: AtlasCluster[] = [
-  // --- Main-path sequencing: pre-Arbiter of Ash sustain cluster ---
+  // --- Main-path sequencing: early sustain & tablet-unlock block ---
   {
     id: "cluster-trapped-subordinate",
-    treeNodes: ["Trapped Subordinate"],
-    name: "Trapped Subordinate",
+    treeNodes: ["Edict's Aftermath"],
+    name: "Edict's Aftermath",
     order: 1,
     group: "early-progression",
-    description: "First node in the pre-Ash sustain/tablet-unlock block.",
-    source: atlasSource(),
+    description:
+      "Start-ring Essence opener (+300% Essence chance, +15% chance for an additional Essence). Replaces 0.5.5's Trapped Subordinate, which was removed in the 1.0 75-point Atlas overhaul.",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-pathkeepers",
-    treeNodes: ["Pathkeepers"],
-    name: "Pathkeepers",
+    treeNodes: ["Eons of Escalation"],
+    name: "Eons of Escalation",
     order: 2,
     group: "early-progression",
-    description: "+15% Waystone quantity — core sustain node.",
-    source: atlasSource(),
+    description:
+      "+10% Waystone quantity from Map Bosses, 1 duplicated Rare per area, and +10% Rarity from Tablets. Replaces 0.5.5's Pathkeepers (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-eons-of-domination",
@@ -39,17 +44,18 @@ export const atlasClusters: AtlasCluster[] = [
     order: 3,
     group: "early-progression",
     description:
-      "Unlocks Overseer Tablets — slot immediately on any map node without a powerful boss to force Waystone-tier progression.",
-    source: atlasSource(),
+      "Unlocks Overseer Precursor Tablet drops from Powerful Map Bosses (+10% Waystone quantity, +20% boss Rarity) — slot on any map node without a powerful boss to push Waystone tiers.",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-valuable-paths",
-    treeNodes: ["Valuable Paths"],
-    name: "Valuable Paths",
+    treeNodes: ["Mutating Monsters"],
+    name: "Mutating Monsters",
     order: 4,
     group: "early-progression",
-    description: "Part of the rare-monster/sustain cluster.",
-    source: atlasSource(),
+    description:
+      "+10% Waystone quantity from Map Bosses and +1 maximum Monster Modifier on Rare Monsters. Replaces 0.5.5's Valuable Paths (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-chosen-path-essences",
@@ -57,8 +63,8 @@ export const atlasClusters: AtlasCluster[] = [
     name: "The Chosen Path: Essences",
     order: 5,
     group: "early-progression",
-    description: "Essence-focused sustain node.",
-    source: atlasSource(),
+    description: "300% increased chance of your selected content type (Essences by default).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-journey-ahead-effectiveness",
@@ -67,64 +73,68 @@ export const atlasClusters: AtlasCluster[] = [
     order: 6,
     group: "early-progression",
     description:
-      "Monster Effectiveness node — scales all non-deterministic drops (currency, items, Waystones) but makes monsters stronger. Take it by default unless your character can't handle the difficulty jump.",
+      "Monster Effectiveness node (+25% Effectiveness, or choose +10% Pack Size / Rarity) — scales all non-deterministic drops but makes monsters stronger. Take it by default unless your character can't handle the difficulty jump.",
     killGated: false,
-    source: atlasSource(),
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-archaeological-interest",
-    treeNodes: ["Archaeological Interest"],
-    name: "Archaeological Interest",
+    treeNodes: ["Adaptive Biology"],
+    name: "Adaptive Biology",
     order: 7,
     group: "early-progression",
-    description: "Part of the rare-monster/sustain cluster.",
-    source: atlasSource(),
+    description:
+      "+10% Waystone quantity from Map Bosses and +1 maximum Monster Modifier on Rare Monsters. Replaces 0.5.5's Archaeological Interest (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-expanding-hordes",
-    treeNodes: ["Expanding Hordes"],
-    name: "Expanding Hordes",
+    treeNodes: ["Nemesis Rising"],
+    name: "Nemesis Rising",
     order: 8,
     group: "early-progression",
-    description: "Part of the rare-monster/sustain cluster.",
-    source: atlasSource(),
+    description:
+      "Rare-monster scaling choice (+25% Effectiveness of Rare Monsters or +50% chance for an additional Rare modifier). Replaces 0.5.5's Expanding Hordes (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-atop-the-world",
-    treeNodes: ["Atop the World"],
-    name: "Atop the World",
+    treeNodes: ["Eons of Contamination"],
+    name: "Eons of Contamination",
     order: 9,
     group: "early-progression",
     description:
-      "Unlocks generic Precursor Tablet drops while maxing Waystone drop chance. Last node before killing Arbiter of Ash.",
-    source: atlasSource(),
+      "Unlocks Irradiated Precursor Tablet drops (+10% Waystone quantity from Map Bosses, +5% Rarity per modifier on Magic monsters). Replaces 0.5.5's Atop the World (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
 
-  // --- Main-path sequencing: post-Arbiter of Divinity, pre-memory-fork ---
+  // --- Main-path sequencing: post-Arbiter / upper core tree ---
   {
     id: "cluster-reverse-transcription",
-    treeNodes: ["Reverse Transcription"],
-    name: "Reverse Transcription",
+    treeNodes: ["Divine Power"],
+    name: "Divine Power",
     order: 10,
     group: "early-progression",
-    description: "First node allocated after the first Arbiter of Divinity kill.",
-    source: atlasSource(),
+    description:
+      "Upgrades Tablets to Rare with +1 Maximum Modifier and 8% chance not to consume Tablet uses. Replaces 0.5.5's Reverse Transcription (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-rogue-exile",
-    treeNodes: ["Competing Explorers", "Competitive Archaeology"],
-    name: "Competing Explorers / Competitive Archaeology (Rogue Exile cluster)",
+    treeNodes: ["Fellow Outcasts", "Dressed in Fineries"],
+    name: "Fellow Outcasts / Dressed in Fineries (Rogue Exile cluster)",
     order: 11,
     group: "early-progression",
-    description: "Rogue Exile cluster, pathed toward corrupted-zone passives.",
-    source: atlasSource(),
+    description:
+      "1.0 Rogue Exile cluster (+300% Rogue Exile chance, extra Waystone drops, max sockets and Rarity). Replaces 0.5.5's Competing Explorers / Competitive Archaeology (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-essence-corrupted-zone",
     name: "Essence nodes → corrupted-zone passives",
     order: 12,
     group: "early-progression",
-    description: "Essence path into corrupted-zone passives.",
+    description: "Essence path into corrupted-zone passives (Cataclysm's Wake / Heart of Corruption in 1.0).",
     source: atlasSource(),
   },
   {
@@ -132,7 +142,7 @@ export const atlasClusters: AtlasCluster[] = [
     name: "Magic-monster path → cleansed-area passives",
     order: 13,
     group: "early-progression",
-    description: "Magic-monster path into cleansed-area passives.",
+    description: "Magic-monster path (Evolving Throngs) into cleansed-area passives (Gift of the Cleansed / Healing the Land).",
     source: atlasSource(),
   },
   {
@@ -142,18 +152,21 @@ export const atlasClusters: AtlasCluster[] = [
     order: 14,
     group: "early-progression",
     description:
-      "Final node before the three memory forks — scales tablet modifiers broadly.",
-    source: atlasSource(),
+      "Mountain Biome choice (+60% Quantity of Tablets found, +60% Runes, or +8% Rarity) — scales tablet drops broadly.",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-fracturing-orbs",
-    treeNodes: ["Hidden Scars", "From Distances Untold"],
-    name: "Hidden Scars + From Distances Untold (Fracturing Orbs)",
+    treeNodes: ["Healing the Land"],
+    name: "Healing the Land (Fracturing Orbs)",
     order: 15,
     group: "early-progression",
     description:
-      "Chance for Fracturing Orbs — essential, valuable crafting currency. Take both as you leave the Citadel area.",
-    source: video05Source(["lsu7-ITJe_M@16:08", "jOU2zNgLxJ0@12:12"]),
+      "Cleansed Areas contain 8 additional packs of Cleansed Monsters with a chance to drop Fracturing Orbs. Replaces 0.5.5's Hidden Scars + From Distances Untold (removed in 1.0).",
+    source: video05Source(["lsu7-ITJe_M@16:08", "jOU2zNgLxJ0@12:12"], {
+      asOfPatch: "1.0",
+      note: TREE_1_0_NOTE,
+    }),
   },
   {
     id: "cluster-lineage-support-nodes",
@@ -161,18 +174,20 @@ export const atlasClusters: AtlasCluster[] = [
     order: 16,
     group: "early-progression",
     description:
-      "Chance for extra Lineage Support gems from anomaly maps. Allocate before running any anomaly map or Jado quest.",
+      "Chance for extra Lineage Support gems from anomaly maps (Forest Mastery in 1.0 also offers +60% Lineage Support chance). Allocate before running any anomaly map or Jado quest.",
     source: video05Source(["VSeDfybR3Cc@21:17", "lsu7-ITJe_M@17:08"]),
   },
   {
     id: "cluster-propagating-secrets",
-    treeNodes: ["Propagating Secrets"],
-    name: "Propagating Secrets (tablet quantity)",
+    treeNodes: ["Patriarch's Power"],
+    name: "Patriarch's Power (tablet scaling)",
     order: 17,
     group: "early-progression",
-    description: "Increases tablet drops — take it alongside Reverse Transcription.",
+    description:
+      "3% increased effect of Explicit Modifiers on your Waystones per Tablet affecting the map area. Replaces 0.5.5's Propagating Secrets (removed in 1.0).",
     source: video05Source(["jOU2zNgLxJ0@11:27"], {
-      note: "Node name and effect (8% more Tablets per Tablet on the map) confirmed in the Atlas tree data.",
+      asOfPatch: "1.0",
+      note: TREE_1_0_NOTE,
     }),
   },
 
@@ -211,7 +226,7 @@ export const atlasClusters: AtlasCluster[] = [
     order: 4,
     group: "general",
     description:
-      "Shrine cluster → magic-monster circle → Eons of Contamination (irradiated tablets, T6+/area 70+) → No Simple Battles → Valuable Paths → Specialized Seeker → Chosen Path (Rogue Exiles) → Journey Ahead → Archaeological Interest. Stuck under T10? Take the middle circle and star cluster instead of going north.",
+      "Shrine cluster → magic-monster circle → Eons of Contamination (irradiated tablets, T6+/area 70+) → Chosen Path (Rogue Exiles) → Journey Ahead. (0.5.5 nodes No Simple Battles, Valuable Paths, Specialized Seeker, Archaeological Interest were removed in 1.0.)",
     source: video05Source(["jOU2zNgLxJ0@08:22", "jOU2zNgLxJ0@10:07"]),
   },
 
@@ -224,7 +239,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "breach",
     description: "First Breach sub-tree priority.",
-    source: atlasSource(),
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-breach-diverse-control",
@@ -234,7 +249,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "breach",
     description: "Second Breach sub-tree priority.",
-    source: atlasSource(),
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-breach-monster-count",
@@ -253,7 +268,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "breach",
     description: "More Ailith abilities that spawn extra monsters.",
-    source: atlasSource(),
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
 
   // --- Mechanic sub-trees: Abyss ---
@@ -265,15 +280,15 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "abyss",
     description: "Core Abyss sub-tree node.",
-    source: strategySource(),
+    source: strategySource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-abyss-lightless-legions",
-    name: "Lightless Legions",
+    name: "Lightless Legions (0.5.5 — not in 1.0 Abyss tree)",
     order: 2,
     group: "mechanic-subtree",
     mechanic: "abyss",
-    description: "Core Abyss sub-tree node.",
+    description: "Core 0.5.5 Abyss sub-tree node; not present under that name in the 1.0 Abyss tree.",
     source: strategySource(),
   },
   {
@@ -294,7 +309,7 @@ export const atlasClusters: AtlasCluster[] = [
     mechanic: "abyss",
     description:
       "Prefer over From Below/Sprawling Rupture while questing Abyss — avoid inflating encounter size/duration until the quest is done.",
-    source: atlasSource(),
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
 
   // --- Mechanic sub-trees: Delirium (two-part quest) ---
@@ -317,7 +332,7 @@ export const atlasClusters: AtlasCluster[] = [
     mechanic: "delirium",
     description:
       "Clear the first 4 passive-point maps for more liquid emotion drops, then pass through mirrors incidentally until you have enough for a decent anoint.",
-    source: atlasSource(),
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-delirium-part2-simulacrum",
@@ -346,13 +361,13 @@ export const atlasClusters: AtlasCluster[] = [
   {
     id: "cluster-ritual-royal-lenience",
     treeNodes: ["Royal Lenience"],
-    name: "Royal Lenience (notable, new in 0.5.5)",
+    name: "Royal Lenience",
     order: 5,
     group: "mechanic-subtree",
     mechanic: "ritual",
     description:
       "Tribute already offered to the King can be used to Defer items; Deferring this way costs 500% more Offered Tribute. Lets Tribute you gave up still buy a deferral.",
-    source: patchSource(),
+    source: patchSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "cluster-ritual-tablet-reroll",
@@ -392,12 +407,13 @@ export const atlasClusters: AtlasCluster[] = [
     description:
       "Passives unlocked along the King in the Mists → Bodach chain.",
     source: video05Source(["VSeDfybR3Cc@25:21"], {
+      asOfPatch: "1.0",
       verified: "unverified",
-      note: "Reborn in Shadow, From the Mists and Invigorated Sacrifices are confirmed in the Atlas tree data (the captions heard them as \"Reborn / Shadow from the Mists\"). Attrition isn't in the tree under that name.",
+      note: "Reborn in Shadow, From the Mists and Invigorated Sacrifices are confirmed in the 1.0 Atlas tree data (poe2db 1.0 data_us.json, fetched 2026-12-18). Attrition isn't in the tree under that name.",
     }),
   },
 
-  // --- Mechanic sub-trees: Expedition (flagged version conflict) ---
+  // --- Mechanic sub-trees: Expedition ---
   {
     id: "cluster-expedition-atlas-tree",
     name: "Expedition Atlas Passive Tree",
@@ -405,10 +421,10 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "expedition",
     description:
-      "0.5.4 'Grand Expedition' patch notes describe a dedicated Expedition Atlas tree (e.g. 'Feeling Lucky?' for Liquid Verisium), and Lazy Exile (0.5.5) says the Grand Expedition quest line awards points; only a pre-0.5.4 guide says there's no tree. Since 0.5.5 Expedition is a core Atlas mechanic in every league, including Standard; Expedition Tablets drop in Standard and Forbidden Rites but not in Runes of Aldur.",
+      "Dedicated Expedition Atlas tree (verified in 1.0 tree data, including 'Feeling Lucky?' for Liquid Verisium and Grand Expedition notables). Since 0.5.5 Expedition is a core Atlas mechanic in every league.",
     source: atlasSource({
-      verified: "conflicting",
-      note: "Asmodeus's guide (pre-0.5.4) says Expedition has no Atlas tree; the 0.5.4 'Grand Expedition' patch notes and Lazy Exile (5Vp_3gUFbwI@10:44, 0.5.5) say it has points. Leaning 'has a tree'.",
+      asOfPatch: "1.0",
+      note: TREE_1_0_NOTE,
     }),
   },
 ];
@@ -416,44 +432,44 @@ export const atlasClusters: AtlasCluster[] = [
 export const memoryForks: MemoryFork[] = [
   {
     id: "fork-top-left",
-    treeNodes: ["Risk and Reward", "Enigmatic Intensification", "Memories of the Vaal", "Memories of the Maraketh"],
+    treeNodes: ["History of the Vaal", "History of the Precursors", "Patriarch's Power"],
     branch: "top-left",
     title: "Top-Left Fork",
     nodes: [
-      "Risk and Reward",
-      "Enigmatic Intensification",
-      "Memories of the Vaal/Maraketh",
+      "History of the Vaal",
+      "History of the Precursors",
+      "Patriarch's Power",
     ],
     description:
-      "One of three top-of-tree memory forks unlocked after the first Arbiter of Divinity kill. These scale your Waystone and tablet modifiers and are some of the highest-impact points in the whole tree.",
-    source: atlasSource(),
+      "Upper-tree city and tablet-scaling cluster in 1.0. Replaces 0.5.5's Risk and Reward, Enigmatic Intensification, and Memories of the Vaal/Maraketh (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "fork-top-right",
-    treeNodes: ["Controlled Climates", "Hard-Won Treasures", "Memories of the Ezomytes", "Memories of the Karui"],
+    treeNodes: ["History of the Ezomytes", "History of the Faridun", "Matriarch's Power"],
     branch: "top-right",
     title: "Top-Right Fork",
     nodes: [
-      "Controlled Climates",
-      "Hard-Won Treasures",
-      "Memories of the Ezomytes/Karui",
+      "History of the Ezomytes",
+      "History of the Faridun",
+      "Matriarch's Power",
     ],
     description:
-      "One of three top-of-tree memory forks unlocked after the first Arbiter of Divinity kill.",
-    source: atlasSource(),
+      "Upper-tree city and boss/tablet-scaling cluster in 1.0. Replaces 0.5.5's Controlled Climates, Hard-Won Treasures, and Memories of the Ezomytes/Karui (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {
     id: "fork-top",
-    treeNodes: ["Desert Mastery", "Curiously Durable Stone", "Partial Translation"],
+    treeNodes: ["Desert Mastery", "Divine Power", "Environment of the Exceptional"],
     branch: "top",
     title: "Top Fork",
     nodes: [
-      "Desert Mastery: Effectiveness",
-      "Curiously Durable Stone",
-      "Partial Translation",
+      "Desert Mastery",
+      "Divine Power",
+      "Environment of the Exceptional",
     ],
     description:
-      "One of three top-of-tree memory forks unlocked after the first Arbiter of Divinity kill.",
-    source: atlasSource(),
+      "Upper-tree Rare Tablet (+1 max mod) and Exceptional gear cluster in 1.0 alongside Desert Mastery. Replaces 0.5.5's Curiously Durable Stone and Partial Translation (removed in 1.0).",
+    source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
 ];
