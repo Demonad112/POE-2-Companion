@@ -32,7 +32,8 @@ describe('predatesLine', () => {
 })
 
 describe('SourceFlag', () => {
-  const row = (asOfPatch: string): SourceRef => ({ sourceDoc: 'strategy-guide', asOfPatch, verified: 'confirmed' }) as SourceRef
+  const row = (asOfPatch: string, overrides: Partial<SourceRef> = {}): SourceRef =>
+    ({ sourceDoc: 'strategy-guide', asOfPatch, verified: 'confirmed', ...overrides }) as SourceRef
 
   it('shows nothing for confirmed content on the live line', () => {
     expect(renderToStaticMarkup(createElement(SourceFlag, { source: row('0.5.5'), livePatch: '0.5.5' }))).toBe('')
@@ -42,6 +43,69 @@ describe('SourceFlag', () => {
     const html = renderToStaticMarkup(createElement(SourceFlag, { source: row('0.5.5'), livePatch: '1.0.0' }))
     expect(html).toContain('Written for 0.5')
     expect(html).toContain('not yet re-checked for 1.0.0')
+  })
+
+  describe('compact mode (B5)', () => {
+    it('picks Conflicting sources (danger style) first, even when predatesLine is also true', () => {
+      const html = renderToStaticMarkup(
+        createElement(SourceFlag, {
+          source: row('0.5.5', { verified: 'conflicting', note: 'Sources disagree on boss damage.' }),
+          livePatch: '1.0.0',
+          compact: true,
+        }),
+      )
+      expect(html).toContain('data-testid="patch-status-pill"')
+      expect(html).toContain('Conflicting sources')
+      expect(html).toContain('bg-danger/20')
+      expect(html).toContain('sr-only')
+      expect(html).toContain('Sources disagree on boss damage.')
+      expect(html).not.toContain('rounded')
+    })
+
+    it('picks Written for {line} second when predatesLine holds (over Unverified)', () => {
+      const html = renderToStaticMarkup(
+        createElement(SourceFlag, {
+          source: row('0.5.5', { verified: 'unverified' }),
+          livePatch: '1.0.0',
+          compact: true,
+        }),
+      )
+      expect(html).toContain('data-testid="patch-status-pill"')
+      expect(html).toContain('Written for 0.5')
+      expect(html).toContain('sr-only')
+      expect(html).toContain('not yet re-checked for 1.0.0')
+      expect(html).not.toContain('Unverified')
+    })
+
+    it('picks Unverified third when on the live line and unverified', () => {
+      const html = renderToStaticMarkup(
+        createElement(SourceFlag, {
+          source: row('1.0.0', { verified: 'unverified', note: 'Needs live check.' }),
+          livePatch: '1.0.0',
+          compact: true,
+        }),
+      )
+      expect(html).toContain('data-testid="patch-status-pill"')
+      expect(html).toContain('Unverified')
+      expect(html).toContain('Needs live check.')
+    })
+
+    it('falls back to Pending · patch {asOfPatch} when confirmed on the live line, keeping citation links', () => {
+      const html = renderToStaticMarkup(
+        createElement(SourceFlag, {
+          source: row('1.0.0', {
+            verified: 'confirmed',
+            citations: ['dQw4w9WgXcQ@02:00'],
+          }),
+          livePatch: '1.0.0',
+          compact: true,
+        }),
+      )
+      expect(html).toContain('data-testid="patch-status-pill"')
+      expect(html).toContain('Pending · patch 1.0.0')
+      expect(html).toContain('sr-only')
+      expect(html).toContain('▶ ')
+    })
   })
 })
 
