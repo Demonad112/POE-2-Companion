@@ -88,7 +88,7 @@ test.describe('companion', () => {
     await page.getByRole('button', { name: 'Why is my grade a range?' }).click()
     await expect(bubble(page)).toContainText('Nothing is guessed.')
     await page.getByRole('button', { name: 'Something else' }).click()
-    await page.getByRole('button', { name: /plan my Atlas$/ }).click()
+    await page.getByRole('button', { name: /plan my Atlas$/i }).click()
     await page.getByRole('link', { name: 'Open the Atlas planner' }).click()
     await expect(page).toHaveURL(/\/atlas\/$/)
     await expect(bubble(page)).toBeHidden()
