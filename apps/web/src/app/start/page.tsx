@@ -6,12 +6,34 @@ import { GoToActButton } from "@/components/start/GoToActButton";
 import { START_CLASSES } from "@/data/startClasses";
 import Link from "next/link";
 import { StagePicker } from "@/components/start/StagePicker";
+import { Detail, DetailToggle } from "@/components/shared/Detail";
+import type { DetailText } from "@/lib/detailMode";
 
 export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class, pick an easy build, set up a loot filter, then start Act 1.");
 
-const FILTERS = [
-  { name: "FilterBlade", href: "https://www.filterblade.xyz/?game=Poe2", note: "Pick a strictness and a look; it saves to your account." },
-  { name: "NeverSink", href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2", note: "The popular filter. Semi-Strict is a safe first choice." },
+/** Reference rows for Basic/Pro copy (DESIGN.md "Basic and Pro copy"). */
+const FILTER_INTRO: DetailText = {
+  basic: "A loot filter hides junk drops and highlights what matters. Pick one before Act 1.",
+  pro: "A loot filter is a rule list the game applies to every drop: hide, recolour, resize or play a sound. Stricter levels hide more, so loosen it while you are short on gear and tighten it as maps get busier.",
+};
+
+const FILTERS: { name: string; href: string; note: DetailText }[] = [
+  {
+    name: "FilterBlade",
+    href: "https://www.filterblade.xyz/?game=Poe2",
+    note: {
+      basic: "Pick a strictness and a look; it saves to your account.",
+      pro: "FilterBlade edits NeverSink's filter for you: choose a strictness, a style and per-item overrides, then sync it to your PoE account, so it also reaches consoles. Re-sync after a filter update to pick up the new rules.",
+    },
+  },
+  {
+    name: "NeverSink",
+    href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2",
+    note: {
+      basic: "The popular filter. Semi-Strict is a safe first choice.",
+      pro: "The filter FilterBlade is built on, as plain files from Soft to Uber Plus Strict. Semi-Strict keeps most campaign gear visible; step up to Strict once you are in maps.",
+    },
+  },
 ];
 
 export default function StartPage() {
@@ -61,12 +83,17 @@ export default function StartPage() {
 
       <section aria-labelledby="s3" className="flex flex-col gap-3">
         <h2 id="s3" className="text-2xl text-ink">3. Set up a loot filter</h2>
-        <p className="text-sm text-ink-dim">A loot filter hides junk drops and highlights what matters. Use the 1.0 version once it is out.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-prose text-sm text-ink-dim" data-detail-ref>
+            <Detail text={FILTER_INTRO} />
+          </p>
+          <DetailToggle />
+        </div>
         <ul className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2">
           {FILTERS.map((f) => (
             <li key={f.name} className="card p-4">
               <a href={f.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-2">{f.name}</a>
-              <p className="mt-1 text-sm text-ink-dim">{f.note}</p>
+              <p className="mt-1 text-sm text-ink-dim"><Detail text={f.note} /></p>
             </li>
           ))}
         </ul>

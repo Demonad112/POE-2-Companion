@@ -276,6 +276,14 @@ A full-page canvas of gold, pale, amber and silver stars joined by faint lines, 
 
 What to do, and one short reason. Default-visible text is at most 2 sentences (~140 characters). Label every number by where it came from (no label = read from the code, "PoB calc", "≈ est."); never call a code "stale". PoE 2 mechanics only: no crafting bench, Awakened gems or spell suppression.
 
+### Basic and Pro copy
+
+Guide text comes in two modes; the reader picks one with the Basic / Pro switch (Menu, and `DetailToggle` on a page). Basic is the default.
+
+- **Basic:** the next action plus one line of why, in plain words, under the caddy rule above. No jargon without a gloss, no numbers the reader doesn't act on.
+- **Pro:** the mechanics behind it, numbers with their source (same labels as above), and the edge cases. It may run longer; it still opens with the action.
+- **Data:** a row's text is a `DetailText` (`{ basic, pro? }`, `src/lib/detailMode.ts`), rendered with `<Detail text={row.note} />`; extra Pro-only blocks go in `<ProOnly>`. A row with no `pro` shows its Basic text in Pro mode, so convert rows one at a time. The search index reads `basic` only.
+
 ## Motion
 
 On user action only; `prefers-reduced-motion` turns every one off. Fades 200ms, morphs 320ms, ease `cubic-bezier(0.2, 0.7, 0.2, 1)`; the gold-foil sweep once after the hero draws in; bars grow once on first view; cards answer hover with their edge.
