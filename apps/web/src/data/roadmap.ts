@@ -37,7 +37,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Until your Atlas is fully unlocked, maps are for pathing, not loot: mechanics are weak without Atlas points, so every hour spent juicing now is an hour your full tree is delayed.",
     tips: [
       "Boss-rush every map and only click Essences and Shrines, since they're fast. Skip Ritual, Breach, Abyss and the rest.",
-      "1.0: no kill unlocks every Atlas point at once any more. Core points come only from Fortress maps marked with an icon and from quest objectives, so route through those maps.",
+      "1.0: no kill unlocks the whole Atlas. The core tree takes 75 points (Output Lag's count) from Fortress icon maps, Fortress quest rewards and every Arbiter kill (repeat kills pay since 1.0.0b Hotfix 2), so route through those maps. Mechanic points are a separate pool.",
       "Atlas points can't be refunded. Check the trap-node list on the Atlas page before you allocate anything you don't recognise.",
       "Hold each league mechanic's Tablets until its sub-tree is unlocked, and never run a mechanic's Tablet while you are doing its questline.",
       "Run the highest tier you can clear at a decent pace — not the highest tier you can survive. Higher tiers mean better item level, more XP, faster Atlas.",
@@ -212,7 +212,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Pick your track: fast-track to T15, or park at T11",
     why: "Your clear speed decides whether you push to T15 now or gear up at T11 first.",
     description:
-      "After Arbiter of Ash, your build's clear speed decides the route. Strong build: Track A, skip side mechanics and push into the inner Fortress at T14 to T15. Average, SSF or hardcore build: Track B, stop climbing at T11 and gear up there. Both end at the same two Arbiter of Divinity kills.",
+      "After Arbiter of Ash, your build's clear speed decides the route. Strong build: Track A, skip side mechanics and push into the inner Fortress at T14 to T15. Average, SSF or hardcore build: Track B, stop climbing at T11 and gear up there. Both lead into the Arbiter of Divinity questline, which is where most core Atlas points come from.",
     tips: [
       "Track A (Fubgun, Lazy Exile): optionally clear the Withered Willow (5 Delirium-fog map bosses) for a cheap early amulet anoint, and finish your 4th Ascendancy (about 30 to 40% more damage) before the Arbiter of Divinity.",
       "Track B (Asmodeus, CyclonDefinitiv): T11 is area level 75, so item level 75 drops already cover tier-1 flat damage, +3 amulets, tier-1/2 life, tier-2 defences and level-18 gems. Take 1 Corrupted Nexus for a Doryani point and Stitch the Flesh (+1 revival in maps).",
@@ -288,7 +288,7 @@ export const roadmapSteps: RoadmapStep[] = [
     source: videoSource(["5Vp_3gUFbwI@06:06", "VSeDfybR3Cc@18:13"]),
   },
 
-  // ─── Arbiter of Divinity (2 kills) ──────────────────────────────────────
+  // ─── Arbiter of Divinity and core Atlas points ─────────────────────────────
   {
     id: "step-find-halls",
     order: 16,
@@ -307,21 +307,20 @@ export const roadmapSteps: RoadmapStep[] = [
     id: "step-kill-divinity",
     order: 17,
     phase: "arbiter-of-divinity-loop",
-    title: "Kill #1: quest Arbiter of Divinity",
+    title: "Kill the quest Arbiter of Divinity",
     why: "This kill opens the top of the Atlas tree. It does not unlock the full Atlas.",
     coreTips: [0, 1],
     description:
       "Combine the Cradle and Spark into the Origin Core (Doryani / Engine Room), carry it to the top of the Origin Tower and kill the Arbiter. Two phases, unlimited attempts, no XP loss. It has 45% Lightning Resistance and Fire Vulnerability (0.5.5) — lightning builds should bring exposure and a curse.",
     tips: [
-      "This kill will NOT unlock your full Atlas. In 1.0 no kill does: core points come from Fortress icon maps and quest objectives.",
+      "This kill will NOT unlock your full Atlas. In 1.0 no kill does: it gives Atlas points, and the rest of the 75 core points come from Fortress icon maps and quest rewards.",
       "Rakiata's Flow warning: on Fire or Tri-Elemental (Trinity) builds, unequip it for this fight. It inverts Fire Vulnerability into positive Fire Resistance. Lightning builds should bring Lightning Exposure or a curse instead.",
       "Reach the top of the Atlas tree for Divine Power (+1 max Tablet modifier, Rare Tablets) and Patriarch's/Matriarch's Power.",
     ],
     benchmarkGateIds: ["b-pinnacle-readiness"],
     relatedMistakeIds: ["m-quest-divinity-expectation"],
     source: videoSource(["5Vp_3gUFbwI@07:39", "uMHfOL8sT6I@06:50"], {
-      verified: "conflicting",
-      note: "Fubgun's video (recorded before launch) says kill #1 completes one Fortress section; the 0.5.5 patch notes say a quest-core kill no longer does. Both agree kill #2 unlocks everything.",
+      note: "Fight details from 0.5.5-era videos. 1.0: no Arbiter kill completes the Fortress (1.0 endgame patch notes and guides); every kill grants Atlas points since 1.0.0b Hotfix 2 (https://exiledata.com/notes/1.0.0b).",
     }),
   },
   {
@@ -329,7 +328,7 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 18,
     phase: "arbiter-of-divinity-loop",
     title: "Allocate the top-of-tree passives and memory forks",
-    why: "These top-of-tree points give better tablets and early jewellery. Take them right after kill #1.",
+    why: "These top-of-tree points give better tablets and early jewellery. Take them right after the quest Arbiter kill.",
     description:
       "Divine Power (Rare tablets, +1 max mod) → Rogue Exile cluster (Fellow Outcasts, Dressed in Fineries) → essence/magic-monster paths → Mountain Mastery: Tablets, then the upper city/power forks (updated for the 1.0 Atlas tree).",
     actionItems: [
@@ -358,9 +357,9 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 19,
     phase: "arbiter-of-divinity-loop",
     title: "Hunt one Matriarch + Patriarch pair outside the Fortress",
-    why: "Kill #2 needs a second Origin Core, so find one Matriarch and Patriarch Hall pair outside the Fortress.",
+    why: "Each extra Arbiter of Divinity kill needs an Origin Core, so find a Matriarch and Patriarch Hall pair outside the Fortress.",
     description:
-      "For kill #2 you need a non-quest Origin Core: find one Matriarch Hall and one Patriarch Hall outside the Fortress walls (orange beam in the fog — if you see one, the other is close), clear both, and combine the Cradle and Spark. The old 5-cycle Cardinal Device loop is gone.",
+      "For each repeat Arbiter of Divinity kill you need a non-quest Origin Core: find one Matriarch Hall and one Patriarch Hall outside the Fortress walls (orange beam in the fog — if you see one, the other is close), clear both, and combine the Cradle and Spark. The old 5-cycle Cardinal Device loop is gone.",
     tips: [
       "Path outward in one direction from a Fortress wall tower — don't run random maps.",
       "Clear corrupted nexuses you pass for Doryani points (Stitch the Flesh → Hidden Patterns → Remnants of the Greatness).",
@@ -376,10 +375,10 @@ export const roadmapSteps: RoadmapStep[] = [
     id: "step-cardinal-device",
     order: 20,
     phase: "arbiter-of-divinity-loop",
-    title: "Kill #2: non-quest Arbiter of Divinity",
-    why: "In 0.5.5 this kill unlocked every Atlas point. 1.0 removed that, so earn core points from Fortress icon maps.",
+    title: "Repeat the Arbiter of Divinity for more Atlas points",
+    why: "Every Arbiter kill gives Atlas points, but no kill finishes the tree. Keep clearing Fortress icon maps too.",
     description:
-      "Kill the stronger, non-quest Arbiter of Divinity with your non-quest Origin Core. In 0.5.5 this completed the entire Precursor Fortress and unlocked every Atlas point at once. 1.0 removed that auto-completion: core points now come only from Fortress maps marked with an icon and from quest objectives. What this kill gives in 1.0 isn't confirmed here. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
+      "Kill the stronger, non-quest Arbiter of Divinity with each non-quest Origin Core you build or buy. GGG's 1.0.0b Hotfix 2 fixed Arbiter of Divinity and Arbiter of Ash not granting Atlas points on every kill, so repeat kills are a core-point source. Output Lag reports 3 points per kill; GGG hasn't confirmed that number or whether repeat kills are capped. In 0.5.5 this kill completed the entire Precursor Fortress and unlocked every Atlas point at once; 1.0 removed that auto-completion. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
     tips: [
       "Readiness: your character should already handle T15.",
       "You can delay it: the non-quest boss is tougher than the quest one.",
@@ -387,7 +386,7 @@ export const roadmapSteps: RoadmapStep[] = [
     benchmarkGateIds: ["b-divinity-t15"],
     relatedMistakeIds: ["m-quest-divinity-expectation"],
     source: videoSource(["uMHfOL8sT6I@05:20", "uMHfOL8sT6I@06:50", "5Vp_3gUFbwI@07:39"], {
-      note: "The 0.5.5 full unlock is from the 0.5.5 patch notes and two 0.5.5 creator videos; the 1.0 removal is from the 1.0 endgame patch notes and three 1.0 guide pages. Delay option: Spud the King (lsu7-ITJe_M@15:08).",
+      note: "The 0.5.5 full unlock is from the 0.5.5 patch notes and two 0.5.5 creator videos; the 1.0 removal is from the 1.0 endgame patch notes and three 1.0 guide pages. Repeat-kill points: 1.0.0b Hotfix 2 (https://exiledata.com/notes/1.0.0b); 3 per kill from Output Lag (https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/), unverified. Delay option: Spud the King (lsu7-ITJe_M@15:08).",
     }),
   },
   {
@@ -397,7 +396,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Spend the full tree — skip the trap nodes",
     why: "Atlas points can't be refunded, so fill the tree toward your farm and skip the trap nodes.",
     description:
-      "As your points come in, fill the tree toward your farm. In 1.0 the core tree takes 75 points, and each league mechanic has its own tree and points. Check the trap-node list first: points can't be refunded.",
+      "As your points come in, fill the tree toward your farm. In 1.0 the core tree takes 75 points (Output Lag's count), and each league mechanic has its own tree and separate points. Check the trap-node list first: points can't be refunded.",
     actionItems: [
       "Search \"rare\" and \"tablet\" in the Atlas tree and take them all",
       "Skip the trap nodes; the Atlas page's Traps tab and search strings find them for you",

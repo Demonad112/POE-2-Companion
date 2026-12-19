@@ -85,7 +85,7 @@ test('Pro detail adds roll ranges, tiers and the raw PlayerStats', async ({ page
   await page.getByRole('button', { name: 'Analyse code' }).click()
   await openTab(page, 'sheet')
   await expect(page.locator('#sheet-raw')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Simple / Pro' }).click()
+  await page.getByRole('button', { name: 'Basic / Pro' }).click()
   await expect(page.locator('#sheet-raw')).toContainText('TotalDPS')
   await expectNoBlankCategory(page)
 })

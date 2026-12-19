@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { AtlasMapProvider } from "@/components/atlas/AtlasMapContext";
 import { AtlasStage } from "@/components/atlas/AtlasStage";
 import { commonMistakes } from "@/data/commonMistakes";
+import { AtlasPointsCard } from "@/components/shared/AtlasPointsCard";
 
 export const metadata: Metadata = pageMeta('Atlas Tree Planner', 'Which Atlas nodes to take, in order, with the route drawn on the tree.')
 
@@ -25,6 +26,7 @@ export default function AtlasPage() {
         <AtlasStage
           aside={
             <>
+              <AtlasPointsCard />
               <WarningPanel mistakes={commonMistakes} stage="atlas" title="Atlas mistakes" />
               <BiomePanel />
               <RegexPanel />

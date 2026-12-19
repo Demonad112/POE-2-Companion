@@ -16,10 +16,9 @@ export const patchDeltas: PatchDelta[] = [
     id: "delta-fortress-unlock",
     system: "Precursor Fortress full unlock",
     before: "Arbiter of Divinity ×5, each kill unlocking one Cardinal Device region (~40 points).",
-    now: "2 kills total. The quest Origin Core kill no longer completes a Fortress section; the second, non-quest kill completes the whole Fortress for the map owner.",
+    now: "0.5.5: 2 kills, the second completing the whole Fortress. 1.0 removed that: no kill completes the Fortress, and every Arbiter kill grants Atlas points (1.0.0b Hotfix 2).",
     source: patchSource({
-      verified: "conflicting",
-      note: "Fubgun's pre-launch video says kill #1 completes one section; the patch notes say it no longer does. Both agree kill #2 unlocks everything.",
+      note: "0.5.5 rule from the 0.5.5 patch notes; 1.0 removal from the 1.0 endgame notes; repeat-kill points from https://exiledata.com/notes/1.0.0b.",
     }),
   },
   {
@@ -123,14 +122,14 @@ export const oneZeroDeltas: PatchDelta[] = [
     id: "delta-1-0-atlas-points",
     system: "Core Atlas points",
     before: "Fortress maps, wall towers and mechanic quests gave points, and the second Arbiter of Divinity kill unlocked the rest.",
-    now: "75 points fill the core tree. They come only from Fortress maps marked with an icon and from quest objectives. There are more of those maps than you need, so many are optional.",
+    now: "75 points fill the core tree. They come from Fortress maps marked with an icon, Fortress quest rewards and every Arbiter kill. There are more of those maps than you need, so many are optional.",
     source: guides10Source(ATLAS_1_0),
   },
   {
     id: "delta-1-0-fortress-autocomplete",
     system: "Fortress auto-completion",
     before: "The second, non-quest Arbiter of Divinity kill completed the whole Fortress and unlocked every Atlas point at once.",
-    now: "Removed. Fortress maps are no longer completed for you, so you earn each core point by clearing its marked map or quest. What the second Divinity kill gives in 1.0 isn't confirmed here.",
+    now: "Removed. Fortress maps are no longer completed for you, so you earn each core point by clearing its marked map or quest. Every Arbiter kill grants Atlas points since 1.0.0b Hotfix 2; the per-kill amount isn't confirmed by GGG.",
     source: guides10Source(ATLAS_1_0),
   },
   {

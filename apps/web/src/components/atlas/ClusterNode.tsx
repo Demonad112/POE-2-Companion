@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { AtlasCluster } from "@/lib/types";
 import { ProOnly } from "@/components/shared/ProToggle";
 import { SourceFlag } from "@/components/shared/SourceFlag";
+import { Detail } from "@/components/shared/Detail";
+import { useDetailMode } from "@/lib/detailMode";
 import { useAtlasProgress } from "@/hooks/useAtlasProgress";
 import { Tag } from "@/components/ui";
 import { ShowOnTreeButton, useAtlasMap } from "./AtlasMapContext";
@@ -17,7 +19,8 @@ export function ClusterNode({ cluster }: { cluster: AtlasCluster }) {
   const { current } = useAtlasMap();
   const isCurrent = current?.id === cluster.id;
   const [expanded, setExpanded] = useState(false);
-  const long = cluster.description.length > LONG;
+  const detail = useDetailMode();
+  const long = (detail === "pro" && cluster.descriptionPro ? cluster.descriptionPro : cluster.description).length > LONG;
 
   return (
     <li
@@ -56,7 +59,7 @@ export function ClusterNode({ cluster }: { cluster: AtlasCluster }) {
             <ProOnly><SourceFlag source={cluster.source} /></ProOnly>
           </div>
           <p className={`mt-1 text-xs leading-relaxed text-ink-dim ${expanded ? "" : `max-sm:hidden ${long ? "line-clamp-2" : ""}`}`}>
-            {cluster.description}
+            <Detail text={{ basic: cluster.description, ...(cluster.descriptionPro ? { pro: cluster.descriptionPro } : {}) }} />
           </p>
           {/* Phones: every row's description is one tap away (compact rows); from sm up only the long ones clamp. */}
           <button

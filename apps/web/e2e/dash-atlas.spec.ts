@@ -328,3 +328,10 @@ test('R38: /dashboard/ (Farm) carries the level-only tier planner (no import nee
   await page.goto('atlas/')
   await expect(page.getByText('Which tier to run')).toHaveCount(0)
 })
+
+test('the Atlas guide drops Lightless Legions, lists Desert Adept and explains core points', async ({ page }) => {
+  await page.goto('atlas/')
+  await expect(page.locator('[data-atlas-points]')).toContainText('75 points')
+  await expect(page.locator('main')).not.toContainText('Lightless Legions')
+  await expect(page.locator('#cluster-desert-adept')).toBeAttached()
+})

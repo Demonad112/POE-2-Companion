@@ -54,9 +54,9 @@ export const primerFacts: PrimerFact[] = [
   {
     id: "primer-atlas-points",
     topic: "Where Atlas points come from",
-    short: "In 1.0 the 75 core Atlas points come from icon Fortress maps and quests.",
+    short: "The 75 core Atlas points come from icon Fortress maps, Fortress quests and Arbiter kills.",
     detail:
-      "In 1.0 the core Atlas tree takes 75 points, earned only from Fortress maps marked with an icon and from quest objectives, and no boss kill unlocks them all at once. Each league mechanic has its own tree and points; a league pinnacle kill gives 3, except Expedition's.",
+      "In 1.0 the core Atlas tree takes 75 points, earned from Fortress maps marked with an icon, Fortress quest rewards and every Arbiter kill (repeat kills pay since 1.0.0b Hotfix 2), and no boss kill unlocks them all at once. Each league mechanic has its own tree and points; a league pinnacle kill gives 3, except Expedition's.",
     source: guides10Source(
       "poe-vault 1.0 Atlas guide, TheClick (Dec 11), pathofexile2guides.wiki (Dec 13) and the poe2k 1.0 patch notes copy (Dec 11) agree."
     ),
