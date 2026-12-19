@@ -193,7 +193,7 @@ test.describe('atlas map panel', () => {
     await openMap(page)
     const box = page.getByRole('searchbox', { name: 'Find an Atlas node' })
     await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(0)
-    await box.fill('trap')
+    await box.fill('essence')
     await expect(page.locator('#atlas-search-count')).toContainText(/\d+ match/)
     await page.getByRole('button', { name: 'Clear search' }).click()
     await expect(box).toHaveValue('')
