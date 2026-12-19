@@ -7,13 +7,14 @@ import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 import { applyCompact, compactMode } from '@/lib/compactMode'
 import { useLocalStore } from '@/lib/localStore'
 import { Icon } from '@/components/v2/Icon'
+import { DetailToggle } from '@/components/shared/Detail'
 
 /** Opens the Patch menu from elsewhere (the phone patch notice's ⓘ). */
 export const OPEN_PATCH_MENU_EVENT = 'poe2:open-patch-menu'
 
 /**
  * The menu button (the TopNav account slot), always visible, opening a short
- * what-changed list and the compact-mode switch. One control instead of several
+ * what-changed list, the compact-mode switch and the Basic/Pro guide-detail switch. One control instead of several
  * keeps the bar usable at narrow widths.
  */
 export function NavMenu() {
@@ -83,6 +84,13 @@ export function NavMenu() {
               <span className="block text-xs text-ink-mute">Narrow second-monitor layout on the home page.</span>
             </span>
           </label>
+          <div className="mt-2 flex items-center justify-between gap-3" data-detail-setting>
+            <span>
+              <span className="font-medium text-ink">Guide detail</span>
+              <span className="block text-xs text-ink-mute">Basic: what to do. Pro: the why and the numbers.</span>
+            </span>
+            <DetailToggle />
+          </div>
           <h2 className="eyebrow mt-3 border-t border-line pt-3">What changed</h2>
           {/* It scrolls, so keyboard users need to reach it (axe scrollable-region-focusable). */}
           <ol tabIndex={0} aria-label="What changed, newest first" className="mt-2 max-h-72 space-y-3 overflow-y-auto">
