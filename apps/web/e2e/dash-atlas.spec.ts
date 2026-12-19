@@ -334,6 +334,8 @@ test('the Atlas guide drops Lightless Legions, lists Desert Adept and explains c
   await expect(page.locator('[data-atlas-points]')).toContainText('75 points')
   await expect(page.locator('main')).not.toContainText('Lightless Legions')
   await openList(page)
-  await page.getByRole('tab', { name: /Late game/ }).click()
+  const phone = (page.viewportSize()?.width ?? 1280) <= 720
+  const scope = phone ? page.getByRole('dialog', { name: 'Atlas guide list' }) : page.locator('main')
+  await scope.getByRole('tab', { name: /Late game/ }).click()
   await expect(page.locator('#cluster-desert-adept')).toBeAttached()
 })
