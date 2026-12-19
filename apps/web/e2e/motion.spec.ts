@@ -1,4 +1,5 @@
 import { expect, openList, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /** W15-2: card-hover pulse and hero draw-in. Both are CSS, so the tests read computed animation names. */
 const animationOf = (loc: ReturnType<import('@playwright/test').Page['locator']>, pseudo?: '::before' | '::after') =>
@@ -19,7 +20,7 @@ test.describe('motion allowed', () => {
   test('tool cards carry the pulse hook and v2 rounded corners (radius-lg)', async ({ page }) => {
     await page.goto('')
     const cards = page.locator('a[data-pulse]')
-    await expect(cards).toHaveCount(4)
+    await expect(cards).toHaveCount(FARM_PUBLIC ? 4 : 3)
     const radiusLg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-lg').trim())
     expect(radiusLg).toBe('10px')
     expect(await cards.first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(radiusLg)
