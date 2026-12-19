@@ -3,16 +3,16 @@ import { pageMeta } from "@/lib/pageMeta";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BuildPicker } from "@/components/builds/BuildPicker";
 
-export const metadata: Metadata = pageMeta("Starter builds", "Easy, cheap builds for a new league. Filter by difficulty, budget and play style.");
+export const metadata: Metadata = pageMeta("Build guides and snapshots", "Find a starter guide or compare a leveling or endgame Path of Building snapshot.");
 
 export default function BuildsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="For a new league"
-        title="Starter"
-        accent="builds"
-        description="Pick something easy and cheap for your first league. This is not the ladder meta."
+        eyebrow="Campaign to endgame"
+        title="Build"
+        accent="guides"
+        description="Find a campaign guide or compare a Path of Building snapshot."
       />
       <BuildPicker />
     </div>

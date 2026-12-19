@@ -33,21 +33,20 @@ test('Basic/Pro carries across Start and Builds', async ({ page }) => {
   await page.goto('start/')
   const toggle = page.getByRole('main').getByRole('group', { name: 'Guide detail' })
   const buildIntro = page.locator('section[aria-labelledby="s2"]')
-  await expect(buildIntro).toContainText('Easy and cheap builds forgive mistakes')
+  await expect(buildIntro).toContainText('Follow the setup for your level.')
 
   await toggle.getByRole('button', { name: 'Pro' }).click()
-  await expect(buildIntro).toContainText('several dated 1.0 guides agree')
+  await expect(buildIntro).toContainText('creator guides with campaign progression')
 
   await page.locator('footer').getByRole('link', { name: 'Builds' }).click()
   await expect(page).toHaveURL(/\/builds\/?$/)
-  await expect(page.getByTestId('rank-banner').getByRole('link').first()).toBeVisible()
-  await expect(page.getByTestId('build-why-rank').first()).toBeVisible()
+  await expect(page.getByTestId('build-evidence-note').first()).toBeVisible()
 
   await page.reload()
-  await expect(page.getByTestId('build-why-rank').first()).toBeVisible()
+  await expect(page.getByTestId('build-evidence-note').first()).toBeVisible()
 
   await page.goto('start/')
   await toggle.getByRole('button', { name: 'Basic' }).click()
   await page.goto('builds/')
-  await expect(page.getByTestId('build-why-rank')).toHaveCount(0)
+  await expect(page.getByTestId('build-evidence-note')).toHaveCount(0)
 })
