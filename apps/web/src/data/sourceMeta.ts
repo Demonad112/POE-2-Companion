@@ -104,3 +104,26 @@ export function guides10Source(note: string, overrides: Partial<SourceRef> = {})
     ...overrides,
   };
 }
+
+/**
+ * The dated 1.0 tier lists behind the F13 re-rank (docs/plans/f13-proposal.md §1), all fetched 2026-12-18 UTC.
+ * Keys match the proposal's source ids.
+ */
+export const TIER_LISTS_10 = {
+  S1: { name: "TimeSaver.gg 1.0 experience ladder tier list (Dec 17)", url: "https://timesaver.gg/guides/poe-2/tier-list" },
+  S2: { name: "ConquestCapped 1.0 class tier list (Dec 12)", url: "https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/" },
+  S3: { name: "Mobalytics 1.0 league starter tier list", url: "https://mobalytics.gg/poe-2/tier-list" },
+  S5: { name: "ConquestCapped Infiltrator and Assassin guides (Dec 10)", url: "https://conquestcapped.com/guides/path-of-exile-2/infiltrator-ascendancy/" },
+  S6: { name: "ConquestCapped 1.0 farming tier list (Dec 12)", url: "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/" },
+  S7: { name: "Maxroll 1.0 endgame farming tier list (Dec 17)", url: "https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list" },
+  S8: { name: "PlayerAuctions 1.0.0c currency farming guide (Dec 17)", url: "https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/" },
+} as const;
+export const TIER_LISTS_10_FETCHED = "2026-12-18";
+
+/** A rough 1.0 tier or starter rank taken from the dated tier lists above. The note names them and the fetch date. */
+export function tierList10Source(ids: (keyof typeof TIER_LISTS_10)[], reason: string): SourceRef {
+  const names = ids.map((id) => TIER_LISTS_10[id].name).join("; ");
+  return guides10Source(`${reason} Rough 1.0 rank from ${names}; fetched ${TIER_LISTS_10_FETCHED}.`, {
+    verified: ids.length > 1 ? "confirmed" : "unverified",
+  });
+}

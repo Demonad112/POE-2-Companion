@@ -29,7 +29,7 @@ describe('newestPatch', () => {
 describe('B1: the farm card and the hero', () => {
   it('derives the tier-list patch from the ranked strategy rows', () => {
     expect(TIER_LIST_PATCH).toBe(newestPatch(farmingStrategies.filter((s) => s.tier)))
-    expect(TIER_LIST_PATCH).toBe('0.5.5')
+    expect(TIER_LIST_PATCH).toBe('1.0')
   })
 
   it('names the ranks\' line on the farm card once a newer line is live', () => {
@@ -55,14 +55,15 @@ describe('B1: the farm card and the hero', () => {
 describe('B2: /start sources each class', () => {
   it('every class carries its own source; the 1.0 classes are 1.0 rows', () => {
     for (const c of START_CLASSES) expect(c.source.asOfPatch, c.id).toBeTruthy()
-    for (const c of START_CLASSES.filter((x) => x.newIn === '1.0')) expect(c.source.asOfPatch, c.id).toBe('1.0')
-    for (const c of START_CLASSES.filter((x) => !x.newIn)) expect(c.source.asOfPatch, c.id).toBe('0.5')
+    // F13: every class carries a rough 1.0 starter rank, so every row is sourced on 1.0.
+    for (const c of START_CLASSES) expect(c.source.asOfPatch, c.id).toBe('1.0')
+    for (const c of START_CLASSES) expect(c.starterRank, c.id).toMatch(/^[SABC]$/)
   })
 
-  it('flags only the 0.5 classes under 1.0', () => {
+  it('flags no class under 1.0 once the F13 starter ranks are applied', () => {
     const flag = (id: string) =>
       renderToStaticMarkup(createElement(SourceFlag, { source: START_CLASSES.find((c) => c.id === id)!.source, livePatch: '1.0.0' }))
-    expect(flag('warrior')).toContain('Written for 0.5')
+    expect(flag('warrior')).not.toContain('Written for 0.5')
     expect(flag('duelist')).toBe('')
     expect(flag('shadow')).toBe('')
   })

@@ -1,6 +1,6 @@
 import type { FarmingStrategy } from "@/lib/types";
 import { newestPatch } from "@/lib/patch";
-import { patchSource, strategySource, videoSource } from "./sourceMeta";
+import { patchSource, strategySource, tierList10Source } from "./sourceMeta";
 
 export const farmingStrategies: FarmingStrategy[] = [
   {
@@ -18,7 +18,7 @@ export const farmingStrategies: FarmingStrategy[] = [
     leagueStartViable: true,
     lateGameViable: true,
     rank: 2,
-    source: videoSource(["2IvZ4D9b5bs@02:26", "2IvZ4D9b5bs@03:13", "-oMeaRoAX-o@01:32"]),
+    source: tierList10Source(["S6", "S8"], "S tier in 1.0 and the easiest low-investment loop."),
   },
   {
     id: "expedition-runes-of-aldur",
@@ -35,14 +35,12 @@ export const farmingStrategies: FarmingStrategy[] = [
     leagueStartViable: true,
     lateGameViable: true,
     rank: 1,
-    source: videoSource(["2IvZ4D9b5bs@01:40", "2IvZ4D9b5bs@02:26"], {
-      note: "League availability of Expedition Tablets and Aldur's Saga is from the 0.5.5 patch notes; the Div/hr figures predate 0.5.5.",
-    }),
+    source: tierList10Source(["S6", "S7", "S8"], "Consensus #1 farm in 1.0 via Grand Expedition currency chests and Logbooks."),
   },
   {
     id: "breach-genesis-budget",
     name: "Breach Hiveblood (Genesis Tree)",
-    tier: "S",
+    tier: "B",
     mechanics: ["breach"],
     summary: "Run 3–4 Breach tablets with the Breach sub-tree. Needs fast clear speed.",
     atlasSetup:
@@ -52,11 +50,8 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
-    rank: 3,
-    source: videoSource(["2IvZ4D9b5bs@03:13", "-oMeaRoAX-o@01:32"], {
-      verified: "unverified",
-      note: "0.5.5 removed Doryani's Refined Formula Master option (replaced by Archaic Corruption: monsters released from Essences become Corrupted) and made Unstable Breaches spawn their rares in waves of 5. The source doesn't say which Doryani option it meant — check it still exists.",
-    }),
+    rank: 5,
+    source: tierList10Source(["S6", "S7", "S8"], "Down from S in 0.5.5 to B in 1.0 (slower map clear)."),
   },
   {
     id: "breach-delirium-200",
@@ -70,7 +65,7 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "high",
     leagueStartViable: false,
     lateGameViable: true,
-    rank: 8,
+    rank: 11,
     source: strategySource({
       verified: "unverified",
       note: "0.5.5: Delirium monster pack count no longer scales past 100% Deliriousness, and Grand Mirror fog now spreads to exactly 10 maps (was 8-16). Returns reported at 200% predate this.",
@@ -90,8 +85,8 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
-    rank: 6,
-    source: videoSource(["2IvZ4D9b5bs@05:29", "-oMeaRoAX-o@00:46"]),
+    rank: 4,
+    source: tierList10Source(["S6", "S7", "S8"], "A tier in 1.0 for Rite of the Nameless and crafting omens."),
   },
   {
     id: "abyss-delirium-ritual-hybrid",
@@ -104,7 +99,7 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "high",
     leagueStartViable: false,
     lateGameViable: true,
-    rank: 9,
+    rank: 12,
     source: strategySource({
       verified: "unverified",
       note: "Not on Fubgun's 0.5.5 list. 0.5.5: Delirium monster pack count no longer scales past 100% Deliriousness, and the Invigorated Sacrifices bug that over-granted Ritual Tribute was fixed. The ~150 Div/hr report predates both.",
@@ -113,6 +108,7 @@ export const farmingStrategies: FarmingStrategy[] = [
   {
     id: "vaal-temple-atziri",
     name: "Vaal Temple → Atziri",
+    tier: "C",
     summary: "No setup needed. Pop the temple every few maps.",
     mechanics: [],
     atlasSetup: "Zero tablet/tower setup; pop the temple every few maps.",
@@ -123,11 +119,12 @@ export const farmingStrategies: FarmingStrategy[] = [
     leagueStartViable: true,
     lateGameViable: true,
     rank: 10,
-    source: strategySource(),
+    source: tierList10Source(["S6", "S7"], "Newly ranked in 1.0: C on ConquestCapped (slow to set up), B on Maxroll."),
   },
   {
     id: "boss-rush-tablet-rush",
     name: "Boss Rush / Tablet Rush",
+    tier: "A",
     summary: "Rush map bosses for fragments and tablets. Works with any build.",
     mechanics: [],
     atlasSetup: "Fragments/tablets, any build.",
@@ -136,8 +133,8 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "low",
     leagueStartViable: true,
     lateGameViable: true,
-    rank: 11,
-    source: strategySource(),
+    rank: 3,
+    source: tierList10Source(["S6", "S7"], "Promoted to A tier in 1.0 (fragments, boss uniques, Lineage Supports), though 6 maps fail on death."),
   },
   {
     id: "azmerian-wisps",
@@ -168,7 +165,7 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
-    rank: 12,
+    rank: 13,
     source: patchSource({
       verified: "unverified",
       note: "Mechanics are from the 0.5.5 patch notes; no community return data yet.",
@@ -177,6 +174,7 @@ export const farmingStrategies: FarmingStrategy[] = [
   {
     id: "trial-of-chaos-soul-cores",
     name: "Trial of Chaos (Soul Cores)",
+    tier: "B",
     mechanics: [],
     summary: "Run Inscribed Ultimatums for Currency and Soul Cores. You can leave and resume a run.",
     atlasSetup:
@@ -186,16 +184,13 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "medium",
     leagueStartViable: false,
     lateGameViable: true,
-    rank: 13,
-    source: patchSource({
-      verified: "unverified",
-      note: "Mechanics are from the 0.5.5 patch notes. Web digests call it S tier (30 rooms, killing rares in Survive rooms shortens the timer) but no creator video ranks it yet.",
-    }),
+    rank: 8,
+    source: tierList10Source(["S6", "S7"], "Newly ranked in 1.0: B on ConquestCapped, C on Maxroll; no Atlas progress needed, but a lost run loses the rewards."),
   },
   {
     id: "delirium-lineage-rush",
     name: "Delirium / Lineage rush",
-    tier: "S",
+    tier: "B",
     mechanics: ["delirium"],
     summary: "Run 3 Delirium tablets with Jado while hunting cities and anomaly maps.",
     atlasSetup:
@@ -206,13 +201,13 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "high",
     leagueStartViable: true,
     lateGameViable: true,
-    rank: 4,
-    source: videoSource(["2IvZ4D9b5bs@03:58", "2IvZ4D9b5bs@04:43"]),
+    rank: 6,
+    source: tierList10Source(["S6", "S7"], "Down from S in 0.5.5 to B in 1.0 (crowded Liquid Emotion and Splinter market)."),
   },
   {
     id: "breach-rares",
     name: "Breach rares",
-    tier: "A",
+    tier: "B",
     mechanics: ["breach"],
     summary: "Breach tablets with extra-rare mods for rare-monster loot. Weaker since the last patch.",
     atlasSetup:
@@ -222,15 +217,13 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
-    rank: 5,
-    source: videoSource(["2IvZ4D9b5bs@04:43", "-oMeaRoAX-o@01:32"], {
-      note: "Unstable Breach wave change is from the 0.5.5 patch notes.",
-    }),
+    rank: 7,
+    source: tierList10Source(["S7", "S6"], "Down from A in 0.5.5 to B in 1.0."),
   },
   {
     id: "currency-abyss-hardwell",
     name: "Currency Abyss / Hardwell (Ulaman)",
-    tier: "B",
+    tier: "C",
     mechanics: ["abyss"],
     summary: "Rarity Atlas points and Ulaman for currency. Cheap enough for day one.",
     atlasSetup:
@@ -241,8 +234,8 @@ export const farmingStrategies: FarmingStrategy[] = [
     risk: "low",
     leagueStartViable: true,
     lateGameViable: false,
-    rank: 7,
-    source: videoSource(["2IvZ4D9b5bs@05:29", "-oMeaRoAX-o@01:32"]),
+    rank: 9,
+    source: tierList10Source(["S7", "S8"], "C tier in 1.0: Ulaman currency coffers stay easy early but Omen Abyss outscales them."),
   },
 ];
 
