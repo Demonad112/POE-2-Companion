@@ -92,7 +92,7 @@ describe("campaign data", () => {
     ]);
     expect(act6.map((s) => s.areaLevel)).toEqual([61, 61, 61, 61, 63, 64, 64, undefined]);
     for (const s of act6) {
-      if (isPermanentReward(s)) expect(s.verified).toBe("confirmed");
+      if (s.id === "campaign-a6-oriana") expect(s.verified).toBe("confirmed");
       else expect(s.verified).toBe("unverified");
     }
     expect(JSON.stringify(campaignActs[5].tips)).not.toContain("filled after a live run");

@@ -34,19 +34,19 @@ const FILTER_INTRO: DetailText = {
 
 const FILTERS: { name: string; href: string; note: DetailText }[] = [
   {
-    name: "FilterBlade",
-    href: "https://www.filterblade.xyz/?game=Poe2",
+    name: "Follow NeverSink Semi-Strict",
+    href: "https://pathofexile2.com/en/item-filter/ER174xSj",
     note: {
-      basic: "Pick a strictness and a look; it saves to your account.",
-      pro: "FilterBlade edits NeverSink's filter for you: choose a strictness, a style and per-item overrides, then sync it to your PoE account, so it also reaches consoles. Re-sync after a filter update to pick up the new rules.",
+      basic: "Sign in with your linked account and select Follow. Restart PoE2 and pick the filter under Options → Game → Item Filter.",
+      pro: "Sign in to the PoE2 site with the account you use on Xbox and select Follow. Restart PoE2, then open Options → Game → Item Filter and pick NeverSink. A followed filter gets the author’s updates. Try Semi-Strict first, and move to Strict once you have enough gear.",
     },
   },
   {
-    name: "NeverSink",
-    href: "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2",
+    name: "Customize in FilterBlade",
+    href: "https://www.filterblade.xyz/?game=Poe2",
     note: {
-      basic: "The popular filter. Semi-Strict is a safe first choice.",
-      pro: "The filter FilterBlade is built on, as plain files from Soft to Uber Plus Strict. Semi-Strict keeps most campaign gear visible; step up to Strict once you are in maps.",
+      basic: "Choose a look, then sync the filter to your linked PoE account. On Xbox, select it under Options → Game → Item Filter.",
+      pro: "Open FilterBlade in PoE2 mode and sign in with the linked account. Reload your saved filter or choose a NeverSink strictness and customize it. In Export, use Sync with PoE and choose the uploaded filter under Options → Game → Item Filter on Xbox. Re-sync after a filter update.",
     },
   },
 ];
@@ -110,6 +110,12 @@ export default function StartPage() {
             </li>
           ))}
         </ul>
+        <p className="text-sm text-ink-dim">
+          <Detail
+            basic="The account listing shows when the followed filter was last updated."
+            pro={<>The account listing showed Semi-Strict 1.0.2.2026.353.9 on December 19. The separate <a className="text-accent underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/releases/tag/1.0.1a">GitHub download release 1.0.1a</a> (December 17 UTC) updates the Sanguar names. The Xbox steps still need a console test.</>}
+          />
+        </p>
       </section>
 
       <section aria-labelledby="s4" className="flex flex-col gap-3">

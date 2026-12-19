@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseLaunchAt } from "@/lib/constants";
 import { DAY_MS, formatLaunchLocal, launchPhase, launchText } from "@/lib/launch";
-import { DATA_STATUS, STATE_LABEL, gameDataState } from "@/data/dataStatus";
-import { restLabel } from "@/components/home/DataStatusList";
+import { CHECKED_GAME, DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL, gameDataState } from "@/data/dataStatus";
 import dataVersion from "../../../packages/data/generated/version.json";
 import { engineTreeText } from "@poe2/core";
 
@@ -50,39 +49,31 @@ describe("NEXT_PUBLIC_LAUNCH_AT parsing", () => {
   });
 });
 
-describe("day-one status list", () => {
-  // F1: the game-data and paste-import rows follow version.json, so they can't keep saying "pending" after the data lands.
-  it("game data is ready when the shipped tree is on the live patch's line, pending otherwise", () => {
-    expect(gameDataState({ treeVersion: "1_0" }, "1.0.0")).toBe("ready");
-    expect(gameDataState({ treeVersion: "1_0" }, "1.0.2b")).toBe("ready");
-    expect(gameDataState({ treeVersion: "0_5" }, "1.0.0")).toBe("pending");
-    expect(gameDataState({ treeVersion: "1_0" }, "1.1.0")).toBe("pending");
-    expect(gameDataState({}, "1.0.0")).toBe("pending");
+describe("release status", () => {
+  it("distinguishes a matching snapshot, a point-patch gap and an incompatible tree", () => {
+    expect(gameDataState(dataVersion, dataVersion.gameVersion)).toBe("current");
+    expect(gameDataState(dataVersion, CHECKED_GAME.patch)).toBe("partial");
+    expect(gameDataState(dataVersion, "1.1.0")).toBe("stale");
+    expect(gameDataState({}, "1.0.0")).toBe("stale");
   });
 
-  it("the shipped rows match version.json", () => {
-    const state = gameDataState(dataVersion, dataVersion.gameVersion);
-    const data = DATA_STATUS.find((r) => r.id === "game-data")!;
-    const paste = DATA_STATUS.find((r) => r.id === "paste-import")!;
-    expect(data.state).toBe(state);
-    expect(paste.state).toBe(state === "ready" ? "ready" : "limited");
-    if (state === "ready") {
-      expect(data.note).toContain(dataVersion.pobVersion);
-      expect(data.note).toContain(dataVersion.extractedAt);
-    }
+  it("names the generated snapshot and browser engine separately from the checked patch", () => {
+    expect(SHIPPED_RELEASE.artifactPatch).toBe(dataVersion.gameVersion);
+    expect(SHIPPED_RELEASE.extractedOn).toBe(dataVersion.extractedAt);
+    expect(SHIPPED_RELEASE.pobVersion).toBe(dataVersion.pobVersion);
+    expect(SHIPPED_RELEASE.engineTag).toMatch(/^pob-calc-v/);
+    expect(DATA_STATUS.find((r) => r.id === "game-data")?.contentPatch).toBe(dataVersion.gameVersion);
   });
 
-  it("the phone summary names only states that are in the list", () => {
-    expect(restLabel([{ state: "reference" }, { state: "draft" }, { state: "ready" }] as never)).toBe("0.5 reference or draft");
-    expect(restLabel([{ state: "limited" }, { state: "pending" }, { state: "draft" }] as never)).toBe("limited, pending or draft");
-  });
-
-  it("has unique ids, a label for every state, and a source on every row", () => {
+  it("has unique ids, a label and content patch for every row, and a linkless Farm hold", () => {
     expect(new Set(DATA_STATUS.map((r) => r.id)).size).toBe(DATA_STATUS.length);
     for (const r of DATA_STATUS) {
       expect(STATE_LABEL[r.state]).toBeTruthy();
-      expect(r.source.asOfPatch).toBeTruthy();
+      expect(r.contentPatch).toBeTruthy();
     }
+    const farm = DATA_STATUS.find((r) => r.id === "farm");
+    expect(farm?.state).toBe("archived");
+    expect(farm?.href).toBeUndefined();
   });
 });
 

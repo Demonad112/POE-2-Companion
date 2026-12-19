@@ -24,6 +24,8 @@ test("What's new lists the changelog newest first", async ({ page }) => {
   const dates = await page.locator('ol[aria-label="Changes, newest first"] > li time').allTextContents()
   expect(dates.length).toBeGreaterThan(0)
   expect([...dates].sort().reverse()).toEqual(dates)
+  await expect(page.getByRole('link', { name: 'Patch and hotfix notes' })).toBeVisible()
+  await expect(page.getByText('Historical', { exact: true }).first()).toBeVisible()
 })
 
 test('the patch menu links to every change', async ({ page }) => {

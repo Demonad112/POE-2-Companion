@@ -54,7 +54,7 @@ export default function SearchDialog({ onClose, initialQuery = "" }: { onClose: 
         let score = -1;
         if (title.startsWith(q)) score = 3;
         else if (title.includes(q)) score = 2;
-        else if (subtitle.includes(q)) score = 1;
+        else if (subtitle.includes(q) || entry.aliases?.some((alias) => alias.toLowerCase().includes(q))) score = 1;
         return { entry, score };
       })
       .filter((r) => r.score >= 0)

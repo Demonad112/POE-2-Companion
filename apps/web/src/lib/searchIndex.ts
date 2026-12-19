@@ -7,6 +7,7 @@ import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { biomes } from "@/data/biomes";
 import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
+import { FORGEMARK_GUIDE_ID, leagueQuestsActive, UPGRADING_FORGEMARKS } from "@/data/leagueQuests";
 import { glossary } from "@/data/glossary";
 import { METHODOLOGY_SECTIONS } from "@/data/methodology";
 import type { Stage } from "@/lib/types";
@@ -29,6 +30,7 @@ export interface SearchEntry {
   subtitle: string;
   category: SearchCategory;
   href: string;
+  aliases?: readonly string[];
 }
 
 // WarningPanel only renders a mistake on pages matching its appliesToStage,
@@ -84,6 +86,14 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
     category: "Page",
     href: "/whats-new",
   },
+  ...(leagueQuestsActive() ? [{
+    id: FORGEMARK_GUIDE_ID,
+    title: "Upgrading Forgemarks",
+    subtitle: UPGRADING_FORGEMARKS.map(({ name }) => name).join(" · "),
+    aliases: UPGRADING_FORGEMARKS.map(({ formerName }) => formerName),
+    category: "Glossary" as const,
+    href: "/campaign",
+  }] : []),
   ...roadmapSteps.map((s): SearchEntry => ({
     id: s.id,
     title: s.title,

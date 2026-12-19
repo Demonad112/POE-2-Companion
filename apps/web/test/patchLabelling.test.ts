@@ -5,7 +5,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { farmCardDesc, newestPatch, patchStory } from '@/lib/patch'
+import { comparePatch, farmCardDesc, newestPatch, patchStory } from '@/lib/patch'
 import { TIER_LIST_PATCH, farmingStrategies } from '@/data/strategies'
 import { START_CLASSES } from '@/data/startClasses'
 import { REWARD_COUNT_LABEL, REWARD_STEP_COUNTS, campaignActs } from '@/data/campaign'
@@ -18,6 +18,12 @@ import type { MetaBuild } from '@/lib/types'
 const row = (asOfPatch: string) => ({ source: { asOfPatch } })
 
 describe('newestPatch', () => {
+  it('orders numeric patches and hotfixes within their lettered releases', () => {
+    expect(comparePatch('1.0.9', '1.0.10')).toBeLessThan(0)
+    expect(comparePatch('1.0.0c Hotfix 15', '1.0.0d')).toBeLessThan(0)
+    expect(comparePatch('1.0.0c Hotfix 2', '1.0.0c Hotfix 10')).toBeLessThan(0)
+    expect(comparePatch('1.0.0c Hotfix', '1.0.0c Hotfix 1')).toBe(0)
+  })
   it('picks the newest patch by number, hotfix letters and ".x" included', () => {
     expect(newestPatch([row('0.5.4b'), row('0.5.5'), row('0.5.x')])).toBe('0.5.5')
     expect(newestPatch([row('0.5.4'), row('0.5.4b')])).toBe('0.5.4b')
@@ -46,8 +52,6 @@ describe('B1: the farm card and the hero', () => {
     const s = patchStory('1.0.0', '1.0.0', '0.5.5')
     expect(s.lede).toBe('Your 1.0.0 endgame guide: what to do next and why. Some guides are still 0.5 references.')
     expect(s.statusHeading).toBe('What works right now')
-    // The readiness list really does show those guides as 0.5 references.
-    expect(DATA_STATUS.some((r) => r.state === 'reference')).toBe(true)
     expect(patchStory('1.0.0', '1.0.0', '1.0').lede).toBe('Your 1.0.0 endgame guide: what to do next and why, in a line or two.')
   })
 })
@@ -78,7 +82,7 @@ describe('B3: reward counts come from the reward steps', () => {
   })
 
   it('the readiness list uses the same words', () => {
-    expect(DATA_STATUS.find((r) => r.id === 'campaign')!.note).toContain(REWARD_COUNT_LABEL)
+    expect(DATA_STATUS.find((r) => r.id === 'campaign')!.note.pro).toContain(REWARD_COUNT_LABEL)
   })
 })
 

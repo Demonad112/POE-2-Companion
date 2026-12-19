@@ -1,3 +1,5 @@
+import type { DetailText } from "@/lib/detailMode";
+
 /**
  * What changed, newest first. Community-derived data drifts, so each entry
  * says what was regenerated and — just as important — what was not checked
@@ -7,13 +9,50 @@ interface ChangelogEntry {
   /** Game patch the entry applies to, or the app release it shipped under. */
   patch: string
   date: string
-  items: { kind: 'data' | 'app' | 'caveat'; text: string }[]
+  items: { kind: 'data' | 'app' | 'caveat' | 'game'; text: string | DetailText; source?: { label: string; href: string } }[]
 }
 
 /** Reader-facing name of each item kind. */
-export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified' } as const
+export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game: 'Game' } as const
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    patch: '1.0.0c',
+    date: '2026-12-19',
+    items: [
+      {
+        kind: 'game',
+        text: {
+          basic: 'PoE2 1.0 launched on December 11 with Conquerors of Wraeclast.',
+          pro: 'The December 11 full release adds Acts 5 and 6 and opens the Conquerors of Wraeclast league.',
+        },
+        source: { label: 'GGG release', href: 'https://pathofexile2.com/news/1758' },
+      },
+      {
+        kind: 'data',
+        text: {
+          basic: 'The site uses the December 14 game data snapshot.',
+          pro: 'The snapshot is for base game patch 1.0.0 and was extracted on December 14 from PoB2 0.26.0.',
+        },
+        source: { label: 'Artifact metadata', href: 'https://github.com/Demonad112/POE-2-Companion/blob/main/packages/data/generated/version.json' },
+      },
+      {
+        kind: 'game',
+        text: {
+          basic: 'Patch 1.0.0c renamed the three Upgrading Forgemarks. Hotfix 5 adjusted endgame Conquerors battles.',
+          pro: 'The 1.0.0c notes rename the upgrading currencies to Sanguar Resin, Thread and Oil. Hotfix 5 changes Civil Contentment boss respawns and sets a minimum enemy army power of 1,800 in endgame.',
+        },
+        source: { label: 'Patch and hotfix notes', href: 'https://exiledata.com/notes/1.0.0c' },
+      },
+      {
+        kind: 'app',
+        text: {
+          basic: 'The Campaign shows the new currency names. Start explains both account filter paths.',
+          pro: 'Campaign search still recognizes the legacy currency names. The Start guide covers following NeverSink and syncing a customized FilterBlade filter.',
+        },
+      },
+    ],
+  },
   {
     patch: '0.5.5',
     date: '2026-12-09',

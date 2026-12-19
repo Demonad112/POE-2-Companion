@@ -685,16 +685,18 @@ const actsInput: ActInput[] = [
         description: "Kill The Beast, the campaign's final boss.",
         why: "Ends the campaign and opens The Ziggurat Refuge.",
       }),
-      reward({
+      {
         id: "campaign-a6-doryani",
         title: "Speak to Doryani in The Ziggurat Refuge",
         zone: "The Ziggurat Refuge",
         description: "After you kill The Beast, travel to The Ziggurat Refuge and speak to Doryani.",
-        why: "+2 weapon set passive points, the last campaign points.",
+        why: "Reported reward: +2 weapon set passive points. Check the hand-in in game before ticking it.",
+        verified: "unverified",
+        sources: ["ExileData (The Edge of Oblivion)", "ConquestCapped (Dec 12)"],
         tips: [`From area level ${RESISTANCE_PENALTY.endgameAreaLevel}, the endgame maps, your elemental resistances take -${RESISTANCE_PENALTY.endgame}%.`],
         coreTips: [0],
         rewards: [points()],
-      }),
+      },
     ],
     tips: [
       "The three dreams open from the Corrupted Expanse and can be done in any order. Oriana's Dream opens after all three.",
