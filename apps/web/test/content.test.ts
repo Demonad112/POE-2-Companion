@@ -89,15 +89,15 @@ describe("ids", () => {
   it("keep the original action items in place on existing steps", () => {
     const sustain = roadmapSteps.find((s) => s.id === "step-sustain-cluster")!;
     expect(sustain.actionItems?.slice(0, 9)).toEqual([
-      "Trapped Subordinate",
-      "Pathkeepers",
+      "Edict's Aftermath",
+      "Eons of Escalation",
       "Eons of Domination",
-      "Valuable Paths",
+      "Mutating Monsters",
       "The Chosen Path: Essences",
       "The Journey Ahead: Effectiveness",
-      "Archaeological Interest",
-      "Expanding Hordes",
-      "Atop the World",
+      "Adaptive Biology",
+      "Nemesis Rising",
+      "Eons of Contamination",
     ]);
     const forks = roadmapSteps.find((s) => s.id === "step-memory-forks")!;
     expect(forks.actionItems?.[0]).toMatch(/^Top-left fork/);

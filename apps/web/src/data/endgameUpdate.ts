@@ -217,16 +217,15 @@ const REGEX_SOURCE = digestSource(
 export const REGEX_MAX_LENGTH = 50;
 
 export const regexStrings: RegexEntry[] = [
-  { id: "rx-brick-1", label: "Soft bricks, group 1 (hard avoid)", where: "atlas", regex: '"Hiveseeding|Fittest|Lost Architect|Rivalry"', source: REGEX_SOURCE },
+  { id: "rx-brick-1", label: "Soft bricks, group 1 (hard avoid)", where: "atlas", regex: '"Hiveseeding|Lost Architect|Uncommon Alliances"', source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Survival of the Fittest and Escalating Rivalry were removed, with the exile-flee mod moved to Uncommon Alliances." } },
   {
     id: "rx-brick-2",
-    label: "Soft bricks, group 2 (bugged or situational)",
+    label: "Soft bricks, group 2 (situational)",
     where: "atlas",
-    regex: '"Man Trap|Living Metal|Childhood|Transference"',
-    note: "\"Transference\" also lights up Essence Transference, a different node.",
-    source: REGEX_SOURCE,
+    regex: '"Armaments of Evil|Symbiotic|Childhood"',
+    source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Man Trap and Mysterious Transference were removed, Living Metal was replaced by Symbiotic Strongboxes." },
   },
-  { id: "rx-brick-3", label: "Soft bricks, group 3 (rippy boss scaling)", where: "atlas", regex: '"Your Leader|Hunt the Apex|Alliances|Worthy"', source: REGEX_SOURCE },
+  { id: "rx-brick-3", label: "Soft bricks, group 3 (rippy boss scaling)", where: "atlas", regex: '"Draíocht|Bring Forth"', source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Hunt the Apex → Light of the Draíocht, Bring Me Your Leader → Bring Forth the Unseen, Worthy Hunter removed." } },
   { id: "rx-sustain", label: "Early sustain and tablet rush", where: "atlas", regex: '"waystone|tablet|effective"', source: REGEX_SOURCE },
   { id: "rx-multipliers", label: "Generic loot multipliers", where: "atlas", regex: '"rare monster|pack size|rarity|ex"', source: REGEX_SOURCE },
   { id: "rx-crossbow", label: "Crossbow, boots and flat attack filter", where: "stash", regex: '"!quiver" "sbo|ent sp|to att"', source: REGEX_SOURCE },

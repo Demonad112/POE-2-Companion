@@ -66,11 +66,11 @@ describe("trap nodes", () => {
     const names = new Set(atlasTrapNodes.map((t) => t.node));
     for (const n of [
       "Reactive Hiveseeding",
-      "Survival of the Fittest",
-      "Man Trap",
-      "Escalating Rivalry",
       "The Lost Architect",
-      "Mysterious Transference",
+      "Uncommon Alliances",
+      "Symbiotic Strongboxes",
+      "Light of the Draíocht",
+      "Bring Forth the Unseen",
     ]) {
       expect(names.has(n), n).toBe(true);
     }
