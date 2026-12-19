@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /**
  * Ctrl+K once the page has hydrated. Not retried: the shortcut toggles, so a
@@ -17,7 +18,7 @@ const ROUTES = [
   { path: '', heading: /Path of Exile 2/ },
   { path: 'checklist/', heading: 'Progression Checklist' },
   { path: 'atlas/', heading: /Atlas/ },
-  { path: 'dashboard/', heading: /Dashboard/ },
+  { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /on hold/ },
   { path: 'character/', heading: /Character/ },
   { path: 'methodology/', heading: /How the analysis works/ },
   { path: 'whats-new/', heading: /What’s new/ },
@@ -70,7 +71,8 @@ test('home module cards show live progress', async ({ page }) => {
   await page.goto('')
   const steps = page.locator('[data-tool-status="checklist"]')
   await expect(steps).toHaveText(/^0 \/ \d+ steps$/)
-  await expect(page.locator('[data-tool-status="dashboard"]')).toHaveText('Pick a strategy')
+  await expect(page.locator('[data-tool-status="dashboard"]')).toHaveCount(FARM_PUBLIC ? 1 : 0)
+  if (FARM_PUBLIC) await expect(page.locator('[data-tool-status="dashboard"]')).toHaveText('Pick a strategy')
   await page.goto('checklist/')
   await page.getByRole('button', { name: /Mark done/ }).click()
   await page.goto('')
@@ -78,6 +80,7 @@ test('home module cards show live progress', async ({ page }) => {
 })
 
 test('a same-page search result switches the dashboard to its tab', async ({ page }) => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   await page.goto('dashboard/')
   await (await openSearch(page)).fill('Xesht')
   await page.getByRole('dialog').getByText('Xesht').first().click()
@@ -86,8 +89,53 @@ test('a same-page search result switches the dashboard to its tab', async ({ pag
 
 test('a cross-page search result lands on its section', async ({ page }) => {
   await page.goto('')
-  await (await openSearch(page)).fill('Xesht')
-  await page.getByRole('dialog').getByText('Xesht').first().click()
-  await expect(page).toHaveURL(/dashboard\/?#xesht/)
-  await expect(page.locator('#xesht')).toBeVisible()
+  if (FARM_PUBLIC) {
+    await (await openSearch(page)).fill('Xesht')
+    await page.getByRole('dialog').getByText('Xesht').first().click()
+    await expect(page).toHaveURL(/dashboard\/?#xesht/)
+    await expect(page.locator('#xesht')).toBeVisible()
+    return
+  }
+  await (await openSearch(page)).fill('Ziggurat Refuge')
+  await page.getByRole('dialog').getByText('Finish campaign, enter the Ziggurat Refuge').first().click()
+  await expect(page).toHaveURL(/checklist\/?#step-campaign-end/)
+  await expect(page.locator('#step-campaign-end')).toBeVisible()
+})
+
+test('Farm on hold: search and old dashboard links show only the holding page', async ({ page }) => {
+  test.skip(FARM_PUBLIC, 'only while Farm is on hold')
+  await page.goto('')
+  const search = await openSearch(page)
+  for (const q of ['Xesht', 'Abyss', 'Delirium']) {
+    await search.fill(q)
+    await expect(page.getByRole('dialog').locator('a[href*="dashboard"]')).toHaveCount(0)
+  }
+  // Direct URL, an old planner hash, a Quick Pick hash and an old dashboard reference (a search result's) hash.
+  for (const path of ['dashboard/', 'dashboard/#farm-abyss-amanamu', 'dashboard/#quick-abyss', 'dashboard/#xesht']) {
+    await page.goto(path)
+    await expect(page.getByTestId('farm-hold')).toBeVisible()
+    await expect(page.getByTestId('quick-picks')).toHaveCount(0)
+    await expect(page.getByTestId('farm-setup')).toHaveCount(0)
+    await expect(page.getByRole('tablist')).toHaveCount(0)
+    await expect(page.locator('#xesht')).toHaveCount(0)
+  }
+  await page.getByTestId('farm-hold').getByRole('link', { name: 'Open the checklist' }).click()
+  await expect(page).toHaveURL(/checklist\/?$/)
+  await page.goto('dashboard/')
+  await page.getByTestId('farm-hold').getByRole('link', { name: 'Open the Atlas planner' }).click()
+  await expect(page).toHaveURL(/atlas\/?$/)
+})
+
+test('Farm on hold: no Farm link in the header, More sheet, footer or 404', async ({ page, isMobile }) => {
+  test.skip(FARM_PUBLIC, 'only while Farm is on hold')
+  await page.goto('')
+  await expect(page.locator('header a[href*="dashboard"], nav a[href*="dashboard"], footer a[href*="dashboard"], main a[href*="dashboard"]')).toHaveCount(0)
+  if (isMobile) {
+    await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'More' }).click()
+    const more = page.getByRole('region', { name: 'More' })
+    await expect(more.getByRole('link', { name: 'Checklist' })).toBeVisible()
+    await expect(more.locator('a[href*="dashboard"]')).toHaveCount(0)
+  }
+  await page.goto('no-such-page/')
+  await expect(page.locator('a[href*="dashboard"]')).toHaveCount(0)
 })

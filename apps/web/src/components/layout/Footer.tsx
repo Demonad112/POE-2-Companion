@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { CURRENT_PATCH, LEAGUES } from "@/lib/constants";
+import { withoutHiddenFarm } from "@/lib/farmAvailability";
 import { compactMode } from "@/lib/compactMode";
 import { useLocalStore } from "@/lib/localStore";
 import { InstallButton } from "@/components/InstallButton";
@@ -13,7 +14,7 @@ import { CompanionToggle } from "@/components/companion/CompanionToggle";
 import { FxTierControl } from "@/components/fx/FxTierControl";
 import { Button } from "@/components/shared/controls";
 
-const TOOLS = [
+const TOOLS = withoutHiddenFarm([
   { href: "/start", label: "Start here" },
   { href: "/campaign", label: "Campaign" },
   { href: "/builds", label: "Builds" },
@@ -22,7 +23,7 @@ const TOOLS = [
   { href: "/atlas", label: "Atlas Tree" },
   { href: "/dashboard", label: "Farm" },
   { href: "/trade", label: "Price check" },
-] as const;
+] as const);
 
 
 /** Short hash of the generated game data (hashed into the build by next.config.ts); "dev" outside a build. */

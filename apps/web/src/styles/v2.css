@@ -163,8 +163,8 @@
   .progress-strip .meter-track { flex: 1; height: 5px; }
 
   /* -- ThreadRail + ModuleCard -- */
-  .module-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: var(--card-gap); }
-  .thread-rail { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: var(--card-gap); height: 66px; }
+  .module-grid { display: grid; grid-template-columns: repeat(var(--cols, var(--n, 4)), 1fr); gap: var(--card-gap); }
+  .thread-rail { position: relative; display: grid; grid-template-columns: repeat(var(--cols, var(--n, 4)), 1fr); gap: var(--card-gap); height: 66px; }
   .thread-rail::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 1px; background: linear-gradient(90deg, #e3b34100, var(--accent) 12%, var(--accent) 88%, #e3b34100); }
   .thread-node { position: relative; display: flex; justify-content: center; }
   .thread-node::before { content: ""; position: absolute; top: 5px; width: 18px; height: 18px; transform: rotate(45deg); border: 1.5px solid var(--accent); border-radius: 2px; background: radial-gradient(circle, var(--sky-core) 0 3px, var(--accent) 4px 5px, #1a160c 6px); box-shadow: var(--medallion-glow); z-index: 1; }

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /** E1, E2 (v2): the hero holds both actions over the star map; the progress line under it names the next step. */
 test('home: the hero holds both actions, then the progress line names the next step (E1, E2)', async ({ page }) => {
@@ -45,12 +46,13 @@ test('phone first screen: the title, the lede and both actions sit above the fol
   }
 })
 
-test('the four modules launch their tools, in the mockup order, on the gold thread', async ({ page, isMobile }) => {
+test('the modules launch their tools, in the mockup order, on the gold thread', async ({ page, isMobile }) => {
   await page.goto('')
   const cards = page.locator('a.module-card')
-  await expect(cards).toHaveCount(4)
+  const tools = ['checklist', 'character', 'atlas', ...(FARM_PUBLIC ? ['dashboard'] : [])]
+  await expect(cards).toHaveCount(tools.length)
   const hrefs = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')!.replace(/\/$/, '')))
-  expect(hrefs.map((h) => h.split('/').pop())).toEqual(['checklist', 'character', 'atlas', 'dashboard'])
+  expect(hrefs.map((h) => h.split('/').pop())).toEqual(tools)
   await expect(cards.first()).toContainText('Launch module')
   for (const card of await cards.all()) {
     const box = (await card.boundingBox())!
@@ -59,7 +61,7 @@ test('the four modules launch their tools, in the mockup order, on the gold thre
   // Wide screens draw one thread node per card; phones (one column) drop the rail.
   const nodes = page.locator('.thread-node')
   if (isMobile) await expect(page.locator('.thread-rail')).toBeHidden()
-  else await expect(nodes).toHaveCount(4)
+  else await expect(nodes).toHaveCount(tools.length)
 })
 
 test('the readiness list is quiet: state words without chip frames (polish)', async ({ page, isMobile }) => {

@@ -1,5 +1,6 @@
 import { mainCode } from './main-payload'
 import { URL_TAB_SHOWN, expect, openList, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => {
   await page.goto('atlas/')
@@ -23,6 +24,7 @@ test('ticking an Atlas node moves the allocation bar and the command bar to the 
 })
 
 test('Help me choose marks suggested farms once every answer is given', async ({ page }) => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   await page.goto('dashboard/')
   await page.getByRole('button', { name: 'Help me choose' }).click()
   const selects = page.locator('#farm-help select')
@@ -34,6 +36,7 @@ test('Help me choose marks suggested farms once every answer is given', async ({
 })
 
 test('dashboard sort and row expansion work', async ({ page }) => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   await page.goto('dashboard/')
   await page.getByRole('button', { name: 'Cheapest' }).click()
   await expect(page.getByRole('button', { name: 'Cheapest' })).toHaveAttribute('aria-pressed', 'true')

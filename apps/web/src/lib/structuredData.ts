@@ -1,12 +1,14 @@
 import dataVersion from '../../../../packages/data/generated/version.json'
 import { CHANGELOG } from '@/data/changelog'
+import { FARM_PUBLIC } from '@/lib/farmAvailability'
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://poe2-companion.demonad.workers.dev'
 
 /** The site's one-line description: the layout's meta description and the WebApplication block's. */
-export const SITE_DESCRIPTION =
-  'Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist, Atlas planner and farming dashboard.'
+export const SITE_DESCRIPTION = FARM_PUBLIC
+  ? 'Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist, Atlas planner and farming dashboard.'
+  : 'Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist and Atlas planner.'
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 

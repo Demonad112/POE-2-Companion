@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 const tabBar = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Tools' })
 
@@ -28,7 +29,7 @@ test('More opens the Endgame links and Search', async ({ page }) => {
   await page.goto('')
   await tabBar(page).getByRole('button', { name: 'More' }).click()
   const sheet = page.getByRole('region', { name: 'More' })
-  await expect(sheet.getByRole('link')).toHaveText(['Checklist', 'Atlas Tree', 'Farm', 'Price check'])
+  await expect(sheet.getByRole('link')).toHaveText(['Checklist', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Price check'])
   await sheet.getByRole('link', { name: 'Atlas Tree' }).click()
   await expect(page).toHaveURL(/atlas/)
   await expect(sheet).toBeHidden()

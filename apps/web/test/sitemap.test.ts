@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import sitemap from '../src/app/sitemap'
 import { siteLastModified } from '../src/lib/structuredData'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 const appDir = resolve(__dirname, '../src/app')
 
@@ -17,6 +18,8 @@ describe('sitemap', () => {
     const routes = readdirSync(appDir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && existsSync(resolve(appDir, d.name, 'page.tsx')))
       .map((d) => d.name)
+      // Farm's route is left out while it is on hold (src/lib/farmAvailability.ts).
+      .filter((r) => FARM_PUBLIC || r !== 'dashboard')
     for (const route of routes) expect(urls.some((u) => u.endsWith(`/${route}/`))).toBe(true)
     expect(urls).toHaveLength(routes.length + 1)
   })

@@ -28,6 +28,8 @@ export interface TreeNode {
   choices: Choice[]
 }
 
+import { FARM_PUBLIC } from './farmAvailability'
+
 const BACK: Choice = { label: 'Something else', to: 'menu' }
 const SKIP: Choice = { label: 'Skip the tour', to: 'menu' }
 
@@ -37,7 +39,7 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
     choices: [
       { label: 'What next', to: 'next' },
       { label: 'Fix my character', to: 'fix' },
-      { label: 'Farm or plan my Atlas', to: 'plan' },
+      { label: FARM_PUBLIC ? 'Farm or plan my Atlas' : 'Plan my Atlas', to: 'plan' },
       { label: 'Questions', to: 'questions' },
     ],
   },
@@ -53,10 +55,20 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
       BACK,
     ],
   },
-  farm: {
-    text: 'Pick a strategy that fits your build and budget.',
-    choices: [{ label: 'Open the farm dashboard', href: '/dashboard/' }, BACK],
-  },
+  // While Farm is on hold (`FARM_PUBLIC`), the farm node is what /dashboard/ opens on: it points to the visible guides.
+  farm: FARM_PUBLIC
+    ? {
+        text: 'Pick a strategy that fits your build and budget.',
+        choices: [{ label: 'Open the farm dashboard', href: '/dashboard/' }, BACK],
+      }
+    : {
+        text: 'The farm planner is on hold while its 1.0 rules are checked. The checklist and Atlas planner cover endgame.',
+        choices: [
+          { label: 'Open the checklist', href: '/checklist/' },
+          { label: 'Open the Atlas planner', href: '/atlas/' },
+          BACK,
+        ],
+      },
   atlas: {
     text: 'Plan your Atlas tree one node at a time, in order.',
     choices: [
@@ -65,14 +77,23 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
       BACK,
     ],
   },
-  plan: {
-    text: 'Farm for currency, or plan your Atlas tree one node at a time.',
-    choices: [
-      { label: 'Open the farm dashboard', href: '/dashboard/' },
-      { label: 'Open the Atlas planner', href: '/atlas/' },
-      BACK,
-    ],
-  },
+  plan: FARM_PUBLIC
+    ? {
+        text: 'Farm for currency, or plan your Atlas tree one node at a time.',
+        choices: [
+          { label: 'Open the farm dashboard', href: '/dashboard/' },
+          { label: 'Open the Atlas planner', href: '/atlas/' },
+          BACK,
+        ],
+      }
+    : {
+        text: 'Plan your Atlas tree one node at a time, in order.',
+        choices: [
+          { label: 'Open the Atlas planner', href: '/atlas/' },
+          { label: 'Open the checklist', href: '/checklist/' },
+          BACK,
+        ],
+      },
   questions: {
     text: 'Ask away. Every answer points to where the site shows it.',
     choices: [
