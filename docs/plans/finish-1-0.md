@@ -46,13 +46,13 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 | `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` | Done in code; owner checks the dashboard | `apps/web/src/lib/constants.ts:12,18,25`: LIVE_PATCH defaults to the data's `1.0.0`, LEAGUES defaults to Conquerors of Wraeclast + Standard, the outdated flag defaults off. Only stale overrides in Workers Builds (prod and Previews) could undo this |
 | `atlas-tree.json` | Done (G1, #101; snapshot 02611c9; row below is the pre-G state) | `treeName: Atlas-0.5.5` from poe2db `atlas-skill-tree/4.5`; no builder in the repo |
 | `monster-stats.json` | Done (PR 7; map levels stay a sourced input) | Built from RePoE (`generatedFrom`); no builder in the repo. PoB has the monster tables (`Data/Misc.lua:6-15`); map levels (WorldAreas) do not come from PoB |
-| `apps/web/src/data/*` at 0.5.x | Partly: `starterBuilds.ts` is 1.0 (#95); rest open (with G3) | `sourceMeta.ts` (6 sources at 0.5.x), `startClasses.ts:25` |
+| `apps/web/src/data/*` at 0.5.x | Partly: `starterBuilds.ts` (#95), `startClasses.ts` and ranked `strategies.ts` rows (F13 apply) are 1.0; other 0.5.x helpers remain | `sourceMeta.ts` (6 sources at 0.5.x), `startClasses.ts:25` |
 
 ### Web audit
 | Item | Status | Evidence |
 |---|---|---|
 | F11 share-link OG previews | Done (#89); character name added 2026-12-18 at the owner's request | `apps/web/worker/shares.ts`, `packages/core/src/share/preview.ts` |
-| F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Partly: `/builds` done in #95 (owner's 5 1.0 codes, rough rank from poe.ninja, ConquestCapped, KeenGamer, ARPG Meta, 2026-12-18). Left for G3: Duelist/Shadow starters in `startClasses.ts` and Farm tiers | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/startClasses.ts` |
+| F13 1.0 re-rank (starter builds, Duelist/Shadow, Farm tiers) | Partly: `/builds` done in #95 (owner's 5 1.0 codes, rough rank from poe.ninja, ConquestCapped, KeenGamer, ARPG Meta, 2026-12-18). Rest done 2026-12-19: G3 proposal (#102) applied to `startClasses.ts` and `strategies.ts` | `apps/web/src/lib/patch.ts:99`, `apps/web/src/data/startClasses.ts` |
 | D2 Cinzel preload | Dropped | `apps/web/src/app/layout.tsx:71` `preload: false` is deliberate; LCP is unmeasured |
 | PX8 11px → 12px | Dropped | `apps/web/src/app/tokens.css:91,121` |
 | Phase E ideas | Dropped | Unspecced |

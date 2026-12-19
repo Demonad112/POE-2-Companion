@@ -1,6 +1,6 @@
 # F13 Proposal: 1.0 Class Starters & Farm Strategy Re-Rank
 
-**Status:** Awaiting owner approval of the proposal.  
+**Status:** Approved and applied (2026-12-19; owner let Claude answer open items with its best recommendation). Flagged farm rows (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`) stay unranked on their 0.5.x sources; the optional new 1.0 rows (Trial of the Sekhemas, Conquerors Castle & Treasury) are not added.  
 **Prepared:** 2026-12-18 (UTC) · **Target patch:** `1.0` (`Conquerors of Wraeclast`, live 2026-12-11; hotfix `1.0.0c` 2026-12-17).  
 **Scope:** `apps/web/src/data/startClasses.ts`, `apps/web/src/data/strategies.ts` (which drives `TIER_LIST_PATCH` → `farmCardDesc` in `apps/web/src/lib/patch.ts:99`), and `apps/web/src/data/sourceMeta.ts`.  
 **Out of scope:** `apps/web/src/data/starterBuilds.ts` (`/builds` is already complete in PR #95 and untouched here).
