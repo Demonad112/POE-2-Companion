@@ -5,7 +5,7 @@ test('Basic/Pro switch changes the loot-filter block and persists', async ({ pag
   await page.goto('start/')
   const ref = page.locator('[data-detail-ref]')
   await expect(ref).toContainText('Pick one before Act 1.')
-  await expect(page.getByRole('link', { name: 'Follow NeverSink Semi-Strict' })).toHaveAttribute('href', 'https://pathofexile2.com/en/item-filter/XjNoVxsq')
+  await expect(page.getByRole('link', { name: 'Follow NeverSink Semi-Strict' })).toHaveAttribute('href', 'https://pathofexile2.com/en/item-filter/ER174xSj')
   await expect(page.getByRole('link', { name: 'Customize in FilterBlade' })).toHaveAttribute('href', 'https://www.filterblade.xyz/?game=Poe2')
   const toggle = page.getByRole('main').getByRole('group', { name: 'Guide detail' })
   const pro = toggle.getByRole('button', { name: 'Pro' })

@@ -35,10 +35,10 @@ const FILTER_INTRO: DetailText = {
 const FILTERS: { name: string; href: string; note: DetailText }[] = [
   {
     name: "Follow NeverSink Semi-Strict",
-    href: "https://pathofexile2.com/en/item-filter/XjNoVxsq",
+    href: "https://pathofexile2.com/en/item-filter/ER174xSj",
     note: {
-      basic: "Sign in with your linked account and select Follow. On Xbox, pick the filter under Options → Game → Item Filter.",
-      pro: "Sign in to the PoE2 site with the account you use on Xbox and select Follow. In-game, open Options → Game → Item Filter and pick NeverSink. A followed filter gets the author’s updates. Try Semi-Strict first, and move to Strict once you have enough gear.",
+      basic: "Sign in with your linked account and select Follow. Restart PoE2 and pick the filter under Options → Game → Item Filter.",
+      pro: "Sign in to the PoE2 site with the account you use on Xbox and select Follow. Restart PoE2, then open Options → Game → Item Filter and pick NeverSink. A followed filter gets the author’s updates. Try Semi-Strict first, and move to Strict once you have enough gear.",
     },
   },
   {
@@ -112,8 +112,8 @@ export default function StartPage() {
         </ul>
         <p className="text-sm text-ink-dim">
           <Detail
-            basic={<>Checked against <a className="text-accent underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/releases/tag/1.0.1a">NeverSink 1.0.1a</a> (December 17).</>}
-            pro={<><a className="text-accent underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/releases/tag/1.0.1a">NeverSink 1.0.1a</a> (December 17) updates the renamed Sanguar currencies. The Xbox steps follow published account-filter instructions and still need a console test.</>}
+            basic="The account listing shows when the followed filter was last updated."
+            pro={<>The account listing showed Semi-Strict 1.0.2.2026.353.9 on December 19. The separate <a className="text-accent underline" href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/releases/tag/1.0.1a">GitHub download release 1.0.1a</a> (December 17 UTC) updates the Sanguar names. The Xbox steps still need a console test.</>}
           />
         </p>
       </section>
