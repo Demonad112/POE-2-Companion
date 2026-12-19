@@ -46,3 +46,23 @@ test('a completed step dims and keeps no tint', async ({ page }) => {
   expect(await done.locator('summary').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(155, 149, 139)')
   await expect(done.locator('summary')).not.toHaveClass(/bg-/)
 })
+
+test('the Basic / Pro switch changes the Atlas points card and a step, and the header and Menu agree', async ({ page }) => {
+  await page.goto('checklist/')
+  const card = page.locator('[data-atlas-points]')
+  await expect(card).toContainText('The core Atlas tree needs 75 points')
+  await expect(card).not.toContainText('Hotfix 2')
+  await page.getByRole('button', { name: 'Basic / Pro' }).first().click()
+  await expect(card).toContainText('1.0.0b Hotfix 2')
+  await expect(card).toContainText('Unverified by GGG')
+  await expect(page.getByRole('button', { name: 'Basic / Pro' }).first()).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(card).toContainText('1.0.0b Hotfix 2')
+})
+
+test('nothing on the checklist frames the second Arbiter kill as finishing the Atlas', async ({ page }) => {
+  await page.goto('checklist/')
+  const body = page.locator('main')
+  await expect(body).not.toContainText(/2 kills|Kill #2/)
+  await expect(body).toContainText('Repeat the Arbiter of Divinity for more Atlas points')
+})

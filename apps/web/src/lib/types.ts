@@ -105,7 +105,10 @@ export interface AtlasCluster {
   order: number;
   group: AtlasClusterGroup;
   mechanic?: Mechanic;
+  /** Basic text (the search index reads this). */
   description: string;
+  /** Pro text; without it Pro shows `description`. */
+  descriptionPro?: string;
   parentClusterId?: string;
   pointCost?: number;
   killGated?: boolean;

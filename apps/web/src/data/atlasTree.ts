@@ -229,6 +229,21 @@ export const atlasClusters: AtlasCluster[] = [
       "Shrine cluster → magic-monster circle → Eons of Contamination (irradiated tablets, T6+/area 70+) → Chosen Path (Rogue Exiles) → Journey Ahead. (0.5.5 nodes No Simple Battles, Valuable Paths, Specialized Seeker, Archaeological Interest were removed in 1.0.)",
     source: video05Source(["jOU2zNgLxJ0@08:22", "jOU2zNgLxJ0@10:07"]),
   },
+  {
+    id: "cluster-desert-adept",
+    treeNodes: ["Desert Adept"],
+    name: "Desert Adept",
+    order: 5,
+    group: "general",
+    description:
+      "Desert-map notable next to Mutating Monsters and Eons of Escalation. Take it only if you farm Desert maps: more Essences and rares there.",
+    descriptionPro:
+      "1.0.0c reworked it: Desert rares no longer have doubled Effectiveness. Instead Rare packs in Desert Areas have 15% increased chance of an additional Rare, and Desert rares 20% increased chance of Monster Modifiers. The 1.0 tree data (which predates 1.0.0c) also lists 100% increased Essence chance, 30% increased Perfect Essence chance and 20% increased Toughness of Desert monsters. Reached from Mutating Monsters or Eons of Escalation.",
+    source: atlasSource({
+      asOfPatch: "1.0",
+      note: `${TREE_1_0_NOTE} 1.0.0c rework from https://exiledata.com/notes/1.0.0c.`,
+    }),
+  },
 
   // --- Mechanic sub-trees: Breach (Genesis Tree / Keepers of the Flame) ---
   {
@@ -282,15 +297,8 @@ export const atlasClusters: AtlasCluster[] = [
     description: "Core Abyss sub-tree node.",
     source: strategySource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
-  {
-    id: "cluster-abyss-lightless-legions",
-    name: "Lightless Legions (0.5.5 — not in 1.0 Abyss tree)",
-    order: 2,
-    group: "mechanic-subtree",
-    mechanic: "abyss",
-    description: "Core 0.5.5 Abyss sub-tree node; not present under that name in the 1.0 Abyss tree.",
-    source: strategySource(),
-  },
+  // "cluster-abyss-lightless-legions" (0.5.5) is retired: not in the 1.0 Abyss tree. Its saved tick is kept, see
+  // RETIRED_ATLAS_CLUSTER_IDS in ./atlasPoints.
   {
     id: "cluster-abyss-rogue-exile",
     name: "Rogue Exile nodes (Abyss)",

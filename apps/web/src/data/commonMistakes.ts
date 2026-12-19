@@ -126,7 +126,7 @@ export const commonMistakes: CommonMistake[] = [
     id: "m-quest-divinity-expectation",
     title: "Expecting the first Arbiter of Divinity kill to unlock the Atlas",
     description:
-      "The first kill doesn't unlock the full tree. In 0.5.5 a second kill did; in 1.0 no kill does, and core points come from Fortress icon maps and quest objectives.",
+      "The first kill doesn't unlock the full tree. In 0.5.5 a second kill did; in 1.0 no kill does. Each kill gives some Atlas points, and the rest of the 75 come from Fortress icon maps and quest rewards.",
     appliesToStage: ["roadmap", "atlas"],
     source: videoSource(["uMHfOL8sT6I@05:20", "5Vp_3gUFbwI@07:39"]),
   },

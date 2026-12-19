@@ -22,7 +22,7 @@ export const WAYSTONE_GATES: WaystoneGate[] = [
   { tier: 10, label: "Enigma Chambers need T10+", stepId: "step-enigma-chambers" },
   { tier: 11, label: "T11 gearing checkpoint (area level 75)", stepId: "step-t11-park" },
   { tier: 14, label: "Last quest gate — red-map territory for the Halls", stepId: "step-find-halls" },
-  { tier: 15, label: "Comfortable in T15 → ready for Divinity kill #2", stepId: "step-cardinal-device" },
+  { tier: 15, label: "Comfortable in T15 → ready for repeat Divinity kills", stepId: "step-cardinal-device" },
 ];
 
 export type TierBand = "none" | "white" | "yellow" | "red" | "corrupted";
