@@ -65,6 +65,8 @@ export interface CampaignStep {
   description: string;
   why: string;
   tips?: string[];
+  /** Indexes into `tips` shown in Basic mode; every other tip (sources, history, conflicts) is Pro only. */
+  coreTips?: number[];
   verified: SourceRef["verified"];
   zone?: string;
   /** Monster level of the zone. Set when two sources agree, or on an `unverified` row from one dated 1.0 source. */
@@ -379,6 +381,7 @@ const actsInput: ActInput[] = [
           "Take the resistance on each tattoo. You can't change the pick later, and resistances drop 10% with every new act.",
           "ConquestCapped says the tattoos change on the Passive Skill screen, but an in-game check on Dec 16, 2026 showed they can't.",
         ],
+        coreTips: [0],
         choice: {
           options: ["+5 Dexterity or +5% Lightning Resistance", "+5 Intelligence or +5% Cold Resistance", "+5 Strength or +5% Fire Resistance"],
           changeable: "no",
@@ -689,6 +692,7 @@ const actsInput: ActInput[] = [
         description: "After you kill The Beast, travel to The Ziggurat Refuge and speak to Doryani.",
         why: "+2 weapon set passive points, the last campaign points.",
         tips: [`From area level ${RESISTANCE_PENALTY.endgameAreaLevel}, the endgame maps, your elemental resistances take -${RESISTANCE_PENALTY.endgame}%.`],
+        coreTips: [0],
         rewards: [points()],
       }),
     ],

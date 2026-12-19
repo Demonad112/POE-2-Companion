@@ -9,6 +9,8 @@ import { Gauge } from "@/components/shared/Gauge";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { GlossSegments, glossSegments } from "@/components/shared/Gloss";
 import { LEAGUE_QUESTS, leagueNoteForAct, leagueQuestsForAct } from "@/data/leagueQuests";
+import { Detail, ProOnly } from "@/components/shared/Detail";
+import { useDetailMode } from "@/lib/detailMode";
 import { RewardTracker } from "./RewardTracker";
 import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "./rewardLabels";
 
@@ -19,7 +21,8 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
   const gloss = (text: string) => <GlossSegments segments={glossSegments(text, seen)} />;
   const why = gloss(step.why);
   const description = gloss(step.description);
-  const tips = (step.tips ?? []).map(gloss);
+  const pro = useDetailMode() === "pro";
+  const tips = (step.tips ?? []).map((t, i) => ({ t, i })).filter(({ i }) => pro || step.coreTips?.includes(i));
   const zone = zoneLine(step);
   const badges = (step.rewards ?? []).map(rewardLabel);
   return (
@@ -78,12 +81,16 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
           ) : null}
           {tips.length ? (
             <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-mute marker:text-accent">
-              {tips.map((t, i) => (
-                <li key={step.tips![i]}>{t}</li>
+              {tips.map(({ t }) => (
+                <li key={t}>{gloss(t)}</li>
               ))}
             </ul>
           ) : null}
-          {step.sources?.length ? <p className="text-xs text-ink-mute" data-step-sources>Sources: {step.sources.join(", ")}</p> : null}
+          {step.sources?.length ? (
+            <ProOnly>
+              <p className="text-xs text-ink-mute" data-step-sources>Sources: {step.sources.join(", ")}</p>
+            </ProOnly>
+          ) : null}
         </div>
       </details>
     </li>
@@ -184,8 +191,13 @@ export function CampaignChecklist() {
   return (
     <div className="flex flex-col gap-5">
       <div role="note" className="border border-accent/40 bg-accent/10 p-3 text-sm text-ink-dim" data-campaign-banner>
-        <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong> The permanent rewards and the Act 5 route agree across at
-        least two 1.0 guide sites but have not been checked on a live run. Rows marked Unverified have fewer sources. Trust the game over this page.
+        <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong>{" "}
+        <Detail
+          text={{
+            basic: "Tick each reward as you get it. If the game disagrees with this page, trust the game.",
+            pro: "The permanent rewards and the Act 5 route agree across at least two 1.0 guide sites but have not been checked on a live run. Rows marked Unverified have fewer sources; open a row in Pro to see them. Trust the game over this page.",
+          }}
+        />
       </div>
 
       <RewardTracker done={done} />

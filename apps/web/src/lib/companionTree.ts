@@ -51,7 +51,7 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
     text: 'Import your character from poe.ninja. You get the fixes that matter most, first.',
     choices: [
       { label: 'Import a character', href: '/character/' },
-      { label: 'Price check an item', href: '/trade/' },
+      { label: 'Search the trade site', href: '/trade/' },
       BACK,
     ],
   },

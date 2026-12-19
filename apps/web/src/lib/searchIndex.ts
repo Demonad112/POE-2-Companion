@@ -72,8 +72,8 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
   })),
   {
     id: "trade",
-    title: "Manual price check",
-    subtitle: "Trade search link",
+    title: "Trade search",
+    subtitle: "Build a trade-site search from a base and mods",
     category: "Page",
     href: "/trade",
   },

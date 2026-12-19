@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ENDGAME_LINKS, isActive } from "./navLinks";
 
 /**
- * The header's "Endgame" disclosure: Checklist, Atlas, Farm and Price check one
+ * The header's "Endgame" disclosure: Checklist, Atlas, Farm and Trade search one
  * click deeper. Closes on Escape, an outside press, or choosing a link.
  */
 export function EndgameMenu() {
