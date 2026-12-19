@@ -25,7 +25,7 @@ test.describe('small controls have a 24px tap area', () => {
     await page.goto('')
     expect(await tapsWithin24px(page.getByRole('button', { name: 'Reset all progress' }))).toBe(true)
     const footer = page.locator('footer')
-    for (const name of ['Start here', 'Campaign', 'Builds', 'Character', 'Checklist', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Price check', 'Methodology', "What's new"]) {
+    for (const name of ['Start here', 'Campaign', 'Builds', 'Character', 'Checklist', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', 'Methodology', "What's new"]) {
       expect(await tapsWithin24px(footer.getByRole('link', { name, exact: true })), name).toBe(true)
     }
     expect(await tapsWithin24px(footer.locator('label', { hasText: 'Dim sky behind blocks' }))).toBe(true)
@@ -39,7 +39,7 @@ test.describe('small controls have a 24px tap area', () => {
     await expect(page).toHaveURL(/\/methodology\/?$/)
     await page.locator('footer').getByRole('link', { name: "What's new" }).click()
     await expect(page).toHaveURL(/\/whats-new\/?$/)
-    await page.locator('footer').getByRole('link', { name: 'Price check' }).click()
+    await page.locator('footer').getByRole('link', { name: 'Trade search' }).click()
     await expect(page).toHaveURL(/\/trade\/?$/)
     await expect(footer.getByRole('link', { name: 'poe.ninja' })).toHaveAttribute('href', /^https:\/\/poe\.ninja/)
   })

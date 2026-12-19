@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { Detail, ProOnly } from '@/components/shared/Detail'
 import {
   URL_WARN_LENGTH,
   buildSearchQuery,
@@ -130,6 +131,14 @@ export function ManualPriceCheck() {
     <div className="flex flex-col gap-5">
       <section data-surface="data" className="card space-y-4" aria-labelledby="trade-search-title">
         <h2 id="trade-search-title" className="section-title !mb-0">Search</h2>
+        <p className="max-w-prose text-sm text-ink-dim" data-trade-intro>
+          <Detail
+            text={{
+              basic: "Pick a base and the mods you want, then open the link. The trade site shows the prices; this page doesn't.",
+              pro: "The link is a trade2 search: your base type plus one stat filter per mod, with the minimum you set, if any. It opens prefilled through the site's ?q= parameter, where you can compare live asking prices.",
+            }}
+          />
+        </p>
 
         {empty ? (
           <p className="text-sm text-warn" role="status">
@@ -214,7 +223,12 @@ export function ManualPriceCheck() {
               <ul aria-label="Chosen mods" className="space-y-2">
                 {chips.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-2 border border-line px-3 py-2">
-                    <span className="min-w-0 flex-1 basis-40 text-sm break-words text-ink">{c.text}</span>
+                    <span className="min-w-0 flex-1 basis-40 text-sm break-words text-ink">
+                      {c.text}
+                      <ProOnly>
+                        <span className="block font-mono text-xs text-ink-mute" data-stat-id>{c.id}</span>
+                      </ProOnly>
+                    </span>
                     <label className="flex items-center gap-2 text-sm text-ink-dim">
                       <span className="label-metric">Min</span>
                       <Input
@@ -275,15 +289,17 @@ export function ManualPriceCheck() {
         </section>
       )}
 
-      <div data-surface="data" className="card space-y-2 text-sm text-ink-dim">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 break-words">
-            Patch {snap.patch ?? 'unknown'} · fetched {snap.fetchedAt ?? 'never'} · {snap.source}
-          </span>
-          <ProvenanceBadge label="observed" />
-        </p>
-        <TradeNote />
-      </div>
+      <ProOnly>
+        <div data-surface="data" className="card space-y-2 text-sm text-ink-dim" data-trade-provenance>
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 break-words">
+              Patch {snap.patch ?? 'unknown'} · fetched {snap.fetchedAt ?? 'never'} · {snap.source}
+            </span>
+            <ProvenanceBadge label="observed" />
+          </p>
+        </div>
+      </ProOnly>
+      <p className="text-sm text-ink-dim">Console realms are unverified.</p>
     </div>
   )
 }

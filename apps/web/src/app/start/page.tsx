@@ -12,6 +12,21 @@ import type { DetailText } from "@/lib/detailMode";
 export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class, pick an easy build, set up a loot filter, then start Act 1.");
 
 /** Reference rows for Basic/Pro copy (DESIGN.md "Basic and Pro copy"). */
+const CLASS_INTRO: DetailText = {
+  basic: "Pick the class that looks most fun. Each one can play several ways, so you can't go badly wrong.",
+  pro: "Your class sets where you start on the shared passive tree and which ascendancies you can pick later. The 1.0 starter line on each card is a rough league-start rank by ascendancy, not a power ceiling.",
+};
+
+const BUILD_INTRO: DetailText = {
+  basic: "Pick a starter build and follow it. Easy and cheap builds forgive mistakes while you learn.",
+  pro: "The starter list is ranked where several dated 1.0 guides agree, with difficulty and budget as our judgement. The button opens it filtered to easy league-start builds; loosen the filters there to see the rest.",
+};
+
+const ACT_INTRO: DetailText = {
+  basic: "Start Act 1. The Campaign page keeps your place act by act.",
+  pro: "The Campaign page lists every permanent reward in Acts 1 to 6 and saves your ticks in this browser. Permanent rewards like resistances and Spirit are easy to miss, so tick them as you go.",
+};
+
 const FILTER_INTRO: DetailText = {
   basic: "A loot filter hides junk drops and highlights what matters. Pick one before Act 1.",
   pro: "A loot filter is a rule list the game applies to every drop: hide, recolour, resize or play a sound. Stricter levels hide more, so loosen it while you are short on gear and tighten it as maps get busier.",
@@ -48,9 +63,7 @@ export default function StartPage() {
 
       <section aria-labelledby="s1" className="flex flex-col gap-3">
         <h2 id="s1" className="text-2xl text-ink">1. Pick a class</h2>
-        <p className="text-sm text-ink-dim">
-          You can&apos;t go badly wrong: each class can play several ways, and the build picker handles the rest.
-        </p>
+        <p className="max-w-prose text-sm text-ink-dim"><Detail text={CLASS_INTRO} /></p>
         <ul className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 lg:grid-cols-5">
           {START_CLASSES.map((c) => (
             <li key={c.id} className="card flex flex-col gap-1 p-4">
@@ -77,7 +90,7 @@ export default function StartPage() {
 
       <section aria-labelledby="s2" className="flex flex-col gap-3">
         <h2 id="s2" className="text-2xl text-ink">2. Pick an easy build</h2>
-        <p className="text-sm text-ink-dim">Starter builds that are cheap and forgiving for a new league.</p>
+        <p className="max-w-prose text-sm text-ink-dim"><Detail text={BUILD_INTRO} /></p>
         <div><Link href="/builds?difficulty=easy&leaguestart=1" className="btn btn-secondary inline-flex">See starter builds</Link></div>
       </section>
 
@@ -101,7 +114,7 @@ export default function StartPage() {
 
       <section aria-labelledby="s4" className="flex flex-col gap-3">
         <h2 id="s4" className="text-2xl text-ink">4. Go to Act 1</h2>
-        <p className="text-sm text-ink-dim">The Campaign page keeps your place act by act.</p>
+        <p className="max-w-prose text-sm text-ink-dim"><Detail text={ACT_INTRO} /></p>
         <div><GoToActButton /></div>
       </section>
 

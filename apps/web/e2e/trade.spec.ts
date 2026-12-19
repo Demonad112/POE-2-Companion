@@ -24,11 +24,14 @@ test('empty snapshot says what is missing and offers no link', async ({ page }) 
 
 test('adding a chip builds the expected link', async ({ page }) => {
   await stub(page, fixture)
+  // Pro mode shows the snapshot provenance and the stat id under each chosen mod.
+  await page.addInitScript(() => localStorage.setItem('poe2-endgame-companion:detail:v1', JSON.stringify({ mode: 'pro' })))
   await page.goto('trade/')
   await page.getByPlaceholder('Search all mods by text').fill('maximum life')
   await page.getByRole('button', { name: /maximum Life/ }).click()
   await page.getByLabel(/Minimum for/).fill('80')
   await expect(page.getByText('Patch 9.9.9 · fetched 2026-01-02T03:04:05.000Z')).toBeVisible()
+  await expect(page.locator('[data-stat-id]')).toHaveText('explicit.stat_test_life')
   const href = await page.getByRole('link', { name: 'Open on trade site' }).getAttribute('href')
   const q = JSON.parse(decodeURIComponent(new URL(href!).search.slice(3)))
   expect(q.query.stats[0].filters).toEqual([{ id: 'explicit.stat_test_life', value: { min: 80 }, disabled: false }])

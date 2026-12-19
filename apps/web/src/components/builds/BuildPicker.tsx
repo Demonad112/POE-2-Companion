@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Detail, ProOnly } from "@/components/shared/Detail";
 import Link from "next/link";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { usePrefs } from "@/hooks/usePrefs";
@@ -60,8 +61,8 @@ function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onU
           <dd className="text-ink">{b.level}</dd>
         </div>
       </dl>
-      <p className="text-sm text-ink"><strong>Why this rank:</strong> {b.whyRank}</p>
       <p className="text-sm text-ink"><strong>How it plays:</strong> {b.whyEasy}</p>
+      {pro ? <p className="text-sm text-ink" data-testid="build-why-rank"><strong>Why this rank:</strong> {b.whyRank}</p> : null}
       <p className="text-sm text-ink-dim"><strong>Watch out:</strong> {b.watchOut}</p>
       <div className="flex flex-col gap-1 text-xs text-ink-dim">
         <a className="text-accent underline" href={b.pobUrl} rel="noopener noreferrer" target="_blank">PoB on poe2db</a>
@@ -94,16 +95,23 @@ export function BuildPicker() {
     <div className="flex flex-col gap-5">
       <div role="note" className="card px-4 py-3 text-sm text-ink" data-testid="rank-banner">
         <p>
-          <strong>Ranked on live 1.0, {shortDate(RANKED_ON)}.</strong> Five 1.0 builds, ordered by where these sources agree.
-          Difficulty and budget are our judgement.
+          <strong>Ranked on live 1.0, {shortDate(RANKED_ON)}.</strong>{" "}
+          <Detail
+            text={{
+              basic: "Pick a build at your level. Press Use this build to keep it handy on the Campaign page.",
+              pro: "Five 1.0 builds, ordered by where these sources agree. Difficulty and budget are our judgement.",
+            }}
+          />
         </p>
-        <ul className="mt-1 list-disc pl-5 text-ink-dim">
-          {RANK_SOURCES.map((s) => (
-            <li key={s.url}>
-              <a className="text-accent underline" href={s.url} rel="noopener noreferrer" target="_blank">{s.name}</a>, {shortDate(s.date)}
-            </li>
-          ))}
-        </ul>
+        <ProOnly>
+          <ul className="mt-1 list-disc pl-5 text-ink-dim">
+            {RANK_SOURCES.map((s) => (
+              <li key={s.url}>
+                <a className="text-accent underline" href={s.url} rel="noopener noreferrer" target="_blank">{s.name}</a>, {shortDate(s.date)}
+              </li>
+            ))}
+          </ul>
+        </ProOnly>
       </div>
 
       {chosen ? (

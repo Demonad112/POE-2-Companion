@@ -118,7 +118,7 @@ export const ENDGAME_LINKS: NavLink[] = withoutHiddenFarm([
   { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
   { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
   { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
-  { href: "/trade", label: "Price check", short: "Price check", icon: <ChecklistIcon /> },
+  { href: "/trade", label: "Trade search", short: "Trade", icon: <ChecklistIcon /> },
 ]);
 
 export const MORE_ICON = <MoreIcon />;

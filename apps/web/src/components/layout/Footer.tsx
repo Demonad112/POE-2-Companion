@@ -22,7 +22,7 @@ const TOOLS = withoutHiddenFarm([
   { href: "/checklist", label: "Checklist" },
   { href: "/atlas", label: "Atlas Tree" },
   { href: "/dashboard", label: "Farm" },
-  { href: "/trade", label: "Price check" },
+  { href: "/trade", label: "Trade search" },
 ] as const);
 
 
