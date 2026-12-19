@@ -10,6 +10,7 @@ import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
 import { glossary } from "@/data/glossary";
 import { METHODOLOGY_SECTIONS } from "@/data/methodology";
 import type { Stage } from "@/lib/types";
+import { FARM_PUBLIC, withoutHiddenFarm } from "@/lib/farmAvailability";
 
 export type SearchCategory =
   | "Checklist"
@@ -39,10 +40,13 @@ const STAGE_HREF: Record<Stage, string> = {
   dashboard: "/dashboard",
 };
 function hrefForMistake(stages: Stage[]): string {
-  return STAGE_HREF[stages[0]] ?? "/checklist";
+  // While Farm is on hold, a mistake shown on another page links there; a Farm-only one drops out with the rest.
+  const visible = FARM_PUBLIC ? stages : stages.filter((s) => s !== "dashboard");
+  return STAGE_HREF[(visible[0] ?? stages[0])] ?? "/checklist";
 }
 
-export const searchIndex: SearchEntry[] = [
+// Farm entries (strategies, bosses, meta builds, Farm-only mistakes) drop out while Farm is on hold.
+export const searchIndex: SearchEntry[] = withoutHiddenFarm([
   {
     id: "character-import",
     title: "Character Import & Analysis",
@@ -162,4 +166,4 @@ export const searchIndex: SearchEntry[] = [
     category: "Mistake",
     href: hrefForMistake(m.appliesToStage),
   })),
-];
+]);

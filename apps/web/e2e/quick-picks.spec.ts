@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 const net = (page: Page) => page.getByTestId('qp-net')
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -11,6 +12,7 @@ const openAbyss = async (page: Page) => {
 }
 
 test.describe('quick picks', () => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   test('five farms in order; Set up renders the setup with tablets, Waystone and the result strip', async ({ page }) => {
     await page.goto('dashboard/')
     const names = page.getByTestId('quick-picks').getByRole('heading', { level: 4 })

@@ -18,12 +18,12 @@ describe('manifest', () => {
     for (const u of urls) expect(u, u).toMatch(/^\.(\/|$)/)
   })
 
-  it('has a shortcut for each of the four tools, with icons that exist', () => {
+  // Farm's shortcut is out while it is on hold (src/lib/farmAvailability.ts); add './dashboard/' back with it.
+  it('has a shortcut for each visible tool, with icons that exist', () => {
     expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
       './character/',
       './checklist/',
       './atlas/',
-      './dashboard/',
     ])
     for (const s of manifest.shortcuts) for (const i of s.icons) expect(existsSync(pub(i.src.slice(2)))).toBe(true)
   })

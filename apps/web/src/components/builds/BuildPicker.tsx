@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { usePrefs } from "@/hooks/usePrefs";
 import {
   NO_FILTERS,
@@ -150,9 +151,11 @@ export function BuildPicker() {
         </ul>
       )}
 
-      <p className="text-sm text-ink-dim">
-        Looking for the ladder meta instead? It is under <Link href="/dashboard" className="text-accent underline">Farm</Link>.
-      </p>
+      {FARM_PUBLIC && (
+        <p className="text-sm text-ink-dim">
+          Looking for the ladder meta instead? It is under <Link href="/dashboard" className="text-accent underline">Farm</Link>.
+        </p>
+      )}
     </div>
   );
 }

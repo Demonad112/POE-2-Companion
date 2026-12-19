@@ -60,12 +60,13 @@ export function ModuleCard({ icon, title, desc, count, href, vt, className, ...r
 
 /**
  * The gold thread rail with one node per card, above the module grid. Columns come from the CSS (`--cols`: 4 on
- * desktop, 2 at 980px and below), so it is laid out for four cards.
+ * desktop, 2 at 980px and below), so it is laid out for four cards. `--n` gives the desktop column count when fewer
+ * cards show (Home while Farm is on hold).
  */
 export function ThreadRail({ children }: { children: ReactNode }) {
   const n = Children.count(children)
   return (
-    <div>
+    <div style={{ ["--n" as string]: n }}>
       <div className="thread-rail" aria-hidden="true">
         {Array.from({ length: n }, (_, i) => (
           <span key={i} className="thread-node" />

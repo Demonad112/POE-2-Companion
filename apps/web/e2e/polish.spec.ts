@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test'
 import { expect, openList, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /**
  * True when a tap 11px above and below the control's centre still lands on it:
@@ -24,7 +25,7 @@ test.describe('small controls have a 24px tap area', () => {
     await page.goto('')
     expect(await tapsWithin24px(page.getByRole('button', { name: 'Reset all progress' }))).toBe(true)
     const footer = page.locator('footer')
-    for (const name of ['Start here', 'Campaign', 'Builds', 'Character', 'Checklist', 'Atlas Tree', 'Farm', 'Price check', 'Methodology', "What's new"]) {
+    for (const name of ['Start here', 'Campaign', 'Builds', 'Character', 'Checklist', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Price check', 'Methodology', "What's new"]) {
       expect(await tapsWithin24px(footer.getByRole('link', { name, exact: true })), name).toBe(true)
     }
     expect(await tapsWithin24px(footer.locator('label', { hasText: 'Dim sky behind blocks' }))).toBe(true)
@@ -44,6 +45,7 @@ test.describe('small controls have a 24px tap area', () => {
   })
 
   test('dashboard sort chips', async ({ page }) => {
+    test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
     await page.goto('dashboard/')
     expect(await tapsWithin24px(page.getByRole('button', { name: 'Cheapest' }))).toBe(true)
   })

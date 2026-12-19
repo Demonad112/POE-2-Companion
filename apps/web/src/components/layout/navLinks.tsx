@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { withoutHiddenFarm } from "@/lib/farmAvailability";
 
 /* The four tools, shared by the header (NavBar, above 980px) and the phone tab
    bar (MobileTabBar, 980px and below). */
@@ -113,12 +114,12 @@ export const PRIMARY_LINKS: NavLink[] = [
 ];
 
 /** The Endgame menu (header) and the More sheet (phone). The old routes are unchanged. */
-export const ENDGAME_LINKS: NavLink[] = [
+export const ENDGAME_LINKS: NavLink[] = withoutHiddenFarm([
   { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
   { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
   { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
   { href: "/trade", label: "Price check", short: "Price check", icon: <ChecklistIcon /> },
-];
+]);
 
 export const MORE_ICON = <MoreIcon />;
 

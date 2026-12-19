@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 const net = (page: import('@playwright/test').Page) => page.getByTestId('farm-net').locator('.farm-num').first()
 const netValue = async (page: import('@playwright/test').Page) => Number((await net(page).innerText()).replace(/[^\d-]/g, ''))
 
 test.describe('farm planner', () => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   test('choosing a farm renders Step 2; Step 2 is disabled before that', async ({ page }) => {
     await page.goto('dashboard/')
     await expect(page.getByRole('tab', { name: /Set up/ })).toBeDisabled()

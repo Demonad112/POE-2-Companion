@@ -1,4 +1,5 @@
 import { expect, openList, test } from './fixtures'
+import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 test('the five phone tab bar labels fit at 280px', async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 640 })
@@ -16,6 +17,7 @@ test('the five phone tab bar labels fit at 280px', async ({ page }) => {
 })
 
 test.describe('strategy rows', () => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   test('invest and risk pills carry text, and the legend names the tiers', async ({ page }) => {
     await page.goto('dashboard/')
     const first = page.locator('ol details > summary').first()
@@ -289,9 +291,11 @@ test('dashboard and atlas do not scroll sideways at 280, 320 and 390px', async (
   }
   // The quiz's three selects, boss tiles and mechanic rows too.
   await page.setViewportSize({ width: 280, height: 700 })
-  await page.goto('dashboard/')
-  await page.getByRole('tab', { name: /Pinnacle bosses/ }).click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
+  if (FARM_PUBLIC) {
+    await page.goto('dashboard/')
+    await page.getByRole('tab', { name: /Pinnacle bosses/ }).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
+  }
   await page.goto('atlas/')
   await page.getByRole('tab', { name: /Mechanics/ }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
@@ -313,6 +317,7 @@ test('compact dashboard and atlas do not scroll sideways at 280 and 390px', asyn
 })
 
 test('R38: /dashboard/ (Farm) carries the level-only tier planner (no import needed)', async ({ page }) => {
+  test.skip(!FARM_PUBLIC, 'Farm is on hold (src/lib/farmAvailability.ts); this runs again when it returns')
   await page.goto('dashboard/')
   await page.getByText('Which tier to run').click()
   const panel = page.getByRole('region', { name: 'Survivability by waystone tier' })

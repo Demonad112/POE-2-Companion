@@ -1,11 +1,12 @@
 import Link from 'next/link'
+import { withoutHiddenFarm } from '@/lib/farmAvailability'
 
-const TOOLS = [
+const TOOLS = withoutHiddenFarm([
   { href: '/checklist', label: 'Checklist', note: 'Campaign end to a full Atlas, step by step' },
   { href: '/atlas', label: 'Atlas Tree', note: 'Where the passive points go, and in what order' },
   { href: '/dashboard', label: 'Dashboard', note: 'Farming strategies, bosses and milestones' },
   { href: '/character', label: 'Character', note: 'Import a character and see what kills it first' },
-]
+])
 
 /** The four tools as a way back, for the 404 and error pages. */
 export function LostLinks() {

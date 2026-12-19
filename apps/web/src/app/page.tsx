@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CURRENT_PATCH, LIVE_PATCH } from "@/lib/constants";
 import { farmCardDesc, patchStory } from "@/lib/patch";
 import { TIER_LIST_PATCH } from "@/data/strategies";
+import { withoutHiddenFarm } from "@/lib/farmAvailability";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
 import { DataStatusList } from "@/components/home/DataStatusList";
 import { HomeProgress } from "@/components/home/HomeProgress";
@@ -14,10 +15,10 @@ import { SITE_DESCRIPTION, jsonLdScript, webApplicationJsonLd } from "@/lib/stru
 
 type Module = Pick<ModuleCardProps, "icon" | "title" | "desc" | "href"> & { status: ToolStatusProps };
 
-/** The four tools in the mockup's order. Descriptions stay under ~60 characters and only name what each tool does. */
+/** The tools in the mockup's order (Farm drops out while it is on hold). Descriptions stay under ~60 characters and only name what each tool does. */
 function modules(): Module[] {
   const { stepIds, atlasIds } = progressTotals();
-  return [
+  return withoutHiddenFarm<Module>([
     {
       icon: "map",
       title: "Campaign & Checklist",
@@ -46,7 +47,7 @@ function modules(): Module[] {
       href: "/dashboard",
       status: { tool: "dashboard", strategyNames: strategyNames() },
     },
-  ];
+  ]);
 }
 
 export default function Home() {
