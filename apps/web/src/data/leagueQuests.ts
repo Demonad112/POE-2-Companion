@@ -35,6 +35,14 @@ export function leagueQuestsActive(leagues: readonly string[] = LEAGUES): boolea
   return LEAGUE_QUESTS.enabled && leagues[0] === LEAGUE_QUESTS.league;
 }
 
+export const UPGRADING_FORGEMARKS = [
+  { name: "Sanguar Resin", formerName: "Crimson Copper", gear: "weapons and quivers" },
+  { name: "Sanguar Thread", formerName: "Crimson Leather", gear: "armour and belts" },
+  { name: "Sanguar Oil", formerName: "Crimson Silver", gear: "rings and amulets" },
+] as const;
+
+export const FORGEMARK_GUIDE_ID = "upgrading-forgemarks";
+
 /** The two dated 1.0 league quest walkthroughs that agree on quest names, battles and treasuries. */
 const QUEST_SOURCES = ["ConquestCapped (Dec 14)", "Gamertag Mythras (Dec 15)"];
 
@@ -60,7 +68,7 @@ export const leagueQuestRows: Partial<Record<CampaignAct["act"], CampaignStep[]>
       zone: "Clearfell",
       description:
         "Kill the guards at the prison caravan in Clearfell to free Varric, then win his four Act 1 battles: Forest Outpost, Corrupted Hamlet, Threatened Village and Ogham Prison.",
-      why: "Starts your army. Gives Crimson Copper and Crimson Leather, plus each battle's treasury.",
+      why: "Starts your army. Gives Sanguar Resin and Sanguar Thread, plus each battle's treasury.",
       tips: ["Battles cost Supplies, which you pick up from guarded caches in campaign zones."],
     }),
     quest({
@@ -69,7 +77,7 @@ export const leagueQuestRows: Partial<Record<CampaignAct["act"], CampaignStep[]>
       zone: "Mausoleum of the Praetor",
       description:
         "Open the hidden Blood Basin room in the Mausoleum of the Praetor, kill the Sanguar Acolyte and bring the Reforging Hammer back to Varric.",
-      why: "Unlocks the league's Reforging Bench for Forgemark crafting, plus Crimson Copper and an item level 8 weapon.",
+      why: "Unlocks the league's Reforging Bench for Forgemark crafting, plus Sanguar Resin and an item level 8 weapon.",
     }),
     quest({
       id: "campaign-league-a1-knights-sword",
@@ -192,7 +200,7 @@ const LEAGUE_GLOSSARY: GlossaryTerm[] = [
     term: "Forgemark",
     short: "League currency: marks a mod on a rare item for the Reforging Bench to replace.",
     definition:
-      "Conquerors of Wraeclast league only. Put on a mod you don't want, then reforge at Varric's bench. Upgrading Forgemarks (Crimson Copper, Leather and Silver) raise the marked mod one tier instead, on items up to item level 35.",
+      "Conquerors of Wraeclast league only. Put on a mod you don't want, then reforge at Varric's bench. Upgrading Forgemarks (Sanguar Resin, Sanguar Thread and Sanguar Oil) raise the marked mod one tier instead, on items up to item level 35.",
   },
 ];
 

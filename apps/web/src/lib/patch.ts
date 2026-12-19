@@ -24,16 +24,21 @@ export function lineLabel(patch: string): string {
   return p ? `${p[0]}.${p[1]}` : patch
 }
 
-/** Orders two patch strings by their numbers ("0.5.4b" < "0.5.5" < "1.0"); a trailing hotfix letter breaks ties. */
-function comparePatch(a: string, b: string): number {
-  const nums = (p: string) => (p.match(/\d+/g) ?? []).map(Number)
-  const x = nums(a)
-  const y = nums(b)
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    const d = (x[i] ?? 0) - (y[i] ?? 0)
-    if (d !== 0) return d
+/** Compare league, point, letter and hotfix revisions in that order. */
+export function comparePatch(a: string, b: string): number {
+  const key = (patch: string) => {
+    const m = /^(\d+)\.(\d+)(?:\.(\d+)([a-z])?)?(?:\s+hotfix(?:\s+(\d+))?)?/i.exec(patch.trim())
+    return m
+      ? [Number(m[1]), Number(m[2]), Number(m[3] ?? 0), m[4]?.toLowerCase().charCodeAt(0) ?? 0, Number(m[5] ?? (/hotfix/i.test(m[0]) ? 1 : 0))]
+      : [0, 0, 0, 0, 0]
   }
-  return a.localeCompare(b)
+  const left = key(a)
+  const right = key(b)
+  for (let i = 0; i < left.length; i++) {
+    const difference = left[i] - right[i]
+    if (difference !== 0) return difference
+  }
+  return 0
 }
 
 /**

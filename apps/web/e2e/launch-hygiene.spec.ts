@@ -7,13 +7,15 @@ test('home lists what works on day one, with a text label per state', async ({ p
   await page.goto('')
   const list = page.getByRole('region', { name: 'What works right now' })
   await expect(list).toBeVisible()
+  const versions = list.getByTestId('release-versions')
+  await expect(versions).toContainText('1.0.0c Hotfix 5')
+  await expect(versions).toContainText(`${dataVersion.gameVersion} · Extracted ${dataVersion.extractedAt}`)
+  await expect(versions).toContainText(`PoB2 ${dataVersion.pobVersion} · pob-calc-v`)
   if (isMobile) {
     await expect(list.getByRole('link', { name: 'See the list' })).toBeVisible()
   } else {
-    // F1: the shipped data is 1.0, so the import and game-data rows read Ready, not Limited/Pending.
-    await expect(list.getByRole('link', { name: /Passive tree, items and gem data/ })).toContainText('Ready')
-    await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).toContainText('Ready')
-    await expect(list.getByText('0.5 reference').first()).toBeVisible()
+    await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).toContainText('Partial')
+    await expect(list.getByRole('listitem').filter({ hasText: 'Farm planner' })).toContainText('On hold')
   }
 })
 

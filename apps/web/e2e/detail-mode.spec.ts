@@ -5,6 +5,8 @@ test('Basic/Pro switch changes the loot-filter block and persists', async ({ pag
   await page.goto('start/')
   const ref = page.locator('[data-detail-ref]')
   await expect(ref).toContainText('Pick one before Act 1.')
+  await expect(page.getByRole('link', { name: 'Follow NeverSink Semi-Strict' })).toHaveAttribute('href', 'https://pathofexile2.com/en/item-filter/XjNoVxsq')
+  await expect(page.getByRole('link', { name: 'Customize in FilterBlade' })).toHaveAttribute('href', 'https://www.filterblade.xyz/?game=Poe2')
   const toggle = page.getByRole('main').getByRole('group', { name: 'Guide detail' })
   const pro = toggle.getByRole('button', { name: 'Pro' })
   await expect(toggle.getByRole('button', { name: 'Basic' })).toHaveAttribute('aria-pressed', 'true')
@@ -13,7 +15,7 @@ test('Basic/Pro switch changes the loot-filter block and persists', async ({ pag
   await pro.click()
   await expect(pro).toHaveAttribute('aria-pressed', 'true')
   await expect(ref).toContainText('rule list the game applies')
-  await expect(page.getByText('Re-sync after a filter update')).toBeVisible()
+  await expect(page.getByText(/Re-sync after a filter update/)).toBeVisible()
 
   await page.reload()
   await expect(ref).toContainText('rule list the game applies')

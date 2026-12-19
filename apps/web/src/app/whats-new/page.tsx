@@ -3,6 +3,7 @@ import { pageMeta } from '@/lib/pageMeta'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { DataStatusList } from '@/components/home/DataStatusList'
 import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
+import { Detail } from '@/components/shared/Detail'
 
 export const metadata: Metadata = pageMeta('What’s new', 'Every app change and data regeneration, newest first, with what was not checked against the current patch.')
 
@@ -18,7 +19,7 @@ export default function WhatsNewPage() {
         eyebrow="Changelog"
         title="What’s"
         accent="new"
-        description="App changes and data updates, newest first. Each release says what wasn&apos;t checked against the current patch."
+        description="Release guidance followed by earlier app and data changes."
       />
 
       <DataStatusList heading="What works right now" forceOpen />
@@ -33,12 +34,16 @@ export default function WhatsNewPage() {
                 {entry.date}
               </time>
               <span className="chip border-accent-line text-accent">Patch {entry.patch}</span>
+              {entry.patch.startsWith("0.5.") ? <span className="eyebrow">Historical</span> : null}
             </div>
             <ul data-surface="data" className="card mt-3 space-y-2 text-sm leading-relaxed">
               {entry.items.map((item) => (
-                <li key={item.text} className={item.kind === 'caveat' ? 'text-warn' : 'text-ink-dim'}>
+                <li key={typeof item.text === 'string' ? item.text : item.text.basic} className={item.kind === 'caveat' ? 'text-warn' : 'text-ink-dim'}>
                   <span className="eyebrow mr-2">{KIND_LABEL[item.kind]}</span>
-                  {item.text}
+                  {typeof item.text === 'string' ? item.text : <Detail text={item.text} />}
+                  {item.source ? (
+                    <> <a className="text-accent underline" href={item.source.href}>{item.source.label}</a></>
+                  ) : null}
                 </li>
               ))}
             </ul>

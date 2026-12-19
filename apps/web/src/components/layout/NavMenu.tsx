@@ -7,7 +7,7 @@ import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 import { applyCompact, compactMode } from '@/lib/compactMode'
 import { useLocalStore } from '@/lib/localStore'
 import { Icon } from '@/components/v2/Icon'
-import { DetailToggle } from '@/components/shared/Detail'
+import { Detail, DetailToggle } from '@/components/shared/Detail'
 
 /** Opens the Patch menu from elsewhere (the phone patch notice's ⓘ). */
 export const OPEN_PATCH_MENU_EVENT = 'poe2:open-patch-menu'
@@ -69,8 +69,7 @@ export function NavMenu() {
         >
           {/* The full patch note; on phones the banner shows only a short line. */}
           <p className="mb-3 border-b border-line pb-3 text-xs leading-relaxed text-ink-dim">
-            Data current as of patch <strong className="font-semibold text-ink">{CURRENT_PATCH}</strong> ({LEAGUE_LABEL}),
-            from the community.{' '}
+            Shipped data patch <strong className="font-semibold text-ink">{CURRENT_PATCH}</strong> ({LEAGUE_LABEL}).{' '}
             <span className="font-medium text-warn">⚠ unverified/conflicting</span> means double-check it in-game.
           </p>
           <label className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -97,13 +96,16 @@ export function NavMenu() {
             {CHANGELOG.map((entry) => (
               <li key={`${entry.patch}-${entry.date}`}>
                 <div className="font-mono text-xs text-ink-dim">
-                  Patch {entry.patch} · {entry.date}
+                  Patch {entry.patch} · {entry.date}{entry.patch.startsWith("0.5.") ? " · Historical" : ""}
                 </div>
                 <ul className="mt-1 space-y-1 text-xs">
                   {entry.items.map((item) => (
-                    <li key={item.text} className={item.kind === 'caveat' ? 'text-warn' : 'text-ink-dim'}>
+                    <li key={typeof item.text === 'string' ? item.text : item.text.basic} className={item.kind === 'caveat' ? 'text-warn' : 'text-ink-dim'}>
                       <span className="eyebrow mr-1.5">{KIND_LABEL[item.kind]}</span>
-                      {item.text}
+                      {typeof item.text === 'string' ? item.text : <Detail text={item.text} />}
+                      {item.source ? (
+                        <> <a className="text-accent underline" href={item.source.href}>{item.source.label}</a></>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

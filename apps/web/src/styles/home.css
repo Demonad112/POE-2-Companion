@@ -121,18 +121,17 @@ a.ds-row:hover .ds-label {
   rotate: 45deg;
   border: 1px solid var(--tone);
 }
-.ds-state[data-state='ready'] {
+.ds-state[data-state='current'] {
   --tone: var(--good);
 }
-.ds-state[data-state='ready']::before {
+.ds-state[data-state='current']::before {
   background: var(--tone);
 }
-.ds-state[data-state='limited'] {
+.ds-state[data-state='partial'] {
   --tone: var(--warn);
 }
-.ds-state[data-state='reference'],
 .ds-state[data-state='draft'],
-.ds-state[data-state='new'] {
+.ds-state[data-state='stale'] {
   --tone: var(--accent);
 }
 .ds-label {

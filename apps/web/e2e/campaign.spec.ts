@@ -63,8 +63,12 @@ test('league-only quest rows show under their own tag and leave the act progress
   await expect(league.locator('[data-league-tag]')).toContainText('Conquerors of Wraeclast only')
   const forged = page.locator('[data-campaign-step="campaign-league-a1-forged-in-blood"]')
   await expect(forged).toBeVisible()
+  await forged.locator('summary').click()
+  await expect(forged).toContainText('Sanguar Resin')
   await expect(act1).toContainText('0/')
   await forged.getByRole('button', { name: /^Done:/ }).click()
+  await expect(forged.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
   await expect(forged.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(act1).toContainText('0/')
   await expect(page.locator('[data-reward-tracker]').getByRole('progressbar', { name: 'Weapon set points' })).toHaveAttribute('aria-valuenow', '0')
@@ -72,4 +76,19 @@ test('league-only quest rows show under their own tag and leave the act progress
   await acts.getByRole('button', { name: /Act 6/ }).click()
   await expect(league).toContainText('no league quests in Act 6')
   await expect(page.locator('[data-campaign-step^="campaign-league-"]')).toHaveCount(0)
+})
+
+test('legacy Forgemark names find the current Campaign reference', async ({ page }) => {
+  await page.goto('')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('Control+k')
+  const query = page.getByPlaceholder(/Search steps/)
+  const result = page.getByRole('dialog').getByText('Upgrading Forgemarks', { exact: true })
+  for (const name of ['Crimson Copper', 'Crimson Leather', 'Crimson Silver']) {
+    await query.fill(name)
+    await expect(result).toBeVisible()
+  }
+  await result.click()
+  await expect(page).toHaveURL(/campaign\/?#upgrading-forgemarks$/)
+  await expect(page.locator('#upgrading-forgemarks')).toContainText('Sanguar Oil')
 })

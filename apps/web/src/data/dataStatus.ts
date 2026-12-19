@@ -1,108 +1,151 @@
-import type { SourceRef } from "@/lib/types";
 import dataVersion from "../../../../packages/data/generated/version.json";
-import { LIVE_PATCH } from "@/lib/constants";
+import engineLock from "../../pob-calc.lock.json";
+import type { DetailText } from "@/lib/detailMode";
+import { FARM_PUBLIC } from "@/lib/farmAvailability";
+import { comparePatch, patchLine } from "@/lib/patch";
 import { REWARD_COUNT_LABEL } from "./campaign";
 
-/** How ready a part of the site is. Always shown as a word, never colour alone. */
-export type DataStatusState = "ready" | "draft" | "pending" | "limited" | "reference" | "new";
+export const CHECKED_GAME = {
+  patch: "1.0.0c",
+  hotfix: 5,
+  checkedOn: "2026-12-19",
+  patchUrl: "https://pathofexile2.com/community/post/12865/comment/16932",
+  hotfixUrl: "https://pathofexile2.com/community/post/15409",
+} as const;
+
+export const SHIPPED_RELEASE = {
+  artifactPatch: dataVersion.gameVersion,
+  extractedOn: dataVersion.extractedAt,
+  pobVersion: dataVersion.pobVersion,
+  engineTag: engineLock.tag,
+} as const;
+
+export type DataStatusState = "current" | "partial" | "draft" | "stale" | "archived";
 
 export const STATE_LABEL: Record<DataStatusState, string> = {
-  ready: "Ready",
+  current: "Current",
+  partial: "Partial",
   draft: "Draft",
-  pending: "Pending",
-  limited: "Limited",
-  reference: "0.5 reference",
-  new: "New",
+  stale: "Stale",
+  archived: "On hold",
 };
 
 export interface DataStatusRow {
   id: string;
   label: string;
   state: DataStatusState;
-  /** One plain sentence on what the state means for the player. */
-  note?: string;
+  contentPatch: string;
+  note: DetailText;
   href?: string;
-  source: SourceRef;
 }
 
-const site = (note: string, asOfPatch = "0.5.5"): SourceRef => ({ sourceDoc: "site-status", asOfPatch, verified: "confirmed", note });
-
-interface ShippedData {
-  treeVersion?: string;
-  pobVersion?: string;
-  extractedAt?: string;
+export function gameDataState(
+  data: { treeVersion?: string; gameVersion?: string } = dataVersion,
+  checkedPatch: string = CHECKED_GAME.patch,
+): DataStatusState {
+  const tree = patchLine(data.treeVersion?.replace("_", ".") ?? "");
+  const checked = patchLine(checkedPatch);
+  if (!tree || !checked || tree[0] !== checked[0] || tree[1] !== checked[1] || !data.gameVersion) return "stale";
+  return comparePatch(data.gameVersion, checkedPatch) === 0 ? "current" : "partial";
 }
 
-/** "1_0" or "1.0.0" → "1.0". Null when it doesn't start with a major.minor line. */
-function line(v: string | undefined): string | null {
-  const m = v?.trim().match(/^(\d+)[._](\d+)/);
-  return m ? `${m[1]}.${m[2]}` : null;
-}
-
-/**
- * F1: whether the shipped data covers the live patch. Ready when the passive tree in `version.json` is on the live
- * patch's major.minor line, pending otherwise, so the status rows follow the data instead of being edited by hand.
- */
-export function gameDataState(data: ShippedData = dataVersion, livePatch: string = LIVE_PATCH): "ready" | "pending" {
-  const tree = line(data.treeVersion);
-  return tree !== null && tree === line(livePatch) ? "ready" : "pending";
-}
-
-const GAME_DATA_STATE = gameDataState();
-const DATA = dataVersion as ShippedData;
-const TREE_LINE = line(DATA.treeVersion) ?? "current";
-
-/**
- * "What works on day one" (F2). Edit this file alone to change the list on Home and What's new.
- * States describe this site as shipped; update them when a stage ships. The import and game-data rows follow
- * `version.json` (`gameDataState`), so a data update moves them without an edit here.
- * Never state a 1.0 game number here.
- */
-export const DATA_STATUS: DataStatusRow[] = [
+export const DATA_STATUS: readonly DataStatusRow[] = [
   {
     id: "paste-import",
     label: "Paste a Path of Building code",
-    state: GAME_DATA_STATE === "ready" ? "ready" : "limited",
-    note:
-      GAME_DATA_STATE === "ready"
-        ? `Every check runs on a ${TREE_LINE} character: defence, damage, gear, gems and the passive tree.`
-        : "Works. A character on the new patch loads with a notice; some checks stay off until the data update.",
+    state: gameDataState(),
+    contentPatch: dataVersion.gameVersion,
+    note: {
+      basic: "Paste a code to check your character against the shipped data.",
+      pro: "The passive tree must match the shipped tree for browser PoB calculations. Some estimates are limited by the data and engine coverage.",
+    },
     href: "/character",
-    source: site("Follows the game-data row; the tree-version gate and engine refusal are unchanged.", "1.0"),
   },
   {
     id: "link-import",
     label: "Import from a build-site link",
-    state: "ready",
-    note: "pobb.in, Maxroll, poe2db, Pastebin and Rentry links.",
+    state: "partial",
+    contentPatch: "1.0",
+    note: {
+      basic: "Try a supported build link. If it fails, paste the Path of Building code.",
+      pro: "The deployed proxy supports pobb.in, Maxroll, poe2db, Pastebin and Rentry. Availability depends on the build’s proxy configuration.",
+    },
     href: "/character",
-    source: site("Needs the proxy variable set at build time."),
   },
   {
     id: "endgame-guides",
-    label: "Endgame checklist, Atlas and Farm guides",
-    state: "reference",
-    note: "Written for 0.5.5. The checklist's 1.0 changes list shows what 1.0 overturned, like how you earn Atlas points; the rest isn't checked against 1.0 yet.",
+    label: "Endgame Checklist and Atlas",
+    state: "partial",
+    contentPatch: "1.0.0c",
+    note: {
+      basic: "Follow the Checklist into maps, then use Atlas to plan your points.",
+      pro: "The progression guide covers 1.0 and the Atlas notes include 1.0.0c changes. The graph is a separate snapshot. See the individual steps for sources and verification.",
+    },
     href: "/checklist",
-    source: site("Rows carry their own patch and verification labels. The 1.0 changes list was added Dec 2026."),
   },
   {
     id: "game-data",
     label: "Passive tree, items and gem data",
-    state: GAME_DATA_STATE,
-    note:
-      GAME_DATA_STATE === "ready"
-        ? `${TREE_LINE} data from Path of Building 2 ${DATA.pobVersion}, extracted ${DATA.extractedAt}.`
-        : "Updated once Path of Building 2 supports the new patch.",
-    href: "/whats-new",
-    source: site("State and note come from packages/data/generated/version.json.", "1.0"),
+    state: gameDataState(),
+    contentPatch: dataVersion.gameVersion,
+    note: {
+      basic: "Character tools use the data snapshot listed above.",
+      pro: "The snapshot covers the pinned tree and extracted artifacts. A game hotfix can change rules before the data or browser engine is regenerated.",
+    },
   },
   {
     id: "campaign",
-    label: "Campaign checklist (Acts 1-6)",
-    state: "draft",
-    note: `All ${REWARD_COUNT_LABEL} and the Act 5 route, checked against 1.0 guide sites. The Act 6 route comes after a live run.`,
+    label: "Campaign checklist (Acts 1–6)",
+    state: "partial",
+    contentPatch: "1.0.0c",
+    note: {
+      basic: "Track your permanent rewards as you play. Some Act 6 details still need a live check.",
+      pro: `The tracker lists ${REWARD_COUNT_LABEL}. The 1.0 guide-based route and the 1.0.0c currency names have different sources. The final Act 6 reward hand-in remains provisional.`,
+    },
     href: "/campaign",
-    source: site("Rewards and Act 5 route rebuilt for 1.0; not yet checked on a live run."),
+  },
+  {
+    id: "start",
+    label: "Start and loot filters",
+    state: "current",
+    contentPatch: CHECKED_GAME.patch,
+    note: {
+      basic: "Pick a class and set up an account filter before Act 1.",
+      pro: "Start covers the account-follow and FilterBlade sync paths. The linked release notes date the filter version separately.",
+    },
+    href: "/start",
+  },
+  {
+    id: "builds",
+    label: "Build examples",
+    state: "partial",
+    contentPatch: "1.0",
+    note: {
+      basic: "Check a build’s level before following it.",
+      pro: "The list contains leveling and endgame PoB snapshots. Review entry requirements before treating one as a league starter.",
+    },
+    href: "/builds",
+  },
+  {
+    id: "trade",
+    label: "Trade search",
+    state: "current",
+    contentPatch: "1.0.0",
+    note: {
+      basic: "Make a search for the item and mods you want.",
+      pro: "The trade stat snapshot supplies stat IDs for query links. Prices are shown on the trade site.",
+    },
+    href: "/trade",
+  },
+  {
+    id: "farm",
+    label: "Farm planner",
+    state: FARM_PUBLIC ? "partial" : "archived",
+    contentPatch: "1.0",
+    note: {
+      basic: FARM_PUBLIC ? "Check each strategy’s patch and sources." : "Use the Checklist and Atlas while the Farm rules are reviewed.",
+      pro: "Strategy rankings and planner mechanics have separate review dates.",
+    },
+    href: FARM_PUBLIC ? "/dashboard" : undefined,
   },
 ];
