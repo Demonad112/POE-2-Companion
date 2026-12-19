@@ -40,6 +40,11 @@ export default function StartPage() {
               {c.ascendancies ? (
                 <span className="text-sm text-ink-mute">Ascendancies: {c.ascendancies.join(", ")}</span>
               ) : null}
+              {c.starterRank ? (
+                <span className="text-sm text-ink-mute" data-starter-rank>
+                  1.0 starter: {c.starterRank} ({c.ascendancyRanks})
+                </span>
+              ) : null}
               <span className="mt-auto flex flex-wrap gap-1 empty:hidden" data-class-source>
                 <SourceFlag source={c.source} />
               </span>
