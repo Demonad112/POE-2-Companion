@@ -7,8 +7,8 @@ test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => 
   // tree canvas renders only after a client fetch that starts once the page has hydrated: wait for it first.
   await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
   await openList(page)
-  await page.getByRole('button', { name: 'Show Trapped Subordinate on the Atlas tree' }).click()
-  await expect(page.getByText('Showing Trapped Subordinate')).toBeVisible()
+  await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
+  await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
 })
 
 test('ticking an Atlas node moves the allocation bar and the command bar to the next step', async ({ page }) => {
@@ -17,7 +17,7 @@ test('ticking an Atlas node moves the allocation bar and the command bar to the 
   const steps = page.getByRole('group', { name: 'Route steps' })
   await expect(steps).toContainText('1 of 17')
   await openList(page)
-  await page.getByRole('checkbox', { name: 'Allocated Trapped Subordinate' }).check()
+  await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
   await expect(page.getByRole('tab', { name: /Path 1\/17/ })).toBeVisible()
   await expect(steps).toContainText('2 of 17')
 })
@@ -92,14 +92,14 @@ test('a search string copies exactly as written, quotes included', async ({ page
   await page.getByRole('button', { name: 'Copy Soft bricks, group 1 (hard avoid)' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible()
   const clip = await page.evaluate(() => navigator.clipboard.readText())
-  expect(clip).toBe('"Hiveseeding|Fittest|Lost Architect|Rivalry"')
+  expect(clip).toBe('"Hiveseeding|Lost Architect|Uncommon Alliances"')
 })
 
 test('the soft-brick list is grouped and warns that the tree cannot be respecced', async ({ page }) => {
-  await page.goto('atlas/#trap-mysterious-transference')
+  await page.goto('atlas/#trap-reactive-hive-breach')
   await expect(page.getByText('Do not allocate.')).toBeVisible()
   await expect(page.getByText('Group 1 · hard avoid')).toBeVisible()
-  await expect(page.locator('#trap-mysterious-transference')).toBeVisible()
+  await expect(page.locator('#trap-reactive-hive-breach')).toBeVisible()
 })
 
 test('the checklist carries the 1.0 and 0.5.5 change tables, Trial of Chaos and essence panels', async ({ page }) => {
