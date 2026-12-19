@@ -92,3 +92,18 @@ test('legacy Forgemark names find the current Campaign reference', async ({ page
   await expect(page).toHaveURL(/campaign\/?#upgrading-forgemarks$/)
   await expect(page.locator('#upgrading-forgemarks')).toContainText('Sanguar Oil')
 })
+
+test('Campaign flags disputed choice swaps and keeps external walkthroughs independent of ticks', async ({ page }) => {
+  await page.goto('campaign/')
+  const acts = page.getByRole('navigation', { name: 'Acts' })
+  for (const [act, id] of [[3, 'campaign-a3-venom-crypts'], [4, 'campaign-a4-kaimana']] as const) {
+    await acts.getByRole('button', { name: new RegExp(`Act ${act}`) }).click()
+    const step = page.locator(`[data-campaign-step="${id}"]`)
+    await step.locator('summary').click()
+    await expect(step.locator('[data-choice-note]')).toHaveAttribute('data-choice-note', 'unverified')
+    await expect(step).toContainText('Check in game before you rely on swapping')
+  }
+  await acts.getByRole('button', { name: /Act 5/ }).click()
+  await expect(page.getByRole('link', { name: 'Act 5 reward walkthrough' })).toBeVisible()
+  await expect(page.locator('[data-campaign-step]:not([data-campaign-step^="campaign-league-"])')).toHaveCount(18)
+})

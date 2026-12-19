@@ -9,7 +9,7 @@ import { StagePicker } from "@/components/start/StagePicker";
 import { Detail, DetailToggle } from "@/components/shared/Detail";
 import type { DetailText } from "@/lib/detailMode";
 
-export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class, pick an easy build, set up a loot filter, then start Act 1.");
+export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class and a starter guide, set up a loot filter, then start Act 1.");
 
 /** Reference rows for Basic/Pro copy (DESIGN.md "Basic and Pro copy"). */
 const CLASS_INTRO: DetailText = {
@@ -18,8 +18,8 @@ const CLASS_INTRO: DetailText = {
 };
 
 const BUILD_INTRO: DetailText = {
-  basic: "Pick a starter build and follow it. Easy and cheap builds forgive mistakes while you learn.",
-  pro: "The starter list is ranked where several dated 1.0 guides agree, with difficulty and budget as our judgement. The button opens it filtered to easy league-start builds; loosen the filters there to see the rest.",
+  basic: "Pick a starter guide with steps for the campaign. Follow the setup for your level.",
+  pro: "The button filters to creator guides with campaign progression. Change the stage on Builds to compare leveling snapshots and geared endgame examples.",
 };
 
 const ACT_INTRO: DetailText = {
@@ -89,9 +89,9 @@ export default function StartPage() {
       </section>
 
       <section aria-labelledby="s2" className="flex flex-col gap-3">
-        <h2 id="s2" className="text-2xl text-ink">2. Pick an easy build</h2>
+        <h2 id="s2" className="text-2xl text-ink">2. Pick a starter guide</h2>
         <p className="max-w-prose text-sm text-ink-dim"><Detail text={BUILD_INTRO} /></p>
-        <div><Link href="/builds?difficulty=easy&leaguestart=1" className="btn btn-secondary inline-flex">See starter builds</Link></div>
+        <div><Link href="/builds?leaguestart=1" className="btn btn-secondary inline-flex">See starter guides</Link></div>
       </section>
 
       <section aria-labelledby="s3" className="flex flex-col gap-3">

@@ -61,10 +61,9 @@ describe("campaign data", () => {
         if (s.verified === "confirmed") expect(s.sources?.length ?? 0).toBeGreaterThanOrEqual(2);
       }
     }
-    // The Salvaging Bench still has no 1.0 source; the Forgemaster's Bench has two.
     const benches = allSteps.filter((s) => s.rewards?.some((r) => r.kind === "bench"));
     expect(benches.map((s) => [s.id, s.verified])).toEqual([
-      ["campaign-a1-salvaging-bench", "unverified"],
+      ["campaign-a1-salvaging-bench", "confirmed"],
       ["campaign-act3-reforge-bench", "confirmed"],
     ]);
   });
@@ -105,8 +104,12 @@ describe("campaign data", () => {
     expect(tattoos.verified).toBe("confirmed");
     expect(tattoos.sources).toContain("In-game check (Dec 16, 2026)");
     expect(tattoos.tips?.[0]).toMatch(/^Take the resistance/);
-    // Every other choice bonus stays changeable.
-    for (const s of allSteps) if (s.choice && s.id !== tattoos.id) expect(s.choice.changeable).toBe("yes");
+  });
+
+  it("keeps disputed reward swaps provisional", () => {
+    const unresolved = allSteps.filter((step) => step.choice?.changeable === "unverified");
+    expect(unresolved.map((step) => step.id)).toEqual(["campaign-a3-venom-crypts", "campaign-a4-kaimana"]);
+    for (const step of unresolved) expect(step.tips?.length).toBeGreaterThan(0);
   });
 
   it("drops elemental resistance 10% per new act and shows it on each act's resistance card", () => {

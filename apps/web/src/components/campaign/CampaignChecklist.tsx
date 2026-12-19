@@ -161,6 +161,12 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
         </ol>
       )}
 
+      {act.rewardGuide ? (
+        <a href={act.rewardGuide.href} className="flex min-h-11 w-fit items-center text-sm text-accent underline">
+          {act.rewardGuide.label}
+        </a>
+      ) : null}
+
       <LeagueQuests act={act.act} done={done} toggle={toggle} />
 
       {act.tips?.length ? (

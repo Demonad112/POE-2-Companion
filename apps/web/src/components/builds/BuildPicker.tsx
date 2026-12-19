@@ -7,110 +7,95 @@ import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { usePrefs } from "@/hooks/usePrefs";
 import {
   NO_FILTERS,
-  RANKED_ON,
-  RANK_SOURCES,
-  STARTER_BUILDS,
+  BUILDS,
+  BUILD_STAGES,
   filterBuilds,
   filtersFromQuery,
   type BuildFilters,
-  type StarterBuild,
+  type BuildRecord,
 } from "@/data/starterBuilds";
 
 const CLASSES = ["Warrior", "Mercenary", "Ranger", "Huntress", "Witch", "Sorceress", "Monk", "Druid", "Duelist", "Shadow"];
 
-const SELECTS: { key: "playStyle" | "difficulty" | "budget" | "className"; label: string; options: [string, string][] }[] = [
+const SELECTS: { key: "stage" | "playStyle" | "difficulty" | "budget" | "className"; label: string; options: [string, string][] }[] = [
+  { key: "stage", label: "Stage", options: Object.entries(BUILD_STAGES) },
   { key: "playStyle", label: "Play style", options: [["minions", "Minions"], ["totems", "Totems"], ["ranged", "Ranged"], ["melee", "Melee"], ["caster", "Caster"], ["traps", "Traps"]] },
   { key: "difficulty", label: "Difficulty", options: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] },
   { key: "budget", label: "Budget", options: [["start", "League start"], ["mid", "Mid"], ["high", "High"]] },
   { key: "className", label: "Class", options: CLASSES.map((c) => [c, c]) },
 ];
 
-const DOTS = { easy: 1, medium: 2, hard: 3 } as const;
-const BUDGET = { start: "League start", mid: "Mid", high: "High" } as const;
+const BUDGET = { start: "Starter gear", mid: "Mid", high: "High" } as const;
 
-/** "2026-12-18" → "Dec 18, 2026" without time-zone drift. */
-function shortDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-}
-
-function Card({ b, chosen, onUse, pro }: { b: StarterBuild; chosen: boolean; onUse: () => void; pro: boolean }) {
+function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; onUse: () => void }) {
+  const identity = [build.className, build.ascendancy].filter(Boolean).join(" · ");
+  const levelLabel = build.kind === "snapshot" ? `Level ${build.level}` : null;
   return (
-    <li className="card flex flex-col gap-3 p-4" data-testid="build-card">
+    <li className="card flex flex-col gap-3 p-4" data-testid="build-card" data-stage={build.stage}>
       <div>
-        <p className="text-xs font-medium text-ink-dim" data-testid="build-rank">
-          #{b.rank} · <span title="League-start tier of the ascendancy">Tier {b.tier}</span>
+        <p className="text-sm text-accent">{BUILD_STAGES[build.stage]} · PoE2 {build.patch}</p>
+        <h2 className="text-lg font-semibold text-ink">{build.name}</h2>
+        <p className="text-sm text-ink-dim">{[identity, levelLabel].filter(Boolean).join(" · ")}</p>
+        {build.kind === "guide" ? (
+          <p className="text-sm text-ink-dim">
+            {build.creator} · <time dateTime={build.updatedOn}>{build.updatedOn}</time>
+            {build.inProgress ? " · Guide in progress" : null}
+          </p>
+        ) : (
+          <p className="text-sm text-ink-dim">Companion PoB snapshot</p>
+        )}
+      </div>
+      {build.difficulty || build.budget ? (
+        <p className="flex flex-wrap gap-x-3 text-sm text-ink-dim">
+          {build.difficulty ? <span><span className="capitalize">{build.difficulty}</span> play style</span> : null}
+          {build.budget ? <span>{BUDGET[build.budget]} budget</span> : null}
         </p>
-        <h2 className="text-lg font-semibold text-ink">{b.name}</h2>
-        <p className="text-sm text-ink-dim">{b.ascendancy ? `${b.className} · ${b.ascendancy}` : b.className}</p>
+      ) : null}
+      <p className="text-sm text-ink"><Detail text={build.notes} /></p>
+      <div className="mt-auto flex flex-col gap-2">
+        <a className="btn btn-secondary" href={build.href} rel="noopener noreferrer" target="_blank">
+          {build.kind === "guide" ? "Open guide" : "View PoB snapshot"}
+        </a>
+        {build.kind === "guide" ? (
+          <p className="text-sm text-ink-dim">Web guide. If the creator provides a PoB2 export, copy it to import it.</p>
+        ) : null}
+        <button type="button" className="btn btn-quiet" onClick={onUse} aria-pressed={chosen}>
+          {chosen ? "Your build" : "Use this build"}
+        </button>
       </div>
-      <dl className="grid grid-cols-3 gap-2 text-sm">
-        <div>
-          <dt className="text-ink-dim">Difficulty</dt>
-          <dd className="text-ink">
-            <span aria-hidden="true">{"●".repeat(DOTS[b.difficulty])}{"○".repeat(3 - DOTS[b.difficulty])}</span>{" "}
-            <span className="capitalize">{b.difficulty}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-ink-dim">Budget</dt>
-          <dd className="text-ink">{BUDGET[b.budget]}</dd>
-        </div>
-        <div>
-          <dt className="text-ink-dim">Level</dt>
-          <dd className="text-ink">{b.level}</dd>
-        </div>
-      </dl>
-      <p className="text-sm text-ink"><strong>How it plays:</strong> {b.whyEasy}</p>
-      {pro ? <p className="text-sm text-ink" data-testid="build-why-rank"><strong>Why this rank:</strong> {b.whyRank}</p> : null}
-      <p className="text-sm text-ink-dim"><strong>Watch out:</strong> {b.watchOut}</p>
-      <div className="flex flex-col gap-1 text-xs text-ink-dim">
-        <a className="text-accent underline" href={b.pobUrl} rel="noopener noreferrer" target="_blank">PoB on poe2db</a>
-        {pro && b.source.note ? <span className="block">{b.source.note}</span> : null}
-      </div>
-      <button type="button" className="btn btn-primary mt-auto" onClick={onUse} aria-pressed={chosen}>
-        {chosen ? "Your build" : "Use this build"}
-      </button>
     </li>
   );
 }
 
 export function BuildPicker() {
-  const { chosenBuildId, setChosenBuildId, proDetail } = usePrefs();
+  const { chosenBuildId, setChosenBuildId } = usePrefs();
   // The static HTML is the unfiltered list (no Suspense bailout, so the cards are in out/builds/index.html). The
-  // query (/start links here with ?difficulty=easy&leaguestart=1) is applied after hydration, so the first client
+  // query (/start links here with ?leaguestart=1) is applied after hydration, so the first client
   // render matches the HTML.
   const [filters, setFilters] = useState<BuildFilters>(NO_FILTERS);
   useEffect(() => {
-    const query = window.location.search.replace(/^\?/, "");
+    const query = window.location.search;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
     if (query) setFilters(filtersFromQuery(query));
   }, []);
 
-  const shown = filterBuilds(STARTER_BUILDS, filters);
-  const chosen = STARTER_BUILDS.find((b) => b.id === chosenBuildId);
+  const shown = filterBuilds(BUILDS, filters);
+  const chosen = BUILDS.find((b) => b.id === chosenBuildId);
   const set = (patch: Partial<BuildFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="note" className="card px-4 py-3 text-sm text-ink" data-testid="rank-banner">
+      <div role="note" className="card px-4 py-3 text-sm text-ink" data-testid="build-guide-note">
         <p>
-          <strong>Ranked on live 1.0, {shortDate(RANKED_ON)}.</strong>{" "}
-          <Detail
-            text={{
-              basic: "Pick a build at your level. Press Use this build to keep it handy on the Campaign page.",
-              pro: "Five 1.0 builds, ordered by where these sources agree. Difficulty and budget are our judgement.",
-            }}
-          />
+          <Detail text={{
+            basic: "Start with a campaign guide. Use a snapshot to compare a character at a specific level.",
+            pro: "Starter guides cover campaign progression. Snapshots show one saved character. Any difficulty or budget label is a Companion estimate for that entry.",
+          }} />
         </p>
         <ProOnly>
-          <ul className="mt-1 list-disc pl-5 text-ink-dim">
-            {RANK_SOURCES.map((s) => (
-              <li key={s.url}>
-                <a className="text-accent underline" href={s.url} rel="noopener noreferrer" target="_blank">{s.name}</a>, {shortDate(s.date)}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-1 text-ink-dim" data-testid="build-evidence-note">
+            Read the creator’s guide for requirements and use the dated PoB snapshot for its recorded loadout.
+          </p>
         </ProOnly>
       </div>
 
@@ -122,22 +107,32 @@ export function BuildPicker() {
         </p>
       ) : null}
 
-      <form className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Build filters" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid grid-cols-2 gap-3 lg:grid-cols-6" aria-label="Build filters" onSubmit={(e) => e.preventDefault()}>
         {SELECTS.map((s) => (
           <label key={s.key} className="flex flex-col gap-1 text-sm text-ink-dim">
             {s.label}
             <select
-              className="card px-2 py-2 text-ink"
+              className="card min-h-11 min-w-0 px-2 py-2 text-ink"
               value={filters[s.key]}
-              onChange={(e) => set({ [s.key]: e.target.value } as Partial<BuildFilters>)}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (s.key === "stage" && value && value !== "starter") {
+                  set({ stage: value as BuildFilters["stage"], leagueStart: false });
+                } else {
+                  set({ [s.key]: value } as Partial<BuildFilters>);
+                }
+              }}
             >
               <option value="">Any</option>
               {s.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
         ))}
-        <label className="flex items-end gap-2 pb-2 text-sm text-ink">
-          <input type="checkbox" checked={filters.leagueStart} onChange={(e) => set({ leagueStart: e.target.checked })} />
+        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+          <input type="checkbox" checked={filters.leagueStart} onChange={(e) => {
+            const leagueStart = e.target.checked;
+            set(leagueStart ? { leagueStart, stage: "starter" } : { leagueStart });
+          }} />
           Good for league start
         </label>
       </form>
@@ -148,13 +143,13 @@ export function BuildPicker() {
 
       {shown.length === 0 ? (
         <div className="card p-6" data-testid="empty-hint">
-          <p className="text-ink">No builds match all of these. Loosen a filter.</p>
+          <p className="text-ink">{filters.stage === "bis" ? "No best-in-slot entries are verified for this patch." : "No builds match all of these. Loosen a filter."}</p>
           <button type="button" className="btn btn-secondary mt-3" onClick={() => setFilters(NO_FILTERS)}>Clear filters</button>
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 min-[700px]:grid-cols-2 xl:grid-cols-3">
           {shown.map((b) => (
-            <Card key={b.id} b={b} chosen={b.id === chosenBuildId} pro={proDetail} onUse={() => setChosenBuildId(b.id)} />
+            <Card key={b.id} build={b} chosen={b.id === chosenBuildId} onUse={() => setChosenBuildId(b.id)} />
           ))}
         </ul>
       )}

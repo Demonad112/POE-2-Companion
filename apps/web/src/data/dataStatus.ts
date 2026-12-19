@@ -117,12 +117,12 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
   },
   {
     id: "builds",
-    label: "Build examples",
+    label: "Build guides and snapshots",
     state: "partial",
     contentPatch: "1.0",
     note: {
-      basic: "Check a build’s level before following it.",
-      pro: "The list contains leveling and endgame PoB snapshots. Review entry requirements before treating one as a league starter.",
+      basic: "Start with a campaign guide, or pick a snapshot at your level to compare gear.",
+      pro: "Starter results link to creator-authored leveling paths. The supplied PoB files are indexed by their recorded stage and level.",
     },
     href: "/builds",
   },

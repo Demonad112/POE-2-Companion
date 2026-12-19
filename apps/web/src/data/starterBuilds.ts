@@ -1,152 +1,248 @@
-import type { SourceRef } from "@/lib/types";
-import { guides10Source } from "./sourceMeta";
+import type { DetailText } from "@/lib/detailMode";
 
 export type BuildPlayStyle = "minions" | "totems" | "ranged" | "melee" | "caster" | "traps";
 export type BuildDifficulty = "easy" | "medium" | "hard";
 export type BuildBudget = "start" | "mid" | "high";
-export type BuildTier = "S" | "A" | "B" | "C";
 
-/**
- * One build on /builds (F13). The list is the five 1.0 builds the owner supplied (PoB2 codes in
- * `packages/core/test/pob2/poe2db-1-0/`, one file per `id`), in rank order. Class, ascendancy, level and main skill are
- * read from each code. `tier` is the ascendancy's league-start tier on the ConquestCapped 1.0 list; the rank weighs that
- * with poe.ninja usage and the other `RANK_SOURCES`. Difficulty and budget are this site's judgement (budget from the
- * uniques the code wears), not game data.
- */
-export interface StarterBuild {
+export const BUILD_STAGES = {
+  starter: "Starter guides",
+  leveling: "Leveling snapshots",
+  endgame: "Endgame examples",
+  bis: "Best in slot",
+} as const;
+export type BuildStage = keyof typeof BUILD_STAGES;
+
+interface BuildSummary {
   id: string;
-  /** 1 = the top pick. */
-  rank: number;
   name: string;
   className: string;
   ascendancy?: string;
-  /** Character level in the supplied code. */
-  level: number;
-  /** League-start tier of the ascendancy (or, for a code with none yet, the one the sources point it at). */
-  tier: BuildTier;
   playStyle: BuildPlayStyle;
-  difficulty: BuildDifficulty;
-  budget: BuildBudget;
-  /** The sources call this archetype a good fresh-league start. */
-  leagueStart: boolean;
-  /** Why it sits at this rank, citing the sources. */
-  whyRank: string;
-  whyEasy: string;
-  watchOut: string;
-  /** The build's PoB page on poe2db (the link the owner supplied). */
-  pobUrl: string;
-  source: SourceRef;
+  difficulty?: BuildDifficulty;
+  budget?: BuildBudget;
+  patch: "1.0";
+  href: string;
+  notes: DetailText;
 }
 
-/** Date the ranking was made, and the sources it rests on (each with the date it was published or captured). */
-export const RANKED_ON = "2026-12-18";
-export const RANK_SOURCES: { name: string; date: string; url: string }[] = [
+type GuideBuild = BuildSummary & {
+  kind: "guide";
+  stage: "starter" | "endgame" | "bis";
+  creator: string;
+  updatedOn: string;
+  inProgress?: boolean;
+};
+
+type SnapshotBuild = BuildSummary & {
+  kind: "snapshot";
+  stage: "leveling" | "endgame";
+  level: number;
+};
+
+export type BuildRecord = GuideBuild | SnapshotBuild;
+
+// Creator-authored pages reviewed December 19, 2026. The dates describe the guide updates.
+// The guide action opens the source. Each bundled snapshot keeps its original saved build ID.
+export const BUILDS: readonly BuildRecord[] = [
   {
-    name: "poe.ninja usage (Conquerors of Wraeclast SC, via Ninth Sky Games)",
-    date: "2026-12-12",
-    url: "https://ninthskygames.com/en/poe2/guides/poe2-1-0-most-played-builds",
+    id: "fubgun-shadow-trapper",
+    kind: "guide",
+    stage: "starter",
+    name: "Shadow Trapper",
+    className: "Shadow",
+    ascendancy: "Infiltrator",
+    playStyle: "traps",
+    difficulty: "medium",
+    patch: "1.0",
+    creator: "Fubgun",
+    updatedOn: "2026-12-18",
+    href: "https://mobalytics.gg/poe-2/builds/shadow-league-starter-leveling-guide",
+    notes: {
+      basic: "Start with Freezing Trap and follow the gear and skill setup for your level.",
+      pro: "Fubgun starts with Freezing Trap and adds Concussive Trap during Act 1. The guide has five campaign variants and links a separate endgame setup after the campaign.",
+    },
   },
-  { name: "ConquestCapped 1.0 starter tier list", date: "2026-12-11", url: "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/" },
-  { name: "KeenGamer 1.0 class tier list", date: "2026-12-14", url: "https://www.keengamer.com/articles/guides/path-of-exile-2-poe-2-1-0-best-class-tier-list/" },
-  { name: "ARPG Meta launch-week ladder tier list", date: "2026-12-17", url: "https://arpgmeta.com/poe-2-builds-tier-list/" },
-];
-
-const ranked = (note: string): SourceRef =>
-  guides10Source(`Owner-supplied 1.0 PoB code, ranked ${RANKED_ON}. ${note}`);
-
-export const STARTER_BUILDS: StarterBuild[] = [
+  {
+    id: "ronarray-duelist-cyclone",
+    kind: "guide",
+    stage: "starter",
+    name: "Cyclone and Charged Slash",
+    className: "Duelist",
+    ascendancy: "Master at Arms",
+    playStyle: "melee",
+    patch: "1.0",
+    creator: "Ronarray",
+    updatedOn: "2026-12-18",
+    inProgress: true,
+    href: "https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter",
+    notes: {
+      basic: "Follow the sword leveling setup first. Switch to the endgame setup when you reach maps.",
+      pro: "Ronarray separates leveling progression from Cyclone and Charged Slash endgame setups. Match the guide's variant to your progress before copying its gems and gear.",
+    },
+  },
+  {
+    id: "scorpius-oracle-plants",
+    kind: "guide",
+    stage: "starter",
+    name: "Plants Oracle",
+    className: "Druid",
+    ascendancy: "Oracle",
+    playStyle: "caster",
+    patch: "1.0",
+    creator: "Scorpius",
+    updatedOn: "2026-12-13",
+    inProgress: true,
+    href: "https://mobalytics.gg/poe-2/builds/plant-oracle-druid",
+    notes: {
+      basic: "Follow the leveling sections to build around plant spells as the skills unlock.",
+      pro: "Scorpius’s 1.0 plants guide has campaign variants. Compare the gem and gear sections for your level before moving to the next variant.",
+    },
+  },
+  {
+    id: "deadrabb1t-infernalist-ed-contagion",
+    kind: "guide",
+    stage: "starter",
+    name: "Essence Drain and Contagion",
+    className: "Witch",
+    ascendancy: "Infernalist",
+    playStyle: "caster",
+    patch: "1.0",
+    creator: "DEADRABB1T",
+    updatedOn: "2026-12-19",
+    href: "https://mobalytics.gg/poe-2/builds/edc-blackflame-infernalist-league-starter-to-endgame",
+    notes: {
+      basic: "Follow the campaign setup first. Add the chaos skill setup as it opens up.",
+      pro: "This Infernalist guide uses Demon Form and Blackflame Covenant, with Essence Drain and Contagion for clearing and a separate single-target plan. Check the campaign stages before copying the later setups.",
+    },
+  },
+  {
+    id: "scorpius-martial-artist-spin",
+    kind: "guide",
+    stage: "starter",
+    name: "Spin to Win Martial Artist",
+    className: "Monk",
+    ascendancy: "Martial Artist",
+    playStyle: "melee",
+    patch: "1.0",
+    creator: "Scorpius",
+    updatedOn: "2026-12-16",
+    inProgress: true,
+    href: "https://mobalytics.gg/poe-2/builds/martial-artist-league-starter-scorpius",
+    notes: {
+      basic: "Pick the leveling setup first, then work toward Whirling Assault.",
+      pro: "The guide uses Whirling Assault for combo generation and Falling Thunder to spend Power Charges. Use the revised 1.0 endgame variant when you get there.",
+    },
+  },
   {
     id: "shadow-fire-trap-22",
-    rank: 1,
+    kind: "snapshot",
+    stage: "leveling",
     name: "Fire Trap",
     className: "Shadow",
     level: 22,
-    tier: "S",
     playStyle: "traps",
     difficulty: "medium",
-    budget: "start",
-    leagueStart: true,
-    whyRank: "Shadow traps lead 1.0: Infiltrator is S tier on ConquestCapped and ARPG Meta, and the second most played ascendancy on poe.ninja.",
-    whyEasy: "Traps do the damage, so you set them and step back. It is a campaign build, so it needs no currency.",
-    watchOut: "Placing traps takes practice, and ARPG Meta says pure cooldown trap setups feel slow early.",
-    pobUrl: "https://poe2db.tw/pob/QAHbeipJUr",
-    source: ranked("Level 22 campaign code with no ascendancy yet; Infiltrator is where the sources point trap Shadows."),
+    patch: "1.0",
+    href: "https://poe2db.tw/pob/QAHbeipJUr",
+    notes: {
+      basic: "Compare your campaign gear and gems to this level-22 Shadow.",
+      pro: "This PoB captures one point in the campaign before taking an ascendancy. Use the Shadow Trapper guide for a step-by-step route.",
+    },
   },
   {
     id: "lich-essence-drain-96",
-    rank: 2,
+    kind: "snapshot",
+    stage: "endgame",
     name: "Essence Drain",
     className: "Witch",
     ascendancy: "Lich",
     level: 96,
-    tier: "A",
     playStyle: "caster",
     difficulty: "easy",
     budget: "high",
-    leagueStart: true,
-    whyRank: "Essence Drain and Contagion Lich is named by ConquestCapped, KeenGamer and ARPG Meta; ARPG Meta calls it the safest first character.",
-    whyEasy: "Damage over time from range: cast, move on, and let it tick.",
-    watchOut: "This code is a geared level 96 with several uniques. The archetype starts on cheap gear, but steady rather than fast in maps.",
-    pobUrl: "https://poe2db.tw/pob/eSxoQxveYs",
-    source: ranked("Lich is A tier on ConquestCapped; Witch is A tier on KeenGamer."),
+    patch: "1.0",
+    href: "https://poe2db.tw/pob/eSxoQxveYs",
+    notes: {
+      basic: "Use this geared Lich to compare late-game gear and skill links.",
+      pro: "This level-96 PoB wears several uniques. Compare it with other Lich setups once you have the gear. The Infernalist starter follows a different ascendancy.",
+    },
   },
   {
     id: "lich-despair-96",
-    rank: 3,
+    kind: "snapshot",
+    stage: "endgame",
     name: "Despair",
     className: "Witch",
     ascendancy: "Lich",
     level: 96,
-    tier: "A",
     playStyle: "caster",
     difficulty: "medium",
     budget: "high",
-    leagueStart: false,
-    whyRank: "Lich is A tier on ConquestCapped and KeenGamer, but none of the sources names a Despair build, so it sits below Essence Drain.",
-    whyEasy: "A chaos curse build that stays at range and leans on Lich's defences.",
-    watchOut: "An endgame code with several uniques; not a league-start pick.",
-    pobUrl: "https://poe2db.tw/pob/bQavefzEUo",
-    source: ranked("No source rates Despair as a main skill; the rank rests on the Lich tier."),
+    patch: "1.0",
+    href: "https://poe2db.tw/pob/bQavefzEUo",
+    notes: {
+      basic: "Use this geared Lich to see one late-game curse setup.",
+      pro: "The recorded main socket group contains Despair and curse supports. The active skill index does not resolve to a gem in the import, so check the selected skill in PoB before comparing damage.",
+    },
   },
   {
     id: "oracle-detonate-dead-90",
-    rank: 4,
+    kind: "snapshot",
+    stage: "endgame",
     name: "Detonate Dead",
     className: "Druid",
     ascendancy: "Oracle",
     level: 90,
-    tier: "A",
     playStyle: "caster",
     difficulty: "medium",
     budget: "mid",
-    leagueStart: false,
-    whyRank: "Oracle is A tier on ConquestCapped and Druid is A tier on KeenGamer, but ConquestCapped calls Oracle weaker in the late game.",
-    whyEasy: "Plants (Entangle, Thrashing Vines) hold packs while corpses explode.",
-    watchOut: "Needs corpses to fire. The sources rate Oracle's plant setup for league start, not Detonate Dead itself.",
-    pobUrl: "https://poe2db.tw/pob/ekmlh9E7K0",
-    source: ranked("Not in poe.ninja's top ten ascendancies on Dec 12."),
+    patch: "1.0",
+    href: "https://poe2db.tw/pob/ekmlh9E7K0",
+    notes: {
+      basic: "Compare your late-game Oracle with this corpse-explosion setup.",
+      pro: "Detonate Dead is the selected main skill in this PoB, alongside Entangle and Thrashing Vines. The Plants Oracle guide covers campaign progression separately.",
+    },
   },
   {
     id: "smith-of-kitava-shield-wall-99",
-    rank: 5,
+    kind: "snapshot",
+    stage: "endgame",
     name: "Shield Wall",
     className: "Warrior",
     ascendancy: "Smith of Kitava",
     level: 99,
-    tier: "C",
     playStyle: "melee",
     difficulty: "medium",
     budget: "high",
-    leagueStart: false,
-    whyRank: "Shield Wall is a top skill (S tier on Warbringer for ARPG Meta and KeenGamer), but ConquestCapped puts Smith of Kitava at C and says Warbringer is better early.",
-    whyEasy: "Tanky shield melee that blocks a lot of what hits it.",
-    watchOut: "This code wears Mageblood and other chase uniques. To start a league with Shield Wall, the sources pick Warbringer.",
-    pobUrl: "https://poe2db.tw/pob/pFdvfbhsS5",
-    source: ranked("Same code as the Try an example character button on /character."),
+    patch: "1.0",
+    href: "https://poe2db.tw/pob/pFdvfbhsS5",
+    notes: {
+      basic: "Treat this as a late upgrade reference. It uses Mageblood.",
+      pro: "The supplied Shield Wall PoB is a level-99 Smith of Kitava with multiple uniques. Its item set is an example of a geared character.",
+    },
+  },
+  {
+    id: "captainlance9-chayula-chaos-dagger",
+    kind: "guide",
+    stage: "endgame",
+    name: "Chayula Chaos Daggers",
+    className: "Monk",
+    ascendancy: "Acolyte of Chayula",
+    playStyle: "melee",
+    difficulty: "hard",
+    patch: "1.0",
+    creator: "CaptainLance9",
+    updatedOn: "2026-12-18",
+    href: "https://mobalytics.gg/poe-2/builds/chaos-dagger-chayula-shade-master",
+    notes: {
+      basic: "Use this as an advanced Monk reference. Its early setup borrows gear and a skill gem from a Shadow.",
+      pro: "CaptainLance9’s early route starts a Shadow and transfers daggers and Viper Strike to the Monk. The endgame plan uses Chayula’s Breach bonuses and Archon of Chayula.",
+    },
   },
 ];
 
 export interface BuildFilters {
+  stage: BuildStage | "";
   playStyle: BuildPlayStyle | "";
   difficulty: BuildDifficulty | "";
   budget: BuildBudget | "";
@@ -154,32 +250,30 @@ export interface BuildFilters {
   leagueStart: boolean;
 }
 
-export const NO_FILTERS: BuildFilters = { playStyle: "", difficulty: "", budget: "", className: "", leagueStart: false };
+export const NO_FILTERS: BuildFilters = { stage: "", playStyle: "", difficulty: "", budget: "", className: "", leagueStart: false };
 
-/** Filters combine with AND. Empty fields do not filter. */
-export function filterBuilds(builds: readonly StarterBuild[], f: BuildFilters): StarterBuild[] {
-  return builds.filter(
-    (b) =>
-      (!f.playStyle || b.playStyle === f.playStyle) &&
-      (!f.difficulty || b.difficulty === f.difficulty) &&
-      (!f.budget || b.budget === f.budget) &&
-      (!f.className || b.className.split(" / ").includes(f.className)) &&
-      (!f.leagueStart || b.leagueStart),
+export function filterBuilds(builds: readonly BuildRecord[], filters: BuildFilters): BuildRecord[] {
+  return builds.filter((build) =>
+    (!filters.stage || build.stage === filters.stage) &&
+    (!filters.playStyle || build.playStyle === filters.playStyle) &&
+    (!filters.difficulty || build.difficulty === filters.difficulty) &&
+    (!filters.budget || build.budget === filters.budget) &&
+    (!filters.className || build.className === filters.className) &&
+    (!filters.leagueStart || (build.kind === "guide" && build.stage === "starter")),
   );
 }
 
-/** Read `?difficulty=easy&leaguestart=1`-style links (from /start) into filters; unknown values are ignored. */
 export function filtersFromQuery(search: string): BuildFilters {
-  const q = new URLSearchParams(search);
-  const pick = <T extends string>(key: string, ok: readonly T[]): T | "" => {
-    const v = q.get(key);
-    return v && (ok as readonly string[]).includes(v) ? (v as T) : "";
-  };
+  const query = new URLSearchParams(search);
+  const pick = <T extends string>(key: string, values: readonly T[]): T | "" =>
+    values.find((value) => value === query.get(key)) ?? "";
+
   return {
+    stage: pick("stage", Object.keys(BUILD_STAGES) as BuildStage[]),
     playStyle: pick("style", ["minions", "totems", "ranged", "melee", "caster", "traps"]),
     difficulty: pick("difficulty", ["easy", "medium", "hard"]),
     budget: pick("budget", ["start", "mid", "high"]),
-    className: q.get("class") ?? "",
-    leagueStart: q.get("leaguestart") === "1",
+    className: query.get("class") ?? "",
+    leagueStart: query.get("leaguestart") === "1",
   };
 }

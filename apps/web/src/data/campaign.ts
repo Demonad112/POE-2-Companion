@@ -91,6 +91,8 @@ export interface CampaignAct {
   steps: CampaignStep[];
   /** Short general tips for the act (the old generic advice steps, folded down). */
   tips?: string[];
+  /** Direct campaign guide for the act’s reward hand-ins. */
+  rewardGuide?: { label: string; href: string };
   /** The one common mistake this act. */
   mistake?: string;
   /**
@@ -134,15 +136,6 @@ const withSources = (extra: string[], step: Parameters<typeof reward>[0]): Campa
   const row = reward(step);
   return { ...row, sources: [...(row.sources ?? []), ...extra] };
 };
-
-const CHANGE_ON_PASSIVES = "Passive Skill screen";
-
-/** Bench unlocks are not on the 1.0 permanent-stat lists, and the only bench guides predate 1.0. */
-const bench = (step: Omit<CampaignStep, "verified" | "tier">): CampaignStep => ({
-  tier: "required",
-  ...step,
-  verified: "unverified",
-});
 
 const route = (step: Omit<CampaignStep, "verified" | "sources">): CampaignStep => ({
   ...step,
@@ -204,15 +197,18 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         rewards: [points()],
       }),
-      bench({
+      {
         id: "campaign-a1-salvaging-bench",
         title: "Unlock the Salvaging Bench",
         zone: "Ogham Village",
         description: "Bring Renly his Smithing Tools from Ogham Village to unlock the Salvaging Bench.",
-        why: "A permanent bench unlock you use for the rest of the game.",
-        tips: ["Not yet checked against a 1.0 source; the bench guides found so far predate 1.0."],
+        why: "Salvage old socketed or quality gear for materials.",
+        tips: ["In 1.0, Renly starts Finding the Forge after you heal the Hooded One in Clearfell."],
+        tier: "required",
+        verified: "confirmed",
+        sources: ["GGG 1.0.0 patch notes", "esports.gg Finding the Forge (Dec 2026)"],
         rewards: [{ kind: "bench", bench: "salvaging" }],
-      }),
+      },
       reward({
         id: "campaign-a1-candlemass",
         title: "Kill Candlemass in Ogham Manor",
@@ -292,16 +288,16 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         rewards: [points()],
       }),
-      reward({
+      withSources(["Mobalytics permanent buffs", "Player reports (Dec 12–13)"], {
         id: "campaign-a3-venom-crypts",
         title: "Bring the venom from the Venom Crypts to Servi",
         zone: "The Venom Crypts",
         description: "Take the Corpse-snake Venom from the Venom Crypts to Servi and pick one bonus.",
-        why: "A permanent defensive bonus of your choice.",
+        why: "Choose one lasting defensive bonus.",
+        tips: ["Players report a bonus icon on The Hooded One’s refund screen. Published guides disagree on whether it can be changed. Check your own character before relying on it."],
         choice: {
           options: ["25% increased Stun Threshold", "30% increased Elemental Ailment Threshold", "25% increased Mana Regeneration Rate"],
-          changeable: "yes",
-          changeWhere: CHANGE_ON_PASSIVES,
+          changeable: "unverified",
         },
       }),
       reward({
@@ -395,16 +391,16 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         rewards: [points()],
       }),
-      reward({
+      withSources(["BO3.gg Shark Fin guide (Dec 2026)", "GGG 1.0 campaign bonus announcement"], {
         id: "campaign-a4-kaimana",
         title: "Bring the Great White One's fin to Kaimana",
         zone: "Whakapanu Island",
         description: "Kill the Great White One on Whakapanu Island and bring the Shark Fin to Kaimana.",
-        why: "A permanent defensive lesson of your choice.",
+        why: "Choose one lasting defensive lesson.",
+        tips: ["GGG describes refunding campaign choices generally. The 1.0 Shark Fin guide reports that this specific lesson stays fixed."],
         choice: {
           options: ["Kaom's Lesson", "Rakiata's Lesson"],
-          changeable: "yes",
-          changeWhere: CHANGE_ON_PASSIVES,
+          changeable: "unverified",
         },
       }),
       reward({
@@ -618,6 +614,7 @@ const actsInput: ActInput[] = [
         why: "Ends Act 5.",
       }),
     ],
+    rewardGuide: { label: "Act 5 reward walkthrough", href: "https://mobalytics.gg/poe-2/guides/act-5-campaign-rewards-and-buffs" },
     tips: ["The Grand Arena and the Blighted Crypt are dead ends: claim the reward, then go back the way you came."],
     source: guides("Route checked against poe2db and ConquestCapped; rewards against three 1.0 guide sites."),
   },
@@ -702,6 +699,7 @@ const actsInput: ActInput[] = [
       "The three dreams open from the Corrupted Expanse and can be done in any order. Oriana's Dream opens after all three.",
       "Cap your fire, cold and lightning resistances before Oriana and The Beast.",
     ],
+    rewardGuide: { label: "Act 6 reward walkthrough", href: "https://conquestcapped.com/guides/path-of-exile-2/act-6/" },
     source: guides("Rewards checked against three 1.0 guide sites. Route and area levels from one 1.0 guide (ConquestCapped, Dec 12, 2026), unverified."),
   },
 ];

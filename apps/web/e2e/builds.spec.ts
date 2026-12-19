@@ -1,39 +1,56 @@
 import { expect, test } from './fixtures'
 
-test('builds: rank banner, AND filters, empty hint, Use this build persists', async ({ page }) => {
+test('build filters combine, guide links work and a snapshot remains selectable', async ({ page }) => {
   await page.goto('builds/')
-  // F13: ranked on live 1.0, with dated sources.
-  await expect(page.getByTestId('rank-banner')).toContainText('Ranked on live 1.0')
-  // Basic hides the source list; Pro (detail-mode.spec) shows it.
-  await expect(page.getByTestId('rank-banner').getByRole('link')).toHaveCount(0)
   const cards = page.getByTestId('build-card')
-  await expect(cards.first().getByTestId('build-rank')).toContainText('#1')
-  const total = await cards.count()
-  expect(total).toBeGreaterThan(3)
+  await expect(cards.first()).toContainText('Fubgun')
+  await expect(cards.first().getByRole('link', { name: 'Open guide' })).toHaveAttribute('href', /mobalytics\.gg\/poe-2\/builds\//)
 
-  await page.getByLabel('Difficulty').selectOption('hard')
-  await expect(page.getByTestId('empty-hint')).toBeVisible()
+  await page.getByLabel('Stage').selectOption('bis')
+  await expect(page.getByTestId('empty-hint')).toContainText('No best-in-slot entries are verified')
   await page.getByRole('button', { name: 'Clear filters' }).click()
-  await expect(cards).toHaveCount(total)
-
+  await page.getByLabel('Stage').selectOption('endgame')
   await page.getByLabel('Class').selectOption('Druid')
   await expect(page.getByTestId('result-count')).toContainText('1 build')
+  await expect(cards.first()).toContainText('Level 90')
   await page.getByRole('button', { name: 'Use this build' }).click()
-  await expect(page.getByTestId('chosen-build')).toContainText('Druid')
+  await expect(page.getByTestId('chosen-build')).toContainText('Detonate Dead')
   await page.reload()
-  await expect(page.getByTestId('chosen-build')).toContainText('Druid')
+  await expect(page.getByTestId('chosen-build')).toContainText('Detonate Dead')
 })
 
-test('/start links to builds with easy + league-start filters applied', async ({ page }) => {
+test('Start links to campaign guides and old easy-start URLs exclude level 96 snapshots', async ({ page }) => {
+  await page.goto('start/')
+  await page.getByRole('link', { name: 'See starter guides' }).click()
+  await expect(page).toHaveURL(/builds\/?\?leaguestart=1$/)
+  await expect(page.getByLabel('Good for league start')).toBeChecked()
+  await expect(page.getByTestId('build-card')).toHaveCount(5)
+  await expect(page.getByRole('link', { name: 'View PoB snapshot' })).toHaveCount(0)
+
+  await page.getByLabel('Stage').selectOption('endgame')
+  await expect(page.getByLabel('Good for league start')).not.toBeChecked()
+  await expect(page.getByText('Level 96', { exact: false }).first()).toBeVisible()
+
   await page.goto('builds/?difficulty=easy&leaguestart=1')
   await expect(page.getByLabel('Difficulty')).toHaveValue('easy')
   await expect(page.getByLabel('Good for league start')).toBeChecked()
+  await expect(page.getByTestId('build-card').filter({ hasText: 'Level 96' })).toHaveCount(0)
 })
 
-test('the chosen build shows on /campaign', async ({ page }) => {
+test('the chosen leveling snapshot shows on Campaign after reload', async ({ page }) => {
   await page.goto('builds/')
-  await page.getByLabel('Play style').selectOption('traps')
+  await page.getByLabel('Stage').selectOption('leveling')
   await page.getByRole('button', { name: 'Use this build' }).click()
   await page.goto('campaign/')
   await expect(page.getByTestId('campaign-build')).toContainText('Fire Trap')
+  await expect(page.getByTestId('campaign-build').getByRole('link', { name: 'View PoB snapshot' })).toHaveAttribute('href', 'https://poe2db.tw/pob/QAHbeipJUr')
+})
+
+test('catalog and filter controls fit narrow and desktop viewports', async ({ page }) => {
+  await page.goto('builds/')
+  for (const width of [360, 390, 412, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.getByLabel('Stage')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
+  }
 })
