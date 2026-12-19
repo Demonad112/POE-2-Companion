@@ -51,6 +51,11 @@ for (const group of payload.result) {
   }
 }
 
+if (entries.length === 0) {
+  console.error('fetch-trade2-stats: no entries returned; refusing to overwrite the snapshot')
+  process.exit(1)
+}
+
 const snapshot = {
   patch: PATCH,
   fetchedAt: new Date().toISOString(),

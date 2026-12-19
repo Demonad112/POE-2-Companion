@@ -48,7 +48,7 @@ test.describe('desktop layout', () => {
     await expect(steps).toContainText('1 of 17')
     await page.waitForTimeout(400)
     const before = await canvas.screenshot()
-    await page.getByRole('checkbox', { name: 'Allocated Trapped Subordinate' }).check()
+    await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
     await expect(steps).toContainText('2 of 17')
     await expect(page.locator('.atlas-list [data-current]')).toHaveCount(1)
     await page.waitForTimeout(300)

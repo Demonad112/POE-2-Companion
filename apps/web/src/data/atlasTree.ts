@@ -94,7 +94,7 @@ export const atlasClusters: AtlasCluster[] = [
     order: 8,
     group: "early-progression",
     description:
-      "Rare-monster scaling choice (+25% Effectiveness of Rare Monsters or +50% chance for an additional Rare modifier). Replaces 0.5.5's Expanding Hordes (removed in 1.0).",
+      "Rare-monster scaling choice (+25% Effectiveness of Rare Monsters or Rare Monsters have 50% increased chance of Monster Modifiers). Replaces 0.5.5's Expanding Hordes (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
   {

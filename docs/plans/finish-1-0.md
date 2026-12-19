@@ -31,8 +31,8 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 | Hand tables `gear/waystone.ts`, `gear/compare-target.ts` | Obsolete | Hold no patch-specific values |
 | Hand table `pob/trade-stat-map.ts` | Obsolete | Type-only design stub (`trade-stat-map.ts:1-6`); nothing reads it |
 | Hand table `ninja/url.ts` `BASE_SLUGS` | Obsolete while `NINJA_IMPORT_BLOCKED` | League slugs; unabbreviated new leagues need no entry (`url.ts:25-28`) |
-| Hand table `SOUL_CORE_LIMITS` | Open | `packages/core/src/gear/audit.ts:262-282` comes from the 0.5.5 patch notes; PoB carries `limit` per rune in `Data/ModRunes.lua` |
-| `trade2-stats.json` | Open (Batch 4) | `packages/data/trade2-stats.json` `patch: 0.5.5`, fetched 2026-11-02 from the GGG trade API; no fetch script in the repo |
+| Hand table `SOUL_CORE_LIMITS` | Done (PR 3, #92; row below is the pre-PR state) | `packages/core/src/gear/audit.ts:262-282` comes from the 0.5.5 patch notes; PoB carries `limit` per rune in `Data/ModRunes.lua` |
+| `trade2-stats.json` | Done (G2, #100; snapshot 02611c9; row below is the pre-G state) | `packages/data/trade2-stats.json` `patch: 0.5.5`, fetched 2026-11-02 from the GGG trade API; no fetch script in the repo |
 | Legacy-roll matching | Dropped | Text-only lines stay as they are (`packages/core/src/gear/text-mods.ts:249-270`) |
 | Duelist & Shadow constellation art | Dropped | Both use the generic figure (`apps/web/src/lib/constellationShapes.ts:6,117-118`) |
 | Replace `oracle-data-7d6f530`, re-point `offence-accuracy.test.ts` | Done (PR 5) | `packages/core/test/offence-accuracy.test.ts:7,18-27` uses 0.5 codes through `test/helpers/oracle-data.ts`. 1.0 inputs: 5 codes in `test/pob2/poe2db-1-0/`, plus `test/reference/pob2-1-0/` (with oracles) |
@@ -44,7 +44,7 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 | Item | Status | Evidence |
 |---|---|---|
 | `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` | Done in code; owner checks the dashboard | `apps/web/src/lib/constants.ts:12,18,25`: LIVE_PATCH defaults to the data's `1.0.0`, LEAGUES defaults to Conquerors of Wraeclast + Standard, the outdated flag defaults off. Only stale overrides in Workers Builds (prod and Previews) could undo this |
-| `atlas-tree.json` | Open | `treeName: Atlas-0.5.5` from poe2db `atlas-skill-tree/4.5`; no builder in the repo |
+| `atlas-tree.json` | Done (G1, #101; snapshot 02611c9; row below is the pre-G state) | `treeName: Atlas-0.5.5` from poe2db `atlas-skill-tree/4.5`; no builder in the repo |
 | `monster-stats.json` | Done (PR 7; map levels stay a sourced input) | Built from RePoE (`generatedFrom`); no builder in the repo. PoB has the monster tables (`Data/Misc.lua:6-15`); map levels (WorldAreas) do not come from PoB |
 | `apps/web/src/data/*` at 0.5.x | Partly: `starterBuilds.ts` is 1.0 (#95); rest open (with G3) | `sourceMeta.ts` (6 sources at 0.5.x), `startClasses.ts:25` |
 
@@ -62,7 +62,7 @@ Status key: **Done**, **Partly**, **Open**, **Obsolete** (no longer applies), **
 |---|---|---|
 | `pob2-data` job: no `REPOE_MODS`, no excluded files | Done | `.github/workflows/ci.yml:86-135`; last full run green 2026-12-18 |
 | pob-redux ideas (patch queue, golden corpus) | Dropped | [`pob-redux-review.md`](pob-redux-review.md) |
-| PR #82 (dependency group) | Open → replace with PR 1 | See below |
+| PR #82 (dependency group) | Closed; replaced by PR 1 (#88) | See below |
 | PoB2 fork `dev` is 11 commits past the pin | Watch | `dev` @ `1871953`. Fixes: Fox Idol and Flame Breath (`ea2dafd`), Corrupted Blood (`306c7fc`), Enfeeble (`e342f24`), Soul Eater (`d08a7d8`), baseFlags inference (`01b8050`). These cover 3 of the 5 `upstreamFailures`. No release tag yet; re-pin on `0.26.1` with [runbook §1](../runbooks/cloudflare.md) |
 
 ### PR #82 verdict

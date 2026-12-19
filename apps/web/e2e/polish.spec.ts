@@ -51,7 +51,7 @@ test.describe('small controls have a 24px tap area', () => {
   test('Atlas "Map" buttons', async ({ page }) => {
     await page.goto('atlas/')
     await openList(page)
-    expect(await tapsWithin24px(page.getByRole('button', { name: 'Show Trapped Subordinate on the Atlas tree' }))).toBe(true)
+    expect(await tapsWithin24px(page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }))).toBe(true)
   })
 
   test('checklist video timestamps', async ({ page }) => {
