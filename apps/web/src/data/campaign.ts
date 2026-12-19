@@ -137,8 +137,6 @@ const withSources = (extra: string[], step: Parameters<typeof reward>[0]): Campa
   return { ...row, sources: [...(row.sources ?? []), ...extra] };
 };
 
-const CHANGE_ON_PASSIVES = "Passive Skill screen";
-
 const route = (step: Omit<CampaignStep, "verified" | "sources">): CampaignStep => ({
   ...step,
   verified: "confirmed",
