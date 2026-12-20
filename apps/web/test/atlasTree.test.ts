@@ -16,8 +16,9 @@ const tree = JSON.parse(
   nodeCount: number;
   edgeCount: number;
   extent: { minX: number; maxX: number; minY: number; maxY: number };
-  nodes: Record<string, { x: number; y: number; n: string }>;
+  nodes: Record<string, { x: number; y: number; n: string; s?: string[] }>;
   byName: Record<string, number[]>;
+  patches?: { node: number; patch: string; source: string }[];
 };
 
 describe("atlas-tree.json", () => {
@@ -25,6 +26,14 @@ describe("atlas-tree.json", () => {
     expect(tree.nodeCount).toBeGreaterThanOrEqual(250);
     expect(tree.edgeCount).toBeGreaterThanOrEqual(300);
     expect(tree.byName["Royal Lenience"]).toBeDefined();
+  });
+
+  it("has Desert Adept's 1.0.0c effect (official patch applied over the 1.0 snapshot)", () => {
+    const s = tree.nodes["53605"].s ?? [];
+    expect(tree.nodes["53605"].n).toBe("Desert Adept");
+    expect(s).toContain("Rare Monsters in Desert Areas have a 20% increased chance of Monster Modifiers");
+    expect(s.join(" ")).not.toMatch(/doubled Effectiveness|Toughness/);
+    expect(tree.patches).toContainEqual(expect.objectContaining({ node: 53605, patch: "1.0.0c" }));
   });
 
   it("places every node inside its extent", () => {

@@ -1,5 +1,6 @@
 /**
- * Build packages/data/generated/atlas-tree.json from poe2db's 1.0 Atlas skill tree JSON.
+ * Build packages/data/generated/atlas-tree.json from poe2db's 1.0 Atlas skill tree JSON, then apply the
+ * official post-snapshot node changes in packages/data/sources/atlas-tree-patches.json.
  *
  * Output matches the existing atlas-tree.json schema consumed by apps/web (useAtlasTree.ts,
  * PassiveTree, AtlasTreeMap, atlasTree.test.ts, endgameUpdate.test.ts).
@@ -7,6 +8,7 @@
  * Usage:
  *   npm run build:atlas-tree -w @poe2/data
  *   node packages/data/scripts/build-atlas-tree.mjs [--input path/to/data_us.json]
+ *   node packages/data/scripts/build-atlas-tree.mjs --reapply   # apply the patches to the committed artifact only
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -23,6 +25,48 @@ const KIND = { normal: 0, notable: 1, keystone: 2, jewel: 3, start: 4 }
 const here = dirname(fileURLToPath(import.meta.url))
 const outDir = join(here, '..', 'generated')
 const outPath = join(outDir, 'atlas-tree.json')
+
+const patchesPath = join(here, '..', 'sources', 'atlas-tree-patches.json')
+
+/**
+ * Apply sourced stat-line patches to built nodes. A patch is skipped when the node already has every `add`
+ * line and none of the `remove` lines (the upstream source caught up). Anything else that doesn't match
+ * exactly is an error, so a renamed node or reworded line is never patched silently.
+ */
+export function applyAtlasPatches(nodes, patches) {
+  const applied = []
+  for (const p of patches) {
+    const node = nodes[p.node]
+    if (!node || node.n !== p.name) throw new Error(`atlas patch ${p.patch}: node ${p.node} is not "${p.name}"`)
+    const stats = node.s ?? []
+    const hasAll = (lines) => lines.every((l) => stats.includes(l))
+    const hasNone = (lines) => lines.every((l) => !stats.includes(l))
+    if (hasAll(p.add) && hasNone(p.remove)) continue
+    if (!hasAll(p.remove)) throw new Error(`atlas patch ${p.patch}: "${p.name}" no longer has the lines it removes`)
+    node.s = [...stats.filter((l) => !p.remove.includes(l)), ...p.add.filter((l) => !stats.includes(l))]
+    applied.push({ node: p.node, name: p.name, patch: p.patch, source: p.source })
+  }
+  return applied
+}
+
+function readPatches() {
+  return JSON.parse(readFileSync(patchesPath, 'utf8')).patches ?? []
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
+if (isMain) await main()
+
+async function main() {
+if (process.argv.includes('--reapply')) {
+  const artifact = JSON.parse(readFileSync(outPath, 'utf8'))
+  const patches = readPatches()
+  const applied = applyAtlasPatches(artifact.nodes, patches)
+  const prior = (artifact.patches ?? []).filter((p) => !applied.some((a) => a.node === p.node && a.patch === p.patch))
+  artifact.patches = [...prior, ...applied]
+  writeFileSync(outPath, JSON.stringify(artifact))
+  console.log(`reapplied ${applied.length} patch(es) to ${outPath}`)
+  return
+}
 
 const inputIdx = process.argv.indexOf('--input')
 const inputPath = inputIdx !== -1 ? process.argv[inputIdx + 1] : null
@@ -157,6 +201,8 @@ for (const a of [...adjacency.keys()].sort((p, q) => p - q)) {
   }
 }
 
+const patchesApplied = applyAtlasPatches(nodes, readPatches())
+
 const extent = { minX, maxX, minY, maxY }
 const artifact = {
   version: 1,
@@ -171,6 +217,7 @@ const artifact = {
   edges,
   nodes,
   byName,
+  patches: patchesApplied,
 }
 
 mkdirSync(outDir, { recursive: true })
@@ -183,4 +230,6 @@ console.log(`nodes   ${artifact.nodeCount}`)
 console.log(`edges   ${artifact.edgeCount}`)
 console.log(`extent  x ${minX}..${maxX}  y ${minY}..${maxY}`)
 console.log(`size    ${(json.length / 1024).toFixed(1)} KB raw · ${(gzipSync(json, { level: 9 }).length / 1024).toFixed(1)} KB gzipped`)
+console.log(`patches ${patchesApplied.map((p) => `${p.name} (${p.patch})`).join(', ') || 'none'}`)
 console.log(`written ${outPath}`)
+}

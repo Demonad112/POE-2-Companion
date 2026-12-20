@@ -1,6 +1,6 @@
 # STATE
 
-Last verified on `main` @ `02611c9` (2026-12-19, after PRs #83–#102; every item checked against code). Keep this file current at the end of every merged PR so new sessions can start without re-auditing history.
+Last verified on `main` @ `8591e53` (2026-12-20, after PRs #83–#111; Atlas data line updated in the 1.0.0c Atlas refresh). Keep this file current at the end of every merged PR so new sessions can start without re-auditing history.
 
 ## Live State at a Glance
 - **Site / Worker:** `poe2-companion` on Cloudflare Workers Builds (`main`). `preview_urls: true`, isolated preview D1 `poe2-shares-preview` (`0bd40ae9-…`), prod D1 `poe2-shares` (`c32f66a9-…`, migrations `0001`–`0002`), KV `poe2-cache` bound as `CACHE`.
@@ -32,6 +32,7 @@ Last verified on `main` @ `02611c9` (2026-12-19, after PRs #83–#102; every ite
 - **S2 (Opus): done.** PRs 4–7 merged (#96–#99). Batch G can start (finish-1-0 §5 prompt).
 - **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch, G3 rest of F13 (Duelist/Shadow starters in `startClasses.ts`, Farm tiers; proposal first). `/builds` is done (#95).
 - **G1 (`gemini/atlas-tree-1-0`, #101):** adds `packages/data/scripts/build-atlas-tree.mjs` (`build:atlas-tree`) for poe2db 1.0 (`Atlas-1.0`, 282 nodes / 307 edges) and updates `atlasTree.ts`, `trapNodes.ts`, `endgameUpdate.ts`, `strategies.ts`, `roadmap.ts`, and atlas tests for 1.0 renames/removals; `packages/data/generated/atlas-tree.json` snapshot committed (02611c9).
+- **Atlas 1.0.0c refresh (2026-12-20):** `packages/data/sources/atlas-tree-patches.json` holds official node changes newer than the poe2db 1.0 snapshot; `build-atlas-tree.mjs` applies them after building (`--reapply` patches the committed artifact without refetching; fails loudly if a node or line no longer matches) and lists them in the artifact's `patches`. Desert Adept (53605) now carries its 1.0.0c effect (GGG 1.0.0c notes, post 12865). No other Atlas node text changed in GGG's notes through 1.0.0c. Arbiter repeat-kill points are confirmed by GGG (1.0.0b Hotfix 2, post 9380); Output Lag's 3 per kill stays Pro-only and unverified.
 - **G2 (`gemini/trade2-stats`, #100, merged):** adds `packages/data/scripts/fetch-trade2-stats.mjs` for 1.0.0 trade2 stats (+1,285 / −118 stat IDs vs 0.5.5); `packages/data/trade2-stats.json` snapshot committed (02611c9); the script now exits 1 on zero entries.
 - **G3 (`gemini/f13-proposal`, #102, merged):** `docs/plans/f13-proposal.md` proposing 1.0 starter ranks for all 10 classes (including Duelist/Shadow) and 1.0 farm tiers for `strategies.ts`; approved and applied 2026-12-19 (starter ranks on `/start`, 1.0 farm tiers; `TIER_LIST_PATCH` now `1.0`; flagged rows stay unranked on 0.5.x).
 - **Basic/Pro detail (foundation):** site-wide `detailMode` (`apps/web/src/lib/detailMode.ts`, key `poe2-endgame-companion:detail:v1`, default Basic) with `<Detail>`, `<ProOnly>`, `<DetailToggle>` (`components/shared/Detail.tsx`); switch in the header Menu and on `/start`; reference rows on `/start` §3 (loot filters). Copy rules: DESIGN.md "Basic and Pro copy". Start, Campaign, Builds and Trade search adopt the mode in #109.

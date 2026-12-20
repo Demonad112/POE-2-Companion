@@ -1,0 +1,20 @@
+{
+  "about": "Official Atlas node changes released after the poe2db 1.0 tree snapshot. build-atlas-tree.mjs applies them after building; each entry replaces exact stat lines and is skipped once the source already has the new lines.",
+  "patches": [
+    {
+      "node": 53605,
+      "name": "Desert Adept",
+      "patch": "1.0.0c",
+      "source": "https://pathofexile2.com/community/post/12865",
+      "checked": "2026-12-20",
+      "remove": [
+        "20% increased Toughness of Monsters in Desert Areas",
+        "Rare Monsters in Desert Areas have doubled Effectiveness"
+      ],
+      "add": [
+        "Rare Monster Packs in Desert Areas have a 15% increased chance to have an Additional Rare Monster",
+        "Rare Monsters in Desert Areas have a 20% increased chance of Monster Modifiers"
+      ]
+    }
+  ]
+}

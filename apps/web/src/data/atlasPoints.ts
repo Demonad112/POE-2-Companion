@@ -1,10 +1,10 @@
 import type { DetailText } from "@/lib/detailMode";
 
 /**
- * Where 1.0 core Atlas points come from (PR 3). Sources: GGG 1.0.0b Hotfix 2 notes (https://exiledata.com/notes/1.0.0b)
+ * Where 1.0 core Atlas points come from (PR 3). Sources: GGG 1.0.0b Hotfix 2 notes (https://pathofexile2.com/community/post/9380)
  * for repeat Arbiter awards; the 75-point count and per-source numbers are Output Lag's 1.0 Atlas guide
  * (https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/, updated 2026-12-16, checked on 1.0.0c) and are
- * kept out of Basic where GGG hasn't confirmed them.
+ * kept out of Basic where GGG hasn't confirmed them. Re-checked 2026-12-20: no GGG note through 1.0.0c gives a per-kill number.
  */
 export const ATLAS_POINT_SOURCES: DetailText = {
   basic:

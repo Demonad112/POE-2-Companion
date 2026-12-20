@@ -236,12 +236,12 @@ export const atlasClusters: AtlasCluster[] = [
     order: 5,
     group: "general",
     description:
-      "Desert-map notable next to Mutating Monsters and Eons of Escalation. Take it only if you farm Desert maps: more Essences and rares there.",
+      "Desert-map notable next to Mutating Monsters and Eons of Escalation. Take it only if you farm Desert maps: more Essences, more rares and more rare modifiers there.",
     descriptionPro:
-      "1.0.0c reworked it: Desert rares no longer have doubled Effectiveness. Instead Rare packs in Desert Areas have 15% increased chance of an additional Rare, and Desert rares 20% increased chance of Monster Modifiers. The 1.0 tree data (which predates 1.0.0c) also lists 100% increased Essence chance, 30% increased Perfect Essence chance and 20% increased Toughness of Desert monsters. Reached from Mutating Monsters or Eons of Escalation.",
+      "Current effect (1.0.0c): 100% increased chance of Essences in Desert Areas; Desert Essences 30% more likely to be Perfect; Rare packs in Desert Areas 15% more likely to have an additional Rare; Desert rares 20% more likely to have Monster Modifiers. 1.0.0c removed its doubled Effectiveness for Desert rares and the 20% increased Toughness of Desert monsters, so it no longer makes Desert maps harder. Reached from Mutating Monsters or Eons of Escalation.",
     source: atlasSource({
-      asOfPatch: "1.0",
-      note: `${TREE_1_0_NOTE} 1.0.0c rework from https://exiledata.com/notes/1.0.0c.`,
+      asOfPatch: "1.0.0c",
+      note: `${TREE_1_0_NOTE} 1.0.0c rework from GGG's 1.0.0c patch notes (https://pathofexile2.com/community/post/12865, checked 2026-12-20).`,
     }),
   },
 
