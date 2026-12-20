@@ -40,6 +40,7 @@ import type { PassiveTreeState } from '@/lib/usePassiveTree'
 import type { SupportCatalogState } from '@/lib/useSupportCatalog'
 
 import { CharacterStatus } from './CharacterStatus'
+import { useCharacterSlot } from '@/lib/characterSlot'
 const lazyTab = (load: () => Promise<{ default: (p: PanelProps) => React.ReactNode }>) =>
   dynamic(load, { ssr: false, loading: () => <Skeleton /> })
 const SheetTab = lazyTab(() => import('./tabs/SheetTab'))
@@ -58,6 +59,8 @@ const TABS: TabDef[] = [
   { id: 'progress', label: 'Progress' },
   { id: 'advanced', label: 'Advanced' },
 ]
+/** A reference build keeps no history, targets or comparisons, so it has no Progress tab. */
+const REFERENCE_TABS: TabDef[] = TABS.filter((t) => t.id !== 'progress')
 
 /** Warms the other tabs' chunks once the page is idle, so a tab tap rarely waits on the network. */
 function prefetchTabs() {
@@ -192,7 +195,10 @@ export function CharacterResults({
     [a, defAxis, damage, damageReady],
   )
   const code = pobCode ?? outlineInput?.code
-  const actions = (
+  // A reference build is never shared from here (no `#pob=` link carries its code) and has its own load and clear
+  // controls above the results.
+  const reference = useCharacterSlot() === 'reference'
+  const actions = reference ? null : (
     <>
       {code ? <CopyLink url={sourceUrl} code={code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} preview={sharePreview(a)} /> : null}
       <ShareCard analysis={a} health={health} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
@@ -229,7 +235,7 @@ export function CharacterResults({
 
   return (
     <CharacterTabs
-      tabs={TABS}
+      tabs={reference ? REFERENCE_TABS : TABS}
       active={tab}
       onSelect={onTab}
       frame={(tablist) => (
@@ -244,7 +250,7 @@ export function CharacterResults({
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
       {tab === 'damage' ? <DamageTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'gear' ? <GearTab {...props} /> : null}
-      {tab === 'progress' ? <ProgressTab {...props} /> : null}
+      {tab === 'progress' && !reference ? <ProgressTab {...props} /> : null}
       {tab === 'advanced' ? <AdvancedTab {...props} /> : null}
     </CharacterTabs>
   )

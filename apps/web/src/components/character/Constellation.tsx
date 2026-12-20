@@ -22,6 +22,7 @@ import {
 } from '@poe2/core'
 import { SHAPES, sparkPoints } from '@/lib/constellationShapes'
 import { recordFor, saveRecord } from '@/lib/healthRecord'
+import { useCharacterSlot } from '@/lib/characterSlot'
 import { damageLever } from './topFixesData'
 import '@/styles/constellation.css'
 
@@ -43,8 +44,10 @@ const STATUS: Record<HealthStatus, string> = { fine: 'fine', 'needs-work': 'need
 function useFixed(analysis: Analysis, checks: HealthCheck[], settled: boolean): ReadonlySet<HealthCheckId> {
   const { account, name } = analysis.identity
   const key = account && name ? snapshotKey(analysis.identity) : ''
+  // A reference build is only being looked at: it reads no record and saves none.
+  const personal = useCharacterSlot() === 'personal'
   // Read before the effect below saves this import, so the comparison is against the previous one.
-  const next = useMemo(() => (settled && key ? fixedChecks(recordFor(key), checks, importMark(analysis)) : null), [analysis, checks, settled, key])
+  const next = useMemo(() => (personal && settled && key ? fixedChecks(recordFor(key), checks, importMark(analysis)) : null), [analysis, checks, settled, key, personal])
   useEffect(() => {
     if (next) saveRecord(key, next.record)
   }, [next, key])

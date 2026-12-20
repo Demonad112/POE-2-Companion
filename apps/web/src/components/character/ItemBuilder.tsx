@@ -34,6 +34,7 @@ import { Button, Range, Segmented, Select } from '@/components/shared/controls'
 import { TRADE_LEAGUE } from '@/lib/constants'
 import { calcEditedCode } from '@/lib/calcEditedCode'
 import { itemBuilderStore, planSignature, readPlan, savePlan } from '@/lib/itemBuilderStore'
+import { useCharacterSlot } from '@/lib/characterSlot'
 import type { ModTiersState } from '@/lib/useModTiers'
 import { useBaseCatalog } from '@/lib/useBaseCatalog'
 import { usePobEngineStatus } from '@/lib/usePobEngine'
@@ -99,12 +100,14 @@ export function ItemBuilder({
   const block = ctx ? builderBlock(ctx) : null
 
   // The saved plan for this slot, when it was made for this very item; else the equipped item itself.
+  // A reference build reads and saves no plans: its edits last only while it is open.
+  const personal = useCharacterSlot() === 'personal'
   const [state, setState] = useState<BuilderState | null>(null)
   useEffect(() => {
     if (!ctx || block || state) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- seeded once, when the data this needs has loaded
-    setState(readPlan(itemBuilderStore.get(), slotId, signature) ?? initialState(ctx))
-  }, [ctx, block, state, slotId, signature])
+    setState((personal ? readPlan(itemBuilderStore.get(), slotId, signature) : null) ?? initialState(ctx))
+  }, [ctx, block, state, slotId, signature, personal])
 
   const [dropped, setDropped] = useState<string[]>([])
   const update = (next: BuilderState) => {
@@ -112,7 +115,7 @@ export function ItemBuilder({
     const norm = normalizeState(ctx, next)
     setDropped(norm.dropped)
     setState(norm.state)
-    savePlan(slotId, signature, norm.state)
+    if (personal) savePlan(slotId, signature, norm.state)
   }
   const replan = (over: Partial<BuilderState>) => {
     if (!ctx || !state) return
@@ -213,7 +216,7 @@ export function ItemBuilder({
               const start = initialState(ctx)
               setDropped([])
               setState(start)
-              savePlan(slotId, signature, start)
+              if (personal) savePlan(slotId, signature, start)
             }}
             tradeUrl={trade?.url ?? null}
             tradeUnmapped={trade?.unmapped.length ?? 0}
