@@ -79,6 +79,14 @@ export interface CampaignStep {
   choice?: RewardChoice;
   /** Short names of the sources that back this row. */
   sources?: string[];
+  /** Sourced reference pages shown beside the step. Reading material only: never an objective, never counted. */
+  links?: StepLink[];
+}
+
+/** A reference page next to a step: who published it and the date it was checked against 1.0. */
+export interface StepLink {
+  label: string;
+  href: string;
 }
 
 export interface CampaignAct {
@@ -112,6 +120,11 @@ const ROUTE_SOURCES = ["poe2db", "ConquestCapped"];
  * Act 6 page still lists Interlude zones and is not used. Unverified until a second source or a live run agrees.
  */
 const ACT6_ROUTE_SOURCES = ["ConquestCapped"];
+
+/** GameRiv's 1.0 Act 5 bonus list (Dec 13, 2026): all four Act 5 rewards with amounts, zones and hand-ins. */
+const ACT5_BONUS_LINK: StepLink = { label: "GameRiv: Act 5 permanent bonuses (1.0, Dec 13)", href: "https://gameriv.com/path-of-exile-2-act-5-permanent-bonuses/" };
+/** GameRiv's 1.0 Act 6 bonus list (Dec 14, 2026): Oriana confirmed, Doryani listed as reported. */
+const ACT6_BONUS_LINK: StepLink = { label: "GameRiv: Act 6 permanent bonuses (1.0, Dec 14)", href: "https://gameriv.com/path-of-exile-2-act-6-permanent-bonuses/" };
 
 /**
  * Elemental resistance penalty by act: -10% for each new act (none in Act 1, -50% in Act 6) and -60% from area level 65,
@@ -469,6 +482,7 @@ const actsInput: ActInput[] = [
           "Kill The Vermin Lord. Destroy the Roach Nests on the Waterwheel, then drink Elwynian's Mysterious Vial in the Hideaway.",
         why: "+5% increased maximum Life, permanent.",
         rewards: [{ kind: "life-percent", amount: 5 }],
+        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-plaza-of-patrons",
@@ -490,6 +504,7 @@ const actsInput: ActInput[] = [
         description: "A dead-end side area off the Plaza of Patrons. Kill Thrax, then bring Veronica back to the Hideaway.",
         why: "+2 weapon set passive points.",
         rewards: [points()],
+        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-eternal-pantheon",
@@ -521,6 +536,7 @@ const actsInput: ActInput[] = [
         description: "A dead-end side area off the Hallowed Tombs. Summon Elwynian, destroy the Heart of the Blight and consume the Gemcrust Skull.",
         why: "+40 Spirit, the largest Spirit reward in the campaign.",
         rewards: [{ kind: "spirit", amount: 40 }],
+        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-gardens-of-cecilia",
@@ -552,6 +568,7 @@ const actsInput: ActInput[] = [
         description: "A side area off the Fallen Estates. Kill Armando, then read the Book of Specialisation.",
         why: "+2 weapon set passive points.",
         rewards: [points()],
+        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-estate-of-the-high-templar",
@@ -614,7 +631,7 @@ const actsInput: ActInput[] = [
         why: "Ends Act 5.",
       }),
     ],
-    rewardGuide: { label: "Act 5 reward walkthrough", href: "https://mobalytics.gg/poe-2/guides/act-5-campaign-rewards-and-buffs" },
+    rewardGuide: { label: "Act 5 reward walkthrough", href: ACT5_BONUS_LINK.href },
     tips: ["The Grand Arena and the Blighted Crypt are dead ends: claim the reward, then go back the way you came."],
     source: guides("Route checked against poe2db and ConquestCapped; rewards against three 1.0 guide sites."),
   },
@@ -665,6 +682,7 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         tips: ["The reward is confirmed by three guides; the area level comes from one 1.0 source."],
         rewards: [points()],
+        links: [ACT6_BONUS_LINK],
       }),
       act6Route({
         id: "campaign-a6-domain-of-the-beast",
@@ -689,10 +707,14 @@ const actsInput: ActInput[] = [
         description: "After you kill The Beast, travel to The Ziggurat Refuge and speak to Doryani.",
         why: "Reported reward: +2 weapon set passive points. Check the hand-in in game before ticking it.",
         verified: "unverified",
-        sources: ["ExileData (The Edge of Oblivion)", "ConquestCapped (Dec 12)"],
-        tips: [`From area level ${RESISTANCE_PENALTY.endgameAreaLevel}, the endgame maps, your elemental resistances take -${RESISTANCE_PENALTY.endgame}%.`],
+        sources: ["ExileData (The Edge of Oblivion)", "ConquestCapped (Dec 12)", "GameRiv (Dec 14, reported)"],
+        tips: [
+          `From area level ${RESISTANCE_PENALTY.endgameAreaLevel}, the endgame maps, your elemental resistances take -${RESISTANCE_PENALTY.endgame}%.`,
+          "Every guide that lists this reward calls it reported, and no official note names it, so it stays out of the confirmed totals.",
+        ],
         coreTips: [0],
         rewards: [points()],
+        links: [ACT6_BONUS_LINK],
       },
     ],
     tips: [
@@ -805,8 +827,22 @@ export const campaignActs: CampaignAct[] = actsInput.map((a) => {
 
 export const CAMPAIGN_STEP_IDS: string[] = campaignActs.flatMap((a) => a.steps.map((s) => s.id));
 
-/** The whole run's permanent rewards: 24 weapon set points, 100 Spirit, 10% of each resistance and so on. */
+/** Every reward row, confirmed or reported: 24 weapon set points, 100 Spirit, 10% of each resistance and so on. */
 export const CAMPAIGN_REWARD_TOTALS: RewardTotals = sumRewards(campaignActs.flatMap((a) => a.steps));
+
+/**
+ * The run total the tracker counts toward (B3): only confirmed rows, each a unique objective, and only the fixed
+ * rewards. Choice bonuses (tattoo resistances, the Venom, Shark Fin, flask and charm picks) depend on the player's pick
+ * and are never added, so a resistance total here is the base you get whatever you choose.
+ */
+export const VERIFIED_REWARD_STEPS: readonly CampaignStep[] = campaignActs.flatMap((a) => a.steps).filter((s) => s.verified === "confirmed");
+export const VERIFIED_REWARD_TOTALS: RewardTotals = sumRewards(VERIFIED_REWARD_STEPS);
+
+/** Reward rows a guide reports but nobody has confirmed (today only Doryani in Act 6). Shown apart from the totals. */
+export const REPORTED_REWARD_STEPS: readonly CampaignStep[] = campaignActs
+  .flatMap((a) => a.steps)
+  .filter((s) => s.verified !== "confirmed" && (s.rewards ?? []).some((r) => r.kind !== "bench"));
+export const REPORTED_REWARD_TOTALS: RewardTotals = sumRewards(REPORTED_REWARD_STEPS);
 
 const isBenchOnly = (s: CampaignStep): boolean => !isPermanentReward(s) && (s.rewards ?? []).some((r) => r.kind === "bench");
 

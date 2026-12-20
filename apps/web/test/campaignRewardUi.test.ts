@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_REWARD_TOTALS, campaignActs, sumRewards } from "@/data/campaign";
+import { CAMPAIGN_REWARD_TOTALS, REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, VERIFIED_REWARD_TOTALS, campaignActs, sumRewards } from "@/data/campaign";
 import { actRewardCount, choiceNote, isRewardStep, rewardLabel, zoneLine } from "@/components/campaign/rewardLabels";
 
 const allSteps = campaignActs.flatMap((a) => a.steps);
@@ -72,5 +72,29 @@ describe("campaign reward tracker and badges", () => {
       "You can change this later on the Passive Skill screen.",
     );
     expect(choiceNote({ options: [], changeable: "yes", changeWhere: "the Relic Altar" })).toBe("You can change this later at the Relic Altar.");
+  });
+
+  it("counts confirmed rewards only and keeps the reported Doryani row apart (B3)", () => {
+    expect(VERIFIED_REWARD_TOTALS.passivePoints).toBe(22);
+    expect(VERIFIED_REWARD_TOTALS.spirit).toBe(100);
+    expect(VERIFIED_REWARD_TOTALS.resistance).toEqual({ cold: 10, lightning: 10, fire: 10 });
+    expect(REPORTED_REWARD_STEPS.map((s) => s.id)).toEqual(["campaign-a6-doryani"]);
+    expect(REPORTED_REWARD_TOTALS.passivePoints).toBe(2);
+    expect(VERIFIED_REWARD_TOTALS.passivePoints + REPORTED_REWARD_TOTALS.passivePoints).toBe(CAMPAIGN_REWARD_TOTALS.passivePoints);
+  });
+
+  it("keeps reference links off the objective list: https only, and never a reward on their own", () => {
+    const linked = allSteps.filter((s) => s.links?.length);
+    expect(linked.length).toBeGreaterThan(0);
+    for (const s of linked) {
+      expect(isRewardStep(s)).toBe(true);
+      for (const l of s.links!) expect(l.href).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("leaves the Venom and Shark Fin swaps unverified without official evidence", () => {
+    const byId = new Map(allSteps.map((s) => [s.id, s]));
+    expect(byId.get("campaign-a3-venom-crypts")?.choice?.changeable).toBe("unverified");
+    expect(byId.get("campaign-a4-kaimana")?.choice?.changeable).toBe("unverified");
   });
 });

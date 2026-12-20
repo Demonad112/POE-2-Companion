@@ -86,6 +86,16 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
               ))}
             </ul>
           ) : null}
+          {step.links?.length ? (
+            <p className="flex flex-wrap gap-x-3 text-xs text-ink-mute" data-step-links>
+              <span>Reference:</span>
+              {step.links.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+                  {l.label}
+                </a>
+              ))}
+            </p>
+          ) : null}
           {step.sources?.length ? (
             <ProOnly>
               <p className="text-xs text-ink-mute" data-step-sources>Sources: {step.sources.join(", ")}</p>
