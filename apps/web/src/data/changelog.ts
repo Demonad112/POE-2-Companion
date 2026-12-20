@@ -18,6 +18,19 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '1.0.0c',
+    date: '2026-12-20',
+    items: [
+      {
+        kind: 'app',
+        text: {
+          basic: 'Methodology now explains how the site works on 1.0, in Basic and Pro.',
+          pro: 'Methodology covers the data snapshot and engine version, each page’s review state, how a pasted code is read and checked, and how Campaign and Atlas facts are sourced. The ladder grade and the 0.5.5 farm rules moved to a dated archive.',
+        },
+      },
+    ],
+  },
+  {
+    patch: '1.0.0c',
     date: '2026-12-19',
     items: [
       {
