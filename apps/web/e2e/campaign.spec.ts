@@ -87,6 +87,9 @@ test('legacy Forgemark names find the current Campaign reference', async ({ page
   await page.goto('')
   await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
+  // The loading shell (aria-busy) swaps for the real dialog when its chunk arrives. A fill that lands during that
+  // swap can be dropped, leaving an empty query, so type only once the real dialog is in.
+  await expect(page.getByRole('dialog')).not.toHaveAttribute('aria-busy', 'true')
   const query = page.getByPlaceholder(/Search steps/)
   const result = page.getByRole('dialog').getByText('Upgrading Forgemarks', { exact: true })
   for (const name of ['Crimson Copper', 'Crimson Leather', 'Crimson Silver']) {
