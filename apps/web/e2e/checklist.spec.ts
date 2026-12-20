@@ -54,7 +54,7 @@ test('the Basic / Pro switch changes the Atlas points card and a step, and the h
   await expect(card).not.toContainText('Hotfix 2')
   await page.getByRole('button', { name: 'Basic / Pro' }).first().click()
   await expect(card).toContainText('1.0.0b Hotfix 2')
-  await expect(card).toContainText('Unverified by GGG')
+  await expect(card).toContainText("GGG hasn't published the number")
   await expect(page.getByRole('button', { name: 'Basic / Pro' }).first()).toHaveAttribute('aria-pressed', 'true')
   await page.reload()
   await expect(card).toContainText('1.0.0b Hotfix 2')
