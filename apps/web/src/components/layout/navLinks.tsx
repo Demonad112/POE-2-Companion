@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { withoutHiddenFarm } from "@/lib/farmAvailability";
 
-/* The four tools, shared by the header (NavBar, above 980px) and the phone tab
-   bar (MobileTabBar, 980px and below). */
+/* The header (NavBar, above 980px) uses PRIMARY_LINKS and ENDGAME_LINKS. The
+   phone tab bar (MobileTabBar, 980px and below) uses PHONE_TABS and the
+   MORE_SECTIONS sheet, so endgame tools sit in the bar instead of under More. */
 
 function ChecklistIcon() {
   return (
@@ -86,6 +87,23 @@ function BuildsIcon() {
   );
 }
 
+function HomeIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
+      <path d="M3 9.5 10 3.5l7 6V17H12.5v-4.5h-5V17H3z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ProgressIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
+      <path d="M3 16.5h3.5V12H10V7.5h3.5V3.5H17" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="17" cy="3.5" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+
 function MoreIcon() {
   return (
     <svg viewBox="0 0 20 20" fill="currentColor" className="size-6" aria-hidden>
@@ -123,9 +141,49 @@ export const ENDGAME_LINKS: NavLink[] = withoutHiddenFarm([
 
 export const MORE_ICON = <MoreIcon />;
 
-/** True when `pathname` is this link's page or a page under it (or one of its `also` pages, matched exactly). Home marks no link. */
+/**
+ * The phone tab bar's four links (More is the fifth slot). Progress opens the
+ * Checklist and stays current on Campaign and the Atlas, which sit at the top
+ * of the More sheet.
+ */
+export const PHONE_TABS: NavLink[] = [
+  { href: "/", label: "Home", short: "Home", icon: <HomeIcon /> },
+  { href: "/checklist", label: "Progress", short: "Progress", icon: <ProgressIcon />, also: ["/campaign", "/atlas"] },
+  { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
+  { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
+];
+
+export interface NavSection {
+  title: string;
+  links: NavLink[];
+}
+
+/** The phone More sheet: every route that is not a tab, plus the Progress pages one tap away. */
+export const MORE_SECTIONS: NavSection[] = [
+  {
+    title: "Progression",
+    links: withoutHiddenFarm([
+      { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
+      { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+      { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
+      { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
+    ]),
+  },
+  {
+    title: "Guides & tools",
+    links: [
+      { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
+      { href: "/trade", label: "Trade search", short: "Trade", icon: <ChecklistIcon /> },
+      { href: "/whats-new", label: "What's new", short: "New", icon: <ChecklistIcon /> },
+      { href: "/methodology", label: "Methodology", short: "Method", icon: <ChecklistIcon /> },
+    ],
+  },
+];
+
+/** True when `pathname` is this link's page or a page under it (or one of its `also` pages, matched exactly). Only the phone Home tab marks Home. */
 export function isActive(link: NavLink, pathname: string | null): boolean {
   if (!pathname) return false;
   const p = pathname.replace(/\/+$/, "") || "/";
+  if (link.href === "/") return p === "/";
   return p === link.href || p.startsWith(`${link.href}/`) || (link.also ?? []).includes(p);
 }

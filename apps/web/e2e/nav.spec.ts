@@ -8,8 +8,9 @@ test('the tool tab bar shows on phones and the header keeps brand, Patch and Men
   await page.goto('checklist/')
   const bar = tabBar(page)
   await expect(bar).toBeVisible()
-  await expect(bar.getByRole('link')).toHaveText(['Start', 'Campaign', 'Builds', 'Character'])
-  await expect(bar.getByRole('button', { name: 'More' })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('link')).toHaveText(['Home', 'Progress', 'Character', 'Builds'])
+  await expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('button', { name: 'More' })).not.toHaveAttribute('aria-current', /.+/)
   const header = page.getByRole('navigation', { name: 'Primary' })
   await expect(header.getByRole('link', { name: 'Campaign' })).toBeHidden()
   await expect(header.getByRole('link', { name: 'PoE2 Endgame Companion' })).toBeVisible()
@@ -24,23 +25,65 @@ test('the tool tab bar shows on phones and the header keeps brand, Patch and Men
   expect(footer.y + footer.height).toBeLessThanOrEqual(barBox.y + 1)
 })
 
-test('More opens the Endgame links and Search', async ({ page }) => {
+const MORE_LINKS = ['Checklist', 'Campaign', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Start here', 'Trade search', "What's new", 'Methodology']
+
+test('More opens Progression first, the other guides, and Search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('')
-  await tabBar(page).getByRole('button', { name: 'More' }).click()
+  const bar = tabBar(page)
+  await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+  await bar.getByRole('button', { name: 'More' }).click()
   const sheet = page.getByRole('region', { name: 'More' })
-  await expect(sheet.getByRole('link')).toHaveText(['Checklist', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search'])
+  await expect(sheet.getByRole('link')).toHaveText(MORE_LINKS)
+  await expect(sheet.getByRole('button', { name: 'Search' })).toBeVisible()
   await sheet.getByRole('link', { name: 'Atlas Tree' }).click()
   await expect(page).toHaveURL(/atlas/)
   await expect(sheet).toBeHidden()
+  // Campaign and the Atlas belong to Progress, so that tab stays current there.
+  await expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('button', { name: 'More' })).not.toHaveAttribute('aria-current', /.+/)
 })
+
+test('More is current on the pages no tab covers', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of ['start/', 'trade/', 'whats-new/', 'methodology/']) {
+    await page.goto(path)
+    const bar = tabBar(page)
+    await expect(bar.getByRole('button', { name: 'More' })).toHaveAttribute('aria-current', 'page')
+    await expect(bar.locator('a[aria-current]')).toHaveCount(0)
+  }
+})
+
+for (const width of [280, 320, 390]) {
+  test(`every route is one tap from the tab bar or its More sheet at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await page.goto('builds/')
+    const bar = tabBar(page)
+    await bar.getByRole('button', { name: 'More' }).click()
+    const sheet = page.getByRole('region', { name: 'More' })
+    const hrefs = [
+      ...(await bar.getByRole('link').evaluateAll((els) => els.map((a) => a.getAttribute('href')))),
+      ...(await sheet.getByRole('link').evaluateAll((els) => els.map((a) => a.getAttribute('href')))),
+    ].map((h) => (h ?? '').replace(/^.*?\/(?=[^/]*\/?$)/, '/').replace(/\/+$/, '') || '/')
+    for (const route of ['/', '/checklist', '/campaign', '/atlas', '/character', '/builds', '/start', '/trade', '/whats-new', '/methodology']) {
+      expect(hrefs, route).toContain(route)
+    }
+    // The last link sits fully above the tab bar, reachable by scrolling the sheet if needed.
+    const last = sheet.getByRole('link').last()
+    await last.scrollIntoViewIfNeeded()
+    const lastBox = (await last.boundingBox())!
+    const barBox = (await bar.boundingBox())!
+    expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(barBox.y + 1)
+    expect(lastBox.height).toBeGreaterThanOrEqual(44)
+  })
+}
 
 test('tablets (980px and below) get the tab bar; the header links and search hide', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1024 })
   await page.goto('campaign/')
   const bar = tabBar(page)
   await expect(bar).toBeVisible()
-  await expect(bar.getByRole('link', { name: 'Campaign' })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
   const header = page.getByRole('navigation', { name: 'Primary' })
   await expect(header.getByRole('link', { name: 'Campaign' })).toBeHidden()
   await expect(header.getByRole('button', { name: 'Search' })).toBeHidden()
