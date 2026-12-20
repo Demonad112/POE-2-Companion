@@ -6,7 +6,7 @@
 // Reads PoB2's src/TreeData/<version>/tree.lua (the numeric versions only; not legion). Stamped with source.pob2Commit
 // like the other web/data tables, so test/data-fresh.test.mjs catches a vendor/pob2 bump that forgot to re-run it.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -44,7 +44,10 @@ export function buildTreeNodeTable(pob2Dir) {
   }
   let commit = null
   try {
-    commit = execFileSync('git', ['-C', pob2Dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    // vendor/pob2 is fetched by the repo's pob2:sync, not a git checkout: its PIN.json names the commit.
+    commit = existsSync(join(pob2Dir, 'PIN.json'))
+      ? JSON.parse(readFileSync(join(pob2Dir, 'PIN.json'), 'utf8')).commit
+      : execFileSync('git', ['-C', pob2Dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   } catch {}
   return { schema: SCHEMA, source: { pob2Commit: commit }, versions }
 }

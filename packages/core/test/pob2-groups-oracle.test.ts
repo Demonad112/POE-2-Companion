@@ -47,8 +47,12 @@ const groupsPath = (file: string) => file.replace(/code\.txt$/, 'groups.oracle.j
  * folds none on ninja-default: every group is computed from its own index. A change here means PoB's merge rules changed.
  */
 const FOLDED: Record<string, Record<number, number>> = {
-  'reference/pob2-1-0/code.txt': { 2: 3 }, // The two exported Shrapnel Trap groups share one PoB group.
-  'reference/poe2db-shadow-fire-trap-22/code.txt': { 1: 4 }, // Its two Shrapnel Trap groups (1 and 5) share PoB's group 4.
+  // PoB2 0.27.0 also folds a repeated granted-skill group (Shadowstep, Siren's Scales, Release Toxins, Empower
+  // Medallion) into the first group that grants the same skill.
+  'reference/pob2-1-0/code.txt': { 2: 3, 13: 2 }, // The two exported Shrapnel Trap groups share one PoB group; Shadowstep.
+  'reference/poe2db-oracle-detonate-dead-90/code.txt': { 11: 2 }, // Siren's Scales.
+  // Its two Shrapnel Trap groups (1 and 5) share PoB's group 4; Release Toxins, Shadowstep, Empower Medallion.
+  'reference/poe2db-shadow-fire-trap-22/code.txt': { 1: 4, 15: 3, 16: 1, 17: 2 },
 }
 
 const label = (file: string) => file.replace(/^.*\/test\//, '')

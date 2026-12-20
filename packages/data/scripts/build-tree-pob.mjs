@@ -31,7 +31,7 @@
  * Usage: npm run build:tree:pob -w @poe2/data
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -47,6 +47,7 @@ const KIND = { normal: 0, notable: 1, keystone: 2, jewel: 3, start: 4 }
 
 const tree = pobExport('tree')
 const constants = pobExport('constants')
+const legacyQuests = JSON.parse(readFileSync(fileURLToPath(new URL('../sources/quest-rewards-legacy.json', import.meta.url)), 'utf8'))
 
 // --- classes and their start nodes ----------------------------------------------
 // From PoB's own `tree.classes` (tools/pob2/export/tree.lua), never a hand table. In PoE2 two classes share each start
@@ -107,6 +108,8 @@ for (const n of kept) {
   }
   // The ascendancy's own start node, e.g. "Deadeye".
   if (n.isAscendancyStart) entry.c = 1
+  // A quest-reward node (PoB2 0.27.0+): allocated for free, replaces the Config tab's quest rewards.
+  if (n.isQuestReward) entry.q = 1
   nodes[n.id] = entry
 
   if (x < minX) minX = x
@@ -168,6 +171,8 @@ const artifact = {
     evasion: constants.evasion,
     resistance: constants.resistance,
     questRewards: constants.questRewards,
+    /** Config-tab quest rewards of PoB2 0.26.0 and earlier (sources/quest-rewards-legacy.json), for codes saved before 0.27.0. */
+    legacyQuestRewards: legacyQuests.questRewards,
   },
 }
 
@@ -185,7 +190,7 @@ console.log(`ascendancy   ${Object.values(nodes).filter((n) => n.a).length} node
 console.log(`notables     ${kinds(KIND.notable)}`)
 console.log(`keystones    ${kinds(KIND.keystone)}`)
 console.log(`jewels       ${kinds(KIND.jewel)}`)
-console.log(`base         ${artifact.characterBase.questRewards.length} quest rewards; life ${constants.life.perLevel}/level + ${constants.life.base}`)
+console.log(`base         ${artifact.characterBase.questRewards.length} quest rewards (${artifact.characterBase.legacyQuestRewards.length} legacy), ${Object.values(nodes).filter((n) => n.q).length} quest nodes; life ${constants.life.perLevel}/level + ${constants.life.base}`)
 console.log(`extent       x ${minX}..${maxX}  y ${minY}..${maxY}`)
 console.log(`size         ${(json.length / 1024).toFixed(0)} KB raw · ${(gzipSync(json, { level: 9 }).length / 1024).toFixed(0)} KB gzipped`)
 console.log(`written      ${outPath}`)

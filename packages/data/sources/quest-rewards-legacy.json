@@ -1,0 +1,121 @@
+{
+  "about": "Quest rewards as PoB2's Config tab offered them up to v0.26.0. PoB2 v0.27.0 moved them onto the passive tree as quest-reward nodes and deleted Data/QuestRewards.lua, so codes saved by 0.26.0 or earlier carry these as Config inputs (a stat reward defaults on, an options reward defaults to nothing) and allocate no quest-reward node. build-tree-pob.mjs ships them as characterBase.legacyQuestRewards; core's code breakdowns read them only for a code that allocates no quest-reward node. Not data from the pinned PoB: never extend it.",
+  "generatedFrom": "PathOfBuilding-PoE2 v0.26.0 @3d6df1a6600976d50131baa5698e606f31e51db5 Data/QuestRewards.lua (useConfig ~= false), as tools/pob2/export/constants.lua exported it into passive-tree.json characterBase.questRewards",
+  "questRewards": [
+    {
+      "key": "questAct 1ClearfellBeira",
+      "label": "Act 1: Clearfell",
+      "stat": "+10% to Cold Resistance"
+    },
+    {
+      "key": "questAct 1FreythornKing In The Mists",
+      "label": "Act 1: Freythorn",
+      "stat": "+30 to Spirit"
+    },
+    {
+      "key": "questAct 1Ogham ManorCandlemass",
+      "label": "Act 1: Ogham Manor",
+      "stat": "+20 to maximum Life"
+    },
+    {
+      "key": "questAct 2Valley of the TitansMedallion",
+      "label": "Act 2: Valley of the Titans",
+      "options": [
+        "30% increased Charm Charges Gained\n\t+1 Charm Slot",
+        "30% increased Charm Effect Duration\n\t+1 Charm Slot"
+      ]
+    },
+    {
+      "key": "questAct 2Spires of DesharSisters of Garukhan Shrine",
+      "label": "Act 2: Spires of Deshar",
+      "stat": "+10% to Lightning Resistance"
+    },
+    {
+      "key": "questAct 3Azak BogIgnagduk",
+      "label": "Act 3: Azak Bog",
+      "stat": "+30 to Spirit"
+    },
+    {
+      "key": "questAct 3Venom CryptsVenom Draught",
+      "label": "Act 3: Venom Crypts",
+      "options": [
+        "25% increased Stun Threshold",
+        "30% increased Elemental Ailment Threshold",
+        "25% increased Mana Regeneration Rate"
+      ]
+    },
+    {
+      "key": "questAct 3Jiquani's MachinariumBlackjaw",
+      "label": "Act 3: Jiquani's Machinarium",
+      "stat": "+10% to Fire Resistance"
+    },
+    {
+      "key": "questAct 4Eye of HinekoraSilent Hall",
+      "label": "Act 4: Eye of Hinekora",
+      "stat": "5% increased Maximum Mana"
+    },
+    {
+      "key": "questAct 4Eye of HinekoraTribal Medicine",
+      "label": "Act 4: Eye of Hinekora",
+      "options": [
+        "30% increased Global Armour, Evasion and Energy Shield",
+        "+15% of Armour also applies to Elemental Damage\n\tGain Deflection Rating equal to 12% of Evasion Rating\n\t12% faster start of Energy Shield Recharge"
+      ]
+    },
+    {
+      "key": "questAct 4Halls Of The DeadTawhoa's Test",
+      "label": "Act 4: Halls Of The Dead",
+      "options": [
+        "+5 to Dexterity",
+        "+5% to Lightning Resistance"
+      ]
+    },
+    {
+      "key": "questAct 4Halls Of The DeadTasalio's Test",
+      "label": "Act 4: Halls Of The Dead",
+      "options": [
+        "+5 to Intelligence",
+        "+5% to Cold Resistance"
+      ]
+    },
+    {
+      "key": "questAct 4Halls Of The DeadNgamahu's Test",
+      "label": "Act 4: Halls Of The Dead",
+      "options": [
+        "+5 to Strength",
+        "+5% to Fire Resistance"
+      ]
+    },
+    {
+      "key": "questAct 4Abandoned PrisonGoddess of Justice",
+      "label": "Act 4: Abandoned Prison",
+      "options": [
+        "30% increased Life Recovery from Flasks",
+        "30% increased Mana Recovery from Flasks"
+      ]
+    },
+    {
+      "key": "questInterlude 2Khari CrossingMolten Shrine",
+      "label": "Interlude 2: Khari Crossing",
+      "stat": "5% increased maximum Life"
+    },
+    {
+      "key": "questInterlude 2QimahSeven Pillars",
+      "label": "Interlude 2: Qimah",
+      "options": [
+        "+5% to all Elemental Resistances",
+        "3% increased Movement Speed",
+        "15% increased Global Armour, Evasion and Energy Shield",
+        "20% increased Presence Area Of Effect",
+        "12% increased Cooldown Recovery Rate",
+        "+5 to all Attributes",
+        "5% increased Experience Gain\n\t-5% to all Elemental Resistances\n\t3% reduced Movement Speed\n\t15% reduced Global Armour, Evasion and Energy Shield\n\t20% reduced Presence Area Of Effect\n\t12% reduced Cooldown Recovery Rate\n\t5% reduced Attributes"
+      ]
+    },
+    {
+      "key": "questInterlude 3Kriar VillageLythara",
+      "label": "Interlude 3: Kriar Village",
+      "stat": "+40 to Spirit"
+    }
+  ]
+}

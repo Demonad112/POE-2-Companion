@@ -142,11 +142,15 @@ env.spy = {
 		return sp
 	end,
 }
--- luassert's stub(table, key): replaces the function with a recording no-op; :revert() restores it.
-env.stub = function(tbl, key)
+-- luassert's stub(table, key[, fn]): replaces the function with a recording no-op, or with fn when given (its results
+-- are returned); :revert() restores it.
+env.stub = function(tbl, key, fn)
 	local orig = tbl[key]
 	local sp = { calls = {} }
-	setmetatable(sp, { __call = function(_, ...) sp.calls[#sp.calls + 1] = table.pack(...) end })
+	setmetatable(sp, { __call = function(_, ...)
+		sp.calls[#sp.calls + 1] = table.pack(...)
+		if fn then return fn(...) end
+	end })
 	function sp:revert() tbl[key] = orig end
 	tbl[key] = sp
 	return sp
@@ -230,14 +234,9 @@ local knownGaps = {
 -- v0.26.0 release commit failed too). They are run and reported but do not fail the file. The list is tied to
 -- UPSTREAM_FAILURES_PIN: when the pin moves the run fails until the list is re-checked, and a listed spec that
 -- passes fails the run so its entry gets removed.
-local UPSTREAM_FAILURES_PIN = "3d6df1a6600976d50131baa5698e606f31e51db5"
-local upstreamFailures = {
-	["TestIdolatry enables only Idol Bonded modifiers from Fox Idol locally"] = "fails upstream at 3d6df1a (LuaJIT)",
-	["TestItemParse infers body armour augments from an advanced copy of Darkness Enthroned"] = "fails upstream at 3d6df1a (LuaJIT)",
-	["TestItemsTab TestCopyAnointsAndAugments Augments selects inferred augments from an advanced copy of Darkness Enthroned"] = "fails upstream at 3d6df1a (LuaJIT)",
-	["TestSkills Test corrupted blood config"] = "fails upstream at 3d6df1a (LuaJIT)",
-	["TestSkills Flame Breath attack speed scales DPS and is not capped by its channel cooldown"] = "fails upstream at 3d6df1a (LuaJIT)",
-}
+local UPSTREAM_FAILURES_PIN = "fe64d19f40608af7595d4a737441c7651aa33e2f"
+-- At fe64d19 the three TestSkills stat-set fallback specs fail on LuaJIT but pass here, so none is listed.
+local upstreamFailures = {}
 local upstream, upstreamFixed = 0, 0
 
 local function fullName(block, leaf)

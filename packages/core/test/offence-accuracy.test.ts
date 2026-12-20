@@ -40,7 +40,9 @@ const NOT_ATTACK = 'Not estimated: only attack skills are estimated'
  */
 const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | undefined; why: string }> = {
   'pob2-1-0': { errorPct: null, reason: NOT_ATTACK, why: 'Shrapnel Trap: trap skills are not attacks in core; skill-levels.json has no level row for it' },
-  'poe2db-shadow-fire-trap-22': { errorPct: null, reason: NOT_ATTACK, why: 'Fire Trap is a spell trap (core estimates attacks only)' },
+  // PoB2 0.27.0 flags trap skills' stat sets `attack` (exported from the game data), so skill-levels.json carries Fire
+  // Trap and core now estimates it, far under PoB: core applies no trap damage modifiers.
+  'poe2db-shadow-fire-trap-22': { errorPct: -96, reason: undefined, why: 'Fire Trap: core applies no trap damage modifiers (estimated since PoB2 0.27.0 flags it an attack)' },
   // The main active skill (3) is Dark Consequences, granted by Despair rather than socketed: core lists no input for it.
   'poe2db-lich-despair-96': { errorPct: null, reason: undefined, why: "the main skill is Despair's granted Dark Consequences, a spell" },
   'poe2db-lich-essence-drain-96': { errorPct: null, reason: NOT_ATTACK, why: 'Essence Drain is a spell DoT (PoB TotalDPS 0, TotalDotDPS 993,454)' },
@@ -57,14 +59,26 @@ const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | unde
 
 /** Uncalibrated estimate vs PoB's group row, in percent rounded to a whole number, for every skill core estimates. */
 const SKILL_BASELINE: Record<string, Record<string, number>> = {
-  'pob2-1-0': {},
-  'poe2db-shadow-fire-trap-22': {},
+  // PoB2 0.27.0 flags more 1.0 skills `attack` (traps, Blade of Night, Ethereal Knives, Shroud, Viper Strike), so core
+  // now estimates them. Recorded as first baselines, not tuned: traps miss most (core has no trap damage modifiers).
+  'pob2-1-0': { 'Blade of Night': 44, 'Concussive Trap': -83, 'Ethereal Knives': 86, 'Freezing Trap': -89, Shroud: -17, 'Viper Strike': 33 },
+  'poe2db-shadow-fire-trap-22': {
+    'Blade of Night': 34,
+    'Concussive Trap': -91,
+    'Ethereal Knives': 50,
+    'Fire Trap': -96,
+    'Freezing Trap': -94,
+    Shroud: -2,
+    'Viper Strike': 9,
+  },
   'poe2db-lich-despair-96': {},
   'poe2db-lich-essence-drain-96': {},
   'poe2db-oracle-detonate-dead-90': {},
   // Unconfirmed causes (no PoB mechanic isolated yet): Pounce is a wolf minion's attack, core prices it as the player's;
   // Leap Slam and Shield Charge differ in speed (core 2.44/s vs PoB 1.34/s and 3.05/s) and miss Resolute Technique.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: 21, 'Leap Slam': -25, 'Shield Charge': -76, 'Shield Wall': -96 },
+  // Moved at PoB2 0.27.0 with the re-captured group rows and the re-saved code (quest rewards left the Config tab):
+  // Pounce 21 to 10, Leap Slam -25 to -35.
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: 10, 'Leap Slam': -35, 'Shield Charge': -76, 'Shield Wall': -96 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)
@@ -84,7 +98,12 @@ describe.each(REFS)('mini-calc accuracy (1.0): %s', (name) => {
       expect(main?.reason, gap.why).toBe(gap.reason)
       return
     }
-    expect(report.errorPct, gap.why).toBe(gap.errorPct)
+    expect(Math.round(report.errorPct!), gap.why).toBe(gap.errorPct)
+    if (Math.abs(gap.errorPct) <= 25) {
+      // Within the bar, so the calibrated estimates are shown.
+      expect(report.state).toBe('calibrated')
+      return
+    }
     // Over the bar, so the estimates are not shown.
     expect(Math.abs(report.errorPct!)).toBeGreaterThan(25)
     expect(report.state).toBe('hidden')

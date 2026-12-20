@@ -169,7 +169,7 @@ test('catalog lists every option, measures enemyIsBoss first, and measure() fill
   assert.ok(a.autoConfig.catalog.length > 100, 'unmeasured options are listed, not dropped')
   assert.equal(cat.enemyIsBoss.measured, true)
   assert.ok(a.autoConfig.unmeasured > 0)
-  assert.ok(Object.values(cat).some((e) => e.section === 'Quest Rewards' && e.type === 'list' && e.options.length > 0), 'list options present even when not measured')
+  assert.ok(Object.values(cat).some((e) => e.type === 'list' && e.options.length > 0), 'list options present even when not measured')
   const lvl = m.measured.find((e) => e.key === 'enemyLevel')
   assert.deepEqual(lvl.trials.map((t) => t.value), [60, 80])
   assert.ok(lvl.trials[0].vs.TotalEHP.pct > 0, 'a much lower enemy level helps')
@@ -355,7 +355,7 @@ test('an input the export sets explicitly is never touched, whatever rule would 
   assert.ok(r.autoConfig.applied.length > 0, 'other rules still run')
 })
 
-test('Combo: a Combo consumer outside the main skill is suggested, not inert; with Full DPS measured it is applied', { skip, timeout: 600_000 }, () => {
+test('Combo: a Combo consumer outside the main skill is suggested, not inert; with Full DPS measured it is judged on Full DPS', { skip, timeout: 600_000 }, () => {
   // Mantra of Destruction (group 13) requires 8 Combo; Storm Wave, the main skill, does not use it.
   const f = join(dir, 'combo.xml')
   writeFileSync(f, noRefXml)
@@ -368,10 +368,12 @@ test('Combo: a Combo consumer outside the main skill is suggested, not inert; wi
   assert.equal(s.tier, 2)
   assert.equal(s.value, 8)
   assert.match(s.why, /Mantra of Destruction/)
+  // PoB2 0.27.0 leaves this build's Combo spenders (Tempest Bell, Frozen Locus, Hollow Focus) out of Full DPS, so
+  // with Full DPS measured, 8 Combo moves nothing and is inert there (at 0.26.0 it was applied, +0.85% Full DPS).
   const full = run('--full-dps=all')
-  const a = full.applied.find((x) => x.key === 'multiplierCombo')
-  assert.ok(a, 'applied once Full DPS is measured')
-  assert.ok(a.contribution.FullDPS > 0)
+  assert.ok(!full.applied.some((x) => x.key === 'multiplierCombo'))
+  const a = (full.inert ?? []).find((x) => x.key === 'multiplierCombo')
+  assert.ok(a, 'measured on Full DPS: inert')
   assert.ok(!full.suggested.some((x) => x.key === 'multiplierCombo'))
 })
 

@@ -1,0 +1,30 @@
+--- a/src/lparser.c
++++ b/src/lparser.c
+@@ -953,9 +953,9 @@
+         rk = luaK_exp2RK(fs, &nilv);
+         luaK_codeABC(fs, OP_EQ, 1, v->u.info, rk);  /* R == nil -> take the jump */
+         luaK_concat(fs, &nilj, luaK_jump(fs));
+-        if (ls->t.token == '.') {  /* `?.[`: drop the dot */
++        if (ls->t.token == '.') {  /* `?.[` and `?.:` (PoB2 0.27): drop the dot */
+           luaX_lookahead(ls);
+-          if (ls->lookahead.token == '[') luaX_next(ls);
++          if (ls->lookahead.token == '[' || ls->lookahead.token == ':') luaX_next(ls);
+         }
+         break;
+       }
+@@ -1721,6 +1721,15 @@
+           break;
+         }
+       }
++      /* disco-pob-calc: `const NAME ...` (PoB2 0.27) == `local NAME ...`, a contextual keyword like `continue` */
++      if (strcmp(getstr(ls->t.seminfo.ts), "const") == 0) {
++        luaX_lookahead(ls);
++        if (ls->lookahead.token == TK_NAME) {
++          luaX_next(ls);  /* skip 'const' */
++          localstat(ls);
++          break;
++        }
++      }
+       exprstat(ls);
+       break;
+     }

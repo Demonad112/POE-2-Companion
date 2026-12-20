@@ -8,7 +8,7 @@ Path of Building 2's own calc engine, running fully in the browser: PoB2's Lua (
 
 - `vendor/pob2` is a symlink to the repo's `vendor/pob2` (written by `npm run pob2:sync -- --pinned`, pinned by `vendor/pob2/PIN.json`). There is no submodule; `pinCommit()` and `test/data-fresh.test.mjs` read `PIN.json`.
 - `scripts/checkout-pob2.sh --specs` no longer checks out PoB2. It writes `build/pob2-full/`: a copy of `vendor/pob2` plus PoB2's `spec/` and `src/Export/Scripts/` at the pinned commit (the root `pob2:verify` rejects extra files in `vendor/pob2`). `scripts/pob-specs.sh` points the runner at it with `POB2_VENDOR`.
-- `lua/spec_runner.lua` has an `upstreamFailures` list: the five specs that fail in PoB2 itself at `3d6df1a` on LuaJIT (Fox Idol bonding, two Darkness Enthroned augment checks, Corrupting Blood, Flame Breath). They run and are reported, but don't fail the file. The list is tied to `UPSTREAM_FAILURES_PIN`: a pin bump fails every spec file until the list is re-checked, and a listed spec that passes fails its file.
+- `lua/spec_runner.lua` has an `upstreamFailures` list: specs that fail in PoB2 itself at the pin on LuaJIT and here too. At `fe64d19` (v0.27.0) it is empty: PoB2's three failing TestSkills stat-set fallback specs pass on this host. Listed specs run and are reported, but don't fail the file. The list is tied to `UPSTREAM_FAILURES_PIN`: a pin bump fails every spec file until the list is re-checked, and a listed spec that passes fails its file.
 - CI is the `pob-calc` job in `.github/workflows/ci.yml`; releases come from `.github/workflows/pob-calc-release.yml` on a `pob-calc-v*` tag of this repo.
 
 ## Numbers
@@ -43,7 +43,7 @@ import { init, calc } from './pob-calc.js'   // from a copy of dist/ on the same
 
 await init({ onProgress: ({ phase, loaded, total }) => {} })  // once; ~3 s
 const r = await calc(code)                    // a PoB2 code or its decoded XML
-r.snapshot.stats.TotalDPS                     // 148582.09665055
+r.snapshot.stats.TotalDPS                     // 141202.76625009
 const all = await calc(code, { groups: true })  // + every skill group recalculated (slow)
 ```
 
@@ -77,9 +77,9 @@ The result has the same shape as `upgraded-disco-companion`'s `services/pob-engi
 
 | Piece | What |
 |---|---|
-| `vendor/pob2` | Submodule: `Demonad112/PathOfBuilding-PoE2` at `3d6df1a` (tag v0.26.0). Never edited. |
+| `vendor/pob2` | Submodule: `Demonad112/PathOfBuilding-PoE2` at `fe64d19` (tag v0.27.0). Never edited. |
 | `third_party/` | Pristine Lua 5.2.4, LuaBitOp 1.0.2, luautf8 0.1.6, zlib 1.3.1. |
-| `native/patches/` | Four small Lua patches so PoB runs as on its LuaJIT (below). |
+| `native/patches/` | Six small Lua patches so PoB runs as on its LuaJIT (below). |
 | `native/pobcalc.c` | The host: `bit` as a global, `lua-utf8`, `pobhost` (zlib inflate/deflate, chdir, clock). Builds natively (CLI) and with emcc (`pob_boot` / `pob_eval`). |
 | `lua/spec_runner.lua` | A small busted-compatible runner for PoB2's own `spec/` (each file in its own environment, as busted does). |
 | `lua/` | `headless.lua` and `groups_lib.lua` from the companion's `tools/pob2` (ported: no ffi, a `jit` stub, real `Inflate`/`Deflate`), `calc.lua` (serve.lua's per-build logic). |
@@ -95,6 +95,7 @@ The result has the same shape as `upgraded-disco-companion`'s `services/pob-engi
 3. `03-format-int-luajit`: `%d`/`%x` truncate like LuaJIT on x86-64, with NaN and ±inf becoming INT64_MIN. 5.2 raises "not a number in proper range", which broke a breakdown line in `Modules/CalcDefence.lua`; a plain C cast would trap in wasm.
 4. `04-env-name-luajit`: `_ENV` is an ordinary name, as in LuaJIT. `dkjson.lua` declares `local _ENV = nil` to block globals on 5.2, and PoB's `sortedkeys` in that file calls the global `table.sort`, so on 5.2 every sorted JSON encode (trade URLs, trade searches) raised "attempt to index upvalue '_ENV'". Found by PoB2's spec suite.
 5. `05-pob2-025-syntax`: PoB2 0.25 uses three syntax extensions that LuaJIT-era Lua lacks (the release's own runtime provides them): safe navigation `a?.b`, `a?[k]`, `a?.[k]` (a nil receiver short-circuits the rest of the suffix chain to nil), `continue` (a contextual keyword, compiled as a goto to a label at the end of the loop body; a variable named `continue` still works), and lambdas `|a, b| -> expr`. All three are implemented in `lparser.c`. Without it `pack.mjs` fails its compile check on `GemTooltip`, `Item`, `PassiveTreeView`, `BuildExportPoE2`, `CalcOffence` and `ModParser`.
+6. `06-pob2-027-syntax`: PoB2 0.27 adds a safe-navigation method call `a?.:m()` (a nil receiver short-circuits the call to nil) and `const NAME = ...` declarations (a contextual keyword compiled as `local`; a variable named `const` still works). Without it PoB fails to load `Classes/CompareBuySimilar.lua` and `Modules/CalcOffence.lua`.
 
 The porting log is in [`docs/PORTING.md`](docs/PORTING.md).
 

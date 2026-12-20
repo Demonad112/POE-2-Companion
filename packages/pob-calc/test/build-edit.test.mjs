@@ -162,7 +162,7 @@ test('unedited round-trip is lossless on the Yykiuy fixture', { skip: !existsSyn
 
 test('engine: edits change calc output as expected', { skip: !engineReady && 'native engine not built', timeout: 300_000 }, async () => {
   const base = calc(xml)
-  assert.equal(Math.round(base.stats.TotalDPS), 148582)
+  assert.equal(Math.round(base.stats.TotalDPS), 141203)
 
   // 1. unedited re-encode: identical numbers
   const reencoded = calc(await decodePobCode(await encodePobCode(xml)))
@@ -171,12 +171,14 @@ test('engine: edits change calc output as expected', { skip: !engineReady && 'na
   // 2. exact resist caps, usable by the model
   assert.deepEqual(base.resistMax, { ChaosResistMax: 75, ColdResistMax: 80, FireResistMax: 75, LightningResistMax: 76 })
   const exact = buildModelOf(xml, { stats: base.resistMax }).resists
-  assert.deepEqual(exact.lightning, { value: 76, overCap: 54, cap: 76, capSource: 'engine' })
+  assert.deepEqual(exact.lightning, { value: 76, overCap: 39, cap: 76, capSource: 'engine' }) // 54 at PoB2 0.26.0, with its Config-tab quest rewards
   assert.deepEqual(exact.chaos, { value: 53, overCap: 0, cap: 75, capSource: 'engine' })
 
-  // 3. +10% fire res on the helmet: over-cap grows by exactly 10
+  // 3. +10% fire res on the helmet: the uncapped total grows by exactly 10 (at PoB2 0.27.0 fire sits at 72, under its
+  // 75 cap, since the Config-tab quest rewards left; so 3 of the 10 fill the cap and 7 go over it)
   const withRes = calc(editBuild(xml, [{ op: 'addMod', itemId: helm.id, text: '+10% to Fire Resistance' }]))
-  assert.equal(withRes.stats.FireResistOverCap, base.stats.FireResistOverCap + 10)
+  const uncapped = base.stats.FireResist + base.stats.FireResistOverCap + 10
+  assert.equal(withRes.stats.FireResistOverCap, Math.max(0, uncapped - base.resistMax.FireResistMax))
 
   // 4. disabling a support in the main group lowers damage
   const noSupport = calc(editBuild(xml, [{ op: 'setGem', group: mainGroup, gemIndex: 2, enabled: false }]))

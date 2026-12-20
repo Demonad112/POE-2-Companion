@@ -283,10 +283,10 @@
       "HitChance": 48,
       "IgniteDPS": 0.0012104688336095,
       "ManaCost": 8,
-      "PoisonDPS": 12.241902264829,
+      "PoisonDPS": 19.774191168019,
       "Speed": 1.85725,
       "TotalDPS": 14.75379252552,
-      "TotalDotDPS": 12.243112733662,
+      "TotalDotDPS": 19.775401636853,
       "activeSkill": 1,
       "enabled": true,
       "group": 10,
@@ -415,8 +415,35 @@
       "activeSkill": 1,
       "enabled": true,
       "group": 13,
-      "pobGroup": 12,
+      "pobGroup": 2,
       "skill": "Shadowstep"
+    },
+    {
+      "AreaOfEffectRadiusMetres": 1.6,
+      "AverageDamage": 5.16417744,
+      "CombinedDPS": 11.284474890747,
+      "CritChance": 7.596,
+      "CritMultiplier": 2.055,
+      "HitChance": 48,
+      "IgniteDPS": 0.00074718434723014,
+      "ManaCost": 0,
+      "Speed": 2.185,
+      "TotalDPS": 11.2837277064,
+      "TotalDotDPS": 0.00074718434723014,
+      "activeSkill": 2,
+      "enabled": true,
+      "group": 13,
+      "mainHand": {
+        "ChaosHitAverage": 0,
+        "ColdHitAverage": 0,
+        "FireHitAverage": 3.9,
+        "LightningHitAverage": 1.625,
+        "PhysicalHitAverage": 4.375,
+        "TotalMax": 14.05,
+        "TotalMin": 5.75
+      },
+      "pobGroup": 2,
+      "skill": "Shade Explosion"
     }
   ]
 }
