@@ -41,7 +41,9 @@ export function setWaystone(d: FarmData, l: Loadout, patch: Partial<Pick<Wayston
 }
 
 export function setMapContext(l: Loadout, mapContext: MapContext): Loadout {
-  const effects = mapContext === 'city' ? l.options.effects : l.options.effects.filter((id) => id !== 'city-tablet-effect')
+  const CITY = 'history-of-the-precursors'
+  const rest = l.options.effects.filter((id) => id !== CITY && id !== 'city-tablet-effect')
+  const effects = mapContext === 'city' ? [CITY, ...rest] : rest
   return { ...l, options: { ...l.options, mapContext, effects } }
 }
 

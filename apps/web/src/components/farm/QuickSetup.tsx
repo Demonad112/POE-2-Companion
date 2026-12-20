@@ -196,7 +196,7 @@ export default function QuickSetup({ farmKey, onChangeFarm, onOpenFull }: { farm
           <h4 id="qp-tablets-h" className="section-title !mb-0">Tablets</h4>
           {loadout.options.mapContext !== "standard" ? (
             <p className="qp-body text-ink-dim">
-              Run this on a City map with Industrial Improvements, or where tower ranges overlap: only there can {d.rules.maxTabletsPerCityMap} tablets reach one map.
+              Run this on a City map with History of the Precursors allocated: only there can {d.rules.maxTabletsPerCityMap} tablets go in one map, and each tablet’s modifiers are 25% weaker.
             </p>
           ) : null}
           <div className="qp-cards">

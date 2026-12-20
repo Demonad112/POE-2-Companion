@@ -26,8 +26,8 @@ const RISK_OPTIONS: { value: RiskKey; label: string }[] = [
 ];
 const CONTEXT_LABEL: Record<MapContext, string> = {
   standard: `Standard map (up to ${d.rules.maxTabletsPerMap} tablets)`,
-  overlap: `Overlapping towers (up to ${d.rules.maxTabletsPerCityMap})`,
-  city: `City map, Industrial Improvements (up to ${d.rules.maxTabletsPerCityMap})`,
+  overlap: `Standard map (up to ${d.rules.maxTabletsPerMap} tablets)`,
+  city: `City map, History of the Precursors (up to ${d.rules.maxTabletsPerCityMap})`,
 };
 const statById = new Map(d.stats.map((s) => [s.id, s]));
 const num = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -178,7 +178,7 @@ export default function SetupStep({ strategyId, onChangeFarm, onQuickView }: { s
     return out;
   }, [loadout, o]);
 
-  const cap = maxTablets(d, loadout.options.mapContext);
+  const cap = maxTablets(d, loadout.options.mapContext, loadout.waystone);
   const way = loadout.waystone;
   const wLim = waystoneLimits(d, way);
   const isSeed = (() => { const c = countByConfidence(); return c.confirmed + c.single === 0; })();
@@ -279,15 +279,15 @@ export default function SetupStep({ strategyId, onChangeFarm, onQuickView }: { s
         <div className="farm-controls">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-field">Where the map sits</span>
-            <Select value={loadout.options.mapContext} onChange={(e) => commit(setMapContext(loadout, e.target.value as MapContext))}>
-              {(Object.keys(CONTEXT_LABEL) as MapContext[]).map((k) => (
+            <Select value={loadout.options.mapContext === "overlap" ? "standard" : loadout.options.mapContext} onChange={(e) => commit(setMapContext(loadout, e.target.value as MapContext))}>
+              {(Object.keys(CONTEXT_LABEL) as MapContext[]).filter((k) => k !== "overlap").map((k) => (
                 <option key={k} value={k}>{CONTEXT_LABEL[k]}</option>
               ))}
             </Select>
           </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1" checked={loadout.options.keystones} onChange={(e) => commit({ ...loadout, options: { ...loadout.options, keystones: e.target.checked } })} />
-            <span>Reverse Transcription and Partial Translation allocated <span className="block text-xs text-ink-mute">Rare tablets take {d.rules.rarity.rare.totalWithKeystones} mods, not {d.rules.rarity.rare.totalBase}.</span></span>
+            <span>Divine Power and Environment of the Exceptional allocated <span className="block text-xs text-ink-mute">Rare tablets take {d.rules.rarity.rare.totalWithKeystones} mods, not {d.rules.rarity.rare.totalBase}.</span></span>
           </label>
         </div>
         <fieldset className="farm-passives">

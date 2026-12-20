@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { farmData, validateFarmData, unverifiedCount, countByConfidence, findMod } from '@/data/farm'
 import { farmingStrategies } from '@/data/strategies'
 
-describe('farm data (patch 0.5.5)', () => {
+describe('farm data (patch 1.0.0c)', () => {
   it('validates: sources, stats, ranges, unique ids', () => {
     expect(validateFarmData()).toEqual([])
   })
@@ -40,6 +40,10 @@ describe('farm data (patch 0.5.5)', () => {
   it('rules come from the fact-check, not the old plan assumptions', () => {
     expect(farmData.rules.maxTabletsPerMap).toBe(3)
     expect(farmData.rules.maxTabletsPerCityMap).toBe(4)
+    expect(farmData.patch).toBe('1.0.0c')
+    expect(farmData.rules.tabletSlots).toEqual([{ minWaystoneMods: 0, slots: 1 }, { minWaystoneMods: 3, slots: 2 }, { minWaystoneMods: 6, slots: 3 }])
+    expect(farmData.effectModifiers.map((e) => e.id)).toEqual(['matriarchs-power', 'patriarchs-power', 'history-of-the-precursors'])
+    for (const m of [...farmData.tabletMods, ...farmData.waystoneMods]) expect(m.confidence).toBe('unverified')
     expect(farmData.rules.rarity.rare.totalBase).toBe(3)
     expect(farmData.rules.waystoneMaxModsCorrupted).toBe(10)
   })

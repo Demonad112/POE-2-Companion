@@ -4,7 +4,23 @@ import type { FarmData, Loadout, MapContext, ModPick, Side, Tablet, TabletMod, W
 export interface Limits { prefix: number; suffix: number; total: number }
 export type Subject = { kind: 'tablet'; tablet: Tablet } | { kind: 'waystone'; waystone: WaystoneBuild }
 
-export const maxTablets = (d: FarmData, ctx: MapContext) => (ctx === 'standard' ? d.rules.maxTabletsPerMap : d.rules.maxTabletsPerCityMap)
+const CITY_EFFECT = 'history-of-the-precursors'
+
+/** Tablet slots a Waystone with `mods` modifiers opens (1.0: 0–2 → 1, 3–5 → 2, 6+ → 3). */
+export function slotsForMods(d: FarmData, mods: number): number {
+  let slots = 0
+  for (const s of d.rules.tabletSlots) if (mods >= s.minWaystoneMods) slots = Math.max(slots, s.slots)
+  return slots
+}
+
+/**
+ * Tablets that can affect this map. The Waystone is assumed filled to its rarity's cap (the planner models only some
+ * Waystone mods), so a Magic Waystone opens 1 slot and a Rare one 3. A City map adds one with History of the Precursors.
+ */
+export function maxTablets(d: FarmData, ctx: MapContext, w?: WaystoneBuild): number {
+  const base = w ? Math.min(d.rules.maxTabletsPerMap, slotsForMods(d, waystoneLimits(d, w).total)) : d.rules.maxTabletsPerMap
+  return ctx === 'city' ? base + (d.rules.maxTabletsPerCityMap - d.rules.maxTabletsPerMap) : base
+}
 
 function tabletLimits(d: FarmData, t: Pick<Tablet, 'rarity'>, keystones: boolean): Limits {
   const r = d.rules.rarity
@@ -90,8 +106,10 @@ function validateSubject(d: FarmData, label: string, s: Subject, keystones: bool
 /** Readable errors for a loadout; empty when legal. */
 export function validate(d: FarmData, l: Loadout): string[] {
   const errs: string[] = []
-  const cap = maxTablets(d, l.options.mapContext)
-  if (l.tablets.length > cap) errs.push(`At most ${cap} tablets can affect this map`)
+  const cap = maxTablets(d, l.options.mapContext, l.waystone)
+  if (l.tablets.length > cap) errs.push(`At most ${cap} tablet${cap === 1 ? '' : 's'} can affect this map`)
+  if (l.options.mapContext === 'city' && !l.options.effects.includes(CITY_EFFECT) && d.effectModifiers.some((e) => e.id === CITY_EFFECT))
+    errs.push('A City map takes an extra tablet only with History of the Precursors')
   l.tablets.forEach((t, i) => validateSubject(d, `Tablet ${i + 1}`, { kind: 'tablet', tablet: t }, l.options.keystones, errs))
   validateSubject(d, 'Waystone', { kind: 'waystone', waystone: l.waystone }, l.options.keystones, errs)
   if (l.waystone.tier < 1 || l.waystone.tier > d.rules.waystoneMaxTier) errs.push(`Waystone tier must be 1–${d.rules.waystoneMaxTier}`)

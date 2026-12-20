@@ -401,10 +401,10 @@ export default function MethodologyPage() {
 
         <Section id="archive">
           {/* packages/core/src/score/index.ts (gradeOffence), packages/core/src/ninja/ladder.ts,
-              data/farm/tablets-0.5.5.json, lib/farm/*, lib/farmAvailability.ts (FARM_PUBLIC) */}
+              data/farm/tablets-1.0.json, lib/farm/*, lib/farmAvailability.ts (FARM_PUBLIC) */}
           <p>
-            Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18, and the farm planner rules
-            were written for patch 0.5.5. Farm is on hold while its 1.0 rules are reviewed.
+            Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18. The farm planner is on hold:
+            its tablet rules were moved to 1.0.0c on 2026-12-20, but its modifier values are still from 0.5.5 and unverified.
           </p>
           <ProOnly>
             <h3 className="font-semibold text-ink">Damage against the ladder (until 2026-11-18)</h3>
@@ -416,7 +416,7 @@ export default function MethodologyPage() {
             </p>
           </ProOnly>
           <h3 id="farm-planner" className="scroll-mt-16 font-semibold text-ink">
-            Farm planner (patch 0.5.5)
+            Farm planner (1.0.0c rules, on hold)
           </h3>
           <ProOnly>
             <p>
@@ -433,9 +433,15 @@ export default function MethodologyPage() {
             <p>
               Dividing by the max roll keeps big-number stats from outweighing small ones; a full roll counts 100. Weights and
               danger ratings (0 to 3 per defence layer) came from a fact-check of patch 0.5.5 and are relative judgements.
-              Rules: up to 3 tablets per map (4 with overlapping towers or a City map), and a Waystone takes 6 mods (10 once
-              corrupted). Spawn weights aren’t available, so roll odds aren’t modelled, and the danger scale was never
-              calibrated against run logs.
+              1.0 rules (checked 2026-12-20): tablets go in the Map Device, and the Waystone’s modifier count opens 1 to 3
+              slots (0–2 mods: 1, 3–5: 2, 6+: 3). A City map takes a 4th with History of the Precursors, at 25% less tablet
+              effect. Tablet and Waystone modifier values are still 0.5.5 rolls and are marked unverified. Spawn weights
+              aren’t available, so roll odds aren’t modelled, and the danger scale was never calibrated against run logs.
+            </p>
+            <p>
+              Until 2026-12-20 the planner used 0.5.5 rules: tablets sat in Precursor Towers and reached maps in range, up to
+              3 per map (4 with overlapping towers or a City map with Industrial Improvements), with 35% Gateway and Monolith
+              tablet-effect nodes and a 38% City Biome node. None of those apply in 1.0.
             </p>
           </ProOnly>
         </Section>
