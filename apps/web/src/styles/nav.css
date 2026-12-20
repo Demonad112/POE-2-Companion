@@ -110,12 +110,12 @@
   }
 }
 
-/* Very narrow phones (280px): labels stay at 12px (the caption floor) and tighten slightly so "Character" fits a
-   fifth of the width. */
+/* Very narrow phones (280px): labels stay at 12px (the caption floor) and tighten so "Campaign" and "Character"
+   (about 58px at 12px) fit a fifth of the width (56px) with room for the fallback font. */
 @media (width < 341px) {
   .tab-bar a,
   .tab-bar button {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.06em;
   }
 }
 
