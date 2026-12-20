@@ -488,7 +488,13 @@
   .atlas-stage {
     display: flex;
     flex-direction: column;
+    /* Stretch, not the grid's start: each block takes the column's width, so the tab strip scrolls instead of
+       widening the page. */
+    align-items: stretch;
     gap: 12px;
+  }
+  .atlas-stage > * {
+    min-width: 0;
   }
   .atlas-progress,
   .atlas-bar-step,

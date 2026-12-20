@@ -116,9 +116,15 @@ test.describe('atlas map panel', () => {
     expect(map!.height).toBeGreaterThan(400)
     await expect(page.getByRole('group', { name: 'Map zoom' }).getByRole('button')).toHaveCount(4)
     await expect(page.getByRole('button', { name: 'Close map' })).toBeFocused()
+    // Everything outside the stage is inert: Tab lands only inside it (or on the page itself past its last control).
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab')
-      expect(await page.evaluate(() => !!document.activeElement?.closest('#atlas-stage'))).toBe(true)
+      expect(
+        await page.evaluate(() => {
+          const el = document.activeElement
+          return !el || el === document.body || !!el.closest('#atlas-stage')
+        }),
+      ).toBe(true)
     }
     await page.getByRole('button', { name: 'Close map' }).click()
     await expect(stage).not.toHaveAttribute('data-full')
