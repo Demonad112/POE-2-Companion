@@ -13,6 +13,7 @@ import { Fragment, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
 import { Badge, CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
 import { cap } from './dmg'
+import { Detail } from '@/components/shared/Detail'
 import { characterName, sourceLabel } from '@/lib/characterName'
 import '@/styles/buildcard.css'
 
@@ -156,8 +157,9 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
   const scoreNote = defence.score !== null ? `${Math.round(defence.score * 100)}%` : null
 
   const graded = gear?.axis.grade ? gear.axis : null
-  const waste = gear?.overCap.length ? gear.overCap.reduce((a, b) => (b.overCap > a.overCap ? b : a)) : null
-  const swap = gear?.swaps[0] ?? null
+  // Headline and advice come from the same resistance (core's `focus`, CHAR-01); with no over-cap, the top swap.
+  const focus = gear?.focus ?? null
+  const swap = focus ? null : (gear?.swaps[0] ?? null)
 
   const skill = dps.primary
   const headline = headlineDps(skill)
@@ -198,8 +200,8 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         grade={<Grade letter={graded?.grade ?? null} note={graded ? `${graded.graded}/${graded.total}` : null} />}
         headline={
           graded
-            ? waste
-              ? `${Math.round(waste.overCap)}% wasted ${waste.type} resistance`
+            ? focus
+              ? focus.headline
               : notes.gear ?? `${graded.graded} of ${graded.total} items graded`
             : gearState === 'loading'
               ? 'Grading your items…'
@@ -207,8 +209,8 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
                 ? 'No item could be graded'
                 : 'Not graded'
         }
-        meta={swap ? [<span key="swap">{swap.plain}</span>] : undefined}
-        foot={graded && waste ? <Badge>Graded: {graded.graded} / {graded.total} slots</Badge> : undefined}
+        meta={focus ? [<span key="focus" data-over-cap-focus={focus.type}><Detail text={focus.advice} /></span>] : swap ? [<span key="swap">{swap.plain}</span>] : undefined}
+        foot={graded && focus ? <Badge>Graded: {graded.graded} / {graded.total} slots</Badge> : undefined}
         footRule={false}
       />
       <GradeCard

@@ -222,9 +222,9 @@
     {
       "key": "fireMaxResist",
       "label": "Fire max resistance",
-      "value": null,
-      "provenance": "missing",
-      "reason": "a PoB2 code does not carry the maximum resistance"
+      "value": 75,
+      "provenance": "derived",
+      "unit": "%"
     },
     {
       "key": "coldResist",
@@ -245,9 +245,9 @@
     {
       "key": "coldMaxResist",
       "label": "Cold max resistance",
-      "value": null,
-      "provenance": "missing",
-      "reason": "a PoB2 code does not carry the maximum resistance"
+      "value": 80,
+      "provenance": "derived",
+      "unit": "%"
     },
     {
       "key": "lightningResist",
@@ -268,9 +268,9 @@
     {
       "key": "lightningMaxResist",
       "label": "Lightning max resistance",
-      "value": null,
-      "provenance": "missing",
-      "reason": "a PoB2 code does not carry the maximum resistance"
+      "value": 76,
+      "provenance": "derived",
+      "unit": "%"
     },
     {
       "key": "chaosResist",
@@ -291,9 +291,9 @@
     {
       "key": "chaosMaxResist",
       "label": "Chaos max resistance",
-      "value": null,
-      "provenance": "missing",
-      "reason": "a PoB2 code does not carry the maximum resistance"
+      "value": 75,
+      "provenance": "nominal",
+      "unit": "%"
     },
     {
       "key": "ehp",
@@ -5553,26 +5553,6 @@
       "key": "deflectEffect",
       "label": "Deflect effect",
       "reason": "a PoB2 code does not carry the deflect effect"
-    },
-    {
-      "key": "fireMaxResist",
-      "label": "Fire max resistance",
-      "reason": "a PoB2 code does not carry the maximum resistance"
-    },
-    {
-      "key": "coldMaxResist",
-      "label": "Cold max resistance",
-      "reason": "a PoB2 code does not carry the maximum resistance"
-    },
-    {
-      "key": "lightningMaxResist",
-      "label": "Lightning max resistance",
-      "reason": "a PoB2 code does not carry the maximum resistance"
-    },
-    {
-      "key": "chaosMaxResist",
-      "label": "Chaos max resistance",
-      "reason": "a PoB2 code does not carry the maximum resistance"
     },
     {
       "key": "esRecharge",

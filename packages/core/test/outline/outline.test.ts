@@ -89,6 +89,16 @@ describe('buildCharacterOutline', () => {
     for (const k of ['name', 'account', 'league', 'lastFetched', 'itemRarity', 'runicWard', 'esRecharge', 'damageMix']) expect(keys).toContain(k)
   })
 
+  it('states each max resistance the way the code pins it (CHAR-01): read, pinned by over-cap, or the default it assumes', () => {
+    const f = (k: string) => fields(ninja).find((x) => x.key === k)!
+    // Over the cap: the value IS the cap, exactly.
+    expect([f('fireMaxResist').value, f('fireMaxResist').provenance]).toEqual([75, 'derived'])
+    expect([f('coldMaxResist').value, f('coldMaxResist').provenance]).toEqual([80, 'derived'])
+    // Under the cap with nothing to pin it: the game default the rest of the sheet measures against, labelled nominal.
+    expect([f('chaosMaxResist').value, f('chaosMaxResist').provenance]).toEqual([75, 'nominal'])
+    expect(ninja.missing.map((m) => m.key)).not.toContain('chaosMaxResist')
+  })
+
   it('reads the main skill and the Full DPS rows exactly, and does not invent DPS for other groups', () => {
     expect(ninja.mainSkill.name.value).toBe('Storm Wave')
     const main = ninja.skills.find((g) => g.main)!
@@ -314,7 +324,7 @@ describe('poe.ninja fill for rows the code cannot carry', () => {
 
   it('without a ninja model every row keeps its missing reason', () => {
     const keys = ninja.missing.map((m) => m.key)
-    for (const k of ['runicWard', 'esRecharge', 'esRechargeDelay', 'itemRarity', 'deflectEffect', 'fireMaxResist', 'coldMaxResist', 'account', 'league', 'lastFetched', 'name']) expect(keys, k).toContain(k)
+    for (const k of ['runicWard', 'esRecharge', 'esRechargeDelay', 'itemRarity', 'deflectEffect', 'account', 'league', 'lastFetched', 'name']) expect(keys, k).toContain(k)
     expect(buildNinjaFill(null)).toEqual({})
     expect(buildNinjaFill({})).toEqual({})
   })

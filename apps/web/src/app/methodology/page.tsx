@@ -155,6 +155,18 @@ export default function MethodologyPage() {
               reproduces the code’s total DPS.
             </p>
             <p>
+              <strong className="text-ink">Line-by-line check:</strong> a separate check adds up the code’s item, passive,
+              quest and base lines and compares the sum with Path of Building’s total for each stat (Advanced →
+              Cross-validation). A gap over 5 % is major and is named under the banner. Totals and grades still use Path of
+              Building’s figures; only the per-item split of those stats may be off.
+            </p>
+            <p>
+              <strong className="text-ink">Resistance over the cap:</strong> measured against the cap the code pins (an
+              over-cap amount means the value is the cap; otherwise the 75 % default, labelled nominal). Only the points
+              over the cap count as waste, each counted once across items. A line is offered for replacement only when all
+              of it is over the cap; a line that is partly holding the cap is kept.
+            </p>
+            <p>
               <strong className="text-ink">When the engine doesn’t run:</strong> when the code was made for a different
               passive tree than the one shipped, when the engine and the data come from different Path of Building
               versions, or on devices likely to be short of memory (under 4 GB reported, iPhone and iPad). It downloads

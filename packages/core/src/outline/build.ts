@@ -5,6 +5,7 @@
  * `missing` with its reason. Nothing here is calculated beyond a unit change (a multiplier shown as a percentage).
  */
 
+import { RES_CAP_DEFAULT } from '../defense/constants.js'
 import { withPobStatAliases } from '../pob/export.js'
 import type { DamageSplit, SkillDamage } from '../dps/index.js'
 import type { ItemAnalysis } from '../gear/analyze.js'
@@ -92,6 +93,22 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
       ? absent(key, label, reason)
       : track({ key, label, value, provenance, ...(unit ? { unit } : {}) } as OutlineField)
 
+  /**
+   * A max resistance (CHAR-01): poe.ninja's when the hand-off carried it, else the code's own `…Max` stat, else the
+   * cap the over-cap pins (the value IS the cap), else the game default the rest of the sheet is measured against,
+   * labelled nominal. Missing only when the value is above that default and nothing pins the cap.
+   */
+  const maxRes = (key: string, label: string, name: string, fromNinjaValue: number | undefined): OutlineField => {
+    if (fromNinjaValue !== undefined) return fromNinja(key, label, fromNinjaValue, '', '%')
+    const stated = stats[`${name}Max`]
+    if (stated !== undefined && Number.isFinite(stated)) return track({ ...read(key, label, stated, '%'), stat: `${name}Max` })
+    const v = stats[name]
+    const over = stats[`${name}OverCap`]
+    if (v !== undefined && Number.isFinite(v) && over !== undefined && over > 0) return track({ key, label, value: v, provenance: 'derived', unit: '%' })
+    if (v !== undefined && Number.isFinite(v) && v <= RES_CAP_DEFAULT) return track({ key, label, value: RES_CAP_DEFAULT, provenance: 'nominal', unit: '%' })
+    return absent(key, label, `the code does not state the cap, and the resistance is above the ${RES_CAP_DEFAULT}% default`)
+  }
+
   // ---- identity
   const b = snap.build
   const identity = {
@@ -139,16 +156,16 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
     fromNinja('deflectEffect', 'Deflect effect', nf.deflectEffect, 'a PoB2 code does not carry the deflect effect', '%'),
     stat('fireResist', 'Fire resistance', 'FireResist', '%'),
     stat('fireOverCap', 'Fire over cap', 'FireResistOverCap', '%'),
-    fromNinja('fireMaxResist', 'Fire max resistance', nf.maxResist?.fire, 'a PoB2 code does not carry the maximum resistance', '%'),
+    maxRes('fireMaxResist', 'Fire max resistance', 'FireResist', nf.maxResist?.fire),
     stat('coldResist', 'Cold resistance', 'ColdResist', '%'),
     stat('coldOverCap', 'Cold over cap', 'ColdResistOverCap', '%'),
-    fromNinja('coldMaxResist', 'Cold max resistance', nf.maxResist?.cold, 'a PoB2 code does not carry the maximum resistance', '%'),
+    maxRes('coldMaxResist', 'Cold max resistance', 'ColdResist', nf.maxResist?.cold),
     stat('lightningResist', 'Lightning resistance', 'LightningResist', '%'),
     stat('lightningOverCap', 'Lightning over cap', 'LightningResistOverCap', '%'),
-    fromNinja('lightningMaxResist', 'Lightning max resistance', nf.maxResist?.lightning, 'a PoB2 code does not carry the maximum resistance', '%'),
+    maxRes('lightningMaxResist', 'Lightning max resistance', 'LightningResist', nf.maxResist?.lightning),
     stat('chaosResist', 'Chaos resistance', 'ChaosResist', '%'),
     stat('chaosOverCap', 'Chaos over cap', 'ChaosResistOverCap', '%'),
-    fromNinja('chaosMaxResist', 'Chaos max resistance', nf.maxResist?.chaos, 'a PoB2 code does not carry the maximum resistance', '%'),
+    maxRes('chaosMaxResist', 'Chaos max resistance', 'ChaosResist', nf.maxResist?.chaos),
     stat('ehp', 'Effective health pool', 'TotalEHP'),
     stat('maxHitPhysical', 'Max hit: physical', 'PhysicalMaximumHitTaken'),
     stat('maxHitFire', 'Max hit: fire', 'FireMaximumHitTaken'),

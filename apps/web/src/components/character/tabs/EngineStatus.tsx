@@ -38,8 +38,8 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
     text =
       `Path of Building ${note.pobVersion ?? ''} calculated ${note.skillsAdded} more skill${note.skillsAdded === 1 ? '' : 's'} from your code.` +
       (ag && ag.checked
-        ? ` It reproduces ${ag.matched} of the code’s ${ag.checked} stats` +
-          (worst ? ` (largest gap: ${worst.stat}, ${fmt(worst.code)} in the code, ${fmt(worst.engine)} calculated).` : '.')
+        ? ` Recalculating your code gave the same value for ${ag.matched} of the ${ag.checked} stats saved in it` +
+          (worst ? ` (largest gap: ${worst.stat}, ${fmt(worst.code)} saved, ${fmt(worst.engine)} recalculated).` : ', so the totals shown are Path of Building’s own.')
         : '')
     warn = !!ag && ag.matched < ag.checked
   }

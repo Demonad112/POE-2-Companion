@@ -28,7 +28,7 @@ const coldRing = (opts: { itemLevel?: number; corrupted?: boolean } = {}) =>
 describe('findStatSwaps', () => {
   it('turns a wholly over-cap resistance line into a short resistance first, then a valued stat, same affix kind', () => {
     const [s] = swaps([coldRing()], resistances({ cold: { over: 50 }, chaos: { value: 55 } }))
-    expect(s).toMatchObject({ slotLabel: 'Ring 1', kind: 'over-cap', line: { modId: 'Cold1', value: 45, wasted: 45 }, belowCapAfter: [] })
+    expect(s).toMatchObject({ slotLabel: 'Ring 1', kind: 'over-cap', line: { modId: 'Cold1', value: 45, wasted: 45 } })
     expect(s!.candidates[0]).toMatchObject({ modId: 'Chaos1', affix: 'of Order', tier: 1, reachableOnThisItem: true, closes: { type: 'chaos', points: 20 } })
     // Never a resistance that is already capped, never a stat the item already has, never a prefix for a suffix.
     const ids = s!.candidates.map((c) => c.modId)
@@ -40,10 +40,8 @@ describe('findStatSwaps', () => {
     expect(s!.sentence).toMatch(/^Ring 1: 45% cold resistance on this line is over the cap\. It could be \+\(23-27\)% to Chaos Resistance \(of Order, tier 1\) instead\./)
   })
 
-  it('says how far below the cap a partly wasted line would leave the resistance', () => {
-    const [s] = swaps([coldRing()], resistances({ cold: { over: 30 }, chaos: { value: 55 } }))
-    expect(s!.belowCapAfter).toEqual([{ type: 'cold', points: 15 }])
-    expect(s!.sentence).toMatch(/drops cold resistance 15% below the cap/)
+  it('never offers to replace a line that is partly holding the cap (CHAR-01: 30 over, a 45 line → 15 short)', () => {
+    expect(swaps([coldRing()], resistances({ cold: { over: 30 }, chaos: { value: 55 } }))).toEqual([])
   })
 
   it('offers no swap for a line mostly needed to hold the cap', () => {
