@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { CAMPAIGN_REWARD_TOTALS, REWARD_COUNT_LABEL, campaignActs, sumRewards, type Element } from "@/data/campaign";
+import { REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, REWARD_COUNT_LABEL, VERIFIED_REWARD_STEPS, VERIFIED_REWARD_TOTALS, campaignActs, type Element, sumRewards } from "@/data/campaign";
+import { Detail } from "@/components/shared/Detail";
 import { Gauge } from "@/components/shared/Gauge";
 import { ELEMENT_NAME, isRewardStep } from "./rewardLabels";
 
@@ -40,12 +41,15 @@ function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got
 }
 
 /**
- * Permanent rewards claimed so far, summed from the ticked campaign steps: weapon set points (of 24), Spirit (of 100),
- * the three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
+ * Permanent rewards claimed so far, summed from the ticked confirmed steps: weapon set points, Spirit (of 100), the
+ * three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
+ * Reported rows (Act 6 Doryani) and choice bonuses are listed apart and never added to a total.
  */
 export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
-  const got = useMemo(() => sumRewards(ALL_STEPS.filter((s) => done.has(s.id))), [done]);
-  const total = CAMPAIGN_REWARD_TOTALS;
+  const got = useMemo(() => sumRewards(VERIFIED_REWARD_STEPS.filter((s) => done.has(s.id))), [done]);
+  const total = VERIFIED_REWARD_TOTALS;
+  const reportedPoints = REPORTED_REWARD_TOTALS.passivePoints;
+  const reportedWhere = REPORTED_REWARD_STEPS.map((s) => s.zone ?? s.title).join(", ");
   const claimed = REWARD_STEPS.filter((s) => done.has(s.id)).length;
   const choicesMade = CHOICE_STEPS.filter((s) => done.has(s.id)).length;
 
@@ -82,6 +86,15 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
         <Stat id="charm-slot" label="Charm Slots" got={got.charmSlots} total={total.charmSlots} />
         <Stat id="benches" label="Benches" got={got.benches} total={total.benches} />
       </dl>
+
+      <p className="text-xs leading-relaxed text-ink-mute" data-reward-basis>
+        <Detail
+          text={{
+            basic: `Totals count confirmed rewards only. Choice bonuses are extra and depend on what you pick.${reportedPoints ? ` The hand-in at ${reportedWhere} may give +${reportedPoints} more weapon set points, still unconfirmed.` : ""}`,
+            pro: `Totals sum the fixed rewards of confirmed rows, one per objective. Choice bonuses (tattoo attribute or resistance, the Venom, Shark Fin, flask and charm picks) are not added, so each resistance total is the base you get whatever you pick.${reportedPoints ? ` The hand-in at ${reportedWhere}: +${reportedPoints} weapon set points reported by guides with no official note, so not counted until a live check.` : ""}`,
+          }}
+        />
+      </p>
 
       {CHOICE_STEPS.length ? (
         <p className="text-xs leading-relaxed text-ink-mute" data-reward-choices>

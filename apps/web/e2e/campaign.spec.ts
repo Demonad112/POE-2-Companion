@@ -27,7 +27,9 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   const tracker = page.locator('[data-reward-tracker]')
   const points = tracker.getByRole('progressbar', { name: 'Weapon set points' })
   await expect(points).toHaveAttribute('aria-valuenow', '0')
-  await expect(points).toHaveAttribute('aria-valuemax', '24')
+  // Confirmed rows only (B3): Doryani's reported +2 is shown apart.
+  await expect(points).toHaveAttribute('aria-valuemax', '22')
+  await expect(tracker.locator('[data-reward-basis]')).toContainText('Ziggurat')
   await expect(tracker.getByRole('progressbar', { name: 'Spirit' })).toHaveAttribute('aria-valuemax', '100')
 
   const crowbell = page.locator('[data-campaign-step="campaign-a1-crowbell"]')
@@ -51,6 +53,9 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
 
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.locator('[data-step-detour]').first()).toContainText('Optional detour')
+  const den = page.locator('[data-campaign-step="campaign-a5-den-of-pleasure"]')
+  await den.locator('summary').click()
+  await expect(den.locator('[data-step-links] a')).toHaveAttribute('href', /^https:\/\//)
   await expect(page.locator('[data-step-zone]').filter({ hasText: 'Level' }).first()).toBeVisible()
 })
 
