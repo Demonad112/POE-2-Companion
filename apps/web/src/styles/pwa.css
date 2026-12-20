@@ -2,7 +2,7 @@
 
 .update-toast {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-toast);
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
   transform: translateX(-50%);

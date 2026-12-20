@@ -12,7 +12,7 @@
   .tab-bar {
     display: block;
     position: fixed;
-    z-index: 40;
+    z-index: var(--z-tabbar);
     inset: auto 0 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
     /* Fully opaque: the bar sits over scrolling text (PX1). */
@@ -74,7 +74,7 @@
   .tab-bar button[aria-expanded='true'] {
     color: var(--accent);
     /* The TopNav's current-link wash, turned to face the bar's top edge. */
-    background: linear-gradient(0deg, #e3b34100, var(--accent-soft));
+    background: linear-gradient(0deg, var(--accent-clear), var(--accent-soft));
   }
   /* Current marker: a 2px accent edge along the top, like the TopNav's underline. */
   .tab-bar a[aria-current='page']::after,
@@ -110,11 +110,12 @@
   }
 }
 
-/* Very narrow phones (280px): labels step down so "Character" fits a fifth of the width. */
+/* Very narrow phones (280px): labels stay at 12px (the caption floor) and tighten slightly so "Character" fits a
+   fifth of the width. */
 @media (width < 341px) {
   .tab-bar a,
   .tab-bar button {
-    font-size: 11px;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -126,7 +127,7 @@
   :root:not([data-compact]) .more-sheet {
     display: block;
     position: fixed;
-    z-index: 41;
+    z-index: var(--z-tabbar-sheet);
     right: 0.5rem;
     bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
     width: min(18rem, calc(100vw - 1rem));

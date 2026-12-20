@@ -107,7 +107,7 @@
 .relic-slot[data-top] {
   border: 1px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 7%, var(--sunken));
-  box-shadow: inset 0 1px 3px #000c;
+  box-shadow: var(--well-shadow);
 }
 .relic-strip {
   margin: 4px -10px -10px;

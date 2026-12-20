@@ -291,12 +291,8 @@
   .wraith *,
   .wraith-launcher {
     animation: none !important;
-    transition-duration: 0ms !important;
   }
-  .wraith-art .wr-eyes,
-  .wraith-art .wr-glow {
-    transition: opacity 150ms ease !important;
-  }
+  /* The global reduced-motion rule (globals.css) already drops the body and eye movement and keeps the 150 ms eye fade. */
 }
 
 /* A4 (2026-12): from 480 px to 1320 px the side margin is narrower than the figure, so fixed top-right it sat over the
