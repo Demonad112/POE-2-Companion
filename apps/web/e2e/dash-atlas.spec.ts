@@ -1,4 +1,4 @@
-import { expect, openList, test } from './fixtures'
+import { closeAtlasMap, expect, openAtlasMap, test } from './fixtures'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 test('the five phone tab bar labels fit at 280px', async ({ page }) => {
@@ -55,9 +55,10 @@ test.describe('strategy rows', () => {
   })
 })
 
-// The map is on the page at every width; on phones the list is a sheet that the peek bar's List button opens.
+// Wider screens show the map inline; phones are list-first and open the map full screen.
 async function openMap(page: import('@playwright/test').Page) {
   await page.goto('atlas/')
+  await openAtlasMap(page)
 }
 
 test.describe('atlas map panel', () => {
@@ -73,34 +74,85 @@ test.describe('atlas map panel', () => {
     await expect(page.locator('#atlas-map').getByRole('list', { name: 'Map legend' })).toBeVisible()
   })
 
-  test('on a phone the list is a dialog: Escape and back close it, focus stays inside', async ({ page }) => {
+  test('on a phone the page is list-first: next step, reason, list, and no map until opened', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('atlas/')
-    const dialog = page.getByRole('dialog', { name: 'Atlas guide list' })
-    await expect(dialog).toHaveCount(0)
-    await openList(page)
-    await expect(dialog).toBeVisible()
-    // Tab never leaves the dialog.
-    for (let i = 0; i < 25; i++) {
+    const card = page.getByRole('region', { name: 'Next allocation' })
+    await expect(card).toBeVisible()
+    await expect(card).toContainText('1 of 17')
+    await expect(card.getByRole('heading', { name: 'Edict\'s Aftermath' })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'View in tree' })).toBeVisible()
+    await expect(page.locator('#atlas-map')).toBeHidden()
+    await expect(page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' })).toBeVisible()
+    // No dialog, no inner scroller: the list scrolls with the page, and its last row clears the tab bar.
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const last = page.locator('.atlas-list li[data-reveal="node"]').last()
+    await last.scrollIntoViewIfNeeded()
+    const row = await last.boundingBox()
+    const nav = page.getByRole('navigation', { name: 'Tools' })
+    if (await nav.count()) expect(row!.y + row!.height).toBeLessThanOrEqual((await nav.boundingBox())!.y + 1)
+    // Next and Prev only move the card; nothing is ticked without the Tick button.
+    await card.getByRole('button', { name: 'Following step' }).click()
+    await expect(card).toContainText('2 of 17')
+    await card.getByRole('button', { name: 'Previous step' }).click()
+    await expect(card).toContainText('1 of 17')
+    await expect(page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' })).not.toBeChecked()
+    await card.getByRole('button', { name: 'Tick Edict\'s Aftermath' }).click()
+    await expect(page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' })).toBeChecked()
+    await expect(card).toContainText('2 of 17')
+  })
+
+  test('on a phone the map view covers the screen, keeps focus inside, and Close, Escape and back shut it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('atlas/')
+    await page.getByRole('region', { name: 'Next allocation' }).getByRole('button', { name: 'View in tree' }).click()
+    const stage = page.locator('#atlas-stage')
+    await expect(stage).toHaveAttribute('data-full', 'true')
+    expect(await stage.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 })
+    await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
+    const map = await page.locator('#atlas-map').boundingBox()
+    const bar = await page.getByRole('group', { name: 'Route steps' }).boundingBox()
+    expect(map!.y + map!.height).toBeLessThanOrEqual(bar!.y + 1)
+    expect(map!.height).toBeGreaterThan(400)
+    await expect(page.getByRole('group', { name: 'Map zoom' }).getByRole('button')).toHaveCount(4)
+    await expect(page.getByRole('button', { name: 'Close map' })).toBeFocused()
+    for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab')
-      expect(await page.evaluate(() => !!document.activeElement?.closest('section[aria-label="Atlas guide list"]'))).toBe(true)
+      expect(await page.evaluate(() => !!document.activeElement?.closest('#atlas-stage'))).toBe(true)
     }
+    await page.getByRole('button', { name: 'Close map' }).click()
+    await expect(stage).not.toHaveAttribute('data-full')
+    await expect(page.getByRole('button', { name: 'Open map' })).toBeFocused()
+    await page.getByRole('button', { name: 'Open map' }).click()
+    await expect(stage).toHaveAttribute('data-full', 'true')
     await page.keyboard.press('Escape')
-    await expect(dialog).toHaveCount(0)
-    expect(new URL(page.url()).pathname).toMatch(/atlas\/?$/)
-    await openList(page)
-    await expect(dialog).toBeVisible()
+    await expect(stage).not.toHaveAttribute('data-full')
+    await page.getByRole('button', { name: 'Open map' }).click()
+    await expect(stage).toHaveAttribute('data-full', 'true')
     await page.goBack()
-    await expect(dialog).toHaveCount(0)
+    await expect(stage).not.toHaveAttribute('data-full')
     expect(new URL(page.url()).pathname).toMatch(/atlas\/?$/)
+    await expect(page.locator('[inert]')).toHaveCount(0)
+  })
+
+  test('on a 280px phone the next-step card and Open map fit without sideways scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 280, height: 640 })
+    await page.goto('atlas/')
+    const card = page.getByRole('region', { name: 'Next allocation' })
+    await expect(card).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Open map' })).toBeInViewport()
+    for (const btn of await card.getByRole('button').all()) {
+      const box = await btn.boundingBox()
+      expect(box!.height).toBeGreaterThanOrEqual(44)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(280)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
   })
 
   test('a tick ends a Map-button focus and the map moves to the next step', async ({ page }) => {
-    await openMap(page)
+    await page.goto('atlas/')
     const map = page.locator('#atlas-map')
     await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
-    await expect(map).toHaveAttribute('data-cx', /.+/)
-    await openList(page)
     await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
     await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
     // Wait for the focus framing to settle, then note where the map is.
@@ -115,11 +167,9 @@ test.describe('atlas map panel', () => {
   })
 
   test('a row-checkbox tick also ends a Map-button focus', async ({ page }) => {
-    await openMap(page)
+    await page.goto('atlas/')
     const map = page.locator('#atlas-map')
     await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
-    await expect(map).toHaveAttribute('data-cx', /.+/)
-    await openList(page)
     await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
     await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
     const centre = async () => `${await map.getAttribute('data-cx')},${await map.getAttribute('data-cy')}`
@@ -127,21 +177,19 @@ test.describe('atlas map panel', () => {
     await expect.poll(async () => { const now = await centre(); const settled = now === last; last = now; return settled }).toBe(true)
     const focused = await centre()
     // Before the fix only the bar's Tick cleared the focus; a row tick left the map frozen on it.
-    // On phones the Map button closed the list sheet, so reopen it to reach the row.
-    await openList(page)
+    // On phones the Map button opened the map view, so close it to reach the row, then open it again.
+    await closeAtlasMap(page)
     await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
     await expect(page.getByRole('group', { name: 'Route steps' })).toContainText('2 of 17')
     await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
+    await openAtlasMap(page)
     await expect.poll(centre).not.toBe(focused)
   })
 
   test('full screen keeps focus inside the stage, and Escape returns it to the Full screen button', async ({ page }) => {
+    // Phones get the map view instead (its own test above).
+    test.skip((page.viewportSize()?.width ?? 1280) <= 720, 'full screen is the wide layout')
     await openMap(page)
-    // Full screen is a desktop layout: phones don't offer it.
-    if ((page.viewportSize()?.width ?? 1280) <= 720) {
-      await expect(page.locator('.atlas-full-btn')).toBeHidden()
-      return
-    }
     const full = page.getByRole('button', { name: 'Full screen', exact: true })
     await full.click()
     const exit = page.getByRole('button', { name: 'Exit full screen' })
@@ -181,13 +229,12 @@ test.describe('atlas map panel', () => {
     }
   })
 
-  test('the wraith is back after a phone-width List sheet is resized to desktop', async ({ page }) => {
+  test('the wraith is back after the phone map view is closed', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('atlas/')
-    await openList(page)
-    await expect(page.locator('.atlas-list[data-open]')).toHaveCount(1)
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await expect(page.locator('.atlas-list[data-open]')).toHaveCount(0)
+    await openAtlasMap(page)
+    await expect(page.locator('.wraith')).toBeHidden()
+    await closeAtlasMap(page)
     await expect(page.locator('.wraith')).toBeVisible()
   })
 
@@ -235,7 +282,6 @@ test.describe('atlas map panel', () => {
 
   test('the map panel uses no backdrop-filter', async ({ page }) => {
     await page.goto('atlas/')
-    await openList(page)
     await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
     const filters = await page.locator('#atlas-map, #atlas-map *').evaluateAll((els) =>
       els.map((e) => getComputedStyle(e).backdropFilter).filter((f) => f && f !== 'none'),
@@ -259,22 +305,6 @@ test.describe('atlas map controls and phone layout', () => {
     await page.waitForTimeout(150)
     expect((await canvas.screenshot()).equals(on)).toBe(false)
     await page.getByRole('button', { name: 'Locate step' }).click()
-  })
-
-  test('on a phone the map fills the screen above a bottom peek bar with the step and List', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('atlas/')
-    const peek = page.getByRole('group', { name: 'Route steps' })
-    await expect(peek).toBeVisible()
-    await expect(peek).toContainText('1 of 17')
-    await peek.getByRole('button', { name: 'Next step' }).click()
-    await expect(peek).toContainText('2 of 17')
-    await page.evaluate(() => document.getElementById('atlas-stage')!.scrollIntoView())
-    const map = await page.locator('#atlas-map').boundingBox()
-    const bar = await peek.boundingBox()
-    expect(map!.y + map!.height).toBeLessThanOrEqual(bar!.y + 1)
-    expect(map!.height).toBeGreaterThan(400)
-    expect(await page.locator('.atlas-full-btn').isVisible()).toBe(false)
   })
 })
 

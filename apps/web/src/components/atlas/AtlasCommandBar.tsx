@@ -7,10 +7,11 @@ import { useAtlasMap } from './AtlasMapContext'
 
 /**
  * The sticky bar (AR3): tabs, "N of M · name · leg L", Prev / Tick / Next, Full screen and a thin progress line.
- * On phones (styles/atlas.css) the tabs stay on top and the step group becomes the bottom peek bar with a List button.
+ * On phones (styles/atlas.css) the bar is the tabs and Open map; the step group shows only in the map view, as a
+ * bottom bar, and the list-first page carries the step in AtlasNextCard instead.
  */
 export const AtlasCommandBar = forwardRef<HTMLElement>(function AtlasCommandBar(_props, ref) {
-  const { route, legs, current, currentIdx, takenCount, isTaken, prev, next, tick, full, setFull, setListOpen } = useAtlasMap()
+  const { route, legs, current, currentIdx, takenCount, isTaken, prev, next, tick, full, setFull, phone } = useAtlasMap()
   const leg = current ? legs.find((l) => l.stepId === current.id)?.leg : undefined
   const done = current ? isTaken(current) : false
   const pct = route.length ? Math.round((takenCount / route.length) * 100) : 0
@@ -45,12 +46,9 @@ export const AtlasCommandBar = forwardRef<HTMLElement>(function AtlasCommandBar(
             </Button>
           </div>
         ) : null}
-        <Button size="sm" className="atlas-list-btn" onClick={() => setListOpen(true)}>
-          List
-        </Button>
       </div>
-      <Button size="sm" className="atlas-full-btn" aria-pressed={full} onClick={() => setFull(!full)}>
-        {full ? 'Exit full screen' : 'Full screen'}
+      <Button size="sm" className="atlas-full-btn" aria-pressed={phone ? undefined : full} onClick={() => setFull(!full)}>
+        {phone ? (full ? 'Close map' : 'Open map') : full ? 'Exit full screen' : 'Full screen'}
       </Button>
       {route.length ? (
         <div className="atlas-progress" role="progressbar" aria-label="Route progress" aria-valuemin={0} aria-valuemax={route.length} aria-valuenow={takenCount}>

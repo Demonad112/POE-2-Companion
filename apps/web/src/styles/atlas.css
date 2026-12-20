@@ -353,9 +353,6 @@
   display: flex;
   gap: 6px;
 }
-.atlas-list-btn,
-.atlas-sheet-close,
-.atlas-backdrop,
 .atlas-drawer-open {
   display: none;
 }
@@ -480,43 +477,133 @@
   display: inline-flex;
 }
 
-/* ---- Phones (AR7): the map fills the screen; a bottom peek bar carries the step; the list is a sheet. ---- */
+/* The next-step card is the top of the phone page; wider screens carry the step in the bar. */
+.atlas-next {
+  display: none;
+}
+
+/* ---- Phones (AR7, ATLAS-01): list first. The bar (tabs, Open map), the next-step card, the list and the notes
+   stack in the page; the map shows only in the full-screen map view, over the tab bar, with the step bar at its foot. ---- */
 @media (width < 721px) {
   .atlas-stage {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .atlas-full-btn,
-  .atlas-progress {
+  .atlas-progress,
+  .atlas-bar-step,
+  .atlas-bar-step[data-empty],
+  .atlas-map-area {
     display: none;
   }
-  .atlas-bar-step,
-  .atlas-bar-step[data-empty] {
+  .atlas-bar {
+    flex-wrap: nowrap;
+  }
+  .atlas-bar-tabs {
+    flex: 1 1 auto;
+  }
+  .atlas-full-btn {
+    flex: none;
+    min-height: var(--tap-min);
+  }
+  .atlas-next {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--accent-line);
+    background: var(--data-fill);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .atlas-next-eyebrow {
+    margin: 0;
+    color: var(--accent);
+    font-size: var(--fs-12);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .atlas-next-name {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-18);
+    overflow-wrap: anywhere;
+  }
+  .atlas-next-reason {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+    line-height: 1.5;
+  }
+  .atlas-next-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .atlas-next-btns .btn,
+  .atlas-next-view {
+    min-height: var(--tap-min);
+    padding-inline: 6px;
+  }
+  .atlas-list {
+    padding: 10px 0 0;
+    border-width: 1px 0 0;
+    background: none;
+  }
+  /* The page scrolls the list; no inner scroller to trap a thumb. */
+  .atlas-list-scroll {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  /* The map view: the stage covers the screen (tab bar included), bar on top, map below, step bar at the foot. */
+  .atlas-stage[data-full] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'bar'
+      'map';
+    gap: 0;
+  }
+  .atlas-stage[data-full] .atlas-bar {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+  }
+  .atlas-stage[data-full] .atlas-map-area {
+    display: block;
+    padding-bottom: calc(var(--atlas-peek-h) + env(safe-area-inset-bottom, 0px));
+  }
+  .atlas-stage[data-full] .atlas-bar-step,
+  .atlas-stage[data-full] .atlas-bar-step[data-empty] {
     position: fixed;
-    inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) 0;
-    z-index: var(--z-atlas-step);
+    inset: auto 0 0 0;
+    z-index: var(--z-atlas-full-control);
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
-    padding: 6px var(--gutter);
+    min-height: var(--atlas-peek-h);
+    padding: 6px var(--gutter) calc(6px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--line-strong);
     background: var(--data-fill);
   }
-  .atlas-step-info {
+  .atlas-stage[data-full] .atlas-bar-step[data-empty] {
+    display: none;
+  }
+  .atlas-stage[data-full] .atlas-step-info {
     flex: 1 1 100%;
   }
-  .atlas-list-btn {
-    display: inline-flex;
-    margin-left: auto;
+  .atlas-stage[data-full] .atlas-step-btns {
+    width: 100%;
   }
-  .atlas-map,
-  .atlas-map-skeleton {
-    height: max(
-      18rem,
-      calc(100dvh - var(--atlas-bar-h) - var(--atlas-peek-h) - var(--tabbar-h) - env(safe-area-inset-bottom, 0px))
-    );
+  .atlas-stage[data-full] .atlas-step-btns .btn {
+    flex: 1 1 0;
+    min-height: var(--tap-min);
   }
-  .atlas-map-area {
-    margin-bottom: 12px;
+  .atlas-stage[data-full] .atlas-list,
+  .atlas-stage[data-full] .atlas-next {
+    display: none;
   }
   .atlas-leg-legend {
     display: none;
@@ -533,58 +620,7 @@
     flex-basis: 100%;
     max-width: none;
   }
-  .atlas-aside {
-    padding-bottom: calc(var(--atlas-peek-h) + 12px);
-  }
-  .atlas-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-atlas-backdrop);
-    background: var(--qp-backdrop);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--qp-sheet-motion);
-  }
-  .atlas-backdrop[data-open] {
-    opacity: 1;
-    visibility: visible;
-  }
-  .atlas-list {
-    position: fixed;
-    inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) 0;
-    z-index: var(--z-atlas-sheet);
-    height: 70dvh;
-    overflow: hidden;
-    padding: 12px var(--gutter);
-    border-width: 1px 0 0;
-    background: var(--surface);
-    visibility: hidden;
-    transform: translateY(100%);
-    transition: transform var(--qp-sheet-motion) ease-out, visibility 0s linear var(--qp-sheet-motion);
-  }
-  .atlas-list[data-open] {
-    visibility: visible;
-    transform: none;
-    transition: transform var(--qp-sheet-motion) ease-out;
-  }
-  .atlas-sheet-close {
-    display: inline-flex;
-    align-self: flex-end;
-    min-height: var(--tap-min);
-  }
-  .atlas-list-scroll {
-    flex: 1;
-    max-height: none;
-  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .atlas-list,
-  .atlas-backdrop {
-    transition: none;
-  }
-}
-
 /* The stage's own scroll target: the sticky bar sits at the very top, so don't leave room for the site header. */
 #atlas-stage {
   scroll-margin-top: 0;

@@ -36,8 +36,22 @@ export type CharacterTabId = keyof typeof CHARACTER_TABS
  * Atlas: phones keep the guide list in a bottom sheet that the command bar's List button opens; from 721px up it is on
  * the page, so this does nothing there.
  */
-export async function openList(page: Page) {
-  if ((page.viewportSize()?.width ?? 1280) <= 720) await page.getByRole('button', { name: 'List', exact: true }).click()
+const isPhoneWidth = (page: Page) => (page.viewportSize()?.width ?? 1280) <= 720
+
+/** Atlas: phones are list-first, so the map shows only in the full-screen map view. Wider screens show it inline. */
+export async function openAtlasMap(page: Page) {
+  if (isPhoneWidth(page)) {
+    await page.getByRole('button', { name: 'Open map', exact: true }).click()
+    await expect(page.locator('#atlas-stage[data-full]')).toHaveCount(1)
+  }
+}
+
+/** Atlas: back to the list (phones close the map view; wider screens already show both). */
+export async function closeAtlasMap(page: Page) {
+  if (isPhoneWidth(page) && (await page.locator('#atlas-stage[data-full]').count())) {
+    await page.getByRole('button', { name: 'Close map', exact: true }).click()
+    await expect(page.locator('#atlas-stage[data-full]')).toHaveCount(0)
+  }
 }
 
 /**
