@@ -11,16 +11,28 @@ interface MethodologySection {
 
 export const METHODOLOGY_SECTIONS: MethodologySection[] = [
   {
+    id: 'data-contract',
+    label: 'Data',
+    title: 'What the site runs on',
+    summary: 'The checked game patch, the game data snapshot, the Path of Building engine version and each page’s review state.',
+  },
+  {
+    id: 'character',
+    label: 'Character',
+    title: 'How Character reads a code',
+    summary: 'What is read from your Path of Building code, what the browser engine calculates and what the reproduction check compares.',
+  },
+  {
     id: 'grade',
     label: 'Grade',
     title: 'How the grade is formed',
-    summary: 'Defence and damage each count for half; damage without a ladder sample turns the grade into a range.',
+    summary: 'Defence is graded; damage stays ungraded while no ladder sample is available, so the grade shows as a range.',
   },
   {
     id: 'largest-hit',
     label: 'Largest hit',
     title: 'Largest hit',
-    summary: 'Survivability is led by the smallest hit that kills, read per damage type from poe.ninja.',
+    summary: 'Survivability is led by the smallest hit that kills, read per damage type from the code.',
   },
   {
     id: 'ehp',
@@ -38,13 +50,13 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     id: 'labels',
     label: 'Labels',
     title: 'Where a number came from',
-    summary: 'Observed, PoB-simulated, derived, nominal and unknown labels, and how sources are reconciled.',
+    summary: 'Observed, PoB calc, estimate, derived, nominal and unknown labels, and how two sources are compared.',
   },
   {
-    id: 'sources',
-    label: 'Sources',
-    title: 'Read from poe.ninja, computed here',
-    summary: 'Which figures are poe.ninja’s own and which are arithmetic done in this app.',
+    id: 'guides',
+    label: 'Guides',
+    title: 'How Campaign and Atlas facts are sourced',
+    summary: 'Every guide row names its source and patch; unconfirmed rows are labelled and kept out of totals.',
   },
   {
     id: 'pob-config',
@@ -53,15 +65,15 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
     summary: 'The Config poe.ninja applies before it computes a build, so a PoB2-app code reads like poe.ninja’s.',
   },
   {
-    id: 'farm-planner',
-    label: 'Farm planner',
-    title: 'How the farm planner scores a map',
-    summary: 'A map score from weighted stat totals, not predicted drops; every weight carries its source.',
-  },
-  {
     id: 'not-guessed',
     label: 'Not guessed',
     title: 'What is deliberately not guessed',
     summary: 'No DPS thresholds, and a missing input is reported as missing, never filled in.',
+  },
+  {
+    id: 'archive',
+    label: 'Archive',
+    title: 'Archive: 0.5.5 rules',
+    summary: 'The ladder damage grade and the 0.5.5 farm planner weights, kept for reference while they are not in use.',
   },
 ]

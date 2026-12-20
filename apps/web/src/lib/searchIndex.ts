@@ -61,7 +61,7 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
     id: "methodology",
     title: "Methodology",
     subtitle:
-      "How the grade, the largest hit and the findings ranking are worked out, and what is never guessed",
+      "What data the site runs on, how a Path of Building code is read and graded, how guide facts are sourced, and what is never guessed",
     category: "Page",
     href: "/methodology",
   },
