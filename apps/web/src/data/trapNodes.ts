@@ -20,13 +20,14 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Reactive Hiveseeding",
     affects: "Breach",
     problem:
-      "10% chance for a completed Breach to add a Breach Hive to nearby maps. That blocks Unstable Breaches and wastes Breach Tablet charges.",
+      "10% chance for a completed Breach to add a Breach Hive to nearby maps. Before 1.0.0c a Hive kept Unstable Breaches out; since 1.0.0c they can spawn in the same map. Whether a Hive still wastes Breach Tablet charges is unverified.",
     avoidIf: "Always, unless you deliberately farm hives",
     severity: "avoid",
     group: 1,
     source: videoSource(["uMHfOL8sT6I@09:09"], {
       asOfPatch: "1.0",
-      note: `${TREE_1_0_NOTE} The Unstable Breach and tablet-charge detail is from the 0.5.5 soft-brick thread.`,
+      verified: "unverified",
+      note: `${TREE_1_0_NOTE} The tablet-charge detail is from the 0.5.5 soft-brick thread. GGG's 1.0.0c notes (https://pathofexile2.com/community/post/12865) let Unstable Breaches spawn alongside Breach Hives.`,
     }),
   },
   {

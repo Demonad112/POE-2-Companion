@@ -69,7 +69,7 @@ export const leagueQuestRows: Partial<Record<CampaignAct["act"], CampaignStep[]>
       description:
         "Kill the guards at the prison caravan in Clearfell to free Varric, then win his four Act 1 battles: Forest Outpost, Corrupted Hamlet, Threatened Village and Ogham Prison.",
       why: "Starts your army. Gives Sanguar Resin and Sanguar Thread, plus each battle's treasury.",
-      tips: ["Battles cost Supplies, which you pick up from guarded caches in campaign zones."],
+      tips: ["Battles cost Supplies, which you pick up from guarded caches in campaign zones. Since 1.0.0c everyone in a party gets the full amount up to the end of Act 5."],
     }),
     quest({
       id: "campaign-league-a1-forged-in-blood",

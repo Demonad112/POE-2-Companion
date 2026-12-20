@@ -105,6 +105,20 @@ export function guides10Source(note: string, overrides: Partial<SourceRef> = {})
   };
 }
 
+/** GGG's 1.0.0c patch notes (posted Dec 17, 2026). */
+export const PATCH_1_0_0C_URL = "https://pathofexile2.com/community/post/12865";
+
+/** A fact read straight from GGG's own 1.0.x patch notes. The note names the post and the check date. */
+export function ggg10Source(asOfPatch: string, note: string, overrides: Partial<SourceRef> = {}): SourceRef {
+  return {
+    sourceDoc: "patch-notes-1.0",
+    asOfPatch,
+    verified: "confirmed",
+    note,
+    ...overrides,
+  };
+}
+
 /**
  * The dated 1.0 tier lists behind the F13 re-rank (docs/plans/f13-proposal.md §1), all fetched 2026-12-18 UTC.
  * Keys match the proposal's source ids.

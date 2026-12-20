@@ -21,6 +21,27 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-20',
     items: [
       {
+        kind: 'game',
+        text: {
+          basic: 'Patch 1.0.0c brought ten endgame maps back and halved troop Gold costs in endgame.',
+          pro: 'GGG re-enabled Cabaret, Cloister, Colony, Domicile, Ghetto, Mausoleum, Mezzanine, Plaza, Septic and Wharf, halved endgame troop Gold costs, added Veteran and Elite troops and a Gold cache after each endgame Conquerors mission, shared full Supplies with the party up to the end of Act 5, and let Unstable Breaches spawn alongside Breach Hives.',
+        },
+        source: { label: 'GGG 1.0.0c patch notes', href: 'https://pathofexile2.com/community/post/12865' },
+      },
+      {
+        kind: 'app',
+        text: {
+          basic: 'Progression lists what 1.0.0c changed, and old 0.5.5 lines are now dated.',
+          pro: 'Progression has a 1.0.0 → 1.0.0c panel from GGG’s notes. The Reactive Hiveseeding warning and the Supplies tip follow 1.0.0c, and Expedition and Corrupted Nexus notes now say which patch they describe.',
+        },
+      },
+    ],
+  },
+  {
+    patch: '1.0.0c',
+    date: '2026-12-20',
+    items: [
+      {
         kind: 'app',
         text: {
           basic: 'Methodology now explains how the site works on 1.0, in Basic and Pro.',

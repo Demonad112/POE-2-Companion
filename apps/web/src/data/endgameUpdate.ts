@@ -1,5 +1,6 @@
 import type { EssenceEntry, PatchDelta, RegexEntry, TrialModifier } from "@/lib/types";
-import { digestSource, guides10Source, patchSource } from "./sourceMeta";
+import type { DetailText } from "@/lib/detailMode";
+import { digestSource, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL } from "./sourceMeta";
 
 /**
  * 0.5.5 "Forbidden Rites" endgame reference: what changed from 0.5.0, the Trial
@@ -156,6 +157,87 @@ export const oneZeroDeltas: PatchDelta[] = [
     source: guides10Source(
       "ConquestCapped's Act 3 and Reforging pages (Dec 13) and pathofexile2guides.wiki (Dec 13) give the rename; the Conquerors of Wraeclast guide agrees.",
     ),
+  },
+];
+
+const NOTES_1_0_0C = `GGG's 1.0.0c patch notes (${PATCH_1_0_0C_URL}, posted Dec 17, read 2026-12-20).`;
+
+/** A 1.0.0c change, with Basic and Pro text for the "now" side. */
+export type PatchDeltaDetail = Omit<PatchDelta, "now"> & { now: DetailText };
+
+/**
+ * What GGG's 1.0.0c patch (Dec 17) changed on top of 1.0.0, read from GGG's own notes. Desert Adept is
+ * covered on the Atlas page (#112), and the Sanguar currency names on Campaign.
+ */
+export const oneZeroZeroCDeltas: PatchDeltaDetail[] = [
+  {
+    id: "delta-1-0-0c-maps",
+    system: "Ten endgame maps are back",
+    before: "In 1.0.0 these maps were switched off, and the Map Device sent you to an existing map instead.",
+    now: {
+      basic: "Cabaret, Cloister, Colony, Domicile, Ghetto, Mausoleum, Mezzanine, Plaza, Septic and Wharf are back on the Atlas. Each has an endgame version of an Act 5 boss.",
+      pro: "Cabaret, Cloister, Colony, Domicile, Ghetto, Mausoleum, Mezzanine, Plaza, Septic and Wharf are back on the Atlas, each with an endgame version of an Act 5 boss. The Estate, Farmlands and Prison hideouts can now turn up on the Atlas, and the rest of the new Act 5 and 6 monsters now spawn in endgame maps.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
+  },
+  {
+    id: "delta-1-0-0c-troops",
+    system: "Conquerors troops and Gold",
+    before: "Recruiting and upgrading troops in endgame cost full Gold, and nothing paid back units lost in a battle.",
+    now: {
+      basic: "Troops cost half the Gold in endgame, and every endgame Conquerors mission ends with a Gold cache for the map owner.",
+      pro: "Recruiting and upgrading troops in endgame costs half the Gold, and every endgame Conquerors mission ends with a Gold cache for the map owner only. Recruitment Outposts on the Atlas now also offer Veteran troops (50% more Army Power) and Elite troops (100% more). A mission that needs a Siege Weapon now says so on its popup.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
+  },
+  {
+    id: "delta-1-0-0c-supplies",
+    system: "Conquerors Supplies",
+    before: "In a party, a Supplies chest gave its full amount only to the area owner; everyone else got half.",
+    now: {
+      basic: "Up to the end of Act 5, everyone in the party gets the full Supplies from a chest. In endgame maps, Supplies show up once you kill the boss and find the checkpoints.",
+      pro: "Up to the end of Act 5, every party member gets the full Supplies from a chest; later areas still halve it for anyone who isn't the owner. In endgame maps, Supplies are revealed with the other content once the boss is dead and the checkpoints are found. Commanders can also get Verisium Alloys from maps run with Expedition Tablets.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
+  },
+  {
+    id: "delta-1-0-0c-breach-hives",
+    system: "Unstable Breaches and Breach Hives",
+    before: "A Breach Hive in a map kept Unstable Breaches out of it.",
+    now: {
+      basic: "Unstable Breaches can now spawn in the same map as a Breach Hive.",
+      pro: "Unstable Breaches can now spawn in the same map as a Breach Hive, which takes away the main cost of Reactive Hiveseeding. Whether a Hive still wastes Breach Tablet charges hasn't been checked on 1.0.0c.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
+  },
+  {
+    id: "delta-1-0-0c-final-boss",
+    system: "Final Act 6 boss",
+    before: "Phase 3 could kill you with damage you couldn't see, and one of the boss's main skills had no cooldown.",
+    now: {
+      basic: "Phases 2 and 3 are harder overall but easier to read, and the unseen-damage bug is fixed.",
+      pro: "GGG rebalanced phases 2 and 3 to be more challenging, with clearer warnings, after hotfixes fixed a phase 3 desync that dealt unseen damage and a main skill with no cooldown. Lumerius' phase 2 triple pulse slam now tracks you less, and Cannon Fire and Beam Barrages no longer aim exactly where you stand.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
+  },
+  {
+    id: "delta-1-0-0c-arbiter-cutscene",
+    system: "Arbiter of Ash Atlas node",
+    before: "Doryani's cutscene after Arbiter of Ash played only once, so a missed Atlas node completion stayed missed.",
+    now: {
+      basic: "If the Atlas node didn't complete after Arbiter of Ash, kill it again: Doryani's cutscene now plays after later kills too.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
+  },
+  {
+    id: "delta-1-0-0c-serpent-shaman",
+    system: "Serpent Shaman curse",
+    before: "Its Vulnerability curse took -42,000 Total Armour off players at monster level 80.",
+    now: {
+      basic: "Its Vulnerability curse takes far less Armour off you now.",
+      pro: "Its Vulnerability curse now applies -9,300 Total Armour to players at monster level 80, down from -42,000.",
+    },
+    source: ggg10Source("1.0.0c", NOTES_1_0_0C),
   },
 ];
 
