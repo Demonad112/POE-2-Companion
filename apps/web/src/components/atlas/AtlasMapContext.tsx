@@ -7,7 +7,7 @@
  * clears the selection, so the current step becomes the next unticked one and the map pans to it.
  */
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { NODE_KIND } from '@poe2/core'
 import { Button } from '@/components/shared/controls'
 import { useAtlasProgress } from '@/hooks/useAtlasProgress'
@@ -54,16 +54,23 @@ interface AtlasMapContextValue {
   request: FocusRequest | null
   focus: (names: string[], label?: string) => void
   clear: () => void
-  /** Full screen (desktop): the stage covers the viewport. */
+  /** Full screen: the stage covers the viewport. On phones this is the map view (list-first page otherwise). */
   full: boolean
   setFull: (full: boolean) => void
-  /** Full screen: the list drawer is shown. */
+  /** Full screen (721px up): the list drawer is shown. */
   drawer: boolean
   setDrawer: (open: boolean) => void
-  /** Phones: the list is a sheet opened from the bottom bar. */
-  listOpen: boolean
-  setListOpen: (open: boolean) => void
+  /** Below 721px: the page is list-first and the map only shows full screen. */
+  phone: boolean
 }
+
+export const PHONE_QUERY = '(width < 721px)'
+const subscribePhone = (cb: () => void) => {
+  const mq = window.matchMedia(PHONE_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const isPhone = () => window.matchMedia(PHONE_QUERY).matches
 
 /** True when at least 60% of the element's height is on screen. */
 function mostlyInView(el: HTMLElement): boolean {
@@ -88,7 +95,7 @@ export function AtlasMapProvider({ children }: { children: ReactNode }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [full, setFull] = useState(false)
   const [drawer, setDrawer] = useState(true)
-  const [listOpen, setListOpen] = useState(false)
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false)
 
   const setTab = useCallback((next: AtlasTab) => {
     setTabRaw(next)
@@ -160,7 +167,11 @@ export function AtlasMapProvider({ children }: { children: ReactNode }) {
 
   const focus = useCallback((names: string[], label?: string) => {
     setRequest({ names, label: label ?? names.join(', '), nonce: Date.now() })
-    setListOpen(false)
+    // Phones: the map lives in the full-screen view, so a row's Map button opens it on that node.
+    if (window.matchMedia(PHONE_QUERY).matches) {
+      setFull(true)
+      return
+    }
     // The map sits above the list, so a row's Map button scrolls it back under the sticky bar when it is mostly off screen.
     const map = document.getElementById('atlas-map')
     const stage = document.getElementById('atlas-stage')
@@ -170,9 +181,9 @@ export function AtlasMapProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AtlasMapContextValue>(
     () => ({
       tab, setTab, atlasState, route, legs, isTaken, current, currentIdx, takenCount, selectStep, prev, next, tick,
-      request, focus, clear, full, setFull, drawer, setDrawer, listOpen, setListOpen,
+      request, focus, clear, full, setFull, drawer, setDrawer, phone,
     }),
-    [tab, setTab, atlasState, route, legs, isTaken, current, currentIdx, takenCount, selectStep, prev, next, tick, request, focus, clear, full, drawer, listOpen],
+    [tab, setTab, atlasState, route, legs, isTaken, current, currentIdx, takenCount, selectStep, prev, next, tick, request, focus, clear, full, drawer, phone],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

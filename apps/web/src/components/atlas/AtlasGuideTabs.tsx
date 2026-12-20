@@ -15,7 +15,7 @@ import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import type { Mechanic } from "@/lib/types";
 import { useAtlasProgress } from "@/hooks/useAtlasProgress";
-import { useAtlasMap, type AtlasTab } from "./AtlasMapContext";
+import { PHONE_QUERY, useAtlasMap, type AtlasTab } from "./AtlasMapContext";
 import { ClusterNode } from "./ClusterNode";
 import { MemoryForkBranch } from "./MemoryForkBranch";
 import { MechanicSubTreeList } from "./MechanicSubTreeList";
@@ -77,7 +77,7 @@ export function AtlasTabs() {
 /** The open tab's list. Its scroller keeps the current row in view; deep-link hashes open the tab that holds them. */
 export function AtlasGuidePanel() {
   const [mechanic, setMechanic] = useState<Mechanic | undefined>(undefined);
-  const { tab, setTab, current, setListOpen } = useAtlasMap();
+  const { tab, setTab, current, setFull } = useAtlasMap();
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Scroll the list's own box (not the page) so the current row stays in view.
@@ -98,8 +98,8 @@ export function AtlasGuidePanel() {
       const found = id ? locate(id) : null;
       if (!found) return;
       setTab(found.tab);
-      // Phones keep the list in a sheet: a deep link opens it so the target is on screen.
-      if (window.matchMedia("(width < 721px)").matches) setListOpen(true);
+      // Phones show the list only outside the map view: a deep link closes the map so the target is on screen.
+      if (window.matchMedia(PHONE_QUERY).matches) setFull(false);
       if (found.mechanic) setMechanic(found.mechanic);
       // After the tab renders, bring the target into view.
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
@@ -107,7 +107,7 @@ export function AtlasGuidePanel() {
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, [setTab, setListOpen]);
+  }, [setTab, setFull]);
 
   return (
     <div ref={panelRef}>

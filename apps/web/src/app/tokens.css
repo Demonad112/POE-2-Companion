@@ -250,16 +250,13 @@
   --meter-physical-lo: #8f897f;
   --meter-warn-lo: #a86f12;
 
-  /* Layers (B7): one scale for everything that stacks over the page. The phone tab bar always sits above the Atlas
-     step bar; Atlas sheets and full screen sit above both. */
+  /* Layers (B7): one scale for everything that stacks over the page. Atlas full screen (the phone map view too) sits
+     above the phone tab bar. */
   --z-sticky: 15; /* section tab strip, Atlas tools */
   --z-header: 20;
   --z-atlas-bar: 30;
-  --z-atlas-step: 39; /* phone Atlas step bar, just above the tab bar's top edge */
   --z-tabbar: 40;
   --z-tabbar-sheet: 41; /* the More sheet */
-  --z-atlas-backdrop: 55;
-  --z-atlas-sheet: 60;
   --z-toast: 60;
   --z-atlas-full: 70;
   --z-atlas-full-control: 75;

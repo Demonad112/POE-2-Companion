@@ -1,5 +1,5 @@
 import { mainCode } from './main-payload'
-import { URL_TAB_SHOWN, expect, openList, test } from './fixtures'
+import { URL_TAB_SHOWN, atlasSteps, expect, test } from './fixtures'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => {
@@ -7,7 +7,7 @@ test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => 
   // The button is in the static HTML, so a click can land before React attaches its handler and do nothing. The
   // tree canvas renders only after a client fetch that starts once the page has hydrated: wait for it first.
   await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
-  await openList(page)
+  // On phones the list is the page, and the button opens the full-screen map on that node.
   await page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }).click()
   await expect(page.getByText('Showing Edict\'s Aftermath')).toBeVisible()
 })
@@ -15,9 +15,8 @@ test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => 
 test('ticking an Atlas node moves the allocation bar and the command bar to the next step', async ({ page }) => {
   await page.goto('atlas/')
   await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
-  const steps = page.getByRole('group', { name: 'Route steps' })
+  const steps = atlasSteps(page)
   await expect(steps).toContainText('1 of 17')
-  await openList(page)
   await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
   await expect(page.getByRole('tab', { name: /Path 1\/17/ })).toBeVisible()
   await expect(steps).toContainText('2 of 17')

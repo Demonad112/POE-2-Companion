@@ -6,16 +6,17 @@ import { Button } from '@/components/shared/controls'
 import { AtlasCommandBar } from './AtlasCommandBar'
 import { AtlasGuidePanel } from './AtlasGuideTabs'
 import { useAtlasMap } from './AtlasMapContext'
-import { AtlasMapSheet } from './AtlasMapSheet'
+import { AtlasNextCard } from './AtlasNextCard'
 import { AtlasTreeMap } from './AtlasTreeMap'
 
 /**
- * One DOM, two layouts, by CSS grid areas (styles/atlas.css):
+ * One DOM, three layouts, by CSS grid areas (styles/atlas.css):
  *   normal  "bar bar" "map map" "list aside"
  *   full    "list bar" "list map"   (position: fixed, inset 0; the aside is hidden)
+ *   phones  list-first: bar, next-step card, list, aside; the map shows only in full screen ("Open map"), over the tab bar.
  */
 export function AtlasStage({ aside }: { aside: ReactNode }) {
-  const { full, setFull, drawer, setDrawer } = useAtlasMap()
+  const { full, setFull, drawer, setDrawer, phone } = useAtlasMap()
   const barRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
 
@@ -75,6 +76,23 @@ export function AtlasStage({ aside }: { aside: ReactNode }) {
     }
   }, [full, setFull])
 
+  // Phones: the open map is one history entry, so the back gesture closes it instead of leaving /atlas.
+  const mapView = full && phone
+  useEffect(() => {
+    if (!mapView) return
+    let pushed = true
+    window.history.pushState({ atlasMap: true }, '')
+    const onPop = () => {
+      pushed = false
+      setFull(false)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      if (pushed) window.history.back()
+    }
+  }, [mapView, setFull])
+
   return (
     <div
       ref={stageRef}
@@ -88,10 +106,11 @@ export function AtlasStage({ aside }: { aside: ReactNode }) {
       <div className="atlas-map-area">
         <AtlasTreeMap />
       </div>
-      <AtlasMapSheet>
+      <AtlasNextCard />
+      <section data-surface="data" className="atlas-list" aria-label="Atlas guide list">
         <div className="atlas-list-head">
           <ProToggle />
-          {full ? (
+          {full && !phone ? (
             <Button size="sm" onClick={() => setDrawer(false)} aria-label="Hide the list">
               Hide list
             </Button>
@@ -100,8 +119,8 @@ export function AtlasStage({ aside }: { aside: ReactNode }) {
         <div className="atlas-list-scroll" data-atlas-scroll>
           <AtlasGuidePanel />
         </div>
-      </AtlasMapSheet>
-      {full && !drawer ? (
+      </section>
+      {full && !drawer && !phone ? (
         <Button size="sm" className="atlas-drawer-open" onClick={() => setDrawer(true)}>
           Show list
         </Button>

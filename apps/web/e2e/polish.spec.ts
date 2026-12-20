@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test'
-import { expect, openList, test } from './fixtures'
+import { expect, test } from './fixtures'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /**
@@ -52,7 +52,6 @@ test.describe('small controls have a 24px tap area', () => {
 
   test('Atlas "Map" buttons', async ({ page }) => {
     await page.goto('atlas/')
-    await openList(page)
     expect(await tapsWithin24px(page.getByRole('button', { name: 'Show Edict\'s Aftermath on the Atlas tree' }))).toBe(true)
   })
 
