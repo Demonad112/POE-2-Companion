@@ -10,7 +10,7 @@ Class: Monk · Ascendancy: Martial Artist · Level: 90
 Strength: 92 · Dexterity: 137 · Intelligence: 119 · Movement speed: 140% · Power charges: 5 · Frenzy charges: 3 · Endurance charges: 3
 
 ## Defensive
-Life: 1494 · Energy shield: 2827 · Mana: 790 · Spirit: 147 · Armour: 75 · Damage reduction: 1% · Evasion: 7407 · Evade chance: 44% · Deflection rating: 1925.82 · Deflect chance: 15% · Fire resistance: 75% · Fire over cap: 12% · Cold resistance: 80% · Cold over cap: 59% · Lightning resistance: 76% · Lightning over cap: 54% · Chaos resistance: 53% · Chaos over cap: 0% · Effective health pool: 20451.92 · Max hit: physical: 5182 · Max hit: fire: 18482 · Max hit: cold: 22500 · Max hit: lightning: 19167 · Max hit: chaos: 8003
+Life: 1494 · Energy shield: 2827 · Mana: 790 · Spirit: 147 · Armour: 75 · Damage reduction: 1% · Evasion: 7407 · Evade chance: 44% · Deflection rating: 1925.82 · Deflect chance: 15% · Fire resistance: 75% · Fire over cap: 12% · Cold resistance: 80% · Cold over cap: 59% · Lightning resistance: 76% · Lightning over cap: 54% · Chaos resistance: 53% · Chaos over cap: 0% · Max resistance (cap the code pins, or the 75% default): fire 75%, cold 80%, lightning 76%, chaos 75% (default) · Effective health pool: 20451.92 · Max hit: physical: 5182 · Max hit: fire: 18482 · Max hit: cold: 22500 · Max hit: lightning: 19167 · Max hit: chaos: 8003
 
 ## Recovery
 Mana regeneration: 41.1/s
@@ -203,7 +203,7 @@ These numbers were calculated with poe.ninja’s config: Guardian/Pinnacle boss,
 Boss: Guardian/Pinnacle boss · Enemy level: 82 · Condition: enemy is bleeding · Condition: enemy is chilled · Condition: enemy is dazed · Condition: enemy is ignited · Condition: you have been hit recently · Condition: you have crit recently · Power charges: maximum · Frenzy charges: maximum · Endurance charges: maximum · Nearby enemies: 1 · Nearby rare or unique enemies: 1
 Quest rewards: Act 2 · Valley of the Titans · Medallion: 30% increased Charm Charges Gained · Act 2 · Valley of the Titans · Medallion: +1 Charm Slot · Act 3 · Venom Crypts · Venom Draught: 25% increased Stun Threshold · Act 4 · Abandoned Prison · Goddess of Justice: 30% increased Mana Recovery from Flasks · Act 4 · Eye of Hinekora · Tribal Medicine: 30% increased Global Armour, Evasion and Energy Shield · Act 4 · Halls Of The Dead · Ngamahu's Test: +5% to Fire Resistance · Act 4 · Halls Of The Dead · Tasalio's Test: +5% to Cold Resistance · Act 4 · Halls Of The Dead · Tawhoa's Test: +5% to Lightning Resistance · Interlude 2 · Qimah · Seven Pillars: 15% increased Global Armour, Evasion and Energy Shield
 
-## Missing from the code (267; key: reason)
+## Missing from the code (263; key: reason)
 - a PoB code carries no character name: name
 - a PoB code carries no account: account
 - a PoB code carries no league: league
@@ -211,7 +211,6 @@ Quest rewards: Act 2 · Valley of the Titans · Medallion: 30% increased Charm C
 - a PoB code does not carry item rarity: itemRarity
 - poe.ninja shows Runic Ward; a PoB2 code does not carry it: runicWard
 - a PoB2 code does not carry the deflect effect: deflectEffect
-- a PoB2 code does not carry the maximum resistance: fireMaxResist, coldMaxResist, lightningMaxResist, chaosMaxResist
 - a PoB2 code does not carry the recharge rate: esRecharge
 - a PoB2 code does not carry the recharge delay: esRechargeDelay
 - the code carries no damage split; poe.ninja or PoB calc supplies it: damageMix

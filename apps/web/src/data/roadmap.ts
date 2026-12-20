@@ -378,7 +378,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Repeat the Arbiter of Divinity for more Atlas points",
     why: "Every Arbiter kill gives Atlas points, but no kill finishes the tree. Keep clearing Fortress icon maps too.",
     description:
-      "Kill the stronger, non-quest Arbiter of Divinity with each non-quest Origin Core you build or buy. GGG's 1.0.0b Hotfix 2 fixed Arbiter of Divinity and Arbiter of Ash not granting Atlas points on every kill, so repeat kills are a core-point source. Output Lag reports 3 points per kill; GGG hasn't confirmed that number or whether repeat kills are capped. In 0.5.5 this kill completed the entire Precursor Fortress and unlocked every Atlas point at once; 1.0 removed that auto-completion. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
+      "Kill the stronger, non-quest Arbiter of Divinity with each non-quest Origin Core you build or buy. GGG's 1.0.0b Hotfix 2 fixed Arbiter of Divinity and Arbiter of Ash not granting Atlas points on every kill, so repeat kills are a core-point source. Each kill gives 3 points (Output Lag and AOEAH agree; GGG hasn't published the number or whether repeat kills are capped). In 0.5.5 this kill completed the entire Precursor Fortress and unlocked every Atlas point at once; 1.0 removed that auto-completion. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
     tips: [
       "Readiness: your character should already handle T15.",
       "You can delay it: the non-quest boss is tougher than the quest one.",

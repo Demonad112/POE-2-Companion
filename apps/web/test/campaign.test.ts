@@ -91,7 +91,7 @@ describe("campaign data", () => {
     ]);
     expect(act6.map((s) => s.areaLevel)).toEqual([61, 61, 61, 61, 63, 64, 64, undefined]);
     for (const s of act6) {
-      if (s.id === "campaign-a6-oriana") expect(s.verified).toBe("confirmed");
+      if (s.id === "campaign-a6-oriana" || s.id === "campaign-a6-doryani") expect(s.verified).toBe("confirmed");
       else expect(s.verified).toBe("unverified");
     }
     expect(JSON.stringify(campaignActs[5].tips)).not.toContain("filled after a live run");
@@ -106,10 +106,9 @@ describe("campaign data", () => {
     expect(tattoos.tips?.[0]).toMatch(/^Take the resistance/);
   });
 
-  it("keeps disputed reward swaps provisional", () => {
+  it("has no disputed reward swaps left", () => {
     const unresolved = allSteps.filter((step) => step.choice?.changeable === "unverified");
-    expect(unresolved.map((step) => step.id)).toEqual(["campaign-a3-venom-crypts", "campaign-a4-kaimana"]);
-    for (const step of unresolved) expect(step.tips?.length).toBeGreaterThan(0);
+    expect(unresolved.map((step) => step.id)).toEqual([]);
   });
 
   it("drops elemental resistance 10% per new act and shows it on each act's resistance card", () => {

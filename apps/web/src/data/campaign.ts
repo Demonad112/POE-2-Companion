@@ -123,7 +123,7 @@ const ACT6_ROUTE_SOURCES = ["ConquestCapped"];
 
 /** GameRiv's 1.0 Act 5 bonus list (Dec 13, 2026): all four Act 5 rewards with amounts, zones and hand-ins. */
 const ACT5_BONUS_LINK: StepLink = { label: "GameRiv: Act 5 permanent bonuses (1.0, Dec 13)", href: "https://gameriv.com/path-of-exile-2-act-5-permanent-bonuses/" };
-/** GameRiv's 1.0 Act 6 bonus list (Dec 14, 2026): Oriana confirmed, Doryani listed as reported. */
+/** GameRiv's 1.0 Act 6 bonus list (Dec 14, 2026): Oriana confirmed, Doryani +2 listed (it called it reported). */
 const ACT6_BONUS_LINK: StepLink = { label: "GameRiv: Act 6 permanent bonuses (1.0, Dec 14)", href: "https://gameriv.com/path-of-exile-2-act-6-permanent-bonuses/" };
 
 /**
@@ -301,16 +301,17 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         rewards: [points()],
       }),
-      withSources(["Mobalytics permanent buffs", "Player reports (Dec 12–13)"], {
+      withSources(["GGG 1.0 campaign bonus announcement", "Mobalytics permanent buffs"], {
         id: "campaign-a3-venom-crypts",
         title: "Bring the venom from the Venom Crypts to Servi",
         zone: "The Venom Crypts",
         description: "Take the Corpse-snake Venom from the Venom Crypts to Servi and pick one bonus.",
         why: "Choose one lasting defensive bonus.",
-        tips: ["Players report a bonus icon on The Hooded One’s refund screen. Published guides disagree on whether it can be changed. Check your own character before relying on it."],
+        tips: ["GGG's 1.0 announcement says campaign bonuses with several choices can be respecced from the Passive Skill screen. ConquestCapped and Outputlag (Dec 2026) say the same for this one."],
         choice: {
           options: ["25% increased Stun Threshold", "30% increased Elemental Ailment Threshold", "25% increased Mana Regeneration Rate"],
-          changeable: "unverified",
+          changeable: "yes",
+          changeWhere: "Passive Skill screen",
         },
       }),
       reward({
@@ -404,16 +405,17 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         rewards: [points()],
       }),
-      withSources(["BO3.gg Shark Fin guide (Dec 2026)", "GGG 1.0 campaign bonus announcement"], {
+      withSources(["GGG 1.0 campaign bonus announcement"], {
         id: "campaign-a4-kaimana",
         title: "Bring the Great White One's fin to Kaimana",
         zone: "Whakapanu Island",
         description: "Kill the Great White One on Whakapanu Island and bring the Shark Fin to Kaimana.",
         why: "Choose one lasting defensive lesson.",
-        tips: ["GGG describes refunding campaign choices generally. The 1.0 Shark Fin guide reports that this specific lesson stays fixed."],
+        tips: ["GGG's 1.0 announcement says campaign bonuses with several choices can be respecced from the Passive Skill screen. ConquestCapped and Outputlag (Dec 2026) name this lesson as one of them."],
         choice: {
           options: ["Kaom's Lesson", "Rakiata's Lesson"],
-          changeable: "unverified",
+          changeable: "yes",
+          changeWhere: "Passive Skill screen",
         },
       }),
       reward({
@@ -704,13 +706,13 @@ const actsInput: ActInput[] = [
         id: "campaign-a6-doryani",
         title: "Speak to Doryani in The Ziggurat Refuge",
         zone: "The Ziggurat Refuge",
-        description: "After you kill The Beast, travel to The Ziggurat Refuge and speak to Doryani.",
-        why: "Reported reward: +2 weapon set passive points. Check the hand-in in game before ticking it.",
-        verified: "unverified",
-        sources: ["ExileData (The Edge of Oblivion)", "ConquestCapped (Dec 12)", "GameRiv (Dec 14, reported)"],
+        description: "After you kill The Beast, travel to The Ziggurat Refuge and speak to Doryani. Check your inventory for the Book of Specialisation.",
+        why: "+2 weapon set passive points, the last 2 of the 24.",
+        verified: "confirmed",
+        sources: ["ConquestCapped (Dec 11–12)", "Outputlag (Dec 12)", "GameRiv (Dec 14)"],
         tips: [
           `From area level ${RESISTANCE_PENALTY.endgameAreaLevel}, the endgame maps, your elemental resistances take -${RESISTANCE_PENALTY.endgame}%.`,
-          "Every guide that lists this reward calls it reported, and no official note names it, so it stays out of the confirmed totals.",
+          "Three 1.0 guides agree on the +2 points. Outputlag says the book drops when The Beast dies; ConquestCapped and GameRiv place it with Doryani after the kill. Either way it comes at the end of Act 6.",
         ],
         coreTips: [0],
         rewards: [points()],
@@ -827,7 +829,7 @@ export const campaignActs: CampaignAct[] = actsInput.map((a) => {
 
 export const CAMPAIGN_STEP_IDS: string[] = campaignActs.flatMap((a) => a.steps.map((s) => s.id));
 
-/** Every reward row, confirmed or reported: 24 weapon set points, 100 Spirit, 10% of each resistance and so on. */
+/** Every reward row: 24 weapon set points, 100 Spirit, 10% of each resistance and so on. */
 export const CAMPAIGN_REWARD_TOTALS: RewardTotals = sumRewards(campaignActs.flatMap((a) => a.steps));
 
 /**
@@ -838,7 +840,7 @@ export const CAMPAIGN_REWARD_TOTALS: RewardTotals = sumRewards(campaignActs.flat
 export const VERIFIED_REWARD_STEPS: readonly CampaignStep[] = campaignActs.flatMap((a) => a.steps).filter((s) => s.verified === "confirmed");
 export const VERIFIED_REWARD_TOTALS: RewardTotals = sumRewards(VERIFIED_REWARD_STEPS);
 
-/** Reward rows a guide reports but nobody has confirmed (today only Doryani in Act 6). Shown apart from the totals. */
+/** Reward rows a guide reports but nobody has confirmed (none today; Doryani was confirmed Dec 20). Shown apart from the totals. */
 export const REPORTED_REWARD_STEPS: readonly CampaignStep[] = campaignActs
   .flatMap((a) => a.steps)
   .filter((s) => s.verified !== "confirmed" && (s.rewards ?? []).some((r) => r.kind !== "bench"));
