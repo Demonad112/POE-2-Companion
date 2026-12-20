@@ -39,7 +39,7 @@
   background:
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--edge) 10%, transparent), transparent 70%),
     var(--sunken);
-  box-shadow: inset 0 1px 3px #000c;
+  box-shadow: var(--well-shadow);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -50,7 +50,7 @@
 .relic-slot[aria-pressed='true'] {
   border-color: var(--accent);
   box-shadow:
-    inset 0 1px 3px #000c,
+    var(--well-shadow),
     0 0 0 1px var(--accent),
     0 0 18px -6px var(--accent);
 }
@@ -127,6 +127,10 @@
 .starchart-pick:focus-visible .starchart-ring,
 .starchart-pick[aria-pressed='true'] .starchart-ring {
   stroke: var(--accent);
+}
+/* Keyboard focus matches the site's 2px focus ring, so it reads apart from the 1px picked ring. */
+.starchart-pick:focus-visible .starchart-ring {
+  stroke-width: 2;
 }
 .starchart-ring {
   fill: transparent;

@@ -259,7 +259,10 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 - **Chips** (`.chip`): `radius-sm`, Inter 13px, sentence case, no tracking. Tone from the existing chip colours.
 - **Eyebrow** (`.eyebrow`): Inter 13px, sentence case, `ink-mute`; a colour utility beside it still wins.
 - **Inputs** (`.input`, `.select`, `.textarea`, text/search inputs, `select`, `textarea`): `radius`, 44px, `line-strong` edge, `sunken` fill; 16px text on phones so they don't zoom.
-- **Focus:** one ring everywhere, 2px solid `accent`, 2px out (`--focus-offset: -2px` draws it inside a clipping box).
+- **Focus:** one ring everywhere, 2px solid `accent`, 2px out (`--focus-offset: -2px` draws it inside a clipping box). SVG targets (the relic star chart) draw it as a 2px accent stroke.
+- **Layers:** z-index comes from the `--z-*` scale in `tokens.css`, never a bare number for page chrome. The phone tab bar (`--z-tabbar`) sits above the Atlas step bar (`--z-atlas-step`); Atlas sheets and full screen sit above both.
+- **Colours:** every colour in the style files is a token; a new literal gets a named token in `tokens.css` first.
+- **Scroll hints:** a strip that scrolls sideways with a hidden scrollbar fades at the edge that has more (`ScrollFade` or `useScrollFade` + `data-scroll-fade`). Sticky solid bars are the exception: nothing may show through them.
 
 ### Still v1
 
@@ -286,7 +289,7 @@ Guide text comes in two modes; the reader picks one with the Basic / Pro switch 
 
 ## Motion
 
-On user action only; `prefers-reduced-motion` turns every one off. Fades 200ms, morphs 320ms, ease `cubic-bezier(0.2, 0.7, 0.2, 1)`; the gold-foil sweep once after the hero draws in; bars grow once on first view; cards answer hover with their edge.
+On user action only; `prefers-reduced-motion` turns every one off. Under reduced motion nothing moves (animations end at once; transforms, sizes and smooth scrolling change instantly), but colour, opacity and shadow transitions keep their own short durations so a hover or press still answers (globals.css). Fades 200ms, morphs 320ms, ease `cubic-bezier(0.2, 0.7, 0.2, 1)`; the gold-foil sweep once after the hero draws in; bars grow once on first view; cards answer hover with their edge.
 
 ## Do's and Don'ts
 

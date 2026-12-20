@@ -226,6 +226,43 @@
   --text-label-metric: 500 11px/1.3 var(--font-label);
   --text-chip: 500 11px/1.3 var(--font-label);
   --text-figure: 400 14px/1.4 var(--font-label);
+
+  /* Shared literals (B7): values that were hard-coded in the style files, unchanged, so every colour has a name. */
+  --accent-clear: #e3b34100; /* gold at 0 alpha: the clear end of a gold fade */
+  --sheen: #ffffff40; /* top shine on meter fills, split bars and the button sweep */
+  --sheen-soft: #ffffff0d; /* faint top highlight on a current row */
+  --well-shadow: inset 0 1px 3px #000c; /* sunken slot (relics, gear) */
+  --drop-hard: 0 12px 32px -10px #000; /* popover drop */
+  --badge-solid: #2a2210; /* solid Patch badge fill, progress dots */
+  --subtab-fill: #0d0d10b3; /* banner sub-tab strip */
+  --banner-glow: #2a2414; /* character banner corner glow */
+  --medal-hi: #3a2f18; /* medallion and avatar fill, lit side */
+  --medal-lo: #141416; /* medallion fill, dark side */
+  --medal-gap: #0e0e10; /* ring between a medallion's two edges */
+  --avatar-lo: #121214; /* avatar fill, dark side */
+  --node-rim: #1a160c; /* thread node outer ring */
+  --module-icon-hi: #2a2312;
+  --module-icon-lo: #17140c;
+  --meter-track: #26272c;
+  --meter-inset: inset 0 1px 1px #000a;
+  --meter-fire-lo: #a8371b; /* dark start of each toned meter fill */
+  --meter-cold-lo: #4f93c4;
+  --meter-physical-lo: #8f897f;
+  --meter-warn-lo: #a86f12;
+
+  /* Layers (B7): one scale for everything that stacks over the page. The phone tab bar always sits above the Atlas
+     step bar; Atlas sheets and full screen sit above both. */
+  --z-sticky: 15; /* section tab strip, Atlas tools */
+  --z-header: 20;
+  --z-atlas-bar: 30;
+  --z-atlas-step: 39; /* phone Atlas step bar, just above the tab bar's top edge */
+  --z-tabbar: 40;
+  --z-tabbar-sheet: 41; /* the More sheet */
+  --z-atlas-backdrop: 55;
+  --z-atlas-sheet: 60;
+  --z-toast: 60;
+  --z-atlas-full: 70;
+  --z-atlas-full-control: 75;
 }
 
 /* Desktop set (>= 981px): the one place breakpoint-dependent values change. */

@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type TouchEvent } from 'react'
 import type { TabId } from '@/lib/characterTab'
+import { useScrollFade } from '@/components/shared/ScrollFade'
 import '@/styles/character-tabs.css'
 
 export interface TabDef {
@@ -47,6 +48,8 @@ export function CharacterTabs({
   children: ReactNode
 }) {
   const listRef = useRef<HTMLDivElement>(null)
+  // Fade the strip's edge while more tabs are off-screen (phone width).
+  useScrollFade(listRef)
   const start = useRef<{ x: number; y: number; own: boolean } | null>(null)
   const index = tabs.findIndex((t) => t.id === active)
 
@@ -93,7 +96,7 @@ export function CharacterTabs({
   }
 
   const tablist = (
-      <div ref={listRef} role="tablist" aria-label="Character sections" className="subtabs ct-bar">
+      <div ref={listRef} role="tablist" aria-label="Character sections" className="subtabs ct-bar" data-scroll-fade="">
         {tabs.map((t) => {
           const selected = t.id === active
           return (

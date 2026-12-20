@@ -9,7 +9,7 @@
 }
 .atlas-tools {
   position: relative;
-  z-index: 15;
+  z-index: var(--z-sticky);
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -299,7 +299,7 @@
   grid-area: bar;
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: var(--z-atlas-bar);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -418,7 +418,7 @@
 .atlas-stage[data-full] {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: var(--z-atlas-full);
   grid-template-columns: 22rem minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
@@ -476,7 +476,7 @@
   position: fixed;
   bottom: 12px;
   left: 12px;
-  z-index: 75;
+  z-index: var(--z-atlas-full-control);
   display: inline-flex;
 }
 
@@ -493,7 +493,7 @@
   .atlas-bar-step[data-empty] {
     position: fixed;
     inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) 0;
-    z-index: 40;
+    z-index: var(--z-atlas-step);
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -540,7 +540,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 55;
+    z-index: var(--z-atlas-backdrop);
     background: var(--qp-backdrop);
     opacity: 0;
     visibility: hidden;
@@ -553,7 +553,7 @@
   .atlas-list {
     position: fixed;
     inset: auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)) 0;
-    z-index: 60;
+    z-index: var(--z-atlas-sheet);
     height: 70dvh;
     overflow: hidden;
     padding: 12px var(--gutter);

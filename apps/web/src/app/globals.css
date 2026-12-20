@@ -179,13 +179,18 @@ code,
   background: var(--surface-raised);
 }
 
-/* Reduced motion: nothing lifts or pulses. */
+/* Reduced motion: nothing lifts, slides, pulses or scrolls smoothly. Animations end at once (animationend still
+   fires). Transitions keep only colour, opacity and shadow at their own short durations, so a press or a hover still
+   answers; anything that moves (transform, position, size, stroke offsets) changes instantly. */
 @media (prefers-reduced-motion: reduce) {
   .card:hover {
     transform: none;
   }
-  * {
-    transition-duration: 0.01ms !important;
+  *,
+  ::before,
+  ::after {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, opacity,
+      box-shadow, fill, stroke !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
@@ -396,7 +401,7 @@ code,
   }
   .bar {
     position: relative;
-    z-index: 20;
+    z-index: var(--z-header);
     /* Bars are solid: nothing is legible through them (PX1). */
     background: var(--surface);
     /* G3 (shadow only): no backdrop-filter at all. Even blur(0) makes every
@@ -579,7 +584,7 @@ main [id] {
 .bar.idx {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
-  z-index: 15;
+  z-index: var(--z-sticky);
   display: flex;
   overflow-x: auto;
   margin-inline: calc(-1 * var(--gutter));
