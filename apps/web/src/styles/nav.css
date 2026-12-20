@@ -131,6 +131,10 @@
     right: 0.5rem;
     bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
     width: min(18rem, calc(100vw - 1rem));
+    /* Eight links and two headings: short landscape phones scroll the sheet, never the page. */
+    max-height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) - 4.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--surface);
   }
 }

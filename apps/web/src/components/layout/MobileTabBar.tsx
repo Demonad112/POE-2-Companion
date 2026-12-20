@@ -6,10 +6,11 @@ import { useEffect, useState } from "react";
 import { keyboardOpen } from "@/lib/keyboardOpen";
 import { OPEN_SEARCH_EVENT, preloadSearch } from "./CommandPalette";
 import { ProToggle } from "@/components/shared/ProToggle";
-import { ENDGAME_LINKS, MORE_ICON, PRIMARY_LINKS, isActive } from "./navLinks";
+import { MORE_ICON, MORE_SECTIONS, PHONE_TABS, isActive } from "./navLinks";
 
 /**
- * Phone navigation: Start, Campaign, Builds, Character and More in a bar fixed to the bottom of the screen.
+ * Phone navigation: Home, Progress, Character, Builds and More in a bar fixed to the bottom of the screen.
+ * More holds every other route (Campaign and the Atlas first) plus Search and the Basic/Pro switch.
  * Shown at 980px and below only (styles/nav.css); compact mode hides it. It
  * sits after <main> in the DOM, so the focus order is header, main, tab bar.
  * It also hides while the on-screen keyboard is up, so it never covers the
@@ -25,27 +26,33 @@ export function MobileTabBar() {
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [more]);
-  const endgameActive = ENDGAME_LINKS.some((l) => isActive(l, pathname));
+  // More is current only on a page no tab covers (Start, Trade, What's new, Methodology).
+  const tabActive = PHONE_TABS.some((l) => isActive(l, pathname));
+  const moreActive = !tabActive && MORE_SECTIONS.some((s) => s.links.some((l) => isActive(l, pathname)));
 
   return (
     <>
       {more && !typing ? (
         <div id="more-sheet" role="region" aria-label="More" className="more-sheet card p-2" data-no-lift>
-          <p className="eyebrow px-3 pt-2">Endgame</p>
-          <ul>
-            {ENDGAME_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={isActive(link, pathname) ? "page" : undefined}
-                  onClick={() => setMore(false)}
-                  className="flex min-h-[var(--tap-min)] items-center px-3 text-sm text-ink-dim aria-[current=page]:text-accent"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {MORE_SECTIONS.map((section) => (
+            <div key={section.title}>
+              <p className="eyebrow px-3 pt-2">{section.title}</p>
+              <ul>
+                {section.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={isActive(link, pathname) ? "page" : undefined}
+                      onClick={() => setMore(false)}
+                      className="flex min-h-[var(--tap-min)] items-center px-3 text-sm text-ink-dim aria-[current=page]:text-accent"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 pt-3 pb-2">
             <button
               type="button"
@@ -66,7 +73,7 @@ export function MobileTabBar() {
       ) : null}
       <nav aria-label="Tools" className="tab-bar" data-keyboard-open={typing ? "" : undefined}>
         <ul>
-          {PRIMARY_LINKS.map((link) => (
+          {PHONE_TABS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={() => setMore(false)} aria-current={isActive(link, pathname) ? "page" : undefined}>
                 {link.icon}
@@ -79,7 +86,7 @@ export function MobileTabBar() {
               type="button"
               aria-expanded={more}
               aria-controls="more-sheet"
-              aria-current={endgameActive && !more ? "page" : undefined}
+              aria-current={moreActive && !more ? "page" : undefined}
               onClick={() => setMore((v) => !v)}
             >
               {MORE_ICON}
