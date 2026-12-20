@@ -53,11 +53,11 @@ const ABOUT: DetailText = {
   pro: 'The reference is kept in this tab’s session storage under its own key. Your character, its history, notes, item plans and targets stay in local storage and are never read or written by the reference. The code is never put in the address bar or a share link.',
 }
 const COMPARE_NOTE: DetailText = {
-  basic: 'Compare Both is coming in the next update. For now, switch between the two.',
-  pro: 'Side-by-side comparison needs both analyses and rules for figures that cannot be compared directly (capped resistances, different damage configs). It ships in the next update; until then switch slots to read each one.',
+  basic: 'Compare Both opens once your character and a reference build have both been analysed.',
+  pro: 'Compare Both needs a finished analysis in each slot: import your own character under My Character and load a reference here. Nothing is recalculated to make them match; each side keeps its own gear, level, skill and settings.',
 }
 
-export function SlotSwitcher({ mode, onChange }: { mode: CharacterMode; onChange: (m: CharacterMode) => void }) {
+export function SlotSwitcher({ mode, onChange, canCompare = false }: { mode: CharacterMode; onChange: (m: CharacterMode) => void; canCompare?: boolean }) {
   const noteId = useId()
   const item = (value: CharacterMode, label: string, disabled = false) => (
     <button
@@ -77,15 +77,15 @@ export function SlotSwitcher({ mode, onChange }: { mode: CharacterMode; onChange
       <div role="group" aria-label="Character slot" className="seg grid w-full grid-cols-3 sm:inline-grid sm:w-auto">
         {item('personal', 'My Character')}
         {item('reference', 'Reference Build')}
-        {item('compare', 'Compare Both', true)}
+        {item('compare', 'Compare Both', !canCompare && mode !== 'compare')}
       </div>
-      {mode === 'reference' ? (
+      {canCompare ? null : mode === 'reference' ? (
         <p id={noteId} className="mt-1 text-[length:var(--fs-12)] text-ink-mute">
           <Detail text={COMPARE_NOTE} />
         </p>
       ) : (
         <span id={noteId} className="sr-only">
-          Compare Both is not available yet.
+          Compare Both opens once both slots have an analysis.
         </span>
       )}
     </div>
@@ -103,7 +103,7 @@ function sourceLine(ref: ReferenceBuild, a: Analysis | null): string {
     .join(' · ')
 }
 
-export function ReferenceSlot({ onLeave }: { onLeave: () => void }) {
+export function ReferenceSlot({ onLeave, onAnalysis }: { onLeave: () => void; onAnalysis?: (a: Analysis | null) => void }) {
   const [reference, setReference] = useState<ReferenceBuild | null>(null)
   const [readError, setReadError] = useState<ReferenceError | null>(null)
   const [pasteError, setPasteError] = useState<string | null>(null)
@@ -118,6 +118,8 @@ export function ReferenceSlot({ onLeave }: { onLeave: () => void }) {
   // One generation per reference: a decode or analysis that finishes after the reference changed is dropped.
   const generation = useRef(0)
   const pasteRun = useRef(0)
+  // Read-only hand-off to Compare Both (B6).
+  useEffect(() => onAnalysis?.(analysis), [onAnalysis, analysis])
 
   // Read once on mount (refresh, back/forward, or arriving with `#slot=reference`).
   useEffect(() => {

@@ -63,3 +63,46 @@ test('the switcher fits a 360px phone and the paste box is reachable', async ({ 
   expect(box.x + box.width).toBeLessThanOrEqual(360)
   await expect(page.getByLabel('Paste a PoB2 code to inspect as reference')).toBeVisible()
 })
+
+// B6 (A11, A12, A15): Compare Both opens once both slots have an analysis, lines the two up with text differences,
+// and fits a phone without sideways scrolling.
+test('Compare Both lines up your character and the reference once both are analysed', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto(`character/#pob=${mainCode}`)
+  await expect(page.locator('#verdict-title').first()).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  const switcher = page.getByRole('group', { name: 'Character slot' })
+  const compare = switcher.getByRole('button', { name: 'Compare Both' })
+  await expect(compare).toBeDisabled()
+
+  await switcher.getByRole('button', { name: 'Reference Build' }).click()
+  const slot = page.getByTestId('reference-slot')
+  await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill(mainCode)
+  await slot.getByRole('button', { name: 'Inspect as reference' }).click()
+  await expect(slot.locator('#verdict-title')).toBeVisible({ timeout: 30_000 })
+  await expect(compare).toBeEnabled()
+  await compare.click()
+
+  const view = page.getByTestId('compare-both')
+  await expect(view).toBeVisible()
+  await expect(compare).toHaveAttribute('aria-pressed', 'true')
+  // Phones get stacked rows, wider screens the table; the other layout is hidden.
+  const shown = isMobile ? view.getByRole('list', { name: 'Comparison' }) : view.getByRole('table')
+  await expect(shown.getByText(/levels? \(context\)/)).toBeVisible()
+  await expect(shown.getByText('Fire resistance')).toBeVisible()
+  // The same build on both sides: every comparable figure is even, never a fabricated gap.
+  await expect(view.getByText(/reference higher|yours higher/)).toHaveCount(0)
+  expect(page.url()).not.toContain(mainCode.slice(0, 40))
+
+  if (isMobile) {
+    const box = (await view.getByRole('list', { name: 'Comparison' }).boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(360)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  }
+
+  // Clearing the reference leaves nothing to compare, so the page falls back to your character.
+  await switcher.getByRole('button', { name: 'Reference Build' }).click()
+  await slot.getByRole('button', { name: 'Clear reference' }).click()
+  await expect(switcher.getByRole('button', { name: 'My Character' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(compare).toBeDisabled()
+})
