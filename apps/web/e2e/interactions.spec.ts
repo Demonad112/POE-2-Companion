@@ -1,5 +1,5 @@
 import { mainCode } from './main-payload'
-import { URL_TAB_SHOWN, expect, test } from './fixtures'
+import { URL_TAB_SHOWN, atlasSteps, expect, test } from './fixtures'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => {
@@ -15,7 +15,7 @@ test('an Atlas "Map" button focuses that node on the tree', async ({ page }) => 
 test('ticking an Atlas node moves the allocation bar and the command bar to the next step', async ({ page }) => {
   await page.goto('atlas/')
   await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
-  const steps = page.getByRole('group', { name: 'Route steps' })
+  const steps = atlasSteps(page)
   await expect(steps).toContainText('1 of 17')
   await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
   await expect(page.getByRole('tab', { name: /Path 1\/17/ })).toBeVisible()

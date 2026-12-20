@@ -79,6 +79,7 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
   const viewRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const hasSize = size.width > 0 && size.height > 0
   const [viewport, setViewportRaw] = useState<Viewport | null>(null)
   // Panning can't lose the tree: the centre stays inside the tree's extent.
   const setViewport = useCallback<React.Dispatch<React.SetStateAction<Viewport | null>>>(
@@ -230,9 +231,10 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
       cancelAnimationFrame(frame)
       pulseRef.current = null
     }
-    // Re-run per request (nonce), not when the size settles mid-animation.
+    // Re-run per request (nonce), and once the map gets a size (phones open the hidden map with the request already
+    // set), not every time the size settles mid-animation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [request?.nonce])
+  }, [request?.nonce, hasSize])
 
   // Legs for the painter: each with its state (ticked, current, upcoming).
   const legPaths = useMemo(() => {

@@ -46,6 +46,11 @@ export async function openAtlasMap(page: Page) {
   }
 }
 
+/** Atlas: where the step count shows. Phones: the next-step card (or the map view's step bar); wider: the bar. */
+export function atlasSteps(page: Page) {
+  return page.locator('[aria-label="Next allocation"]:visible, [role="group"][aria-label="Route steps"]:visible').first()
+}
+
 /** Atlas: back to the list (phones close the map view; wider screens already show both). */
 export async function closeAtlasMap(page: Page) {
   if (isPhoneWidth(page) && (await page.locator('#atlas-stage[data-full]').count())) {

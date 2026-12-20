@@ -40,13 +40,13 @@ export function AtlasNextCard() {
         </p>
       ) : null}
       <div className="atlas-next-btns">
-        <Button onClick={prev} disabled={currentIdx <= 0} aria-label="Previous step">
+        <Button onClick={prev} disabled={currentIdx <= 0} aria-label="Prev step">
           ‹ Prev
         </Button>
-        <Button variant={done ? 'secondary' : 'primary'} aria-pressed={done} onClick={tick} aria-label={`Tick ${current.name}`}>
+        <Button variant={done ? 'secondary' : 'primary'} aria-pressed={done} onClick={tick} aria-label={`${done ? 'Ticked' : 'Tick'} ${current.name}`}>
           {done ? '✓ Ticked' : 'Tick'}
         </Button>
-        <Button onClick={next} disabled={currentIdx >= route.length - 1} aria-label="Following step">
+        <Button onClick={next} disabled={currentIdx >= route.length - 1} aria-label="Next step">
           Next ›
         </Button>
       </div>

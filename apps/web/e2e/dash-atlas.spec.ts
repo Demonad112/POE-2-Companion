@@ -1,4 +1,4 @@
-import { closeAtlasMap, expect, openAtlasMap, test } from './fixtures'
+import { atlasSteps, closeAtlasMap, expect, openAtlasMap, test } from './fixtures'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 test('the five phone tab bar labels fit at 280px', async ({ page }) => {
@@ -92,9 +92,9 @@ test.describe('atlas map panel', () => {
     const nav = page.getByRole('navigation', { name: 'Tools' })
     if (await nav.count()) expect(row!.y + row!.height).toBeLessThanOrEqual((await nav.boundingBox())!.y + 1)
     // Next and Prev only move the card; nothing is ticked without the Tick button.
-    await card.getByRole('button', { name: 'Following step' }).click()
+    await card.getByRole('button', { name: 'Next step' }).click()
     await expect(card).toContainText('2 of 17')
-    await card.getByRole('button', { name: 'Previous step' }).click()
+    await card.getByRole('button', { name: 'Prev step' }).click()
     await expect(card).toContainText('1 of 17')
     await expect(page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' })).not.toBeChecked()
     await card.getByRole('button', { name: 'Tick Edict\'s Aftermath' }).click()
@@ -186,7 +186,7 @@ test.describe('atlas map panel', () => {
     // On phones the Map button opened the map view, so close it to reach the row, then open it again.
     await closeAtlasMap(page)
     await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
-    await expect(page.getByRole('group', { name: 'Route steps' })).toContainText('2 of 17')
+    await expect(atlasSteps(page)).toContainText('2 of 17')
     await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
     await openAtlasMap(page)
     await expect.poll(centre).not.toBe(focused)
