@@ -15,7 +15,9 @@ type SourceDoc =
    * 1.0 community guide sites (ConquestCapped, Outputlag, GameClubz, poe2db), checked Dec 2026. A row is
    * `confirmed` when two or more of them agree; the step's `sources` names them.
    */
-  | "guides-1.0";
+  | "guides-1.0"
+  /** GGG's own 1.0.x patch or hotfix notes on pathofexile2.com; the note names the post. */
+  | "patch-notes-1.0";
 export type Verification = "confirmed" | "unverified" | "conflicting";
 
 export interface SourceRef {

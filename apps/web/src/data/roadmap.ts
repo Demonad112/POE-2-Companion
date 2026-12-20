@@ -248,7 +248,7 @@ export const roadmapSteps: RoadmapStep[] = [
     description:
       "Clear the nearest corrupted zone's nexus (kill its boss) to unlock Doryani and one point — spend it on the extra revive (Stitch the Flesh).",
     tips: [
-      "0.5.5: a failed Corrupted Nexus can be retried, and dying on the map boss no longer stops the Corrupted Boss spawning (endgame update spec, unverified).",
+      "In 0.5.5 a failed Corrupted Nexus could be retried, and dying on the map boss no longer stopped the Corrupted Boss spawning (endgame update spec, unverified, not re-checked on 1.0).",
     ],
     source: video05Source(["VSeDfybR3Cc@13:09"]),
   },
@@ -576,7 +576,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Expedition — Ruins of Kingsmarch → Olroth → crater",
     why: "Expedition is the #1 farm and its chain awards Atlas points, so it pays for itself.",
     description:
-      "Follow the Logbook quest line from the Ruins of Kingsmarch. Grand Expeditions award Atlas points in 0.5.5 — and Expedition is the #1 farm, so this chain pays for itself.",
+      "Follow the Logbook quest line from the Ruins of Kingsmarch. Grand Expeditions awarded Atlas points in 0.5.5, and 1.0 guides say Expedition keeps that award — so this chain pays for itself.",
     tips: [
       "Expedition Tablets stack 1 to 4 per map: 1 tablet = 1 Expedition, 2 = +1 Verisium Remnant and +35% density, 3 = +1 Expedition, 4 (city maps) = +1 Verisium Remnant and +35% density (spec, unverified).",
     ],

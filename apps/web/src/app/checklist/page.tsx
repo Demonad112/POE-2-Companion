@@ -8,7 +8,7 @@ import { ChecklistPhaseNav } from "@/components/checklist/ChecklistPhaseNav";
 import { CommonMistakesPanel } from "@/components/checklist/CommonMistakesPanel";
 import { GlossaryPanel } from "@/components/checklist/GlossaryPanel";
 import { MechanicsPrimer } from "@/components/checklist/MechanicsPrimer";
-import { OneZeroChangesPanel, PatchChangesPanel } from "@/components/checklist/PatchChangesPanel";
+import { OneZeroChangesPanel, OneZeroZeroCChangesPanel, PatchChangesPanel } from "@/components/checklist/PatchChangesPanel";
 import { TrialOfChaosPanel } from "@/components/checklist/TrialOfChaosPanel";
 import { EssenceCraftingPanel } from "@/components/checklist/EssenceCraftingPanel";
 import { NextStepCard } from "@/components/checklist/NextStepCard";
@@ -45,6 +45,7 @@ export default function ChecklistPage() {
           <h2 id="checklist-reference" className="label-metric">
             Reference
           </h2>
+          <OneZeroZeroCChangesPanel />
           <OneZeroChangesPanel />
           <MechanicsPrimer />
           <PatchChangesPanel />

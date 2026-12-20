@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { essences, FAILABLE_MAPS_1_0, oneZeroDeltas, patchDeltas, regexStrings, REGEX_MAX_LENGTH } from "@/data/endgameUpdate";
+import { essences, FAILABLE_MAPS_1_0, oneZeroDeltas, oneZeroZeroCDeltas, patchDeltas, regexStrings, REGEX_MAX_LENGTH } from "@/data/endgameUpdate";
 import { glossary } from "@/data/glossary";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
@@ -153,5 +153,22 @@ describe("1.0 endgame truth pass", () => {
     const engine = roadmapSteps.find((s) => s.id === "step-waystone-engine")!;
     expect(engine.actionItems?.[0]).toMatch(/Forgemaster's Bench/);
     expect(glossary.find((g) => g.id === "g-reforge")?.term).toMatch(/Forgemaster's Bench/);
+  });
+});
+
+describe("1.0.0c changes", () => {
+  it("come from GGG's own 1.0.0c notes and name the ten returning maps", () => {
+    expect(new Set(oneZeroZeroCDeltas.map((d) => d.id)).size).toBe(oneZeroZeroCDeltas.length);
+    for (const d of oneZeroZeroCDeltas) {
+      expect(d.source.asOfPatch, d.id).toBe("1.0.0c");
+      expect(d.source.sourceDoc, d.id).toBe("patch-notes-1.0");
+      expect(d.source.note, d.id).toContain("pathofexile2.com/community/post/12865");
+      expect(d.now.basic, d.id).toBeTruthy();
+    }
+    const maps = oneZeroZeroCDeltas.find((d) => d.id === "delta-1-0-0c-maps")!.now.basic;
+    for (const m of ["Cabaret", "Cloister", "Colony", "Domicile", "Ghetto", "Mausoleum", "Mezzanine", "Plaza", "Septic", "Wharf"]) {
+      expect(maps).toContain(m);
+    }
+    expect(oneZeroZeroCDeltas.find((d) => d.id === "delta-1-0-0c-troops")!.now.basic).toMatch(/half the Gold/);
   });
 });

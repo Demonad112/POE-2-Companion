@@ -1,7 +1,8 @@
-import { oneZeroDeltas, patchDeltas } from "@/data/endgameUpdate";
+import { oneZeroDeltas, oneZeroZeroCDeltas, patchDeltas, type PatchDeltaDetail } from "@/data/endgameUpdate";
 import type { PatchDelta } from "@/lib/types";
 import { Accordion } from "@/components/shared/Accordion";
 import { SourceFlag } from "@/components/shared/SourceFlag";
+import { Detail } from "@/components/shared/Detail";
 
 function DeltaPanel({
   id,
@@ -16,7 +17,7 @@ function DeltaPanel({
   title: string;
   summary: string;
   nowLabel: string;
-  deltas: PatchDelta[];
+  deltas: (PatchDelta | PatchDeltaDetail)[];
   defaultOpen?: boolean;
   /** Mount the rows on first open (or idle); a hash naming a row still opens it. */
   lazy?: boolean;
@@ -49,7 +50,7 @@ function DeltaPanel({
               </div>
               <div>
                 <dt className="text-[length:var(--fs-11)] font-semibold uppercase tracking-wide text-accent">{nowLabel}</dt>
-                <dd className="text-ink-dim">{d.now}</dd>
+                <dd className="text-ink-dim">{typeof d.now === "string" ? d.now : <Detail text={d.now} />}</dd>
               </div>
             </dl>
           </li>
@@ -59,13 +60,26 @@ function DeltaPanel({
   );
 }
 
-/** 0.5.5 rules in this checklist that 1.0 overturned. The steps below are still written for 0.5.5. */
+/** What GGG's 1.0.0c patch (Dec 17) changed on top of 1.0.0, from GGG's own notes. */
+export function OneZeroZeroCChangesPanel() {
+  return (
+    <DeltaPanel
+      id="patch-1-0-0c-changes"
+      title="1.0.0 → 1.0.0c: what changed"
+      summary="GGG's December 17 patch brought ten endgame maps back, halved troop Gold costs in endgame and shared Supplies with the whole party."
+      nowLabel="1.0.0c"
+      deltas={oneZeroZeroCDeltas}
+    />
+  );
+}
+
+/** 0.5.5 rules that 1.0 overturned, so a 0.5.5 guide or note is easy to spot. */
 export function OneZeroChangesPanel() {
   return (
     <DeltaPanel
       id="patch-1-0-changes"
       title="0.5.5 → 1.0: what no longer holds"
-      summary="The steps below were written for 0.5.5. 1.0 changed how you earn Atlas points, made six maps fail on death and renamed the 3-to-1 bench."
+      summary="Many guides, and some notes below, still describe 0.5.5. 1.0 changed how you earn Atlas points, made six maps fail on death and renamed the 3-to-1 bench."
       nowLabel="1.0"
       deltas={oneZeroDeltas}
     />
