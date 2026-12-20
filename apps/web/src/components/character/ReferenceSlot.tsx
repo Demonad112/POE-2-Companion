@@ -62,7 +62,7 @@ export function SlotSwitcher({ mode, onChange }: { mode: CharacterMode; onChange
   const item = (value: CharacterMode, label: string, disabled = false) => (
     <button
       type="button"
-      className="seg-item"
+      className="seg-item min-w-0 px-2 text-center leading-tight whitespace-normal"
       aria-pressed={mode === value}
       disabled={disabled}
       aria-describedby={disabled ? noteId : undefined}
@@ -73,7 +73,8 @@ export function SlotSwitcher({ mode, onChange }: { mode: CharacterMode; onChange
   )
   return (
     <div className="mb-3" data-testid="slot-switcher">
-      <div role="group" aria-label="Character slot" className="seg">
+      {/* Three equal cells that wrap their labels, so the row fits a 280px phone without scrolling sideways. */}
+      <div role="group" aria-label="Character slot" className="seg grid w-full grid-cols-3 sm:inline-grid sm:w-auto">
         {item('personal', 'My Character')}
         {item('reference', 'Reference Build')}
         {item('compare', 'Compare Both', true)}

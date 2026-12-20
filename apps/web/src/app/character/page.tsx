@@ -54,7 +54,7 @@ const SHARE_NOT_FOUND = 'This short link has expired or could not be opened. Ask
 const SHARED_IMPORT_BLOCKED = 'This link asks poe.ninja for the character, and poe.ninja blocks those requests now. Ask the sender for a new link (Copy link now carries the build itself) or their PoB code, and paste it below.'
 
 /** Your own character: the import box and its analysis, exactly as before the reference slot existed. */
-function PersonalCharacter() {
+function PersonalCharacter({ onShown }: { onShown: (shown: boolean) => void }) {
   // The proxy origin is known at build time, so the connection can be opened while the page is still parsing.
   if (PROXY_ENABLED) preconnect(PROXY_BASE)
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
@@ -429,6 +429,7 @@ function PersonalCharacter() {
   const collapsed = Boolean(a || busy)
   // With a character shown, its banner carries "Load another character" and the box's own row steps aside.
   const shown = Boolean(a && !busy)
+  useEffect(() => onShown(shown), [onShown, shown])
   // The import bar shows the page's errors (ImportBar's `error`), so an error opens the box even over a shown character.
   const boxShown = boxOpen || Boolean(error)
   const loadAnother = useCallback(() => {
@@ -569,12 +570,21 @@ export default function CharacterPage() {
     }
   }, [])
   const leaveReference = useCallback(() => choose('personal'), [choose])
+  // With your own character on screen its verdict and grade cards keep the phone's first screen, so the switcher
+  // moves under the results; everywhere else it leads the page.
+  const [personalShown, setPersonalShown] = useState(false)
+  const switcherBelow = mode === 'personal' && personalShown
   return (
     <>
-      <SlotSwitcher mode={mode} onChange={choose} />
+      {switcherBelow ? null : <SlotSwitcher mode={mode} onChange={choose} />}
       <div hidden={mode !== 'personal'}>
-        <PersonalCharacter />
+        <PersonalCharacter onShown={setPersonalShown} />
       </div>
+      {switcherBelow ? (
+        <div className="mt-6">
+          <SlotSwitcher mode={mode} onChange={choose} />
+        </div>
+      ) : null}
       {referenceOpened ? (
         <div hidden={mode !== 'reference'}>
           <ReferenceSlot onLeave={leaveReference} />
