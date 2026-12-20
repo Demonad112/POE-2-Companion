@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { usePrefs } from "@/hooks/usePrefs";
 import { BASE_PATH } from "@/lib/basePath";
-import { REFERENCE_ERROR_TEXT, writeReference } from "@/lib/referenceBuild";
 import {
   NO_FILTERS,
   BUILDS,
@@ -46,6 +45,8 @@ function AnalyzeButton({ build }: { build: BuildRecord }) {
     try {
       const res = await fetch(`${BASE_PATH}${build.pob.codePath}`);
       if (!res.ok) throw new Error(String(res.status));
+      // Loaded on tap: the slot module pulls in the core PoB helpers, which the Builds page otherwise never needs.
+      const { REFERENCE_ERROR_TEXT, writeReference } = await import("@/lib/referenceBuild");
       const result = writeReference({
         schemaVersion: 1,
         id: `catalog-${build.id}`,
