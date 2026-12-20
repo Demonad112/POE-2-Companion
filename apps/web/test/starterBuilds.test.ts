@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { activeSkillSet, readPobSnapshotFromCode } from "@poe2/core";
 import { describe, expect, it } from "vitest";
-import { BUILDS, NO_FILTERS, filterBuilds, filtersFromQuery } from "@/data/starterBuilds";
+import { BUILDS, NO_FILTERS, canAnalyzeBuild, filterBuilds, filtersFromQuery, type BuildRecord } from "@/data/starterBuilds";
 import { getPrefs, parsePersisted } from "@/lib/storage";
 
 const snapshots = {
@@ -45,6 +45,35 @@ describe("build catalog", () => {
       expect([...new Set(snapshot.tree.specs.map((tree) => tree.treeVersion))]).toEqual(["1_0"]);
       expect(build.stage).toBe(build.level === 22 ? "leveling" : "endgame");
     }
+  });
+
+  it("enables Analyze in Character only for snapshots whose shipped code was checked against the card", async () => {
+    const dir = resolve(__dirname, "../../../packages/core/test/pob2/poe2db-1-0");
+    const eligible = BUILDS.filter(canAnalyzeBuild);
+    expect(eligible.map((build) => build.id).sort()).toEqual(Object.keys(snapshots).sort());
+    expect(BUILDS.filter((build) => build.kind === "guide").some(canAnalyzeBuild)).toBe(false);
+    for (const build of eligible) {
+      const shipped = readFileSync(resolve(__dirname, "../public", `.${build.pob.codePath}`), "utf8");
+      expect(shipped).toBe(readFileSync(resolve(dir, `${build.id}.code.txt`), "utf8"));
+      const snapshot = await readPobSnapshotFromCode(shipped.trim());
+      expect(snapshot.build.level).toBe(build.pob.decodedLevel);
+      expect(build.pob.checkedOn).toMatch(/^\d{4}-\d\d-\d\d$/);
+      expect(build.pob.publishedBy).toBeTruthy();
+    }
+  });
+
+  it("keeps a build link-only when any provenance field disagrees with the card", () => {
+    const base = BUILDS.find((build) => build.id === "lich-despair-96")!;
+    if (base.kind !== "snapshot" || !base.pob) throw new Error("fixture");
+    const variants: BuildRecord[] = [
+      { ...base, pob: undefined },
+      { ...base, pob: { ...base.pob, decodedLevel: 95 } },
+      { ...base, pob: { ...base.pob, sourceUrl: "https://poe2db.tw/pob/other" } },
+      { ...base, pob: { ...base.pob, codePath: "/examples/lich-essence-drain-96.code.txt" } },
+      { ...base, pob: { ...base.pob, status: "link-only" as "verified" } },
+    ];
+    for (const build of variants) expect(canAnalyzeBuild(build)).toBe(false);
+    expect(canAnalyzeBuild(base)).toBe(true);
   });
 
   it("combines stage and class filters while keeping geared examples out of starter links", () => {

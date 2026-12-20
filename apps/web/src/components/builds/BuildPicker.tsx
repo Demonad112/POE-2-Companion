@@ -3,12 +3,16 @@
 import { useEffect, useState } from "react";
 import { Detail, ProOnly } from "@/components/shared/Detail";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { usePrefs } from "@/hooks/usePrefs";
+import { BASE_PATH } from "@/lib/basePath";
+import { REFERENCE_ERROR_TEXT, writeReference } from "@/lib/referenceBuild";
 import {
   NO_FILTERS,
   BUILDS,
   BUILD_STAGES,
+  canAnalyzeBuild,
   filterBuilds,
   filtersFromQuery,
   type BuildFilters,
@@ -26,6 +30,53 @@ const SELECTS: { key: "stage" | "playStyle" | "difficulty" | "budget" | "classNa
 ];
 
 const BUDGET = { start: "Starter gear", mid: "Mid", high: "High" } as const;
+
+/**
+ * Puts a verified catalog snapshot in the Character page's reference slot (session storage only, never the personal
+ * character) and opens it. The code is fetched from the shipped copy and never goes into the URL.
+ */
+function AnalyzeButton({ build }: { build: BuildRecord }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!canAnalyzeBuild(build)) return null;
+  const open = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`${BASE_PATH}${build.pob.codePath}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const result = writeReference({
+        schemaVersion: 1,
+        id: `catalog-${build.id}`,
+        title: `${build.name} (${[build.className, build.ascendancy].filter(Boolean).join(" · ")})`,
+        creator: null,
+        guideUrl: build.pob.sourceUrl,
+        source: "catalog",
+        patch: build.patch,
+        pobCode: await res.text(),
+        createdAt: new Date().toISOString(),
+      });
+      if (!result.ok) {
+        setError(REFERENCE_ERROR_TEXT[result.error]);
+        setBusy(false);
+        return;
+      }
+      router.push("/character/#slot=reference");
+    } catch {
+      setError("Could not load this build's PoB code. Check your connection and try again.");
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <button type="button" className="btn btn-primary" onClick={() => void open()} disabled={busy} data-testid="analyze-build">
+        {busy ? "Opening…" : "Analyze in Character"}
+      </button>
+      {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
+    </>
+  );
+}
 
 function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; onUse: () => void }) {
   const identity = [build.className, build.ascendancy].filter(Boolean).join(" · ");
@@ -58,8 +109,12 @@ function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; o
         </a>
         {build.kind === "guide" ? (
           <p className="text-sm text-ink-dim">Web guide. If the creator provides a PoB2 export, copy it to import it.</p>
+        ) : canAnalyzeBuild(build) ? (
+          <>
+            <AnalyzeButton build={build} />
+            <p className="text-sm text-ink-dim">Opens as a Reference Build beside your own character. Your saved character is not changed.</p>
+          </>
         ) : (
-          // No snapshot here bundles a checked code yet, so there is no one-tap hand-off: the reader copies the code.
           <p className="text-sm text-ink-dim">
             To inspect it beside your own character, copy its PoB code and paste it under{" "}
             <Link href="/character/#slot=reference" className="text-accent underline underline-offset-2">Reference Build</Link>.

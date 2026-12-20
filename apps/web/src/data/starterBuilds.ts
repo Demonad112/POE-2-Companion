@@ -33,16 +33,35 @@ type GuideBuild = BuildSummary & {
   inProgress?: boolean;
 };
 
+/**
+ * A PoB2 code the Companion ships and has checked. `verified` only when the decoded code's class, ascendancy, level and
+ * main skill all match the card (apps/web/test/starterBuilds.test.ts decodes every one). Anything else stays link-only.
+ */
+export interface VerifiedPob {
+  status: "verified";
+  /** The shipped byte copy under `public/`, served at this path (prefix with BASE_PATH). */
+  codePath: `/examples/${string}.code.txt`;
+  /** Where the code was published for sharing. Equals the card's `href`. */
+  sourceUrl: string;
+  /** Who published or supplied it. */
+  publishedBy: string;
+  /** The day the decoded identity was checked against the card. */
+  checkedOn: string;
+  decodedLevel: number;
+}
+
 type SnapshotBuild = BuildSummary & {
   kind: "snapshot";
   stage: "leveling" | "endgame";
   level: number;
+  pob?: VerifiedPob;
 };
 
 export type BuildRecord = GuideBuild | SnapshotBuild;
 
 // Creator-authored pages reviewed December 19, 2026. The dates describe the guide updates.
-// The guide action opens the source. Each bundled snapshot keeps its original saved build ID.
+// The guide action opens the source. Each bundled snapshot keeps its original saved build ID and, once its code is
+// checked, ships that code so Builds can open it in the Character reference slot.
 export const BUILDS: readonly BuildRecord[] = [
   {
     id: "fubgun-shadow-trapper",
@@ -144,6 +163,14 @@ export const BUILDS: readonly BuildRecord[] = [
     difficulty: "medium",
     patch: "1.0",
     href: "https://poe2db.tw/pob/QAHbeipJUr",
+    pob: {
+      status: "verified",
+      codePath: "/examples/shadow-fire-trap-22.code.txt",
+      sourceUrl: "https://poe2db.tw/pob/QAHbeipJUr",
+      publishedBy: "poe2db.tw share, supplied by the repository owner 2026-12-17",
+      checkedOn: "2026-12-20",
+      decodedLevel: 22,
+    },
     notes: {
       basic: "Compare your campaign gear and gems to this level-22 Shadow.",
       pro: "This PoB captures one point in the campaign before taking an ascendancy. Use the Shadow Trapper guide for a step-by-step route.",
@@ -162,6 +189,14 @@ export const BUILDS: readonly BuildRecord[] = [
     budget: "high",
     patch: "1.0",
     href: "https://poe2db.tw/pob/eSxoQxveYs",
+    pob: {
+      status: "verified",
+      codePath: "/examples/lich-essence-drain-96.code.txt",
+      sourceUrl: "https://poe2db.tw/pob/eSxoQxveYs",
+      publishedBy: "poe2db.tw share, supplied by the repository owner 2026-12-17",
+      checkedOn: "2026-12-20",
+      decodedLevel: 96,
+    },
     notes: {
       basic: "Use this geared Lich to compare late-game gear and skill links.",
       pro: "This level-96 PoB wears several uniques. Compare it with other Lich setups once you have the gear. The Infernalist starter follows a different ascendancy.",
@@ -180,6 +215,14 @@ export const BUILDS: readonly BuildRecord[] = [
     budget: "high",
     patch: "1.0",
     href: "https://poe2db.tw/pob/bQavefzEUo",
+    pob: {
+      status: "verified",
+      codePath: "/examples/lich-despair-96.code.txt",
+      sourceUrl: "https://poe2db.tw/pob/bQavefzEUo",
+      publishedBy: "poe2db.tw share, supplied by the repository owner 2026-12-17",
+      checkedOn: "2026-12-20",
+      decodedLevel: 96,
+    },
     notes: {
       basic: "Use this geared Lich to see one late-game curse setup.",
       pro: "The recorded main socket group contains Despair and curse supports. The active skill index does not resolve to a gem in the import, so check the selected skill in PoB before comparing damage.",
@@ -198,6 +241,14 @@ export const BUILDS: readonly BuildRecord[] = [
     budget: "mid",
     patch: "1.0",
     href: "https://poe2db.tw/pob/ekmlh9E7K0",
+    pob: {
+      status: "verified",
+      codePath: "/examples/oracle-detonate-dead-90.code.txt",
+      sourceUrl: "https://poe2db.tw/pob/ekmlh9E7K0",
+      publishedBy: "poe2db.tw share, supplied by the repository owner 2026-12-17",
+      checkedOn: "2026-12-20",
+      decodedLevel: 90,
+    },
     notes: {
       basic: "Compare your late-game Oracle with this corpse-explosion setup.",
       pro: "Detonate Dead is the selected main skill in this PoB, alongside Entangle and Thrashing Vines. The Plants Oracle guide covers campaign progression separately.",
@@ -216,6 +267,14 @@ export const BUILDS: readonly BuildRecord[] = [
     budget: "high",
     patch: "1.0",
     href: "https://poe2db.tw/pob/pFdvfbhsS5",
+    pob: {
+      status: "verified",
+      codePath: "/examples/smith-of-kitava-shield-wall-99.code.txt",
+      sourceUrl: "https://poe2db.tw/pob/pFdvfbhsS5",
+      publishedBy: "poe2db.tw share, supplied by the repository owner 2026-12-17",
+      checkedOn: "2026-12-20",
+      decodedLevel: 99,
+    },
     notes: {
       basic: "Treat this as a late upgrade reference. It uses Mageblood.",
       pro: "The supplied Shield Wall PoB is a level-99 Smith of Kitava with multiple uniques. Its item set is an example of a geared character.",
@@ -240,6 +299,13 @@ export const BUILDS: readonly BuildRecord[] = [
     },
   },
 ];
+
+/** True only for a snapshot whose shipped code passed the identity check for this exact card. Guides are link-only. */
+export function canAnalyzeBuild(build: BuildRecord): build is SnapshotBuild & { pob: VerifiedPob } {
+  if (build.kind !== "snapshot" || !build.pob) return false;
+  const p = build.pob;
+  return p.status === "verified" && p.decodedLevel === build.level && p.sourceUrl === build.href && p.codePath === `/examples/${build.id}.code.txt`;
+}
 
 export interface BuildFilters {
   stage: BuildStage | "";
