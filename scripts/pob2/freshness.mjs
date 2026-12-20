@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// Stale-data guard (run by .github/workflows/freshness.yml on a schedule; never on PRs).
+// Fails with a plain message when the site is behind:
+//   - PoB: the latest PathOfBuilding-PoE2 release vs vendor/pob2/PIN.json, generated/version.json and the browser
+//     engine lock (apps/web/pob-calc.lock.json). These three also have to agree with each other.
+//   - Game: the newest patch on GGG's patch-notes forum vs CHECKED_GAME in apps/web/src/data/dataStatus.ts.
+//     A newer letter patch or league line fails; a newer hotfix only warns. If the forum can't be read (blocked,
+//     challenge page, layout change) the game half warns instead of failing, so a bad fetch never reads as "current".
+// No issues, no PRs: a failed scheduled run is the notification.
+// Usage: node scripts/pob2/freshness.mjs   (env: GITHUB_TOKEN, POB_RELEASE_REPO, PATCH_NOTES_URL)
+import { appendFileSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const POB_RELEASE_REPO = process.env.POB_RELEASE_REPO ?? 'PathOfBuildingCommunity/PathOfBuilding-PoE2';
+export const PATCH_NOTES_URL = process.env.PATCH_NOTES_URL ?? 'https://www.pathofexile.com/forum/view-forum/2212';
+
+/** "v0.27.0" / "pob-calc-v0.27.0-1" / "0.27.0" → [0, 27, 0]; null if none. */
+export function semver(text) {
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(String(text ?? ''));
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+export function compareSemver(a, b) {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+}
+
+/** "1.0.0c" (+ hotfix) → [1, 0, 0, letter, hotfix], comparable left to right. Same order as apps/web/src/lib/patch.ts. */
+export function patchKey(patch, hotfix = 0) {
+  const m = /^(\d+)\.(\d+)\.(\d+)([a-z])?$/i.exec(String(patch).trim());
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ? m[4].toLowerCase().charCodeAt(0) - 96 : 0, hotfix];
+}
+
+const compareKeys = (a, b) => {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+};
+
+/** Every "X.Y.Z[l] Patch Notes" / "X.Y.Z[l] Hotfix [#]N" in a page → the newest { patch, hotfix }, or null. */
+export function newestPatch(html) {
+  const re = /\b(\d+\.\d+\.\d+[a-z]?)\s+(?:(Patch\s+Notes)|Hotfix(?:\s*#?\s*(\d+))?)/gi;
+  let best = null;
+  for (const m of String(html).matchAll(re)) {
+    const found = { patch: m[1].toLowerCase(), hotfix: m[2] ? 0 : Number(m[3] ?? 1) };
+    const key = patchKey(found.patch, found.hotfix);
+    if (key && (!best || compareKeys(key, patchKey(best.patch, best.hotfix)) > 0)) best = found;
+  }
+  return best;
+}
+
+/** CHECKED_GAME's patch and hotfix, read from the TS source without compiling it. */
+export function checkedGame(source) {
+  const block = /CHECKED_GAME\s*=\s*\{([\s\S]*?)\}/.exec(source)?.[1] ?? '';
+  const patch = /patch:\s*["']([^"']+)["']/.exec(block)?.[1];
+  const hotfix = Number(/hotfix:\s*(\d+)/.exec(block)?.[1] ?? 0);
+  if (!patch) throw new Error('could not read CHECKED_GAME.patch from apps/web/src/data/dataStatus.ts');
+  return { patch, hotfix };
+}
+
+const label = (p) => (p.hotfix ? `${p.patch} hotfix ${p.hotfix}` : p.patch);
+
+/**
+ * Pure verdict. `latestPob` is a release tag or null (not checked); `latestGame` is { patch, hotfix } or null.
+ * Returns { errors, warnings, notes } as plain sentences.
+ */
+export function evaluate({ pin, version, lock, checked, latestPob, latestGame }) {
+  const errors = [];
+  const warnings = [];
+  const notes = [];
+  const pinV = semver(pin.manifestVersion);
+  const lockV = semver(lock.tag);
+
+  if (version.pobVersion !== pin.manifestVersion || version.pobCommit !== pin.commit)
+    errors.push(`Data is out of step with the PoB pin: version.json has PoB ${version.pobVersion} (${String(version.pobCommit).slice(0, 7)}), PIN.json has ${pin.manifestVersion} (${pin.commit.slice(0, 7)}). Run npm run data:build.`);
+  if (lock.pinCommit !== pin.commit || !lockV || !pinV || compareSemver(lockV, pinV) !== 0)
+    errors.push(`Browser engine is out of step with the data: pob-calc.lock.json is ${lock.tag} (${String(lock.pinCommit).slice(0, 7)}), PIN.json is ${pin.manifestVersion} (${pin.commit.slice(0, 7)}). The in-browser calculator stays off until they match (runbook §1).`);
+
+  if (latestPob == null) warnings.push(`Could not read the latest ${POB_RELEASE_REPO} release, so the PoB version was not checked.`);
+  else {
+    const latestV = semver(latestPob);
+    if (!latestV) warnings.push(`Latest ${POB_RELEASE_REPO} release tag "${latestPob}" has no version number, so the PoB version was not checked.`);
+    else if (pinV && compareSemver(latestV, pinV) > 0)
+      errors.push(`PoB is a release behind: the site pins ${pin.manifestVersion}, and ${POB_RELEASE_REPO} has released ${latestPob}. Re-pin data, engine and oracles together (runbook §1).`);
+    else notes.push(`PoB ${pin.manifestVersion} is the latest release (${latestPob}).`);
+  }
+
+  if (latestGame == null) warnings.push(`Could not read the patch-notes forum (${PATCH_NOTES_URL}), so the game patch was not checked. Last hand check: ${label(checked)}.`);
+  else {
+    const have = patchKey(checked.patch, checked.hotfix);
+    const live = patchKey(latestGame.patch, latestGame.hotfix);
+    if (!have) errors.push(`CHECKED_GAME.patch "${checked.patch}" is not a patch like 1.0.0c.`);
+    else if (compareKeys(live.slice(0, 4), have.slice(0, 4)) > 0)
+      errors.push(`The game is a patch ahead of the site: GGG has posted ${label(latestGame)}, and the site was last checked against ${label(checked)}. Review the patch notes, update the content, then CHECKED_GAME in apps/web/src/data/dataStatus.ts.`);
+    else if (live[4] > have[4])
+      warnings.push(`A newer hotfix is out: ${label(latestGame)} (site checked against ${label(checked)}). Read it and bump CHECKED_GAME.hotfix if nothing needs changing.`);
+    else notes.push(`Game patch ${label(checked)} matches the newest patch notes (${label(latestGame)}).`);
+  }
+  return { errors, warnings, notes };
+}
+
+async function latestPobRelease() {
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'poe2-companion-freshness' };
+  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${POB_RELEASE_REPO}/releases/latest`, { headers });
+    if (!res.ok) return null;
+    return (await res.json()).tag_name ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function latestGamePatch() {
+  try {
+    const res = await fetch(PATCH_NOTES_URL, { headers: { 'user-agent': 'Mozilla/5.0 (poe2-companion freshness check)' } });
+    if (!res.ok) return null;
+    return newestPatch(await res.text());
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
+  const json = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
+  const result = evaluate({
+    pin: json('vendor/pob2/PIN.json'),
+    version: json('packages/data/generated/version.json'),
+    lock: json('apps/web/pob-calc.lock.json'),
+    checked: checkedGame(readFileSync(join(ROOT, 'apps/web/src/data/dataStatus.ts'), 'utf8')),
+    latestPob: await latestPobRelease(),
+    latestGame: await latestGamePatch(),
+  });
+  for (const n of result.notes) console.log(`ok: ${n}`);
+  for (const w of result.warnings) console.log(`::warning title=Freshness::${w}`);
+  for (const e of result.errors) console.log(`::error title=Site data is behind::${e}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = [
+      result.errors.length ? '## Site data is behind' : '## Site data is current',
+      ...result.errors.map((e) => `- ❌ ${e}`),
+      ...result.warnings.map((w) => `- ⚠️ ${w}`),
+      ...result.notes.map((n) => `- ✅ ${n}`),
+    ];
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+  }
+  process.exitCode = result.errors.length ? 1 : 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

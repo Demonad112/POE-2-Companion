@@ -1,0 +1,27 @@
+name: Data freshness
+
+# Stale-data guard: fails when the site falls a PoB2 release or a game patch behind (scripts/pob2/freshness.mjs).
+# Schedule and manual runs only, never on PRs, so a PoB bump in flight can't block merging. A red run is the alert:
+# GitHub emails the repo owner about failed scheduled runs. No issues or PRs are opened.
+
+on:
+  schedule:
+    - cron: '17 14 * * *' # daily, ~8 AM Calgary
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Compare pins with the latest PoB2 release and GGG patch notes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/pob2/freshness.mjs
