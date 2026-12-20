@@ -72,3 +72,4 @@ export * from './tree/suggest.js'
 
 export * from './outline/index.js'
 export * from './analyze.js'
+export * from './compare/build-comparison.js'
