@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { farmData as d } from '@/data/farm'
 import { computeTotals, effectScalars } from '@/lib/farm/totals'
-import { validate, legalMods, roomOn } from '@/lib/farm/rules'
+import { validate, legalMods, roomOn, slotsForMods, maxTablets } from '@/lib/farm/rules'
 import { formatChange, pctChange, presetFor, scoreLoadout, dangerWeight, SCORE_SCALE, maxRoll, normalise, dangerBand, dangerReading, hasDangerMods } from '@/lib/farm/score'
 import { allSwaps, applySwap, bestSwaps, netLabels } from '@/lib/farm/swaps'
 import { starterLoadout } from '@/lib/farm/starter'
@@ -54,8 +54,20 @@ describe('rules', () => {
     expect(validate(d, base({ tablets: [tab('rare', [m('t-pack-size', 99)], [])] }))[0]).toMatch(/outside 5–7/)
     const four = Array.from({ length: 4 }, () => tab('rare', [], []))
     expect(validate(d, base({ tablets: four }))).toEqual(['At most 3 tablets can affect this map'])
-    expect(validate(d, base({ tablets: four, options: { mapContext: 'city', keystones: false, effects: [] } }))).toEqual([])
-    expect(validate(d, base({ options: { mapContext: 'standard', keystones: false, effects: ['city-tablet-effect'] } }))).toEqual(['city-tablet-effect applies on City maps only'])
+    expect(validate(d, base({ tablets: four, options: { mapContext: 'city', keystones: false, effects: ['history-of-the-precursors'] } }))).toEqual([])
+    expect(validate(d, base({ tablets: four, options: { mapContext: 'city', keystones: false, effects: [] } }))).toEqual(['A City map takes an extra tablet only with History of the Precursors'])
+    expect(validate(d, base({ options: { mapContext: 'standard', keystones: false, effects: ['history-of-the-precursors'] } }))).toEqual(['history-of-the-precursors applies on City maps only'])
+  })
+  it('1.0 tablet slots follow the Waystone: magic opens 1, rare 3', () => {
+    expect(slotsForMods(d, 0)).toBe(1)
+    expect(slotsForMods(d, 2)).toBe(1)
+    expect(slotsForMods(d, 3)).toBe(2)
+    expect(slotsForMods(d, 6)).toBe(3)
+    expect(slotsForMods(d, 10)).toBe(3)
+    const magicWay = { tier: 10, rarity: 'magic' as const, corrupted: false, prefixes: [], suffixes: [] }
+    expect(maxTablets(d, 'standard', magicWay)).toBe(1)
+    expect(maxTablets(d, 'city', magicWay)).toBe(2)
+    expect(validate(d, base({ tablets: [tab('rare', [], []), tab('rare', [], [])], waystone: magicWay }))).toEqual(['At most 1 tablet can affect this map'])
   })
   it('Waystone caps: 6 rare, 10 corrupted, tier 16 is corrupted', () => {
     const w = (n: number, corrupted: boolean, tier = 15) => {
@@ -75,9 +87,11 @@ describe('totals', () => {
   it('add sums, scaled by the ticked tablet effect only', () => {
     const l = base({ tablets: [tab('rare', [m('t-pack-size', 6)], []), tab('rare', [m('t-pack-size', 4)], [])] })
     expect(computeTotals(d, l)['map_pack_size_+%']!.total).toBe(10)
-    const on = { ...l, options: { ...l.options, effects: ['tablet-effect-gateway', 'controlled-climates'] } }
-    expect(effectScalars(d, on).tablet).toBeCloseTo(1 + (35 + 10) / 100)
-    expect(computeTotals(d, on)['map_pack_size_+%']!.total).toBeCloseTo(14.5, 4)
+    const on = { ...l, options: { ...l.options, effects: ['matriarchs-power', 'patriarchs-power'] } }
+    expect(effectScalars(d, on)).toEqual({ tablet: 1.1, waystone: 1.06 })
+    expect(computeTotals(d, on)['map_pack_size_+%']!.total).toBeCloseTo(11, 4)
+    const city = { ...l, options: { mapContext: 'city' as const, keystones: false, effects: ['history-of-the-precursors'] } }
+    expect(effectScalars(d, city).tablet).toBeCloseTo(0.75)
   })
   it('multiply: Π(1 + v/100) − 1', () => {
     const l = base({ waystone: { tier: 15, rarity: 'rare', corrupted: false, prefixes: [], suffixes: [m('w-less-recovery', 20)] } })
@@ -88,7 +102,7 @@ describe('totals', () => {
     expect(computeTotals(two, l2)['map_pack_size_+%']!.total).toBeCloseTo(21, 4)
   })
   it('flag counts occurrences and ignores the roll', () => {
-    const l = base({ tablets: [tab('rare', [], [m('t-ovs-hunted', 1)], 'overseer'), tab('rare', [], [m('t-ovs-hunted', 1)], 'overseer')], options: { mapContext: 'standard', keystones: false, effects: ['tablet-effect-gateway'] } })
+    const l = base({ tablets: [tab('rare', [], [m('t-ovs-hunted', 1)], 'overseer'), tab('rare', [], [m('t-ovs-hunted', 1)], 'overseer')], options: { mapContext: 'standard', keystones: false, effects: ['matriarchs-power'] } })
     expect(computeTotals(d, l).boss_azmeri_possessed!.total).toBe(2)
   })
   it('keeps sources per stat', () => {
@@ -296,9 +310,10 @@ describe('edit helpers', () => {
     expect(down.waystone.prefixes.length + down.waystone.suffixes.length).toBe(6)
     expect(validate(d, down)).toEqual([])
   })
-  it('leaving City drops the City passive; removePick removes one mod', () => {
-    const l = { ...full(), options: { mapContext: 'city' as const, keystones: true, effects: ['city-tablet-effect', 'tablet-effect-gateway'] } }
-    expect(setMapContext(l, 'standard').options.effects).toEqual(['tablet-effect-gateway'])
+  it('City adds History of the Precursors, leaving drops it; removePick removes one mod', () => {
+    expect(setMapContext(full(), 'city').options.effects).toEqual(['history-of-the-precursors'])
+    const l = { ...full(), options: { mapContext: 'city' as const, keystones: true, effects: ['history-of-the-precursors', 'matriarchs-power'] } }
+    expect(setMapContext(l, 'standard').options.effects).toEqual(['matriarchs-power'])
     expect(removePick(full(), { index: 0, side: 'suffix', slot: 0 }).tablets[0]!.suffixes.map((x) => x.modId)).toEqual(['t-magic-monsters'])
   })
 })

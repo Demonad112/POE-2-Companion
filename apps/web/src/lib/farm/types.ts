@@ -1,8 +1,9 @@
-/** Farm Planner types (FP1). Pure data shapes; no React. Every number comes from `data/farm/tablets-0.5.5.json`. */
+/** Farm Planner types (FP1). Pure data shapes; no React. Every number comes from `data/farm/tablets-1.0.json`. */
 
 export type Confidence = 'confirmed' | 'single' | 'unverified'
 export type Side = 'prefix' | 'suffix'
 export type Combine = 'add' | 'multiply' | 'flag'
+/** `overlap` is a 0.5.5 tower setting kept so old saved loadouts still load; 1.0 treats it as `standard`. */
 export type MapContext = 'standard' | 'overlap' | 'city'
 export type Layer = 'es' | 'armour' | 'evasion' | 'mana' | 'recovery'
 export type RiskKey = 'safe' | 'balanced' | 'greedy'
@@ -55,7 +56,8 @@ interface EffectModifier {
 interface FarmRules {
   maxTabletsPerMap: number
   maxTabletsPerCityMap: number
-  maxTabletsPerTower: number
+  /** 1.0: tablet slots by the Waystone's modifier count (highest `minWaystoneMods` met wins). */
+  tabletSlots: { minWaystoneMods: number; slots: number }[]
   defaultTabletUses: number
   rarity: {
     magic: { prefix: number; suffix: number }

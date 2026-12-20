@@ -1,5 +1,5 @@
 /**
- * Farm hold (1.0): the Farm planner still opens 0.5.5 setups, so the planner, Quick Picks, rankings, bosses, meta and
+ * Farm hold (1.0): the Farm planner has 1.0 tablet rules but unverified modifier values and returns, so the planner, Quick Picks, rankings, bosses, meta and
  * milestones are off public view until their 1.0 rules are verified. This is the one switch: every discovery entry
  * point (nav, footer, Home, search, sitemap, 404, companion, build page) and the /dashboard/ route read it.
  * The planner source, its reference data and saved loadouts (`state.farm`, `state.dashboard`) are kept as they are,
