@@ -31,7 +31,9 @@ import { useBaseCatalog } from '@/lib/useBaseCatalog'
 import { useGemLevelRequirements } from '@/lib/useGemLevelRequirements'
 import { useSupportCatalog } from '@/lib/useSupportCatalog'
 import { usePassiveTree } from '@/lib/usePassiveTree'
-import { useCharacterTab } from '@/lib/characterTab'
+import { slotForHash, useCharacterTab } from '@/lib/characterTab'
+import { ReferenceSlot, SlotSwitcher } from '@/components/character/ReferenceSlot'
+import type { CharacterMode } from '@/lib/referenceBuild'
 import { characterName } from '@/lib/characterName'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 
@@ -51,7 +53,8 @@ const LADDER_GRACE_MS = 600
 const SHARE_NOT_FOUND = 'This short link has expired or could not be opened. Ask the sender for a new link, or their PoB code, and paste it below.'
 const SHARED_IMPORT_BLOCKED = 'This link asks poe.ninja for the character, and poe.ninja blocks those requests now. Ask the sender for a new link (Copy link now carries the build itself) or their PoB code, and paste it below.'
 
-export default function Home() {
+/** Your own character: the import box and its analysis, exactly as before the reference slot existed. */
+function PersonalCharacter({ onShown }: { onShown: (shown: boolean) => void }) {
   // The proxy origin is known at build time, so the connection can be opened while the page is still parsing.
   if (PROXY_ENABLED) preconnect(PROXY_BASE)
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
@@ -426,6 +429,7 @@ export default function Home() {
   const collapsed = Boolean(a || busy)
   // With a character shown, its banner carries "Load another character" and the box's own row steps aside.
   const shown = Boolean(a && !busy)
+  useEffect(() => onShown(shown), [onShown, shown])
   // The import bar shows the page's errors (ImportBar's `error`), so an error opens the box even over a shown character.
   const boxShown = boxOpen || Boolean(error)
   const loadAnother = useCallback(() => {
@@ -531,6 +535,61 @@ export default function Home() {
         Character data from your Path of Building code (poe.ninja&apos;s character page exports one; its URL import is paused). Path of Exile 2 is a trademark of Grinding Gear Games; this is an unofficial
         fan-made tool.
       </footer>
+    </>
+  )
+}
+
+/**
+ * The Character page: your own character, and a reference build beside it (B5). Both stay mounted once opened, so
+ * switching never re-imports or re-analyses either one, and neither can write into the other's state. The reference
+ * code never goes into the URL: the hash only names the slot.
+ */
+export default function CharacterPage() {
+  const [mode, setMode] = useState<CharacterMode>('personal')
+  const [referenceOpened, setReferenceOpened] = useState(false)
+  useEffect(() => {
+    const sync = () => {
+      const next = slotForHash(window.location.hash)
+      if (!next) return
+      setMode(next)
+      if (next === 'reference') setReferenceOpened(true)
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  const choose = useCallback((next: CharacterMode) => {
+    if (next === 'compare') return
+    setMode(next)
+    if (next === 'reference') setReferenceOpened(true)
+    try {
+      const hash = next === 'reference' ? '#slot=reference' : ''
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`)
+    } catch {
+      // Cosmetic only.
+    }
+  }, [])
+  const leaveReference = useCallback(() => choose('personal'), [choose])
+  // With your own character on screen its verdict and grade cards keep the phone's first screen, so the switcher
+  // moves under the results; everywhere else it leads the page.
+  const [personalShown, setPersonalShown] = useState(false)
+  const switcherBelow = mode === 'personal' && personalShown
+  return (
+    <>
+      {switcherBelow ? null : <SlotSwitcher mode={mode} onChange={choose} />}
+      <div hidden={mode !== 'personal'}>
+        <PersonalCharacter onShown={setPersonalShown} />
+      </div>
+      {switcherBelow ? (
+        <div className="mt-6">
+          <SlotSwitcher mode={mode} onChange={choose} />
+        </div>
+      ) : null}
+      {referenceOpened ? (
+        <div hidden={mode !== 'reference'}>
+          <ReferenceSlot onLeave={leaveReference} />
+        </div>
+      ) : null}
     </>
   )
 }

@@ -50,11 +50,17 @@ export function tabForHash(hash: string): TabId {
   return ALIASES[id] ?? 'overview'
 }
 
+/** `#slot=reference` / `#slot=personal` pick a slot; any other hash (a tab id, `#pob=`) leaves the slot as it is. */
+export function slotForHash(hash: string): 'personal' | 'reference' | null {
+  const id = hashId(hash)
+  return id === 'slot=reference' ? 'reference' : id === 'slot=personal' ? 'personal' : null
+}
+
 /** The id to scroll to once the tab is open: the alias or element id, never the tab's own id. */
 export function targetForHash(hash: string): string | null {
   const id = hashId(hash)
-  // A `#pob=<code>` link (lib/pobLink.ts) carries a character, not an element id.
-  if (!id || id.startsWith('pob=') || (TAB_IDS as readonly string[]).includes(id)) return null
+  // A `#pob=<code>` link (lib/pobLink.ts) carries a character, and `#slot=reference` picks a slot: neither is an element id.
+  if (!id || id.startsWith('pob=') || id.startsWith('slot=') || (TAB_IDS as readonly string[]).includes(id)) return null
   return id
 }
 

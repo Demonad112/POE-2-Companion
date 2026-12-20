@@ -58,7 +58,13 @@ function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; o
         </a>
         {build.kind === "guide" ? (
           <p className="text-sm text-ink-dim">Web guide. If the creator provides a PoB2 export, copy it to import it.</p>
-        ) : null}
+        ) : (
+          // No snapshot here bundles a checked code yet, so there is no one-tap hand-off: the reader copies the code.
+          <p className="text-sm text-ink-dim">
+            To inspect it beside your own character, copy its PoB code and paste it under{" "}
+            <Link href="/character/#slot=reference" className="text-accent underline underline-offset-2">Reference Build</Link>.
+          </p>
+        )}
         <button type="button" className="btn btn-quiet" onClick={onUse} aria-pressed={chosen}>
           {chosen ? "Your build" : "Use this build"}
         </button>
