@@ -631,7 +631,7 @@ const actsInput: ActInput[] = [
         why: "Ends Act 5.",
       }),
     ],
-    rewardGuide: { label: "Act 5 permanent bonuses (GameRiv, 1.0)", href: ACT5_BONUS_LINK.href },
+    rewardGuide: { label: "Act 5 reward walkthrough", href: ACT5_BONUS_LINK.href },
     tips: ["The Grand Arena and the Blighted Crypt are dead ends: claim the reward, then go back the way you came."],
     source: guides("Route checked against poe2db and ConquestCapped; rewards against three 1.0 guide sites."),
   },
