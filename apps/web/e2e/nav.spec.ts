@@ -61,10 +61,12 @@ for (const width of [280, 320, 390]) {
     const bar = tabBar(page)
     await bar.getByRole('button', { name: 'More' }).click()
     const sheet = page.getByRole('region', { name: 'More' })
-    const hrefs = [
-      ...(await bar.getByRole('link').evaluateAll((els) => els.map((a) => a.getAttribute('href')))),
-      ...(await sheet.getByRole('link').evaluateAll((els) => els.map((a) => a.getAttribute('href')))),
-    ].map((h) => (h ?? '').replace(/^.*?\/(?=[^/]*\/?$)/, '/').replace(/\/+$/, '') || '/')
+    const paths = await page
+      .locator('nav[aria-label="Tools"] a, #more-sheet a')
+      .evaluateAll((els) => els.map((a) => new URL((a as HTMLAnchorElement).href).pathname))
+    // The Home tab's path is the site root, whatever base path the build uses.
+    const base = (await bar.getByRole('link', { name: 'Home' }).evaluate((a) => new URL((a as HTMLAnchorElement).href).pathname)).replace(/\/+$/, '')
+    const hrefs = paths.map((p) => p.slice(base.length).replace(/\/+$/, '') || '/')
     for (const route of ['/', '/checklist', '/campaign', '/atlas', '/character', '/builds', '/start', '/trade', '/whats-new', '/methodology']) {
       expect(hrefs, route).toContain(route)
     }
