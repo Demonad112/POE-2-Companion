@@ -23,7 +23,6 @@ const swap = {
   kind: 'over-cap' as const,
   line: { modId: 'm', text: '+43% to Lightning Resistance', statId: 'base_lightning_damage_resistance_%', value: 43, wasted: 43, affixKind: 'suffix' as const },
   candidates: [{ text: '+(24-27)% to Chaos Resistance', modId: 'c' }] as never,
-  belowCapAfter: [],
 }
 const gear = (score: number, grade: 'S' | 'A' | 'B' | 'C' | 'D', swaps = [swap]) => ({
   axis: { score, grade, graded: 7, total: 9 },
@@ -44,11 +43,6 @@ describe('verdict (B1)', () => {
   it('reads a weak hit as what kills you first, with the hit from the defence summary', () => {
     const v = verdict({ defence: def(0.5, 'C'), defense, gear: gear(68, 'B'), damage: damage(88, 'A') })
     expect(v).toEqual({ axis: 'defence', text: 'Physical hits kill you first, at 5,182.', detail: 'Add life, energy shield or armour.' })
-  })
-
-  it('names the resistance a swap would push under the cap', () => {
-    const v = verdict({ defence: null, defense, gear: gear(68, 'B', [{ ...swap, belowCapAfter: [{ type: 'lightning', points: 5 }] }]), damage: null })
-    expect(v.detail).toBe('Recraft that line as +(24-27)% to Chaos Resistance. That drops lightning resistance 5% below the cap, so make it up elsewhere.')
   })
 
   it('reads a resistance gap with its shortfall', () => {

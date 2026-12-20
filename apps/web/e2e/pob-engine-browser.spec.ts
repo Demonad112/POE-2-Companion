@@ -58,7 +58,7 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   await expect(status).toContainText(/calculated \d+ more skills? from your code/, { timeout: 120_000 })
   // The browser engine must agree with the 1.0 reference export.
   const text = (await status.textContent()) ?? ''
-  const m = /reproduces (\d+) of the code’s (\d+) stats/.exec(text)
+  const m = /same value for (\d+) of the (\d+) stats saved/.exec(text)
   expect(m, text).not.toBeNull()
   expect(Number(m![1])).toBe(Number(m![2]))
   await expect(page.locator('#panel-damage')).toContainText('others calculated by PoB')

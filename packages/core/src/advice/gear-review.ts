@@ -18,11 +18,27 @@ export interface OverCapShare {
   type: ResistanceState['type']
   /** The code's over-cap for this resistance. */
   overCap: number
-  /** The item lines that spend it, biggest first, as `scoreGear` spent it. */
-  lines: { slotLabel: string; amount: number }[]
+  /** The item lines that spend it, biggest first, as `scoreGear` spent it: `amount` spare of the line's `value`. */
+  lines: { slotLabel: string; amount: number; value: number }[]
   /** Over-cap no item line accounts for (tree, jewels, charms, buffs). */
   other: number
   sentence: string
+}
+
+/**
+ * The one resistance the Gear card leads with (CHAR-01): its headline and its advice name the same element, the
+ * figure is only the points over the cap, and a line that is partly holding the cap is kept, never removed.
+ */
+export interface OverCapFocus {
+  type: ResistanceState['type']
+  /** Points over the cap: spare, measured against the code's own cap. */
+  wasted: number
+  cap: number
+  /** The swap for this resistance's wholly spare line, when there is one. */
+  swap: StatSwap | null
+  headline: string
+  /** Basic: the fix and why. Pro: the numbers and what they are measured against. Same shape as the site's `DetailText`. */
+  advice: { basic: string; pro: string }
 }
 
 export interface GearReview {
@@ -31,6 +47,7 @@ export interface GearReview {
   axis: { score: number | null; grade: Grade | null; graded: number; total: number }
   swaps: StatSwap[]
   overCap: OverCapShare[]
+  focus: OverCapFocus | null
 }
 
 export interface GearReviewInput {
@@ -50,18 +67,63 @@ export function gearReview({ analysis, tiers, skillTypes }: GearReviewInput): Ge
 
   const overCap: OverCapShare[] = []
   for (const r of resistances) {
-    if (typeof r.overCap !== 'number' || r.overCap <= 0) continue
+    // Waste is measured against the code's own cap; an unknown cap is never assumed.
+    if (typeof r.overCap !== 'number' || r.overCap <= 0 || r.max === null) continue
     const lines = report.slots
       .flatMap((s) => s.wasted)
       .filter((w) => w.kind === 'over-cap' && (w.amount ?? 0) > 0 && resistanceTypesOf(w.statId).includes(r.type))
-      .map((w) => ({ slotLabel: w.slotLabel, amount: w.amount! }))
+      .map((w) => ({ slotLabel: w.slotLabel, amount: w.amount!, value: w.value }))
       .sort((a, b) => b.amount - a.amount)
     const other = Math.max(0, r.overCap - lines.reduce((n, l) => n + l.amount, 0))
     const parts = [...lines.map((l) => `${l.slotLabel} ${l.amount}%`), ...(other > 0 ? [`other sources ${other}%`] : [])]
     overCap.push({ type: r.type, overCap: r.overCap, lines, other, sentence: `${cap(r.type)} is ${r.overCap}% over the cap: ${parts.join(', ')}.` })
   }
 
-  return { report, axis: { score: mean, grade: mean === null ? null : gradeFor(mean), graded: graded.length, total: report.slots.length }, swaps, overCap }
+  const focus = overCapFocus(overCap, swaps, resistances)
+  return { report, axis: { score: mean, grade: mean === null ? null : gradeFor(mean), graded: graded.length, total: report.slots.length }, swaps, overCap, focus }
 }
+
+/**
+ * The resistance most over its cap (ties go to one with a swap to offer), with advice about that resistance only.
+ * Null when nothing is over a known cap.
+ */
+export function overCapFocus(shares: readonly OverCapShare[], swaps: readonly StatSwap[], resistances: readonly ResistanceState[]): OverCapFocus | null {
+  const swapFor = (type: OverCapShare['type']) => swaps.find((s) => s.kind === 'over-cap' && resistanceTypesOf(s.line.statId).includes(type)) ?? null
+  const known = shares
+    .map((sh) => ({ sh, r: resistances.find((r) => r.type === sh.type), swap: swapFor(sh.type) }))
+    .filter((x): x is { sh: OverCapShare; r: ResistanceState & { max: number }; swap: StatSwap | null } => !!x.r && x.r.max !== null && x.sh.overCap > 0)
+    .sort((a, b) => b.sh.overCap - a.sh.overCap || Number(!!b.swap) - Number(!!a.swap))
+  const top = known[0]
+  if (!top) return null
+  const { sh, r, swap } = top
+  const type = sh.type
+  const cap = r.max
+  const wasted = sh.overCap
+  const over = `${cap1(type)} is ${wasted}% over its ${cap}% cap`
+  const line = sh.lines[0]
+  let advice: OverCapFocus['advice']
+  if (swap) {
+    advice = { basic: swap.plain, pro: `${swap.sentence} ${over}; all ${swap.line.value}% of this line is spare, so ${type} stays capped.` }
+  } else if (line && line.amount < line.value) {
+    const short = line.value - line.amount
+    advice = {
+      basic: `Keep the ${line.slotLabel} ${type} resistance line. Only ${line.amount} of its ${line.value}% is spare, so taking it off would leave you ${short}% under the cap.`,
+      pro: `${over}. The ${line.slotLabel} line gives ${line.value}%, so without it ${type} would sit ${short}% under the cap. Spare points are counted once across your items, biggest line first.`,
+    }
+  } else if (line) {
+    advice = {
+      basic: `The ${line.slotLabel} ${type} resistance line is all spare: it can become another stat and you stay capped.`,
+      pro: `${over}. All ${line.value}% of the ${line.slotLabel} line is above it, but no affix the item can roll is a clear upgrade, so none is named.`,
+    }
+  } else {
+    advice = {
+      basic: `Nothing to change on your items: the spare ${type} resistance comes from your passive tree, jewels, charms or buffs.`,
+      pro: `${over}, and none of it is on an item line.`,
+    }
+  }
+  return { type, wasted, cap, swap, headline: `${wasted}% wasted ${type} resistance`, advice }
+}
+
+const cap1 = (s: string) => s[0]!.toUpperCase() + s.slice(1)
 
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1)

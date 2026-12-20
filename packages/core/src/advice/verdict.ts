@@ -28,7 +28,7 @@ export interface Verdict {
 export interface VerdictInput {
   defence: Pick<DefenceAxis, 'score' | 'grade' | 'range' | 'tips' | 'sentence'> | null
   defense: Pick<DefenseSummary, 'maxHits' | 'resistances'>
-  gear: { axis: Pick<GearReview['axis'], 'score' | 'grade'>; swaps: readonly Pick<GearReview['swaps'][number], 'slotLabel' | 'kind' | 'line' | 'candidates' | 'belowCapAfter'>[]; report: { slots: readonly { slotLabel: string; grade: Grade | null; score: number | null }[] } } | null
+  gear: { axis: Pick<GearReview['axis'], 'score' | 'grade'>; swaps: readonly Pick<GearReview['swaps'][number], 'slotLabel' | 'kind' | 'line' | 'candidates'>[]; report: { slots: readonly { slotLabel: string; grade: Grade | null; score: number | null }[] } } | null
   damage: Pick<DamageAxis, 'score' | 'grade' | 'rows' | 'sentence'> | null
 }
 
@@ -86,8 +86,7 @@ function gearVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
         ? `Your ${slot} wastes ${swap.line.wasted}% ${resLabel(swap.line.statId)} over the cap.`
         : `A line on your ${slot} does nothing for your build.`
     const c = swap.candidates[0]
-    const drop = swap.belowCapAfter.length ? ` That drops ${swap.belowCapAfter.map((b) => `${b.type} resistance ${b.points}%`).join(' and ')} below the cap, so make it up elsewhere.` : ''
-    return { text, detail: c ? `Recraft that line as ${c.text ?? c.modId}.${drop}` : null }
+    return { text, detail: c ? `Recraft that line as ${c.text ?? c.modId}.` : null }
   }
   const low = (i.gear?.report.slots ?? []).filter((s) => s.score !== null).sort((a, b) => a.score! - b.score!)[0]
   if (low?.grade) return { text: `Your weakest item is your ${low.slotLabel.toLowerCase()}, at ${low.grade}.`, detail: null }

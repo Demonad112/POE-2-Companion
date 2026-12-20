@@ -134,7 +134,7 @@ function OverviewPanel({
               }
             />
             <HoldingUp assessment={a.assessment} />
-            <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null} />
+            <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null && (a.reconciliation?.major ?? 0) === 0} />
           </div>
         </div>
         <CouldntCheck analysis={a} />

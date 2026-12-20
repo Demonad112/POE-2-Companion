@@ -8,8 +8,8 @@
  *   under its cap or a stat the profile values. Short resistances come first, biggest gap first; then the
  *   highest-weighted valued stat.
  * - The tier offered is the best the item's own level allows; a better tier that needs a new base is named
- *   beside it. A partly wasted resistance line says how far below the cap removing it would leave you, and is
- *   offered only when at least `GEAR_SCORE.swapMinWasteShare` of it is waste.
+ *   beside it. Only a resistance line that is all over the cap is offered: a line that is partly holding the cap
+ *   would leave the resistance short if replaced, so it is never advised (CHAR-01).
  *
  * Pure. Nothing is simulated: every figure is the code's own resistance totals and the affix data.
  */
@@ -44,8 +44,6 @@ export interface StatSwap {
   itemName: string
   kind: WastedStat['kind']
   line: { modId: string; text: string; statId: string; value: number; wasted: number | null; affixKind: AffixKind }
-  /** Resistances that would fall below the cap if the line were removed, by how much. Empty when it is all waste. */
-  belowCapAfter: { type: ResistanceState['type']; points: number }[]
   candidates: SwapCandidate[]
   cost: string
   /** The swap's cost on the findings' scale: a recraft spends currency; a corrupted item needs a replacement (gear). */
@@ -86,8 +84,8 @@ export function findStatSwaps(input: StatSwapInput): StatSwap[] {
     const tags = item ? tiers.tagsForBase(item.baseType) : null
     const key = `${slot.slotId}|${w.modId}`
     if (!item || !tags || seen.has(key)) continue
-    // A resistance line that is mostly holding the cap is not worth recrafting: removing it costs more than it frees.
-    if (w.kind === 'over-cap' && (w.amount ?? 0) < GEAR_SCORE.swapMinWasteShare * w.value) continue
+    // A resistance line that is partly holding the cap is never offered: replacing it would leave the resistance short.
+    if (w.kind === 'over-cap' && (w.amount ?? 0) < w.value) continue
     const mod = item.mods.find((m) => m.id === w.modId)
     if (!mod?.kind) continue
     seen.add(key)
@@ -126,24 +124,19 @@ export function findStatSwaps(input: StatSwapInput): StatSwap[] {
       else short.delete(first.closes.type)
     }
 
-    const belowCapAfter =
-      w.kind === 'over-cap' && w.amount !== null && w.amount < w.value
-        ? resistanceTypesOf(w.statId).map((type) => ({ type, points: w.value - w.amount! }))
-        : []
     out.push({
       slotId: slot.slotId,
       slotLabel: slot.slotLabel,
       itemName: slot.name,
       kind: w.kind,
       line: { modId: w.modId, text: w.text, statId: w.statId, value: w.value, wasted: w.amount, affixKind: mod.kind },
-      belowCapAfter,
       candidates: top,
       cost: item.corrupted
         ? 'This item is corrupted, so its lines cannot be changed. The swap needs a replacement item.'
         : `Recraft one ${mod.kind} on ${slot.name}; the rest of the item stays.`,
       costKind: item.corrupted ? 'gear' : 'currency',
-      sentence: sentenceFor(slot.slotLabel, w, first, belowCapAfter),
-      plain: sentenceFor(slot.slotLabel, w, first, belowCapAfter, false),
+      sentence: sentenceFor(slot.slotLabel, w, first),
+      plain: sentenceFor(slot.slotLabel, w, first, false),
     })
   }
   return out
@@ -184,14 +177,13 @@ function rankEntry(
   return best
 }
 
-function sentenceFor(slot: string, w: WastedStat, c: SwapCandidate, below: StatSwap['belowCapAfter'], detail = true): string {
+function sentenceFor(slot: string, w: WastedStat, c: SwapCandidate, detail = true): string {
   const what =
     w.kind === 'over-cap'
       ? `${slot}: ${w.amount}% ${resLabel(w.statId)} on this line is over the cap.`
       : `${slot}: ${w.text} does nothing for your build.`
   const tierNote = c.reachableOnThisItem ? `${c.affix ?? c.modId}, tier ${c.tier}` : `${c.affix ?? c.modId}, tier ${c.tier}, needs item level ${c.ilvl}`
-  const drop = below.length ? ` Swapping it drops ${below.map((b) => `${b.type} resistance ${b.points}%`).join(' and ')} below the cap, so make that up elsewhere.` : ''
-  return `${what} It could be ${c.text ?? c.modId}${detail ? ` (${tierNote})` : ''} instead.${drop}`
+  return `${what} It could be ${c.text ?? c.modId}${detail ? ` (${tierNote})` : ''} instead.`
 }
 
 function resLabel(statId: string): string {

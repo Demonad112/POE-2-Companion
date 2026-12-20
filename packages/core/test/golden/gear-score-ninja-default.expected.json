@@ -148,7 +148,6 @@
   ],
   "swaps": [
     "Body Armour: 43% lightning resistance on this line is over the cap. It could be +(24-27)% to Chaos Resistance (of Bameth, tier 1) instead.",
-    "Boots: 36% cold resistance on this line is over the cap. It could be Gain Deflection Rating equal to (21-23)% of Evasion Rating (of Flexure, tier 1) instead.",
-    "Ring 2: 23% cold resistance on this line is over the cap. It could be Gain (41-53) Life per enemy killed (of Valour, tier 1) instead. Swapping it drops cold resistance 6% below the cap, so make that up elsewhere."
+    "Boots: 36% cold resistance on this line is over the cap. It could be Gain Deflection Rating equal to (21-23)% of Evasion Rating (of Flexure, tier 1) instead."
   ]
 }

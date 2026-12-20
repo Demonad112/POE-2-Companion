@@ -281,8 +281,6 @@ export const GEAR_SCORE = Object.freeze({
   familyFactor: Object.freeze({ valued: 1, neutral: 0.5, off: 0 }),
   /** A pool (life, energy shield, armour, evasion) is valued when it reaches this share of the larger of its pair. */
   poolShare: 0.25,
-  /** A partly wasted resistance line is offered as a swap only when at least this share of it is over the cap. */
-  swapMinWasteShare: 0.5,
   /** How many replacement affixes a stat swap names. */
   swapCandidates: 3,
   /** How many stat swaps the site lists (biggest waste first). */
