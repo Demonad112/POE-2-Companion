@@ -27,9 +27,8 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   const tracker = page.locator('[data-reward-tracker]')
   const points = tracker.getByRole('progressbar', { name: 'Weapon set points' })
   await expect(points).toHaveAttribute('aria-valuenow', '0')
-  // Confirmed rows only (B3): Doryani's reported +2 is shown apart.
-  await expect(points).toHaveAttribute('aria-valuemax', '22')
-  await expect(tracker.locator('[data-reward-basis]')).toContainText('Ziggurat')
+  // Confirmed rows only; Doryani's +2 was confirmed by three 1.0 guides.
+  await expect(points).toHaveAttribute('aria-valuemax', '24')
   await expect(tracker.getByRole('progressbar', { name: 'Spirit' })).toHaveAttribute('aria-valuemax', '100')
 
   const crowbell = page.locator('[data-campaign-step="campaign-a1-crowbell"]')
@@ -101,15 +100,15 @@ test('legacy Forgemark names find the current Campaign reference', async ({ page
   await expect(page.locator('#upgrading-forgemarks')).toContainText('Sanguar Oil')
 })
 
-test('Campaign flags disputed choice swaps and keeps external walkthroughs independent of ticks', async ({ page }) => {
+test('Campaign marks the Venom and Shark Fin swaps changeable and keeps external walkthroughs independent of ticks', async ({ page }) => {
   await page.goto('campaign/')
   const acts = page.getByRole('navigation', { name: 'Acts' })
   for (const [act, id] of [[3, 'campaign-a3-venom-crypts'], [4, 'campaign-a4-kaimana']] as const) {
     await acts.getByRole('button', { name: new RegExp(`Act ${act}`) }).click()
     const step = page.locator(`[data-campaign-step="${id}"]`)
     await step.locator('summary').click()
-    await expect(step.locator('[data-choice-note]')).toHaveAttribute('data-choice-note', 'unverified')
-    await expect(step).toContainText('Check in game before you rely on swapping')
+    await expect(step.locator('[data-choice-note]')).toHaveAttribute('data-choice-note', 'yes')
+    await expect(step).toContainText('You can change this later on the Passive Skill screen')
   }
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.getByRole('link', { name: 'Act 5 reward walkthrough' })).toBeVisible()

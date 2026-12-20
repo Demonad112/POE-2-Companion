@@ -129,7 +129,7 @@ export const oneZeroDeltas: PatchDelta[] = [
     id: "delta-1-0-fortress-autocomplete",
     system: "Fortress auto-completion",
     before: "The second, non-quest Arbiter of Divinity kill completed the whole Fortress and unlocked every Atlas point at once.",
-    now: "Removed. Fortress maps are no longer completed for you, so you earn each core point by clearing its marked map or quest. Every Arbiter kill grants Atlas points since 1.0.0b Hotfix 2; the per-kill amount isn't confirmed by GGG.",
+    now: "Removed. Fortress maps are no longer completed for you, so you earn each core point by clearing its marked map or quest. Every Arbiter kill grants Atlas points since 1.0.0b Hotfix 2: 3 per kill by two 1.0 guides, a number GGG hasn't published.",
     source: guides10Source(ATLAS_1_0),
   },
   {

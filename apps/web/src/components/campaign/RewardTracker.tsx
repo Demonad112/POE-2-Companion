@@ -43,7 +43,7 @@ function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got
 /**
  * Permanent rewards claimed so far, summed from the ticked confirmed steps: weapon set points, Spirit (of 100), the
  * three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
- * Reported rows (Act 6 Doryani) and choice bonuses are listed apart and never added to a total.
+ * Reported (unconfirmed) rows and choice bonuses are listed apart and never added to a total.
  */
 export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
   const got = useMemo(() => sumRewards(VERIFIED_REWARD_STEPS.filter((s) => done.has(s.id))), [done]);

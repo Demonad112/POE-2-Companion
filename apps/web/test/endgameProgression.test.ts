@@ -42,10 +42,11 @@ describe("1.0 Arbiter progression", () => {
     for (const line of lines) if (line && stale.test(line)) expect(line, line).toMatch(/0\.5\.5/);
   });
 
-  it("explains core points in both modes, numbers qualified in Pro only", () => {
+  it("explains core points in both modes, single-source numbers qualified in Pro only", () => {
     expect(ATLAS_POINT_SOURCES.basic).toMatch(/75 points/);
     expect(ATLAS_POINT_SOURCES.basic).toMatch(/separate/);
-    expect(ATLAS_POINT_SOURCES.basic).not.toMatch(/3 points|per kill/);
+    expect(ATLAS_POINT_SOURCES.basic).toMatch(/each Arbiter kill gives 3 points/);
+    expect(ATLAS_POINT_SOURCES.basic).not.toMatch(/Precursor Tower/);
     expect(ATLAS_POINT_SOURCES.pro).toMatch(/Hotfix 2/);
     expect(ATLAS_POINT_SOURCES.pro).toMatch(/Unverified/);
   });

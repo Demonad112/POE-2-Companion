@@ -74,12 +74,12 @@ describe("campaign reward tracker and badges", () => {
     expect(choiceNote({ options: [], changeable: "yes", changeWhere: "the Relic Altar" })).toBe("You can change this later at the Relic Altar.");
   });
 
-  it("counts confirmed rewards only and keeps the reported Doryani row apart (B3)", () => {
-    expect(VERIFIED_REWARD_TOTALS.passivePoints).toBe(22);
+  it("counts confirmed rewards only, Doryani's +2 now included", () => {
+    expect(VERIFIED_REWARD_TOTALS.passivePoints).toBe(24);
     expect(VERIFIED_REWARD_TOTALS.spirit).toBe(100);
     expect(VERIFIED_REWARD_TOTALS.resistance).toEqual({ cold: 10, lightning: 10, fire: 10 });
-    expect(REPORTED_REWARD_STEPS.map((s) => s.id)).toEqual(["campaign-a6-doryani"]);
-    expect(REPORTED_REWARD_TOTALS.passivePoints).toBe(2);
+    expect(REPORTED_REWARD_STEPS.map((s) => s.id)).toEqual([]);
+    expect(REPORTED_REWARD_TOTALS.passivePoints).toBe(0);
     expect(VERIFIED_REWARD_TOTALS.passivePoints + REPORTED_REWARD_TOTALS.passivePoints).toBe(CAMPAIGN_REWARD_TOTALS.passivePoints);
   });
 
@@ -92,9 +92,11 @@ describe("campaign reward tracker and badges", () => {
     }
   });
 
-  it("leaves the Venom and Shark Fin swaps unverified without official evidence", () => {
+  it("marks the Venom and Shark Fin picks changeable on the Passive Skill screen (GGG + two guides)", () => {
     const byId = new Map(allSteps.map((s) => [s.id, s]));
-    expect(byId.get("campaign-a3-venom-crypts")?.choice?.changeable).toBe("unverified");
-    expect(byId.get("campaign-a4-kaimana")?.choice?.changeable).toBe("unverified");
+    for (const id of ["campaign-a3-venom-crypts", "campaign-a4-kaimana"]) {
+      expect(byId.get(id)?.choice?.changeable).toBe("yes");
+      expect(choiceNote(byId.get(id)!.choice!)).toBe("You can change this later on the Passive Skill screen.");
+    }
   });
 });

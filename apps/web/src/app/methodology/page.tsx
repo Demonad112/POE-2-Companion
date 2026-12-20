@@ -349,7 +349,7 @@ export default function MethodologyPage() {
             <Rows
               rows={[
                 ['Campaign', `The tracker counts confirmed rewards only (${REWARD_COUNT_LABEL}). Choice bonuses are never added. A reported reward that has not been checked live is shown apart from the total. Act 5 and 6 reward rows link to dated references, kept separate from the ticks.`],
-                ['Atlas', 'The passive graph comes from a 1.0 snapshot, with node changes from GGG’s own patch notes applied on top (Desert Adept carries its 1.0.0c effect). Points per Arbiter kill are confirmed by GGG; a creator’s exact count per kill stays marked unverified.'],
+                ['Atlas', 'The passive graph comes from a 1.0 snapshot, with node changes from GGG’s own patch notes applied on top (Desert Adept carries its 1.0.0c effect). GGG confirms every Arbiter kill pays Atlas points; the 3-per-kill count shows once two independent guides agree on it.'],
                 ['Patch', 'Each row names the patch it was written for. A row older than the checked patch is not rewritten until a source confirms the change.'],
               ]}
             />
