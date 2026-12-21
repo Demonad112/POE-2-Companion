@@ -10,7 +10,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`).
 - **Browser calculator:** on. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/plans/pob-1-0-upgrade.md).
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
-- **GitHub:** no open PRs or issues. CI and the freshness check are green on `65fe86c`, but see item 1.
+- **GitHub:** no open issues. One other open PR, #130 (moves the UI skills into `.claude/skills/`). CI and the freshness check are green on `65fe86c`, but see item 1.
 
 ## Open work, in priority order
 
@@ -32,7 +32,7 @@ Review **1, 2 and 3** first. Status is **ready** (can start now), **blocked** (w
 | 12 | Low | blocked: needs codes | **Creator PoB codes.** Six Mobalytics guides are link-only because their pages publish no code. | `apps/web/src/data/starterBuilds.ts` | A code decodes and matches its card |
 | 13 | Low | ready | **Code comments point at old plan names** (`docs/plans/*`, "finish-1-0 PR n"). They are why two files are still in `docs/plans/`. | `package.json`, `startClasses.ts`, `sourceMeta.ts`, `e2e/pob-engine-browser.spec.ts`, `monster-map-levels.json`, three core tests and `test/pob2/poe2db-1-0/README.md` (which also calls the reference codes byte copies; #127 re-saved them) | Comments updated, then the two files can move |
 | 14 | Low | needs me | **Launch-week daily caps are still on.** The config says to lower `SHARE_DAILY_CAP` from 15000 to 5000 once launch traffic settles. | `apps/web/wrangler.jsonc` (`vars`) | Lowered, or kept on purpose |
-| 15 | Low | needs me | **Checks never confirmed live:** share-link preview tags (#89), the link-import cache hit (runbook §3, uses production traffic), and the `poe2-ui` plugin loading in a new session (#128). | Live site; `.claude/settings.json` | Each seen working once |
+| 15 | Low | needs me | **Checks never confirmed live:** share-link preview tags (#89), the link-import cache hit (runbook §3, uses production traffic), and the UI skills loading in a new cloud session (#130, which replaces the plugin from #69 and #128). | Live site; #130 | Each seen working once |
 | 16 | Later | ready, large | **Spell, trap and shield damage in core.** No 1.0 reference build meets the 25% bar: spells and granted skills get no estimate, Fire Trap and Shield Wall read 96% low. 292 of 628 supports have a stat core can't read. The calculator covers this; core is the fallback. | `packages/core/src/offence`, gaps listed in `test/offence-accuracy.test.ts` | Main skill within 25% of PoB, bar not loosened |
 
 Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to Farm (sources in [f13-proposal](docs/plans/f13-proposal.md)).
