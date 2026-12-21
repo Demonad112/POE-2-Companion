@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Claude settings parse
+        # Claude Code cannot apply a settings file that does not parse, and nothing else in CI reads it.
+        run: node -e "JSON.parse(require('fs').readFileSync('.claude/settings.json', 'utf8'))"
       - run: npm ci
       - name: Audit runtime deps
         # Runtime dependencies only; dev tooling advisories don't ship.
