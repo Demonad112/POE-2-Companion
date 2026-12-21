@@ -1,4 +1,4 @@
-# poe2-ui
+# UI skills
 
 Skills for designing and reviewing the [PoE2 Endgame Companion](https://poe2-companion.demonad.workers.dev/).
 
@@ -12,13 +12,13 @@ Skills for designing and reviewing the [PoE2 Endgame Companion](https://poe2-com
 | vercel-react-best-practices | React / Next.js performance, scoped to a static export |
 | vercel-react-view-transitions | Card-to-page morphs, list reorders, directional navigation; user-triggered only |
 
-Enabled for this repo in `.claude/settings.json`; the marketplace is `.claude-plugin/marketplace.json`, read from the repo's default branch on GitHub. Enabling doesn't install it: after trusting the folder, each person installs it once from the repo root:
+These are project skills: Claude Code loads them from `.claude/skills/` in every session in this repo, cloud or local. Nothing to install.
+
+If you installed the old `poe2-ui` plugin locally, uninstall it to avoid duplicates:
 
 ```bash
-claude plugin install poe2-ui@poe2-companion --scope project
+claude plugin uninstall poe2-ui@poe2-companion --scope project
 ```
-
-Then run `/reload-plugins` or start a new session.
 
 Try: "Redesign the character page overview", "Make the farm dashboard less generic", "Review the checklist page UI".
 
