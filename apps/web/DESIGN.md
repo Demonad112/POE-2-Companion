@@ -178,7 +178,7 @@ components:
 
 # Design System: PoE2 Endgame Companion — Gilded Atlas v2
 
-The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJdz`): its `README.md`, `tokens.css` and the "Gilded Atlas v2" block at the end of `components/bundle.css`. This file says how the site applies it. Copy values from those files; never guess one. The rollout plan was completed and removed; see git history for `docs/plans/gilded-atlas-v2.md`.
+The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJdz`): its `README.md`, `tokens.css` and the "Gilded Atlas v2" block at the end of `components/bundle.css`. This file says how the site applies it. Copy values from those files; never guess one. The rollout is complete (#56–#61).
 
 ## Overview
 
@@ -194,7 +194,7 @@ The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJ
 
 ### Rollout state
 
-v2 lands in stacked PRs (plan §PRs). Shipped: tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4); Home: HomeHero, ProgressStrip and the four ModuleCards on the thread rail (PR 5); Character › Overview: the CharBanner with the section tabs over every character tab, the verdict line, three GradeCards, Resistances & Cap, Max Effective Hit Taken, the damage split, the StepList and the Holding up / Gaps callouts (PR 6). The other character tabs keep their v1 markup (the Defence tab's plate and seal included).
+v2 shipped in stacked PRs (#56–#61): tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4); Home: HomeHero, ProgressStrip and the four ModuleCards on the thread rail (PR 5); Character › Overview: the CharBanner with the section tabs over every character tab, the verdict line, three GradeCards, Resistances & Cap, Max Effective Hit Taken, the damage split, the StepList and the Holding up / Gaps callouts (PR 6). The other character tabs keep their v1 markup (the Defence tab's plate and seal included).
 
 ## Colors
 

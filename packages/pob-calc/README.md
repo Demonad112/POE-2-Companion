@@ -77,7 +77,7 @@ The result has the same shape as `upgraded-disco-companion`'s `services/pob-engi
 
 | Piece | What |
 |---|---|
-| `vendor/pob2` | Submodule: `Demonad112/PathOfBuilding-PoE2` at `fe64d19` (tag v0.27.0). Never edited. |
+| `vendor/pob2` | Symlink to the repo's `vendor/pob2`: `Demonad112/PathOfBuilding-PoE2` at `fe64d19` (tag v0.27.0). Never edited. |
 | `third_party/` | Pristine Lua 5.2.4, LuaBitOp 1.0.2, luautf8 0.1.6, zlib 1.3.1. |
 | `native/patches/` | Six small Lua patches so PoB runs as on its LuaJIT (below). |
 | `native/pobcalc.c` | The host: `bit` as a global, `lua-utf8`, `pobhost` (zlib inflate/deflate, chdir, clock). Builds natively (CLI) and with emcc (`pob_boot` / `pob_eval`). |
