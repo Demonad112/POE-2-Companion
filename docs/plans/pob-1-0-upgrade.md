@@ -1,4 +1,4 @@
-# PoE2 1.0 / PoB2 0.26.0 Upgrade Plan & State
+# PoE2 1.0 / PoB2 0.27.0 Upgrade Plan & State
 
 Consolidated from `docs/plans/pob-1-0-upgrade.md` and `docs/plans/pob-1-0-upgrade-handoff.md`. Last verified on `main` @ `c6fe52c` (2026-12-18).
 
@@ -13,7 +13,7 @@ Consolidated from `docs/plans/pob-1-0-upgrade.md` and `docs/plans/pob-1-0-upgrad
 | 1.0 reference builds | **Committed** (#81): 5 poe2db codes in `packages/core/test/pob2/poe2db-1-0/` | Wire into oracles & `offence-accuracy.test.ts` |
 | Oracle-era 0.5 data (`packages/core/test/reference/oracle-data-7d6f530/`) | **Deleted** (finish-1-0 PR 5) | `offence-accuracy.test.ts` uses the 1.0 codes |
 | `ONE_ZERO_CONFIRMED` (`packages/core/src/capabilities.ts`) | **Empty** (same-line 1.0 checks run; gates only a newer line) | Populate per verified check |
-| PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream `v0.26.0` | No change needed |
+| PoB fork `Demonad112/PathOfBuilding-PoE2` | `dev` = upstream `v0.27.0` | No change needed |
 
 ## Completed Batches
 - [x] **Batch 0:** plan & decisions (core TS stays the calculator; PoB2 MIT is the sole source — no RePoE2, no GPL `poe2brain`).
