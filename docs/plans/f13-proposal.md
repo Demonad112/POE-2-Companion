@@ -1,6 +1,6 @@
 # 1.0 starter and farm ranks: sources
 
-The evidence behind the ranks on `/start` and the Farm tiers (F13). Applied in #105 on 2026-12-19. The source ids are the keys of `TIER_LISTS_10` in `apps/web/src/data/sourceMeta.ts`. Per-row reasons are in git history (#102, #104).
+The evidence behind the ranks on `/start` and the Farm tiers (F13). Applied in #105 on 2026-12-19. Ids S1 to S8 are the keys of `TIER_LISTS_10` in `apps/web/src/data/sourceMeta.ts`; S9 and S10 are used only here. Per-row reasons are in git history (#102, #104).
 
 Ranks are rough. Bump a row's `asOfPatch` only with a dated source for that patch.
 

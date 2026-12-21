@@ -25,9 +25,10 @@ Pin a PoB2 **release tag** commit, not the head of `dev`.
 | Defence and score goldens | Only fixtures that have the changed mechanic | The pool changes on other builds |
 | `monster-stats.json`, damage-axis tests | Values match PoB's `Data/Misc.lua` exactly | Map levels change; levels go missing |
 | `soul-cores.json`, gear audit | Only items with Soul Cores | Other gear results move |
-| A PR that touches no data or engine | Nothing | Any golden change |
+| A PR that touches no data or engine | Nothing | Any golden or e2e expectation change |
 
-- Keep the 25% main-skill bar in `offence-accuracy.test.ts`. A build that misses it is recorded as a known gap with its PoB reason, never by loosening the bar.
+- Keep the 25% main-skill bar in `offence-accuracy.test.ts`. A build that misses it is recorded in the test as a known gap with its PoB reason and listed in the PR, never by loosening the bar.
+- Never lower the coverage floors, or delete a test, to get green.
 - Never edit `packages/data/generated` or an oracle file by hand. Change the exporter or builder and run it.
 - Cite PoB's file and line for every mechanic. What PoB doesn't settle goes in the PR as unconfirmed, not guessed.
 - A change PoB's own notes don't mention is accepted only as shipped behaviour, and named in the PR and in STATE.md.

@@ -72,7 +72,7 @@ Tables are in `apps/web/migrations`. The Workers Builds deploy command applies p
 
 Per-client burst limits (`ratelimits` in `wrangler.jsonc`: 5 share creates, 10 beacons, 20 link reads per IP per minute) answer 429 with `Retry-After`; the link import backs off on its own and Copy link falls back to the long link.
 
-Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget.
+Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget during 1.0 launch week (still at that size; `STATE.md` item 14).
 
 Build-site link import is on: KV namespace `poe2-cache` is pinned as `CACHE` in `apps/web/wrangler.jsonc`, and Workers Builds sets `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev`. Unset that variable and retry the build to turn it off. poe.ninja import stays off (`NINJA_IMPORT_BLOCKED` in `apps/web/src/lib/proxy.ts`).
 
