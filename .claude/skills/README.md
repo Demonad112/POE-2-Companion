@@ -18,6 +18,7 @@ If you installed the old `poe2-ui` plugin locally, uninstall it to avoid duplica
 
 ```bash
 claude plugin uninstall poe2-ui@poe2-companion --scope project
+claude plugin marketplace remove poe2-companion
 ```
 
 Try: "Redesign the character page overview", "Make the farm dashboard less generic", "Review the checklist page UI".
