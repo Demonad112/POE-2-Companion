@@ -48,8 +48,21 @@ describe('typeExpressionMatches', () => {
 })
 
 describe('supportValue', () => {
-  // The typed "more" case is Pure Brutality: 30% more Physical, no elemental or chaos damage.
-  const brutality = catalog.support('Pure Brutality')!
+  // The typed "more" case is Pure Brutality as PoB2 0.26.0 mapped it: 30% more Physical, no elemental or chaos damage.
+  // PoB2 0.27.0's regenerated sup_str.lua dropped its statMap (the stat is now unmapped there), so the maths is tested
+  // on the 0.26.0 shape and the shipped gem is checked against the pin below.
+  const shipped = catalog.support('Pure Brutality')!
+  const brutality = {
+    ...shipped,
+    effects: [
+      {
+        stat: 'support_brutality_physical_damage_+%_final',
+        value: 30,
+        mods: [{ name: 'PhysicalDamage', type: 'MORE', flags: [], keywords: [], conditions: [], conditional: false }],
+      },
+    ],
+    unmapped: [],
+  } as typeof shipped
 
   it('weighs a typed "more" by the skill\'s own damage split', () => {
     const pure = supportValue(brutality, types('Attack', 'Damage'), [{ type: 'physical', percent: 100 }])
@@ -61,6 +74,16 @@ describe('supportValue', () => {
     ])
     expect(mixed.damage).toBeCloseTo(0.6 * 1.3)
     expect(mixed.dps).toBeLessThan(1)
+  })
+
+  it('ships Pure Brutality as PoB2 0.27.0 has it: the 30% more Physical unmapped, the no-elemental flag kept', () => {
+    expect(shipped.unmapped.map((u) => u.stat)).toContain('support_brutality_physical_damage_+%_final')
+    expect(supportValue(shipped, types('Attack', 'Damage'), [{ type: 'physical', percent: 100 }]).damage).toBeCloseTo(1)
+    const mixed = supportValue(shipped, types('Attack', 'Damage'), [
+      { type: 'physical', percent: 60 },
+      { type: 'cold', percent: 40 },
+    ])
+    expect(mixed.damage).toBeCloseTo(0.6)
   })
 
   // PoB maps Brutality I's 1.0 stats globally (Data/SkillStatMap.lua:985,1271): gain 25% as physical, 50% less elemental.

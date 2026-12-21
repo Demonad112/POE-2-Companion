@@ -6,7 +6,7 @@
 //
 // Reads PoB2's generated src/Data/Gems.lua. Nothing is scraped; re-run it when the vendor/pob2 pin moves.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseLuaValue } from './extract-affixes.mjs'
@@ -49,7 +49,10 @@ export function buildGemTable(pob2Dir) {
   let commit = null
   let version = null
   try {
-    commit = execFileSync('git', ['-C', pob2Dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    // vendor/pob2 is fetched by the repo's pob2:sync, not a git checkout: its PIN.json names the commit.
+    commit = existsSync(join(pob2Dir, 'PIN.json'))
+      ? JSON.parse(readFileSync(join(pob2Dir, 'PIN.json'), 'utf8')).commit
+      : execFileSync('git', ['-C', pob2Dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   } catch {}
   try {
     version = /Version number="([^"]+)"/.exec(readFileSync(join(pob2Dir, 'manifest.xml'), 'utf8'))?.[1] ?? null

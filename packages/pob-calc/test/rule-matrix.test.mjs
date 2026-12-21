@@ -37,12 +37,13 @@ const RULES = {
   },
   'bare-spell': { why: 'max Power Charges 5 (base 3): applied', applied: ['usePowerCharges'] },
   'monk-unconfigured': {
-    why: 'empty Config: Shock and Daze have high uptime, Freeze is suggested, and Mantra of Destruction needs 8 Combo',
-    applied: ['usePowerCharges', 'multiplierRage', 'multiplierCombo', 'conditionCritRecently', 'conditionEnemyShocked', 'conditionShockedEnemyRecently', 'conditionEnemyDazed'],
+    // 8 Combo (Mantra of Destruction) is inert at PoB2 0.27.0: the build's Combo spenders left Full DPS (applied at 0.26.0).
+    why: 'empty Config: Shock and Daze have high uptime, Freeze is suggested, and 8 Combo for Mantra of Destruction is inert',
+    // No critical-hit-recently consumer at 0.27.0: Blazing Critical's buff moved to its own condition (conditionBlazingCritical).
+    applied: ['usePowerCharges', 'multiplierRage', 'conditionEnemyShocked', 'conditionShockedEnemyRecently', 'conditionEnemyDazed'],
     notApplied: ['conditionNonCritRecently', 'conditionHaveEnergyShield', 'conditionFrozenEnemyRecently', 'conditionEnemyFrozen', 'conditionEnemyIgnited'],
     suggested: ['conditionFrozenEnemyRecently'],
-    inert: ['conditionHaveEnergyShield'],
-    values: { multiplierCombo: 8 },
+    inert: ['conditionHaveEnergyShield', 'multiplierCombo'],
     // Defensive: being hit recently has a consumer (Tier 2, judged on TotalEHP); the Savage Hit / Hit by <element>
     // options PoB only shows because they imply it are not separate candidates, and Low Life is no candidate with
     // nothing reserving Life.

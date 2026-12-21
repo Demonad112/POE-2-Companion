@@ -361,7 +361,12 @@ export function codeBreakdowns(snap: PobSnapshot, model: CharModel, tree: Passiv
   }
 
   // --- quest rewards: a saved input, else PoB's default (a Stat reward on, an Options reward off) ---
-  for (const q of base.questRewards) {
+  // PoB2 0.27.0 moved them onto the tree (read above as passives). A code that allocates no quest-reward node was saved
+  // before that, with the rewards as Config inputs: read those from PoB2 0.26.0's list.
+  const live = normalizePassives(model).live
+  const savedBeforeQuestNodes = !live.some((id) => tree.node(id)?.isQuestReward)
+  const quests = base.questRewards.length ? base.questRewards : savedBeforeQuestNodes ? (base.legacyQuestRewards ?? []) : []
+  for (const q of quests) {
     const saved = inputs[q.key]
     let chosen: string | null = null
     if (q.stat !== undefined) chosen = saved === false ? null : q.stat

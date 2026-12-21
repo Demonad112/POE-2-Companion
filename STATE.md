@@ -4,8 +4,8 @@ Last verified on `main` @ `93d5db8` (2026-12-20, after PRs #83–#122). Keep thi
 
 ## Live State at a Glance
 - **Site / Worker:** `poe2-companion` on Cloudflare Workers Builds (`main`). `preview_urls: true`, isolated preview D1 `poe2-shares-preview` (`0bd40ae9-…`), prod D1 `poe2-shares` (`c32f66a9-…`, migrations `0001`–`0002`), KV `poe2-cache` bound as `CACHE`.
-- **Game data:** PoB2 `0.26.0` (`3d6df1a`), game `1.0.0`, tree `1_0`, in-repo extractor (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`). No RePoE; PoB2 (MIT) is the sole data source.
-- **Browser PoB engine:** **ON.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.26.0-1` (`3d6df1a`, matching the data, `engineMatchesData === true`). Source lives in-repo at `packages/pob-calc`.
+- **Game data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, in-repo extractor (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`). No RePoE; PoB2 (MIT) is the sole data source.
+- **Browser PoB engine:** **ON.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.27.0-1` (`fe64d19`, matching the data, `engineMatchesData === true`). Source lives in-repo at `packages/pob-calc`.
 - **poe.ninja URL import:** **OFF** (`NINJA_IMPORT_BLOCKED = true`, `apps/web/src/lib/proxy.ts:31`). Build-site link import (`/api/pob-link`) is live in prod; unset in Previews.
 - **1.0 reference builds (#81):** 5 poe2db codes stored byte-for-byte in `packages/core/test/pob2/poe2db-1-0/` (Shadow 22 Fire Trap, Smith of Kitava 99 Shield Wall, Lich 96 Despair, Lich 96 Essence Drain, Oracle 90 Detonate Dead). They are the `/builds` list (F13): metadata in `apps/web/src/data/starterBuilds.ts`, one row per code file (unit test checks the files exist). Copies with PoB oracles in `packages/core/test/reference/poe2db-*/` (PR 5).
 - **CI:** `build-web` builds once and runs `npm run js-budget -w @poe2/web` (no Lighthouse CI); 4 e2e shards download `web-out`. `a11y.spec` covers WCAG 2.0/2.1/2.2 A/AA + 404, Ctrl K dialog, mobile More/Menu sheets.

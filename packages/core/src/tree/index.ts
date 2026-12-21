@@ -42,6 +42,8 @@ export interface TreeNodeRaw {
   a?: string
   /** 1 when this is the ascendancy class node itself. */
   c?: 1
+  /** 1 for a quest-reward node (PoB2 0.27.0+), which replaced the Config tab's quest rewards. */
+  q?: 1
 }
 
 export interface PassiveTreeData {
@@ -80,6 +82,11 @@ export interface CharacterBase {
   /** Elemental resistances start at the config's penalty (`resistancePenalty`, else `penaltyDefault`); chaos at `chaosBase`. */
   resistance: { penaltyDefault: number; chaosBase: number; max: number }
   questRewards: QuestReward[]
+  /**
+   * PoB2 0.26.0's Config-tab quest rewards (a sourced input, not the pinned PoB): 0.27.0 moved them onto the tree, so
+   * only a code saved before then, which allocates no quest-reward node, still carries them as Config inputs.
+   */
+  legacyQuestRewards?: QuestReward[]
 }
 
 export interface Extent {
@@ -100,6 +107,8 @@ export interface TreeNode {
   /** Null for main-tree nodes. */
   ascendancy: string | null
   isAscendancyClassNode: boolean
+  /** A quest-reward node (PoB2 0.27.0+). */
+  isQuestReward: boolean
 }
 
 function toNode(id: number, raw: TreeNodeRaw): TreeNode {
@@ -113,6 +122,7 @@ function toNode(id: number, raw: TreeNodeRaw): TreeNode {
     stats: raw.s ?? [],
     ascendancy: raw.a ?? null,
     isAscendancyClassNode: raw.c === 1,
+    isQuestReward: raw.q === 1,
   }
 }
 

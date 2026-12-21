@@ -21,7 +21,7 @@ test('character', () => {
 })
 
 test('resist caps: derived when over cap, assumed otherwise', () => {
-  assert.deepEqual(model.resists.cold, { value: 80, overCap: 59, cap: 80, capSource: 'derived' })
+  assert.deepEqual(model.resists.cold, { value: 80, overCap: 44, cap: 80, capSource: 'derived' }) // 59 at PoB2 0.26.0: its Config-tab quest rewards (+10% cold, +5% all) left with 0.27.0
   assert.deepEqual(model.resists.chaos, { value: 53, overCap: 0, cap: 75, capSource: 'assumed' })
 })
 
@@ -70,7 +70,7 @@ test('config', () => {
 const mod = (slot, text) => model.items.slots[slot].item.mods.find((m) => m.text === text)
 
 test('affix data records the PoB2 pin it was built from', () => {
-  assert.equal(model.affixData.pob2Version, '0.26.0')
+  assert.equal(model.affixData.pob2Version, '0.27.0')
   assert.equal(model.affixData.schema, 3)
 })
 

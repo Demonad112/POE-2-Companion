@@ -64,16 +64,16 @@
     {
       "AreaOfEffectRadiusMetres": 1.7,
       "AverageDamage": 0,
-      "CombinedDPS": 0.00073654158763367,
+      "CombinedDPS": 41.6636,
       "Cooldown": 4.026,
       "CritChance": 11.4,
       "CritMultiplier": 2,
       "HitChance": 100,
-      "IgniteDPS": 0.00073654158763367,
       "ManaCost": 0,
+      "PoisonDPS": 41.6636,
       "Speed": 0.24838549428713,
       "TotalDPS": 0,
-      "TotalDotDPS": 0.00073654158763367,
+      "TotalDotDPS": 41.6636,
       "activeSkill": 1,
       "enabled": true,
       "group": 4,
@@ -184,10 +184,10 @@
       "HitChance": 63.5,
       "IgniteDPS": 0.0070706760876524,
       "ManaCost": 13,
-      "PoisonDPS": 70.379138110614,
+      "PoisonDPS": 107.89558248001,
       "Speed": 1.980408847185,
       "TotalDPS": 53.950722183953,
-      "TotalDotDPS": 70.386208786702,
+      "TotalDotDPS": 107.9026531561,
       "activeSkill": 1,
       "enabled": true,
       "group": 8,
@@ -467,16 +467,16 @@
     {
       "AreaOfEffectRadiusMetres": 1.7,
       "AverageDamage": 0,
-      "CombinedDPS": 0.00073654158763367,
+      "CombinedDPS": 41.6636,
       "Cooldown": 4.026,
       "CritChance": 11.4,
       "CritMultiplier": 2,
       "HitChance": 100,
-      "IgniteDPS": 0.00073654158763367,
       "ManaCost": 0,
+      "PoisonDPS": 41.6636,
       "Speed": 0.24838549428713,
       "TotalDPS": 0,
-      "TotalDotDPS": 0.00073654158763367,
+      "TotalDotDPS": 41.6636,
       "activeSkill": 1,
       "enabled": true,
       "group": 15,
@@ -489,8 +489,26 @@
         "TotalMax": 91.45,
         "TotalMin": 46.25
       },
-      "pobGroup": 14,
+      "pobGroup": 3,
       "skill": "Release Toxins"
+    },
+    {
+      "AreaOfEffectRadiusMetres": 1.9,
+      "AverageDamage": 0,
+      "CombinedDPS": 0,
+      "Cooldown": 0.132,
+      "CritChance": 5.7,
+      "CritMultiplier": 2,
+      "HitChance": 100,
+      "ManaCost": 0,
+      "Speed": 1.18,
+      "TotalDPS": 0,
+      "TotalDotDPS": 0,
+      "activeSkill": 2,
+      "enabled": true,
+      "group": 15,
+      "pobGroup": 3,
+      "skill": "Plague Burst"
     },
     {
       "AverageDamage": 0,
@@ -506,7 +524,7 @@
       "activeSkill": 1,
       "enabled": true,
       "group": 16,
-      "pobGroup": 15,
+      "pobGroup": 1,
       "skill": "Shadowstep"
     },
     {
@@ -522,7 +540,7 @@
       "activeSkill": 1,
       "enabled": true,
       "group": 17,
-      "pobGroup": 16,
+      "pobGroup": 2,
       "skill": "Empower Medallion"
     },
     {
@@ -548,7 +566,7 @@
         "TotalMax": 120.3,
         "TotalMin": 30
       },
-      "pobGroup": 17,
+      "pobGroup": 14,
       "skill": "Dagger Stab"
     }
   ]

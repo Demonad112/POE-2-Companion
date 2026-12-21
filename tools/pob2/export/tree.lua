@@ -46,6 +46,7 @@ for _, id in ipairs(L.sortedKeys(tree.nodes)) do
 		isAscendancyStart = n.isAscendancyStart or nil,
 		isJewelSocket = n.isJewelSocket or nil,
 		isOnlyImage = n.isOnlyImage or nil,
+		isQuestReward = n.isQuestReward or nil,
 		classesStart = L.list(n.classesStart),
 		connections = connections,
 	}

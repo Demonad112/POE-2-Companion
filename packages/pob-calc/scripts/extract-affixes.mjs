@@ -7,7 +7,7 @@
 // roll ranges, level, group, prefix/suffix and spawn weights) and src/Data/Bases/*.lua (base name -> type + tags).
 // Nothing is scraped; re-run it when the vendor/pob2 pin moves. Output is one mod per line so diffs stay readable.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { modTemplate } from '../web/affix-tiers.mjs'
@@ -241,7 +241,10 @@ export function buildAffixTable(pob2Dir) {
   let commit = null
   let version = null
   try {
-    commit = execFileSync('git', ['-C', pob2Dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    // vendor/pob2 is fetched by the repo's pob2:sync, not a git checkout: its PIN.json names the commit.
+    commit = existsSync(join(pob2Dir, 'PIN.json'))
+      ? JSON.parse(readFileSync(join(pob2Dir, 'PIN.json'), 'utf8')).commit
+      : execFileSync('git', ['-C', pob2Dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   } catch {}
   try {
     version = /Version number="([^"]+)"/.exec(readFileSync(join(pob2Dir, 'manifest.xml'), 'utf8'))?.[1] ?? null
