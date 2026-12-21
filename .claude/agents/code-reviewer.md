@@ -14,7 +14,7 @@ Block the PR on:
 - Lowered coverage floors, or goldens updated without an explained behavior change.
 - Guide content in apps/web/src/data without a SourceRef and asOfPatch.
 - A weakened tree version gate (checkTreeVersion).
-- Worker changes: unvalidated input, open proxy or SSRF in pobLink, missing rate limit, account name exposed in shares or previews, binding not duplicated under previews.
+- Worker changes: unvalidated input, open proxy or SSRF in pobLink, missing rate limit, account name exposed in shares or previews, binding not duplicated under previews (CACHE is omitted there on purpose).
 - GPL code (poe2brain). This repo is MIT.
 
 Also check: e2e waits use data-testid, and above-the-fold phone tests are covered for header or banner changes.
