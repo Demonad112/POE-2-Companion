@@ -104,6 +104,6 @@ Labels in brackets are the ones code comments and tests use.
 | PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added, UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
-| Duet content tasks [D1–D7] | #132, #133, #134, and the close-out PR | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
+| Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).

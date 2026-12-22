@@ -22,7 +22,7 @@ The 1.0 data work has landed. What is left splits in two: wrong or old text, whi
 1. **Site text:** D1, D2 and D3 (#134).
 2. **Farm data:** D4 and D5 (#133).
 3. **Docs:** D6, plus adding this plan to the repo (#132).
-4. **Close out:** D7.
+4. **Close out:** D7 (#135).
 
 | Id | Task | Start | Risk |
 |---|---|---|---|
