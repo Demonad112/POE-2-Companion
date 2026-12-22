@@ -9,7 +9,11 @@ import { lineOrder, type NewerLine } from './provenance/line.js'
 import type { TreeCheck } from './tree/index.js'
 
 /** Why Path of Building's engine did not run a pasted code. Versions are PoB2 versions (`0.26.0`), or short commits. */
-export type EngineGate = { kind: 'mismatch'; engine: string; data: string } | { kind: 'unsupported'; declared: string; shipped: string }
+export type EngineGate =
+  | { kind: 'mismatch'; engine: string; data: string }
+  | { kind: 'unsupported'; declared: string; shipped: string }
+  /** The code does not show whether its quest rewards are in its totals (`questRewardPlan`). */
+  | { kind: 'quest-rewards' }
 
 export interface DisabledGroup {
   key: 'newer-line' | 'tree' | 'engine'
@@ -53,6 +57,10 @@ export function engineTreeText(declared: string, shipped: string): string {
   return `This code is on ${what} (${declared}) than the engine’s (${bare(shipped)}), so only the damage stored in the code is shown.`
 }
 
+/** Wording for a code whose totals fit neither with nor without its saved quest rewards. */
+export const ENGINE_REWARDS_UNCLEAR_TEXT =
+  'This code doesn’t show whether its quest rewards are counted in its totals, so the engine isn’t run on it and only the totals saved in the code are shown.'
+
 /**
  * Everything switched off for this character, grouped by cause. Empty when every check runs.
  * `engine` is null when the engine ran, is still running, or was never going to run (a poe.ninja import, no engine).
@@ -79,7 +87,12 @@ export function disabledChecks(
     groups.push({
       key: 'engine',
       checks: ['Path of Building engine'],
-      reason: engine.kind === 'mismatch' ? engineMismatchText(engine.engine, engine.data) : engineTreeText(engine.declared, engine.shipped),
+      reason:
+        engine.kind === 'mismatch'
+          ? engineMismatchText(engine.engine, engine.data)
+          : engine.kind === 'unsupported'
+            ? engineTreeText(engine.declared, engine.shipped)
+            : ENGINE_REWARDS_UNCLEAR_TEXT,
     })
   }
   return groups

@@ -110,6 +110,8 @@ for (const n of kept) {
   if (n.isAscendancyStart) entry.c = 1
   // A quest-reward node (PoB2 0.27.0+): allocated for free, replaces the Config tab's quest rewards.
   if (n.isQuestReward) entry.q = 1
+  // A choice reward's options: the effect id a code saves in <VariantOverride>, and what that pick gives.
+  if (n.options) entry.o = n.options.map((o) => ({ e: o.effectId, s: o.stats }))
   nodes[n.id] = entry
 
   if (x < minX) minX = x
