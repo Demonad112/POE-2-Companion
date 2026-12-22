@@ -182,7 +182,7 @@ export function ManualPriceCheck() {
                   {quick.map((q) => (
                     <li key={q.internalId}>
                       <button type="button" className="chip" onClick={() => addChip(q.tradeId!, q.text)}>
-                        + {q.text}
+                        {q.text.startsWith('+') ? q.text : `+ ${q.text}`}
                       </button>
                     </li>
                   ))}
