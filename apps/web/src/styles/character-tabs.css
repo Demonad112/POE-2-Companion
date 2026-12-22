@@ -1,11 +1,22 @@
 /* Character tabs (PX4). The strip is the v2 sub-tabs along the bottom of the character banner (styles/v2.css
-   `.subtabs [role="tab"]`); here it only scrolls sideways at phone width without a scrollbar; the edge fades while more tabs are off-screen
-   (useScrollFade + globals.css `[data-scroll-fade]`). */
+   `.subtabs [role="tab"]`); here it wraps below the desktop width. Where it still overflows it scrolls sideways without a scrollbar and the edge
+   fades (useScrollFade + globals.css `[data-scroll-fade]`). */
 .ct-bar {
   scrollbar-width: none;
 }
 .ct-bar::-webkit-scrollbar {
   display: none;
+}
+/* Below the desktop width the seven tabs wrap instead of scrolling, so none starts off screen. */
+@media (width < 981px) {
+  .ct-bar.subtabs {
+    flex-wrap: wrap;
+  }
+  .ct-bar.subtabs [role='tab'] {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 10px;
+  }
 }
 .ct-count {
   margin-left: 6px;
