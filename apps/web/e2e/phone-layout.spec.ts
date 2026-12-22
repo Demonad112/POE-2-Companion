@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 
 /**
  * C1 (phone-layout): the advice and the first action of each page sit near the top of a 390 x 844 phone. The limits are
- * the targets in docs/plans/master-plan.md, measured from the top of the page.
+ * measured from the top of the page.
  */
 test.beforeEach(async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout')
@@ -62,6 +62,63 @@ test('Campaign: the first tick is near the top, and the reward totals open from 
   await tracker.getByRole('button', { name: /Permanent rewards/ }).click()
   await expect(tracker.getByRole('progressbar', { name: 'Spirit' })).toBeVisible()
   await expect(tracker.locator('[data-reward-basis]')).toBeVisible()
+})
+
+test('Builds: the filters sit behind one button, and the first guide starts on the first screen', async ({ page }) => {
+  await page.goto('builds/')
+  const card = page.getByTestId('build-card').first()
+  await expect(card).toBeVisible()
+  expect(await pageTop(card)).toBeLessThan(844)
+  const button = page.getByRole('button', { name: /^Filters/ })
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByLabel('Stage')).toBeHidden()
+  expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator(`[id="${await button.getAttribute('aria-controls')}"]`)).toBeVisible()
+  await page.getByLabel('Stage').selectOption('endgame')
+  await button.click()
+  await expect(button).toHaveText('Filters (1 active)')
+  await expect(page.getByLabel('Stage')).toBeHidden()
+})
+
+test('Character: all seven tabs are on screen, on two rows', async ({ page }) => {
+  await openExample(page)
+  const tabs = page.getByRole('tablist', { name: 'Character sections' }).getByRole('tab')
+  await expect(tabs).toHaveCount(7)
+  const boxes = await Promise.all((await tabs.all()).map((t) => t.boundingBox()))
+  for (const box of boxes) {
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+    expect(box!.height).toBeGreaterThanOrEqual(44)
+  }
+  expect(new Set(boxes.map((b) => Math.round(b!.y))).size).toBe(2)
+})
+
+test('Trade: "Open on trade site" is on the first screen', async ({ page }) => {
+  await page.goto('trade/')
+  const link = page.getByRole('link', { name: 'Open on trade site' })
+  await expect(link).toBeVisible()
+  const bar = (await page.locator('.tab-bar').boundingBox())!
+  const box = (await link.boundingBox())!
+  expect(await pageTop(link)).toBeLessThan(844)
+  expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
+  expect(box.height).toBeGreaterThanOrEqual(44)
+})
+
+test('Atlas: all five tabs are on screen, with no sideways scroll', async ({ page }) => {
+  await page.goto('atlas/')
+  const list = page.getByRole('tablist', { name: 'Atlas guide sections' })
+  const tabs = list.getByRole('tab')
+  await expect(tabs).toHaveCount(5)
+  for (const tab of await tabs.all()) {
+    const box = (await tab.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect((await tapArea(tab)).height).toBeGreaterThanOrEqual(44)
+  }
+  expect(await list.evaluate((e) => e.parentElement!.scrollWidth - e.parentElement!.clientWidth)).toBeLessThanOrEqual(1)
 })
 
 /** How wide and tall the area is where a tap lands on this control, along the lines through its centre. */

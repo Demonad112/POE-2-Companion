@@ -14,7 +14,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next: batch 2, phone layout at 390 px**, from the [master plan](docs/plans/master-plan.md). Then batches 3 to 5 in order. The site is finished when all five are merged.
+**Next: batch 3, old PoB codes**, from the [master plan](docs/plans/master-plan.md). Then batches 4 and 5 in order. The site is finished when all five are merged.
 
 "Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 3, 6, 7, 11 and 12 are gone: 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
@@ -114,5 +114,6 @@ Labels in brackets are the ones code comments and tests use.
 | Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
 | Finish plan | #146 | Master plan replaced by batches 1 to 5, `review-later.md` added, two decisions recorded |
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
+| Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
 
 Closed without merging: #48, #82, #103 and #145 (each replaced), #136 (dropped). See My steps 5.

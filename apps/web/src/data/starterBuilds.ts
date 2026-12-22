@@ -318,6 +318,11 @@ export interface BuildFilters {
 
 export const NO_FILTERS: BuildFilters = { stage: "", playStyle: "", difficulty: "", budget: "", className: "", leagueStart: false };
 
+/** How many of the filter controls are set: the figure on the phone Filters button. */
+export function activeFilterCount(filters: BuildFilters): number {
+  return Object.values(filters).filter(Boolean).length;
+}
+
 export function filterBuilds(builds: readonly BuildRecord[], filters: BuildFilters): BuildRecord[] {
   return builds.filter((build) =>
     (!filters.stage || build.stage === filters.stage) &&

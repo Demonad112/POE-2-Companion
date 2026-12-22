@@ -45,3 +45,4 @@ What the [master plan](master-plan.md) leaves out on purpose. Nothing here block
 - (Batch 1) The source note on `step-chain-expedition` (`data/roadmap.ts`) still says "'Tiscalion's Flame' is unverified". The row is confirmed, so it shows as a tooltip in Pro. `data/bosses.ts` has the same note, hidden with Farm.
 - (Batch 1) `step-juiced-loop` still points readers to "the dashboard" and a ranked strategy list, which are hidden with Farm.
 - (Batch 4) Saved data that parses but has one part in the wrong shape still loses that part with no copy (`salvage` in `lib/storage.ts`). Only data that can't be read at all is copied to `<key>:unreadable`.
+- (Batch 2) Not checked on a real phone: the stuck Link card on `/trade` with the on-screen keyboard up, and the safe area on iPhone.

@@ -1,4 +1,11 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+
+/** Phones keep the filters behind one button; wider screens always show them. */
+async function openFilters(page: Page) {
+  const button = page.getByRole('button', { name: /^Filters/ })
+  if ((await button.isVisible()) && (await button.getAttribute('aria-expanded')) === 'false') await button.click()
+}
 
 test('build filters combine, guide links work and a snapshot remains selectable', async ({ page }) => {
   await page.goto('builds/')
@@ -6,6 +13,7 @@ test('build filters combine, guide links work and a snapshot remains selectable'
   await expect(cards.first()).toContainText('Fubgun')
   await expect(cards.first().getByRole('link', { name: 'Open guide' })).toHaveAttribute('href', /mobalytics\.gg\/poe-2\/builds\//)
 
+  await openFilters(page)
   await page.getByLabel('Stage').selectOption('bis')
   await expect(page.getByTestId('empty-hint')).toContainText('No best-in-slot entries are verified')
   await page.getByRole('button', { name: 'Clear filters' }).click()
@@ -27,6 +35,7 @@ test('Start links to campaign guides and old easy-start URLs exclude level 96 sn
   await expect(page.getByTestId('build-card')).toHaveCount(5)
   await expect(page.getByRole('link', { name: 'View PoB snapshot' })).toHaveCount(0)
 
+  await openFilters(page)
   await page.getByLabel('Stage').selectOption('endgame')
   await expect(page.getByLabel('Good for league start')).not.toBeChecked()
   await expect(page.getByText('Level 96', { exact: false }).first()).toBeVisible()
@@ -39,6 +48,7 @@ test('Start links to campaign guides and old easy-start URLs exclude level 96 sn
 
 test('the chosen leveling snapshot shows on Campaign after reload', async ({ page }) => {
   await page.goto('builds/')
+  await openFilters(page)
   await page.getByLabel('Stage').selectOption('leveling')
   await page.getByRole('button', { name: 'Use this build' }).click()
   await page.goto('campaign/')
@@ -50,6 +60,7 @@ test('catalog and filter controls fit narrow and desktop viewports', async ({ pa
   await page.goto('builds/')
   for (const width of [360, 390, 412, 1440]) {
     await page.setViewportSize({ width, height: 900 })
+    await openFilters(page)
     await expect(page.getByLabel('Stage')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
   }
