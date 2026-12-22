@@ -18,6 +18,47 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '1.0.0c',
+    date: '2026-12-22',
+    items: [
+      {
+        kind: 'app',
+        text: {
+          basic: 'Start now lists the right ascendancies for each class. Spirit Walker is under Huntress, not Druid.',
+          pro: 'Spirit Walker moved from Druid to Huntress. Warbringer and Amazon are ranked A, Blood Mage is D/C as a starter and B on the ladder, and Abyssal Lich is listed as not ranked.',
+        },
+      },
+      {
+        kind: 'app',
+        text: {
+          basic: 'The Act 6 route in Campaign is confirmed.',
+          pro: 'poe2db’s zone pages and ConquestCapped’s 1.0 guide agree on the Act 6 area levels and bosses. Three 1.0 guides agree on the final reward from Doryani, so it is no longer called provisional.',
+        },
+      },
+      {
+        kind: 'app',
+        text: {
+          basic: 'Checklist no longer shows tips from the Forbidden Rites league, which ended on December 11.',
+          pro: 'The Forbidden Rites tip and rows are gone, and the boss diagram no longer promises a 0.5.5 unlock. Trial of Chaos separates the rules that 1.0 guides confirm from the 0.5.5 ones that are still unverified.',
+        },
+      },
+    ],
+  },
+  {
+    patch: '1.0.0c',
+    date: '2026-12-21',
+    items: [
+      {
+        kind: 'data',
+        text: {
+          basic: 'Game data and the browser calculator now use Path of Building 0.27.0.',
+          pro: 'The snapshot is for base game patch 1.0.0 and was extracted on December 20 from PoB2 0.27.0. The browser calculator runs the same version.',
+        },
+        source: { label: 'Data version file', href: 'https://github.com/Demonad112/POE-2-Companion/blob/main/packages/data/generated/version.json' },
+      },
+    ],
+  },
+  {
+    patch: '1.0.0c',
     date: '2026-12-20',
     items: [
       {
