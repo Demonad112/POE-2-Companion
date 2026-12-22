@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import { CURRENT_PATCH, DATA_MAY_BE_OUTDATED, LEAGUE_LABEL } from "@/lib/constants";
 import { BannerDismiss } from "./BannerDismiss";
 import { BannerInfo } from "./BannerInfo";

@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { keepUnreadable, reportSaveFailure } from './saveGuard'
 
 /**
  * A small localStorage-backed store under its own key, for state that is not
@@ -21,18 +22,23 @@ interface LocalStore<T> {
 export function createLocalStore<T>(key: string, fallback: T, accept: (v: unknown) => boolean): LocalStore<T> {
   let cache = fallback
   let loaded = false
+  // Set when unreadable data could not be copied aside, so nothing may replace it.
+  let locked = false
   const listeners = new Set<() => void>()
 
   const get = () => {
     if (typeof window === 'undefined') return fallback
     if (!loaded) {
       loaded = true
+      let raw: string | null = null
       try {
-        const raw = window.localStorage.getItem(key)
+        raw = window.localStorage.getItem(key)
         const parsed: unknown = raw ? JSON.parse(raw) : null
         if (parsed !== null && accept(parsed)) cache = parsed as T
+        else if (raw) locked = !keepUnreadable(key, raw)
       } catch {
         // Unreadable or corrupt: start empty.
+        if (raw) locked = !keepUnreadable(key, raw)
       }
     }
     return cache
@@ -45,10 +51,12 @@ export function createLocalStore<T>(key: string, fallback: T, accept: (v: unknow
       const next = update(prev)
       if (next === prev) return
       cache = next
-      try {
-        window.localStorage.setItem(key, JSON.stringify(next))
-      } catch {
-        // Best-effort only.
+      if (!locked) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(next))
+        } catch {
+          reportSaveFailure()
+        }
       }
       listeners.forEach((l) => l())
     },

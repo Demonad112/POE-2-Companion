@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import { useRef } from "react";
 import { CURRENT_PATCH, LEAGUES } from "@/lib/constants";
 import { withoutHiddenFarm } from "@/lib/farmAvailability";

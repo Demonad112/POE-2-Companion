@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import { useEffect, useState } from "react";
 import { LAUNCH_AT } from "@/lib/constants";
 import { launchPhase, launchText, DAY_MS, LIVE_WINDOW_MS } from "@/lib/launch";

@@ -60,7 +60,7 @@ test.describe('short links (mocked API)', () => {
     await page.route('**/api/shares', (route) => route.fulfill({ status: 404, contentType: 'text/html', body: '<!doctype html><title>404</title>' }))
     await page.goto(`character/#pob=${currentCode}`)
     await page.getByRole('button', { name: 'Copy link' }).click()
-    await expect(page.getByText('Link copied')).toBeVisible()
+    await expect(page.getByText('Short link unavailable — long link copied')).toBeVisible()
     expect(new URL(await copied(page)).hash).toBe(`#pob=${currentCode}`)
   })
 })

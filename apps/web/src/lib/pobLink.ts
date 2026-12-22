@@ -173,6 +173,12 @@ export async function createShortLink(
   return `${root.origin}/character/${id}`
 }
 
+/** What "Copy link" reports: a short link that could not be made is named, since the long one looks nothing like it. */
+export function sharedStatus({ fellBack, shared }: { fellBack: boolean; shared: boolean }): string {
+  const done = shared ? 'shared' : 'copied'
+  return fellBack ? `Short link unavailable — long link ${done}` : `Link ${done}`
+}
+
 /** The `?s=<id>` in a character page URL's query, or null. */
 export function shareIdFromSearch(search: string): string | null {
   const id = new URLSearchParams(search).get('s')

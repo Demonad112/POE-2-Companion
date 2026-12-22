@@ -1,5 +1,5 @@
 import { Children, type AnchorHTMLAttributes, type ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/shared/Link'
 import { Icon, type IconName } from './Icon'
 
 /** The faint constellation in a module card's corner (design system ModuleCard preview, verbatim). */

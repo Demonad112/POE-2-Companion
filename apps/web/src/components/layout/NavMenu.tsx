@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/shared/Link'
 import { useEffect, useRef, useState } from 'react'
 import { CURRENT_PATCH, LEAGUE_LABEL } from '@/lib/constants'
 import { CHANGELOG, KIND_LABEL } from '@/data/changelog'

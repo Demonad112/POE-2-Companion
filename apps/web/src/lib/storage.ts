@@ -1,4 +1,5 @@
 import { migrateSnapshots } from "@poe2/core";
+import { keepUnreadable, reportSaveFailure } from "./saveGuard";
 import type { HomeStart, PersistedState, PlayerStage, Prefs } from "./types";
 
 const STORAGE_KEY = "poe2-endgame-companion:v1";
@@ -23,6 +24,8 @@ export function defaultState(): PersistedState {
 let cache: PersistedState = DEFAULT_STATE;
 let cacheInitialized = false;
 const listeners = new Set<() => void>();
+// Set when unreadable data could not be copied aside, so nothing may replace it.
+let locked = false;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -120,22 +123,34 @@ export function parsePersisted(raw: string | null): PersistedState {
   }
 }
 
+function readable(raw: string): boolean {
+  try {
+    return isRecord(JSON.parse(raw));
+  } catch {
+    return false;
+  }
+}
+
 function readFromLocalStorage(): PersistedState {
   try {
-    return parsePersisted(window.localStorage.getItem(STORAGE_KEY));
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw && !readable(raw)) locked = !keepUnreadable(STORAGE_KEY, raw);
+    return parsePersisted(raw);
   } catch {
     return DEFAULT_STATE;
   }
 }
 
 function writeToLocalStorage(state: PersistedState): void {
+  if (locked) return;
   try {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ ...state, updatedAt: new Date().toISOString() })
     );
   } catch {
-    // localStorage can throw in private-browsing contexts — best-effort only.
+    // Full or blocked storage: the change stays on screen, and the page says it was not saved.
+    reportSaveFailure();
   }
 }
 
