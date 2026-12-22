@@ -1,6 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCloseOnBack } from "@/lib/closeOnBack";
 import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER } from "./searchStyles";
 
 /** Loaded on first open — see SearchDialog. */
@@ -16,6 +17,7 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   // What was typed into the shell while the dialog's chunk loaded; the dialog starts from it.
   const [draft, setDraft] = useState("");
+  useCloseOnBack(open, useCallback(() => setOpen(false), []));
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

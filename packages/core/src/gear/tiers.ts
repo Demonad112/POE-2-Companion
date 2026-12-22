@@ -205,6 +205,27 @@ export class ModTiers {
     return this.data.baseTags[baseName] ?? null
   }
 
+  /**
+   * The known base behind an item's type line. PoB writes a magic item as one affixed name ("Humming Iron Ring of
+   * Plunder"), and puts "Exceptional" or "Superior" in front of some bases. The name comes back unchanged when no
+   * base can be told from it.
+   */
+  baseNameOf(typeLine: string, rarity: string): string {
+    if (this.data.baseTags[typeLine]) return typeLine
+    const bare = typeLine.replace(/^(?:(?:Exceptional|Superior) )+/, '')
+    if (this.data.baseTags[bare]) return bare
+    if (rarity !== 'Magic') return typeLine
+    const words = bare.split(' ')
+    // Longest run of words first, so "Runeforged Waxed Jacket" wins over "Waxed Jacket" and the affixes fall away.
+    for (let length = words.length - 1; length > 0; length--) {
+      for (let start = 0; start + length <= words.length; start++) {
+        const name = words.slice(start, start + length).join(' ')
+        if (this.data.baseTags[name]) return name
+      }
+    }
+    return typeLine
+  }
+
   /** Item class for a base name ("Bow"), or null when the base is unknown. */
   classForBase(baseName: string): string | null {
     return this.data.baseClass[baseName] ?? null

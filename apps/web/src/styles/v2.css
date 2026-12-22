@@ -252,6 +252,7 @@
   /* Phones: the logo alone (the brand link keeps its name), leaving the middle of the bar for the docked companion. */
   @media (width < 480px) {
     .topnav-brand .wordmark { display: none; }
+    .topnav-brand { min-width: var(--tap-min); min-height: var(--tap-min); justify-content: center; }
   }
   /* Compact mode hides the tab bar, so the links stay in the bar as icons (globals.css hides the labels). */
   :root[data-compact] .topnav-links { display: flex; gap: 0; }
@@ -284,7 +285,10 @@
 
 /* HomeHero motto between its two gold rules. Scoped to `.home-hero`, where the bundle puts it. */
 @layer components {
-  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
+  @media (width < 481px) {
+    .home-hero .hero-motto { gap: 10px; letter-spacing: .08em; }
+  }
   .home-hero .hero-motto::before, .home-hero .hero-motto::after { content: ""; width: 160px; height: 1px; background: linear-gradient(90deg, var(--accent-clear), var(--accent-line)); }
   .home-hero .hero-motto::after { transform: scaleX(-1); }
 }

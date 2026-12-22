@@ -31,7 +31,7 @@ import type { ModTiersState } from '@/lib/useModTiers'
 import type { PassiveTreeState } from '@/lib/usePassiveTree'
 import { characterShareLink } from '@/lib/pobLink'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
-import { downloadText, fmt, freshness, gemsOf, outlineToHtml, outlineToMarkdown, sheetFileName, sourceOf, valueText, type SheetExtras } from '@/lib/sheetExport'
+import { downloadText, fmt, gemsOf, outlineToHtml, outlineToMarkdown, screenFreshness, screenValue, sheetFileName, sourceOf, valueText, type SheetExtras } from '@/lib/sheetExport'
 import { diffOutlines } from '@/lib/outlineDiff'
 import pobCalcLock from '../../../pob-calc.lock.json'
 
@@ -88,7 +88,7 @@ function Field({ f, label }: { f: OutlineField<unknown>; label?: string }) {
         data-stat={f.provenance === 'pob-export' ? f.stat : undefined}
         className={`tabular flex min-w-0 flex-wrap items-center justify-end gap-2 ${missing ? 'text-ink-mute' : 'text-ink'}`}
       >
-        <span className="min-w-0 break-words">{valueText(f)}</span>
+        <span className="min-w-0 break-words">{screenValue(f)}</span>
         {missing ? null : <ProvenanceBadge provenance={f.provenance} />}
       </dd>
       {b ? (
@@ -252,7 +252,7 @@ export function CharacterSheet({
         <ProToggle />
       </div>
       <p className="font-mono text-[length:var(--fs-11)] uppercase tracking-wide text-ink-mute" data-testid="sheet-freshness">
-        {freshness(extras())}
+        {screenFreshness(extras())}
       </p>
       <div className="flex flex-wrap items-center gap-2" data-testid="sheet-export">
         <Button size="sm" onClick={() => downloadText(sheetFileName(o, 'html'), 'text/html', outlineToHtml(o, extras(), input.code))}>

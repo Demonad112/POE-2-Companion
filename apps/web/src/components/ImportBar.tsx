@@ -516,7 +516,7 @@ export function ImportBar({
                   // The toggle still works for this visit.
                 }
               }}
-              scroll
+              className="seg-thirds"
             />
             <p id="import-pob-hint" className="text-xs leading-relaxed text-ink-dim">
               {configMode === 'ninja' ? (

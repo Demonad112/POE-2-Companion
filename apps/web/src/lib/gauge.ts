@@ -31,6 +31,7 @@ export function gaugeModel(doneIn: number, totalIn: number): GaugeModel {
     percent: Math.round((done / total) * 100),
     segments,
     filled,
-    next: filled < segments ? filled : -1,
+    // A single segment is the whole track: outlined, it looks complete.
+    next: segments > 1 && filled < segments ? filled : -1,
   };
 }

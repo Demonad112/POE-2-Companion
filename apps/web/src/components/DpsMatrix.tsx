@@ -9,6 +9,7 @@
  * when the code carries no split for it, and the row says so. Each skill is listed once.
  */
 
+import { critMultiplierText } from '@/lib/crit'
 import { useState, type CSSProperties } from 'react'
 import { SPLIT_MINOR_BELOW, SPLIT_ORDER, USE_RATE_LABELS, describePobConfig, headlineDps, killLine, mainSkillDps, skillsFromPobCalc, splitLead, type DamageAxis, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
 import { Empty, Tag, fmt, fmtCompact } from './ui'
@@ -133,7 +134,7 @@ function Primary({ skill, dps, damage, source, estMixBelow }: { skill: SkillDama
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Mini label="Damage over time" value={skill.dotDps ? fmtCompact(skill.dotDps) : 'none'} title={skill.dotDps ? fmt(skill.dotDps) : undefined} />
         <Mini label="Hits per second" value={skill.rate !== null ? skill.rate.toFixed(2) : '—'} sub={skill.hitRate !== null ? `×${skill.hitRate.toFixed(2)} of uses land` : null} />
-        <Mini label="Crit chance" value={skill.critChance !== null ? `${skill.critChance.toFixed(1)}%` : '—'} sub={skill.critMultiplier !== null ? `×${skill.critMultiplier} crit damage` : null} />
+        <Mini label="Crit chance" value={skill.critChance !== null ? `${skill.critChance.toFixed(1)}%` : '—'} sub={critMultiplierText(skill) !== null ? `${critMultiplierText(skill)} crit damage` : null} />
       </div>
     </section>
   )

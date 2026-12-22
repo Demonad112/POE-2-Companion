@@ -121,6 +121,10 @@ a.ds-row:hover .ds-label {
   rotate: 45deg;
   border: 1px solid var(--tone);
 }
+/* No state word: keep the column, drop the marker. */
+.ds-state:not([data-state])::before {
+  display: none;
+}
 .ds-state[data-state='current'] {
   --tone: var(--good);
 }

@@ -32,7 +32,7 @@ for (const [name, code] of [['ninja-default', mainCode], ['pob2-own', ownCode]] 
     // Read figures show as read; the ones a code cannot carry are listed, not blank.
     await expect(page.locator('[data-outline-field="life"]')).toContainText('1,494')
     await expect(page.locator('[data-outline-field="ehp"]')).toContainText('20,451.92')
-    await expect(page.locator('[data-outline-field="runicWard"]')).toContainText(/^missing:/)
+    await expect(page.locator('[data-outline-field="runicWard"]')).toContainText(/^Not available:/)
     await expect(page.getByTestId('sheet-missing')).toContainText('Runic Ward')
     // PB-15 row 10: a code that carries `Import@lastLeague` shows it; one without still lists League as missing.
     if (name === 'pob2-own') await expect(page.locator('[data-outline-field="league"]')).toContainText('Forbidden Rites')

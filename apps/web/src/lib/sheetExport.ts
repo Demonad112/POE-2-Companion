@@ -23,6 +23,10 @@ export interface SheetExtras {
 export const fmt = (v: unknown): string => (typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v))
 
 /** A field's value as the Sheet prints it: the reason when missing, a roll range in words, else value and unit. */
+/** A figure as the Sheet shows it on screen: the file keeps `valueText`'s "missing: …". */
+export const screenValue = (f: OutlineField<unknown>): string =>
+  f.provenance === 'missing' ? `Not available: ${(f as { reason: string }).reason}` : valueText(f)
+
 export function valueText(f: OutlineField<unknown>): string {
   if (f.provenance === 'missing') return `missing: ${(f as { reason: string }).reason}`
   const v = f.value
@@ -85,6 +89,15 @@ export function freshness(x: SheetExtras): string {
     x.dataRevision ? `game data ${x.dataRevision}` : null,
     x.pobPin ? `PoB pin ${x.pobPin.slice(0, 7)}` : null,
     x.engine ? `PoB engine ${x.engine}` : 'PoB engine not run',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+/** What the Sheet shows on screen: versions a player knows. Advanced and the downloaded file carry `freshness`. */
+export function screenFreshness(x: SheetExtras): string {
+  return [
+    x.dataRevision ? `Game data ${x.dataRevision.split('@')[0]}` : null,
+    x.engine ? `Path of Building ${x.engine}` : 'Not recalculated by Path of Building',
   ]
     .filter(Boolean)
     .join(' · ')

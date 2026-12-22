@@ -7,6 +7,10 @@
     z-index: var(--z-sticky);
     padding: 12px 14px;
   }
+  /* While a list of bases or mods is open, the stuck card would cover the results. */
+  .trade-link[data-searching] {
+    position: static;
+  }
   /* Open, Copy and Share fit one row at 390px. */
   .trade-link .btn {
     padding-inline: 10px;

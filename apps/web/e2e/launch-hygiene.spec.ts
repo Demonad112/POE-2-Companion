@@ -14,7 +14,9 @@ test('home lists what works on day one, with a text label per state', async ({ p
   if (isMobile) {
     await expect(list.getByRole('link', { name: 'See the list' })).toBeVisible()
   } else {
-    await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).toContainText('Partial')
+    // "Partial" only where something a player uses is missing: starter guides still in progress, not the paste box.
+    await expect(list.getByRole('link', { name: /Build guides and snapshots/ })).toContainText('Partial')
+    await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).not.toContainText('Partial')
     await expect(list.getByRole('listitem').filter({ hasText: 'Farm planner' })).toHaveCount(0)
   }
 })

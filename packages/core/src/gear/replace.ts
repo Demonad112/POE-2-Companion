@@ -425,7 +425,7 @@ export function planReplacement({
             const stat = mod.rolled.find((r) => grants(r.id))!
             const reachable = mod.upgrades.find((u) => u.reachableOnThisItem) ?? null
             const raw = rawItems.find((r) => r.slotId === item.slotId)
-            const tags = raw ? tiers.tagsForBase(raw.baseType) : null
+            const tags = raw ? tiers.tagsForBase(tiers.baseNameOf(raw.baseType, raw.rarity)) : null
             const ladder = mod.id && tags ? tiers.ladderFor(mod.id, tags) : null
             const entry = reachable ? ladder?.entries.find((e) => e.tier === reachable.tier) : null
             const range = entry?.stats.find((s) => s.id === stat.id)
@@ -469,7 +469,7 @@ export function planReplacement({
         if (!cap || item.affixCounts.suffix + taken >= cap.suffix) continue
         if (item.mods.some((m) => OCCUPIES_AFFIX_SLOT.has(m.source) && m.kind === null)) continue
         const raw = rawItems.find((r) => r.slotId === item.slotId)
-        const tags = raw ? tiers.tagsForBase(raw.baseType) : null
+        const tags = raw ? tiers.tagsForBase(tiers.baseNameOf(raw.baseType, raw.rarity)) : null
         if (!tags) continue
         const best = bestFor(tiers, 'suffix', tags, statId, item.itemLevel ?? undefined)
         if (!best) continue

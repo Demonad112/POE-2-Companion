@@ -35,12 +35,6 @@
     .phase-chip-gauge {
       width: 1.5rem;
     }
-    /* Two short lines instead of one long one, so the rail keeps room at 280 px. */
-    .phase-rail-hide {
-      white-space: normal;
-      max-width: 5.5rem;
-      line-height: 1.15;
-    }
   }
 
   /* Reference group: quieter titles than the gold panel headings (ink, 18 px); badges untouched. */

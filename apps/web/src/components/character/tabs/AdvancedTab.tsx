@@ -10,6 +10,10 @@ import { Reconciliation } from '@/components/Reconciliation'
 import { TreePanel } from '@/components/tree/TreePanel'
 import { CharacterNotes } from '../CharacterNotes'
 import { Panel } from './Panel'
+import { fmt } from '@/components/ui'
+import { engineDataLine } from '@/lib/pobEngineBrowser'
+import { ENGINE_ON } from '@/lib/usePobEngine'
+import pobCalcLock from '../../../../pob-calc.lock.json'
 import type { PanelProps } from './types'
 
 export default function AdvancedTab({ analysis: a, tiersState, treeState }: PanelProps) {
@@ -53,6 +57,17 @@ export default function AdvancedTab({ analysis: a, tiersState, treeState }: Pane
       >
         <Attribution report={a.attribution} bare />
       </Accordion>
+      <div className="text-[length:var(--fs-11)] text-ink-mute tabular break-words" data-testid="engine-detail">
+        <p>
+          {engineDataLine({ on: ENGINE_ON })}
+          {pobCalcLock.pinCommit ? ` · PoB pin ${pobCalcLock.pinCommit.slice(0, 7)}` : ''}
+        </p>
+        {a.engine?.agreement?.mismatches.map((m) => (
+          <p key={m.stat}>
+            {m.stat}: {fmt(m.code)} saved, {fmt(m.engine)} recalculated
+          </p>
+        ))}
+      </div>
       <p className="text-[length:var(--fs-11)] text-ink-mute tabular" data-testid="analysis-stamp">
         Data {a.stamp.dataRevision ?? 'unknown'} · import {a.stamp.importHash} · engine v{a.stamp.engineVersion}
       </p>

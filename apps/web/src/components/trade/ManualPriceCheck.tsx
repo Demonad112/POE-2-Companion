@@ -252,7 +252,7 @@ export function ManualPriceCheck() {
       </section>
 
       {!empty && (
-        <section data-surface="data" className="card trade-link space-y-3" aria-labelledby="trade-out-title">
+        <section data-surface="data" className="card trade-link space-y-3" data-searching={baseMatches.length + modMatches.length > 0 ? '' : undefined} aria-labelledby="trade-out-title">
           <h2 id="trade-out-title" className="section-title !mb-0">Link</h2>
           {result && !result.ok && (
             <p className="text-sm text-warn" role="alert">
@@ -261,9 +261,6 @@ export function ManualPriceCheck() {
           )}
           {result?.ok && (
             <>
-              <p className="text-sm text-ink-dim">
-                Link length: <span className="font-mono text-ink">{result.length}</span> characters
-              </p>
               {result.warning && (
                 <p className="text-sm text-warn" role="status">
                   Over {URL_WARN_LENGTH} characters. Some browsers or the trade site may not open it.
