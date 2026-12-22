@@ -1,5 +1,5 @@
 /**
- * finish-1-0 PR 4: support stats with no entry in the gem's own statMap take PoB's global mapping
+ * Support stats with no entry in the gem's own statMap take PoB's global mapping
  * (Data/SkillStatMap.lua, the fallback PoB's statMap metatable installs in Modules/Data.lua:962-974).
  *
  * Brutality I/II (1.0): `non_skill_base_all_damage_%_to_gain_as_physical` → DamageGainAsPhysical BASE
