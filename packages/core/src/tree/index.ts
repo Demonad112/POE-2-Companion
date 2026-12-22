@@ -44,6 +44,8 @@ export interface TreeNodeRaw {
   c?: 1
   /** 1 for a quest-reward node (PoB2 0.27.0+), which replaced the Config tab's quest rewards. */
   q?: 1
+  /** A choice quest reward's options: `e` the effect id a code saves in `<VariantOverride>`, `s` what that pick gives. */
+  o?: { e: number; s: string[] }[]
 }
 
 export interface PassiveTreeData {
@@ -109,6 +111,8 @@ export interface TreeNode {
   isAscendancyClassNode: boolean
   /** A quest-reward node (PoB2 0.27.0+). */
   isQuestReward: boolean
+  /** A choice quest reward's options; empty on every other node. */
+  options: { effectId: number; stats: string[] }[]
 }
 
 function toNode(id: number, raw: TreeNodeRaw): TreeNode {
@@ -123,6 +127,7 @@ function toNode(id: number, raw: TreeNodeRaw): TreeNode {
     ascendancy: raw.a ?? null,
     isAscendancyClassNode: raw.c === 1,
     isQuestReward: raw.q === 1,
+    options: (raw.o ?? []).map((o) => ({ effectId: o.e, stats: o.s })),
   }
 }
 

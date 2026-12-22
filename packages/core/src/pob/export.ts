@@ -114,14 +114,10 @@ function toStandardBase64(code: string): string {
 }
 
 function base64ToBytes(b64: string): Uint8Array {
-  if (typeof atob === 'function') {
-    const bin = atob(b64)
-    const out = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-    return out
-  }
-  // Node without atob (shouldn't happen on >=22, but keep it total).
-  return new Uint8Array(Buffer.from(b64, 'base64'))
+  const bin = atob(b64)
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
 }
 
 /** zlib (PoB's own output) or gzip, picked from the header the way PoB's `Inflate` auto-detects it. */

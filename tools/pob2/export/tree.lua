@@ -32,6 +32,14 @@ for _, id in ipairs(L.sortedKeys(tree.nodes)) do
 		end
 	end
 	table.sort(connections)
+	-- A choice quest reward (PoB2 0.27.0+): one node, the pick saved as a <VariantOverride> with the option's effectId.
+	local options
+	if n.isMultipleChoiceVariant and n.isQuestReward then
+		options = L.array()
+		for _, option in ipairs(n.options) do
+			options[#options + 1] = { effectId = option.effectId, stats = L.list(option.stats) or L.array() }
+		end
+	end
 	nodes[#nodes + 1] = {
 		id = n.id,
 		name = n.dn,
@@ -47,6 +55,7 @@ for _, id in ipairs(L.sortedKeys(tree.nodes)) do
 		isJewelSocket = n.isJewelSocket or nil,
 		isOnlyImage = n.isOnlyImage or nil,
 		isQuestReward = n.isQuestReward or nil,
+		options = options,
 		classesStart = L.list(n.classesStart),
 		connections = connections,
 	}

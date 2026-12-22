@@ -75,9 +75,9 @@ Order: 1 → 2 → 3 → 4 → 5. Batch 6 (sources for hidden rows) is a separat
 |---|---|
 | 1. Hide unfinished content | Done |
 | 2. Phone layout at 390 px | Done |
-| 3. Old PoB codes | Next |
+| 3. Old PoB codes | Done |
 | 4. Saving and speed | Done |
-| 5. Final phone review | Open |
+| 5. Final phone review | Next |
 
 ## Batch 1: hide unfinished content
 **Tasks**
