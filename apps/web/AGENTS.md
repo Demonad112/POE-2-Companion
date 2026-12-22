@@ -10,7 +10,7 @@ CI runs e2e. Don't run it from a coding agent unless the owner asks (root `AGENT
 
 - E2E import specs need the build made with `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid` (as CI does); without it, poe.ninja import is disabled and those specs time out.
 - If Playwright can't find its browser build, point it at an installed Chromium with `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome` (read by `playwright.config.ts`).
-- The e2e suite is long (~300 tests across `mobile` and `desktop` projects) and CI runs it on every PR. A requested local run goes in the background.
+- The e2e suite is long (~300 tests across `mobile` and `desktop` projects) and CI runs it on every PR that changes code. A requested local run goes in the background.
 - CI runs e2e in 4 shards with `fail-fast`: one failing shard cancels the others. Debug the `failure` shard; `cancelled` ones say nothing.
 
 ## E2E Test Conventions

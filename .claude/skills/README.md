@@ -1,27 +1,14 @@
-# UI skills
+# Project skills
 
-Skills for designing and reviewing the [PoE2 Endgame Companion](https://poe2-companion.demonad.workers.dev/).
+Skills for designing and reviewing the [PoE2 Endgame Companion](https://poe2-companion.demonad.workers.dev/). Claude Code loads them from `.claude/skills/` in every session in this repo, cloud or local.
 
 | Skill | Use it for |
 |---|---|
 | poe2-site-rules | Stack, tokens, hard constraints, how to verify a change |
-| ui-type-and-space | Fonts, type scale, spacing, tables, mobile layout |
-| ui-depth-and-wow | Polish, hierarchy, accent use, motion, states |
-| ui-design-critique-loop | 3 options, screenshots, critique, fix, recommend |
 | web-interface-guidelines | UI code review against Vercel's rules |
 | vercel-react-best-practices | React / Next.js performance, scoped to a static export |
-| vercel-react-view-transitions | Card-to-page morphs, list reorders, directional navigation; user-triggered only |
 
-These are project skills: Claude Code loads them from `.claude/skills/` in every session in this repo, cloud or local. Nothing to install.
-
-If you installed the old `poe2-ui` plugin locally, uninstall it to avoid duplicates:
-
-```bash
-claude plugin uninstall poe2-ui@poe2-companion --scope project
-claude plugin marketplace remove poe2-companion
-```
-
-Try: "Redesign the character page overview", "Make the farm dashboard less generic", "Review the checklist page UI".
+Type, spacing, depth, motion and polish rules are in `apps/web/DESIGN.md` and `apps/web/TASTE.md`, not in a skill.
 
 ## Sources
 - vercel-labs/agent-skills @ 18e8440 (MIT, per its skill frontmatter)

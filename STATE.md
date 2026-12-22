@@ -29,7 +29,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 | 10 | Low | Later | **Single-source campaign rows:** the four Blood Basin league quests. The Act 6 route has its second source (#134). | `leagueQuests.ts` | Second source or a live run agrees |
 | 13 | Low | C5 | **Two code comments still point at `f13-proposal.md`.** C5 moves its sources and deletes it. "finish-1-0" stays in `monster-map-levels.json` on purpose, because the data build reads that file. | `startClasses.ts`, `sourceMeta.ts` (both in `apps/web/src/data`) | The file and both comments are gone |
 | 14 | Low | My steps 3 | **Launch-week daily caps are still on.** The config says to lower `SHARE_DAILY_CAP` from 15000 to 5000 once launch traffic settles. | `apps/web/wrangler.jsonc` (`vars`) | Lowered, or kept on purpose |
-| 15 | Low | My steps 6 | **Checks never confirmed live:** share-link preview tags (#89), the link-import cache hit (runbook §3, uses production traffic), and the UI skills loading in a new cloud session (#130, which replaced the plugin from #69 and #128). | Live site; a new cloud session | Each seen working once |
+| 15 | Low | My steps 6, 7 | **Checks never confirmed live:** share-link preview tags (#89), the link-import cache hit (runbook §3, uses production traffic), and the project skills and `scripts/cloud/setup.sh` working in a new cloud session. | Live site; a new cloud session | Each seen working once |
 | 16 | Later | Later, no research needed | **Spell, trap and shield damage in core.** No 1.0 reference build meets the 25% bar: spells and granted skills get no estimate, Fire Trap and Shield Wall read 96% low. 292 of 628 supports have a stat core can't read. The calculator covers this; core is the fallback. | `packages/core/src/offence`, gaps listed in `test/offence-accuracy.test.ts` | Main skill within 25% of PoB, bar not loosened |
 | 17 | Low | C6 | **Saved farm plans keep old rolls.** A plan that uses one of the 12 modifiers whose values changed in #133 is called out of range until the player edits it. Hidden with the planner. | `apps/web/src/lib/farm/` | A plan saved before #133 loads without a false error |
 | 18 | Low | Later | **One e2e test can fail by timing.** "the Atlas guide drops Lightless Legions…" failed once on mobile (#133, run 50953318923) and passed on the next two runs. Likely cause, not reproduced: the test changes only the URL hash while Next.js is still starting, and Next writes the old URL back. | `apps/web/e2e/dash-atlas.spec.ts` | It waits for the page to be interactive, or opens the deep link in a fresh page |
@@ -39,7 +39,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 ## Blockers
 
 - **Sources (1, 4, 8, 9, 10):** `poe2db.tw` and `pathofexile2.com` answered from cloud sessions on 2026-12-22 (they were refused the day before). GGG's pages need a real browser: a plain fetch gets only a JavaScript shell. What is still missing is a page that states the fact.
-- **Cloud session limits:** tag pushes and branch deletes were refused in earlier sessions. Playwright's Chromium did run in a planning session on 2026-12-22, so try it before assuming e2e runs only in CI.
+- **Cloud session limits:** `gh pr` and `gh issue` get a 403 (use `gh api`). Tag pushes and branch deletes were refused in earlier sessions. Playwright's Chromium did run in a planning session on 2026-12-22, so try it before assuming e2e runs only in CI.
 
 ## My steps (Addy)
 
@@ -48,7 +48,8 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 3. **Daily caps (item 14):** say whether launch traffic has settled.
 4. **In game or on the Xbox:** the loot filter menu path on `/start`, and whether a trade link opens the console realm (`/trade` says unverified).
 5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104).
-6. **Share-link preview (item 15):** paste a short link into Discord or Reddit once and check that the card shows.
+6. **Cloud environment (item 15):** paste `scripts/cloud/setup.sh` into the environment's setup script box, and add `luarocks.org` to its allowed domains.
+7. **Share-link preview (item 15):** paste a short link into Discord or Reddit once and check that the card shows.
 
 ## Settled, don't reopen without new evidence
 
@@ -108,5 +109,6 @@ Labels in brackets are the ones code comments and tests use.
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
 | Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
 | True logic [C2] | #140 | Damage grade edges match the rubric, "not graded" with Retry when data fails to load, data and checked patch labels, one named Atlas count, freshness can't pass on an old source |
+| Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).

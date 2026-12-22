@@ -41,7 +41,7 @@ That runs typecheck, lint and unit tests. Core coverage (90% statements / 75% br
 npm run test:coverage -w @poe2/core
 ```
 
-End-to-end smoke tests against the built site:
+End-to-end smoke tests against the built site (set `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid` for the build, or the import tests time out):
 
 ```bash
 npm run build && npm run e2e -w @poe2/web
