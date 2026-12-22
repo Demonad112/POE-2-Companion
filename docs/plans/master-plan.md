@@ -40,7 +40,7 @@ D1 to D6 run in parallel because no two edit the same file.
 
 # Section 2: Claude Code batches
 
-**Status: ready. C1 and C2 are next.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
+**Status: C1 is done. C2 is next, then C3 and C4.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
 
 | Id | Goal | Main work | Needs | Risk |
 |---|---|---|---|---|
@@ -56,7 +56,9 @@ D1 to D6 run in parallel because no two edit the same file.
 
 Before measurements were taken on the live site on 2026-12-22, through a proxy. Compare before and after rather than trusting the absolute times.
 
-### C1: `phone-layout`
+### C1: `phone-layout` (done 2026-12-22)
+
+Measured on the same build machine, before and after: Next step 2,410 → 1,449 px, first checklist step 3,031 → 1,119 px, Start 2,068 → 405 px, Campaign 1,764 → 893 px. The Atlas ticks and More buttons already took a 44 × 44 px tap (the sizes below are what is drawn); the patch notice buttons were the short ones, 32 px high, and are now 44 × 45 px.
 
 **Why it matters:** on a phone, a player scrolls three screens past charts before seeing what to fix.
 

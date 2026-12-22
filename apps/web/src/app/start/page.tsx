@@ -51,6 +51,13 @@ const FILTERS: { name: string; href: string; note: DetailText }[] = [
   },
 ];
 
+const JUMPS = [
+  { href: "#s1", label: "Pick a class" },
+  { href: "#s2", label: "Starter guide" },
+  { href: "#s3", label: "Loot filter" },
+  { href: "#s4", label: "Act 1" },
+];
+
 export default function StartPage() {
   return (
     <div className="flex flex-col gap-8">
@@ -60,6 +67,18 @@ export default function StartPage() {
         accent="here"
         description="Four steps, about ten minutes. You can change every choice later."
       />
+
+      <nav aria-label="Steps on this page">
+        <ol className="grid grid-cols-2 gap-2 min-[981px]:grid-cols-4">
+          {JUMPS.map((j, i) => (
+            <li key={j.href}>
+              <a href={j.href} className="btn btn-quiet w-full justify-start">
+                <span className="tabular text-accent">{i + 1}</span> {j.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <section aria-labelledby="s1" className="flex flex-col gap-3">
         <h2 id="s1" className="text-2xl text-ink">1. Pick a class</h2>

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import { mainCode } from './main-payload'
 import { CHARACTER_TABS, type CharacterTabId, PROFILE_URL, expect, openTab, test } from './fixtures'
 
 // Automated WCAG 2.0, 2.1 and 2.2 A/AA rules (F7). This catches missing names, roles and contrast
@@ -91,6 +92,27 @@ for (const id of Object.keys(CHARACTER_TABS) as CharacterTabId[]) {
     expect(blockingOf((await wcagScan(page).include(`#panel-${id}`).analyze()).violations)).toEqual([])
   })
 }
+
+// C1: a pasted code fills the Sheet tab, which a poe.ninja import leaves as one line, so scan every tab from a code too.
+test('a character from a PoB code has no serious or critical accessibility violations on any tab', async ({ page }) => {
+  test.slow()
+  await page.goto('character/')
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
+  await expect(page.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  const found: string[] = []
+  for (const id of Object.keys(CHARACTER_TABS) as CharacterTabId[]) {
+    await openTab(page, id)
+    if (id === 'sheet') {
+      await expect(page.getByTestId('character-sheet')).toBeVisible()
+      // Pro detail adds the list of every PlayerStat.
+      await page.getByRole('button', { name: 'Basic / Pro' }).click()
+      await expect(page.locator('#sheet-raw')).toBeVisible()
+    }
+    found.push(...blockingOf((await wcagScan(page).analyze()).violations).map((v) => `${id}: ${v}`))
+  }
+  expect(found).toEqual([])
+})
 
 // Landmarks and heading order are axe best-practice rules, outside the wcag2a/aa tags above. The page
 // needs one banner (layout.tsx `header.site-header`), one main, every text node inside a landmark, and

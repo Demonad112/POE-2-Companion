@@ -38,6 +38,7 @@ import { useCharacterSlot } from '@/lib/characterSlot'
 import type { ModTiersState } from '@/lib/useModTiers'
 import { useBaseCatalog } from '@/lib/useBaseCatalog'
 import { usePobEngineStatus } from '@/lib/usePobEngine'
+import { StartEngineButton } from './tabs/EngineStatus'
 import { useTradeMap } from './TopFixes'
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -499,15 +500,17 @@ function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | nu
       ? 'Damage is unknown: the code’s passive tree is not the engine’s.'
       : status.status === 'mismatch'
         ? 'Damage is unknown: the PoB engine is being updated to the site’s data.'
-      : status.status === 'off'
-        ? 'Damage is unknown: the PoB engine isn’t available on this device.'
-        : status.status === 'error'
-          ? `Damage is unknown: the PoB engine failed (${status.message}).`
-          : !baseline
-            ? 'The PoB engine is still calculating this character. Damage can be calculated once it has finished.'
-            : !itemText || !slotName
-              ? 'Damage is unknown: this plan can’t be written into the code.'
-              : null
+        : status.status === 'off'
+          ? 'Damage is unknown: the PoB engine isn’t available on this device.'
+          : status.status === 'error'
+            ? `Damage is unknown: the PoB engine failed (${status.message}).`
+            : status.status === 'tap'
+              ? 'Damage is unknown until the PoB engine has calculated this character.'
+              : !baseline
+                ? 'The PoB engine is still calculating this character. Damage can be calculated once it has finished.'
+                : !itemText || !slotName
+                  ? 'Damage is unknown: this plan can’t be written into the code.'
+                  : null
 
   const run = async () => {
     if (why || !pobCode || !baseline || !itemText || !slotName) return
@@ -554,6 +557,7 @@ function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | nu
       ) : (
         <p className="text-sm text-ink-dim">{why ?? 'Not calculated yet. Damage is shown for the lowest rolls of this plan.'}</p>
       )}
+      {pobCode && status.status === 'tap' ? <StartEngineButton /> : null}
       {!why && shown.status !== 'running' ? (
         <Button size="sm" onClick={() => void run()} data-testid="ib-calc">
           {shown.status === 'done' ? 'Calculate again' : 'Calculate damage'}

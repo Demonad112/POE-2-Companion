@@ -43,7 +43,7 @@ export function WarningPanel({
       if (outer.current) outer.current.open = true;
       const row = document.getElementById(id);
       if (row instanceof HTMLDetailsElement) row.open = true;
-      row?.scrollIntoView({ block: "center" });
+      row?.scrollIntoView({ block: "start" });
     };
     open();
     window.addEventListener("hashchange", open);

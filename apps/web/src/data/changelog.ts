@@ -23,6 +23,20 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         kind: 'app',
         text: {
+          basic: 'On phones, what to do next is near the top of Character, Checklist, Start and Campaign.',
+          pro: 'Phones only: Next step follows the grades, and reward totals in Campaign fold to one line. On every screen, Start opens with links to its four steps and Checklist steps come before the planners. Links to a step or cluster land under the header.',
+        },
+      },
+      {
+        kind: 'app',
+        text: {
+          basic: 'On phones, the skill calculator waits for you to tap “Calculate every skill”.',
+          pro: 'The Path of Building engine (about 4 MB) no longer downloads by itself on phones. One tap covers both character slots for the visit. Desktop still starts it alone; iPhone and iPad still can’t run it.',
+        },
+      },
+      {
+        kind: 'app',
+        text: {
           basic: 'Start now lists the right ascendancies for each class. Spirit Walker is under Huntress, not Druid.',
           pro: 'Spirit Walker moved from Druid to Huntress. Warbringer and Amazon are ranked A, Blood Mage is D/C as a starter and B on the ladder, and Abyssal Lich is listed as not ranked.',
         },

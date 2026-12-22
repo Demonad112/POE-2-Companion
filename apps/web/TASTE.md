@@ -51,6 +51,7 @@ How the owner judges this site, written down so every session designs toward the
 - 2026-12-16: Keep the live sky and astrolabe on every page; starmap.svg only in the Home hero and CharBanner.
 - 2026-12-16: Home matches the mockup but keeps LastCharacterCard and DataStatusList.
 - 2026-12-16: Character data: change only what's available; no new core fields; nothing on the Overview removed.
+- 2026-12-22: Phones lead with what to do: Next step right after the grades, the checklist and campaign ticks near the top, Start opens with links to its four steps. Desktop keeps its columns; nothing was removed.
 
 ## How to use this file
 

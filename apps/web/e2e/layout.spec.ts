@@ -88,3 +88,20 @@ test.describe('desktop layout', () => {
     expect(b!.x).toBeGreaterThan(a!.x + a!.width)
   })
 })
+
+// C1: the page order is the phone's, so wide screens place the Overview cards by grid area.
+test('desktop Overview keeps figures left, and Next step over the reading on the right', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'two columns are the desktop layout')
+  await page.goto('character/')
+  await page.getByRole('button', { name: 'Try an example character' }).click()
+  await expect(page.locator('[data-next-steps]:not([data-pending])')).toBeVisible({ timeout: 30_000 })
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+  const figures = await box('.ov2-col[data-col="figures"]')
+  const next = await box('.ov2-next')
+  const reading = await box('.ov2-col[data-col="reading"]')
+  expect(Math.abs(figures.y - next.y)).toBeLessThanOrEqual(1)
+  expect(Math.abs(figures.width - next.width)).toBeLessThanOrEqual(1)
+  expect(next.x).toBeGreaterThan(figures.x + figures.width)
+  expect(reading.x).toBe(next.x)
+  expect(reading.y).toBeGreaterThan(next.y + next.height)
+})

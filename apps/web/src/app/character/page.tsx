@@ -23,7 +23,7 @@ import { useCharacterHistory } from '@/lib/useCharacterHistory'
 import { CODE_ACCOUNT, recentCharacters, recordRecent, topFixOf } from '@/lib/recentCharacters'
 import { gradeText } from '@/lib/grade'
 import { useLadder } from '@/lib/useLadder'
-import { unsupportedTree, usePobEngine } from '@/lib/usePobEngine'
+import { PobEngineCode, unsupportedTree, usePobEngine } from '@/lib/usePobEngine'
 import { EMPTY_PROMPT, IMPORT_PROMPT, NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { analysisNeedsDisplay, useModTiers } from '@/lib/useModTiers'
@@ -125,7 +125,8 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
   // reference characters).
   // PoB's engine on a pasted code: every skill group's damage, which the code stores for its main group only. It
   // answers in ~10 s; whichever pass runs after that includes it, and its arrival re-runs the current pass.
-  const engine = usePobEngine(source === 'pob-export' ? pobCode : (outlineInput?.code ?? null), unsupportedTree(raw))
+  const engineCode = source === 'pob-export' ? pobCode : (outlineInput?.code ?? null)
+  const engine = usePobEngine(engineCode, unsupportedTree(raw))
   const want: 'card' | 'fixes' | 'full' = tiersIn && (ladderSettled || grace) ? (treeSettled ? 'full' : 'fixes') : 'card'
 
   // One options object for the main analysis and the what-if re-runs. Keyed on the tiers as first loaded, so the
@@ -514,23 +515,25 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
         ) : null}
 
         {!busy && a ? (
-          <CharacterResults
-            analysis={a}
-            sourceUrl={sourceUrl}
-            pobCode={pobCode}
-            outlineInput={outlineInput}
-            history={history}
-            tiersState={tiersState}
-            treeState={treeState}
-            catalogState={catalogState}
-            analysisOptions={analysisOptions}
-            fixesReady={stage !== 'card'}
-            tab={tab}
-            target={target}
-            onTab={selectTab}
-            importOpen={boxShown}
-            onLoadAnother={loadAnother}
-          />
+          <PobEngineCode value={engineCode}>
+            <CharacterResults
+              analysis={a}
+              sourceUrl={sourceUrl}
+              pobCode={pobCode}
+              outlineInput={outlineInput}
+              history={history}
+              tiersState={tiersState}
+              treeState={treeState}
+              catalogState={catalogState}
+              analysisOptions={analysisOptions}
+              fixesReady={stage !== 'card'}
+              tab={tab}
+              target={target}
+              onTab={selectTab}
+              importOpen={boxShown}
+              onLoadAnother={loadAnother}
+            />
+          </PobEngineCode>
         ) : null}
       </div>
 

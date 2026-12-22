@@ -20,7 +20,9 @@ function tryHighlight() {
         if (node instanceof HTMLDetailsElement) node.open = true;
         node = node.parentElement;
       }
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      // "start", so scroll-margin-top (globals.css) puts it just under the sticky bars; "center" ignores that and
+      // drops a short target half a screen low.
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
       el.classList.remove("search-highlight");
       void el.offsetWidth; // restart animation if the same target is hit twice
       el.classList.add("search-highlight");

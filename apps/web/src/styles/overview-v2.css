@@ -85,16 +85,37 @@
   /* The medallions straddle each card's top edge. */
   padding-top: calc(var(--medallion) / 2);
 }
+/* The page order is the phone's: advice, what changed, figures, reading. Wide screens place it by area: what changed on
+   top, then figures left and advice over reading right. The gaps between areas are margins, so an empty "since" row
+   takes no space. */
 .ov2-cols {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--card-gap);
+  gap: 0 var(--card-gap);
+  grid-template: 'since since' auto 'figures next' auto 'figures reading' 1fr / minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
 }
+.ov2-since,
 .ov2-col {
   display: grid;
   gap: var(--card-gap);
   min-width: 0;
+}
+.ov2-next {
+  grid-area: next;
+  min-width: 0;
+  margin-bottom: var(--card-gap);
+}
+.ov2-since {
+  grid-area: since;
+}
+.ov2-since:not(:empty) {
+  margin-bottom: var(--card-gap);
+}
+.ov2-col[data-col='figures'] {
+  grid-area: figures;
+}
+.ov2-col[data-col='reading'] {
+  grid-area: reading;
 }
 .ov2-health .cst {
   margin: 0 auto;
@@ -138,7 +159,10 @@
     row-gap: calc(var(--medallion) / 2 + var(--card-gap));
   }
   .ov2-cols {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'next' auto 'since' auto 'figures' auto 'reading' auto / minmax(0, 1fr);
+  }
+  .ov2-col[data-col='figures'] {
+    margin-bottom: var(--card-gap);
   }
   .ov2 .v2-card,
   .ov2 .grade-card {

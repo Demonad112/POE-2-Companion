@@ -32,12 +32,30 @@ export default function ChecklistPage() {
         description="What to do next, from campaign end to your farming loop. Tick steps as you go."
       />
 
-      {/* The checklist flow: overall bar, Up next, planner, reference blocks.
+      {/* The checklist flow: overall bar, Up next, Atlas points, the steps, planner, reference blocks.
           The only cards the card-links canvas joins on this page. */}
       <div data-links className="flex flex-col gap-5">
         <ChecklistProgressHeader />
         <NextStepCard steps={stepSummaries()} onChecklistPage />
         <AtlasPointsCard />
+
+        {/* One block, so the sticky phase bar lets go where the steps end. */}
+        <div className="flex flex-col gap-5">
+          <ChecklistPhaseNav />
+
+          <div className="flex flex-col gap-2.5">
+            {stepsByPhase.map(({ phase, steps }, index) => (
+              <ChecklistSection
+                key={phase}
+                index={index}
+                phase={phase}
+                steps={steps}
+                benchmarkGates={benchmarkGates}
+                mistakes={commonMistakes.filter((m) => steps.some((s) => s.relatedMistakeIds?.includes(m.id)))}
+              />
+            ))}
+          </div>
+        </div>
 
         <ChecklistTools />
 
@@ -57,21 +75,6 @@ export default function ChecklistPage() {
       </div>
 
       <ProgressTransfer />
-
-      <ChecklistPhaseNav />
-
-      <div className="flex flex-col gap-2.5">
-        {stepsByPhase.map(({ phase, steps }, index) => (
-          <ChecklistSection
-            key={phase}
-            index={index}
-            phase={phase}
-            steps={steps}
-            benchmarkGates={benchmarkGates}
-            mistakes={commonMistakes.filter((m) => steps.some((s) => s.relatedMistakeIds?.includes(m.id)))}
-          />
-        ))}
-      </div>
     </div>
   );
 }

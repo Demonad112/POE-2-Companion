@@ -11,12 +11,14 @@
  *
  * A code stores PoB's damage for its main skill group only; the engine calculates every other group (~25 s in the
  * browser on first use, ~10 s on the server). The analysis runs without it first and runs again once it answers, so
- * nothing waits on it. A failure is shown as one line on the Damage tab, never as an error over the analysis.
+ * nothing waits on it. On phones the browser engine waits for a tap (`startPobEngine`): it is a ~4 MB download and
+ * half a gigabyte of memory, on a device that may be on mobile data. A failure is shown as one line on the Damage tab,
+ * never as an error over the analysis.
  *
  * The status lives in a small module store so the Damage tab reads it without threading props through every panel.
  */
 
-import { useEffect, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
 import { fetchPobEngine, type PobEngineResult } from '@poe2/core'
 import dataVersion from '../../../../packages/data/generated/version.json'
 import {
@@ -36,6 +38,8 @@ export type PobEngineTransport = 'browser' | 'server'
 
 export type PobEngineStatus =
   | { status: 'off' }
+  /** A phone: ready to run, waiting for the player to ask for it (`startPobEngine`). */
+  | { status: 'tap' }
   | { status: 'loading'; where: PobEngineTransport; phase?: BrowserEnginePhase }
   | { status: 'ready'; result: PobEngineResult; where: PobEngineTransport }
   | { status: 'error'; message: string; where: PobEngineTransport }
@@ -66,10 +70,13 @@ export const ENGINE_ON: boolean = engineMatchesData() && (POB_CALC_AVAILABLE || 
 const fallsBack = (err: Error & { kind?: string }) => err.kind === 'load' || err.kind === 'fatal'
 
 const OFF: PobEngineStatus = { status: 'off' }
-let current: PobEngineStatus = OFF
+// By code, so a character slot never shows the other slot's status (or its result as a baseline).
+const statuses = new Map<string, PobEngineStatus>()
 const listeners = new Set<() => void>()
-function set(next: PobEngineStatus) {
-  current = next
+function setStatus(code: string, next: PobEngineStatus) {
+  statuses.delete(code)
+  statuses.set(code, next)
+  if (statuses.size > 8) statuses.delete(statuses.keys().next().value!)
   for (const l of listeners) l()
 }
 const subscribe = (l: () => void) => {
@@ -80,9 +87,27 @@ const subscribe = (l: () => void) => {
 // Answers by code for this visit: going back to a code already calculated costs nothing.
 const answered = new Map<string, { result: PobEngineResult; where: PobEngineTransport }>()
 
-/** The engine's status for whichever code the character page last asked about. */
+/** Phones wait for a tap; the width is DESIGN.md's phone layout, the pointer keeps narrow desktop windows out. */
+const TAP_TO_START_QUERY = '(width < 981px) and (pointer: coarse)'
+
+// One tap covers the visit: both character slots and every code loaded after it.
+let tapped = false
+
+/** The player asked for the calculation: starts the engine for whichever codes are waiting. */
+export function startPobEngine(): void {
+  tapped = true
+  for (const l of listeners) l()
+}
+
+/** The code of the character slot being rendered: what `usePobEngineStatus` answers for. */
+export const PobEngineCode = createContext<string | null>(null)
+
+const useStatusOf = (code: string | null): PobEngineStatus =>
+  useSyncExternalStore(subscribe, () => (code ? statuses.get(code) : undefined) ?? OFF, () => OFF)
+
+/** The engine's status for the slot's code (`PobEngineCode`). */
 export function usePobEngineStatus(): PobEngineStatus {
-  return useSyncExternalStore(subscribe, () => current, () => OFF)
+  return useStatusOf(useContext(PobEngineCode))
 }
 
 /** `1_0` (version.json's `treeVersion`) in the `PassiveTree-1.0` form a character declares. */
@@ -104,24 +129,31 @@ export function unsupportedTree(raw: unknown, shipped: string = SHIPPED_TREE): s
  * come from different PoB2 commits (`engineMatchesData`).
  */
 export function usePobEngine(code: string | null, declaredTree: string | null = null): PobEngineResult | null {
-  const status = usePobEngineStatus()
+  const status = useStatusOf(code)
+  const started = useSyncExternalStore(subscribe, () => tapped, () => false)
   useEffect(() => {
-    if (code && !engineMatchesData()) {
+    if (!code) return
+    const set = (next: PobEngineStatus) => setStatus(code, next)
+    if (!engineMatchesData()) {
       set({ status: 'mismatch', engine: ENGINE_POB_COMMIT, data: DATA_POB_COMMIT })
       return
     }
-    if (code && declaredTree) {
+    if (declaredTree) {
       set({ status: 'unsupported', declared: declaredTree, shipped: SHIPPED_TREE })
       return
     }
-    const first = code ? pickTransport() : null
-    if (!code || !first) {
+    const first = pickTransport()
+    if (!first) {
       set(OFF)
       return
     }
     const hit = answered.get(code)
     if (hit) {
       set({ status: 'ready', result: hit.result, where: hit.where })
+      return
+    }
+    if (first === 'browser' && !started && window.matchMedia(TAP_TO_START_QUERY).matches) {
+      set({ status: 'tap' })
       return
     }
     const ctrl = new AbortController()
@@ -158,6 +190,6 @@ export function usePobEngine(code: string | null, declaredTree: string | null = 
       },
     )
     return () => ctrl.abort()
-  }, [code, declaredTree])
+  }, [code, declaredTree, started])
   return code && status.status === 'ready' ? (answered.get(code)?.result ?? null) : null
 }
