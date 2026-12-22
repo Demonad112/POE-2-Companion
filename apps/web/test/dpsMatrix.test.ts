@@ -35,7 +35,7 @@ describe('Damage tab skill panels (Phase C)', () => {
   it('leads with the primary skill: name, the split in words from core, hit DPS and three stat tiles (C1)', () => {
     expect(html).toContain('data-primary-skill')
     expect(html).toContain('Storm Wave')
-    expect(html).toContain('Mostly lightning, with a heavy cold share. A tier 16 rare dies in 0.2 s.')
+    expect(html).toContain('Mostly lightning, with a heavy cold share. A tier 16 rare dies in 0.20 s.')
     expect(html).toContain('420,111')
     expect(html).toContain('Physical and fire are 5% each.')
     expect(html).toContain('Read from code')
