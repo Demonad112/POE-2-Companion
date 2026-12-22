@@ -13,35 +13,9 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
-## Batch 5 handoff (paused 2026-12-22)
-
-Paused at the owner's request. **No code has changed; batch 5 is not done.** Delete this section when the batch finishes. Reviewed: the live site at `ba7ee0d`, deployed, all checks green. Review skills used: `web-interface-guidelines`, `agent-skills:accessibility-engineering`.
-
-**Checked** at 390x844, fresh profile: Home, Start, Campaign, Builds, Character (empty), Checklist, Atlas (Path tab), Trade (no search open), `/dashboard`, How it works, What's new, the offline page, the 404 page. No sideways page scroll, and no console errors apart from the 404 page's own request.
-
-**Seen in screenshots or measured, not yet fixed or investigated**
-
-| Where | What | Still to find out |
-|---|---|---|
-| Character (empty) | The config selector is cut off: the third option reads "No co…" (`components/ImportBar.tsx`) | Whether it scrolls sideways; wrap it if so |
-| How it works | The "what works" table inside the card is squeezed to about one word per line in its second column | Which styles to stack it with on phones |
-| Every page header | Logo link is 36 x 44 px; the menu button's tap area measured 41 px tall in a 44 px box | What overlaps the button |
-| Campaign | "Pick a starter build" link is 20 px tall inside a much larger box | Make the whole box the link, or not |
-| Offline page | "Saved on this device" is an empty box when opened directly | Whether the service worker path fills it, and what it shows with nothing saved |
-| Home, What's new, How it works | Status rows say "Partial"; Builds cards say "Guide in progress"; How it works has a "not in use" farm planner archive | Owner's call: not on the plan's section 2 list, so ask before removing |
-
-**Reported by the coordinating session, not yet confirmed here:** the stuck Link card on `/trade` covering mod search results. **Already in [review-later](docs/plans/review-later.md), not yet fixed:** the `step-juiced-loop` wording and the `step-chain-expedition` source note.
-
-**Not started**
-- Character with the example loaded (seven tabs), the other four Atlas tabs, menus, search, 1280 px, dead links.
-- Full path (open a build, analyse, copy link, open in a fresh profile). No short link has been made, so there is no link for the Discord check yet.
-- Saved progress from before the update, with ticks on hidden step ids.
-- The two recommendations (example grade card below the first screen; `Spec:…Inc` as the "largest gap").
-- Failing tests, fixes, `npm run check`, coverage, build, JS budget (only `npm ci` has run).
-
 ## Open work, in priority order
 
-**Next: batch 5, final phone review**, from the [master plan](docs/plans/master-plan.md). Batches 1 to 4 are done. The site is finished when all five are merged.
+**Next:** all five batches of the [master plan](docs/plans/master-plan.md) are merged. Before the site is finished: the Discord card check (My steps 6). After it: batch 6 (sources for hidden rows) and a UI batch from [review-later](docs/plans/review-later.md).
 
 "Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 2, 3, 6, 7, 11 and 12 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
@@ -74,7 +48,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 3. **Daily caps (item 14):** say whether launch traffic has settled.
 4. **In game or on the Xbox:** the loot filter menu path on `/start`, and whether a trade link opens the console realm.
 5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104), `claude/tonight-card` (closed as #136), `claude/exciting-cray-yz1gq1` (#145, replaced by the master plan).
-6. **Share-link preview (item 15):** paste a short link into Discord or Reddit once and check that the card shows. Batch 5 stops and asks for this.
+6. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (the example character) into Discord once and check that the card shows. This is the one step of batch 5 left.
 
 ## Settled, don't reopen without new evidence
 
@@ -142,6 +116,7 @@ Labels in brackets are the ones code comments and tests use.
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
 | Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
 | Batch 3: old PoB codes | #150 | Quest rewards of pre-0.27.0 codes restored for the engine, decided by exact fit with the code's totals; choice effect ids exported from PoB; `Buffer` fallbacks removed |
+| Batch 5: final phone review | #152 | Phone faults fixed: ×0 crit damage, developer text moved to Advanced, "Partial" only where something is missing, checklist toggle and bar, trade list cover, config choices, Home motto, Android Back closes menus, magic and Exceptional bases open in the item builder, a gear line that denied wasted lines. Discord card check is still Addy's |
 | Batch 4: saving and speed | #149 | One warning when a save is refused, unreadable data copied to `<key>:unreadable` before it is replaced, "Copy link" says when a short link fails, nav, menu, footer and Home links don't prefetch, star map preloaded on Home, Trade intro and labels in the static HTML. On a slowed phone, deployed preview against the live site: Home largest paint went from 2.3 to 1.3 s (about 400 kB downloaded) and Trade from 4.4 to 1.2 s |
 
 Closed without merging: #48, #82, #103 and #145 (each replaced), #136 (dropped). See My steps 5.

@@ -227,6 +227,7 @@
     .seg-thirds .seg-item {
       padding: 4px 6px;
       text-align: center;
+      white-space: normal;
     }
   }
   /* 280 px phones: 14 px labels need tighter cells so a row of four still fits. */
