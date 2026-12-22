@@ -404,7 +404,8 @@ export default function MethodologyPage() {
               data/farm/tablets-1.0.json, lib/farm/*, lib/farmAvailability.ts (FARM_PUBLIC) */}
           <p>
             Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18. The farm planner is on hold:
-            its tablet rules were moved to 1.0.0c on 2026-12-20, but its modifier values are still from 0.5.5 and unverified.
+            its tablet rules were moved to 1.0.0c on 2026-12-20 and most of its tablet values on 2026-12-22, but its Waystone
+            values are still from 0.5.5 and unverified.
           </p>
           <ProOnly>
             <h3 className="font-semibold text-ink">Damage against the ladder (until 2026-11-18)</h3>
@@ -435,8 +436,9 @@ export default function MethodologyPage() {
               danger ratings (0 to 3 per defence layer) came from a fact-check of patch 0.5.5 and are relative judgements.
               1.0 rules (checked 2026-12-20): tablets go in the Map Device, and the Waystone’s modifier count opens 1 to 3
               slots (0–2 mods: 1, 3–5: 2, 6+: 3). A City map takes a 4th with History of the Precursors, at 25% less tablet
-              effect. Tablet and Waystone modifier values are still 0.5.5 rolls and are marked unverified. Spawn weights
-              aren’t available, so roll odds aren’t modelled, and the danger scale was never calibrated against run logs.
+              effect. Most tablet values were read on poe2db on 2026-12-22. Waystone values and the other tablet values are
+              still 0.5.5 rolls and are marked unverified. Spawn weights aren’t available, so roll odds aren’t modelled, and
+              the danger scale was never calibrated against run logs.
             </p>
             <p>
               Until 2026-12-20 the planner used 0.5.5 rules: tablets sat in Precursor Towers and reached maps in range, up to
