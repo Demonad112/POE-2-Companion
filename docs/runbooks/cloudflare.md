@@ -1,6 +1,6 @@
 # Cloudflare Runbook
 
-Consolidated from `docs/cloudflare-roadmap.md` and `docs/plans/cloudflare-followups-handoff.md`. Last verified on `main` @ `c6fe52c` (2026-12-18).
+Bindings and variables last verified on `main` @ `c6fe52c` (2026-12-18); engine row, §1 and the logging line checked against `65fe86c` (2026-12-21).
 
 ## Current Cloudflare State
 
@@ -20,6 +20,8 @@ Consolidated from `docs/cloudflare-roadmap.md` and `docs/plans/cloudflare-follow
 The browser PoB engine now lives in-repo at `packages/pob-calc` (`@poe2/pob-calc`; moved from `Demonad112/disco-pob-calc`). CI workflow `.github/workflows/pob-calc-build.yml` builds and tests it, and pushing a `pob-calc-vX.Y.Z-N` tag triggers `.github/workflows/pob-calc-release.yml` to publish the release tarball + `.sha256`.
 
 ### Bump procedure
+This is the release half. Regenerate the data and oracles first: [PoB upgrade](../plans/pob-1-0-upgrade.md).
+
 1. **Update PoB2 pin & publish release:** update `vendor/pob2/PIN.json`, verify `pob-calc` CI is green on `main`, then push tag `pob-calc-vX.Y.Z-N` (tag must match `PIN.json` `manifestVersion`) and wait for the release assets to attach.
 2. **Pin in web app:** run `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N` (writes `repo` and `sha256` into `apps/web/pob-calc.lock.json`).
 3. **Verify locally:**
@@ -38,7 +40,7 @@ The browser PoB engine now lives in-repo at `packages/pob-calc` (`@poe2/pob-calc
 
 - **Cache:** KV `poe2-cache` (`CACHE`), key `pob-link:v1:<site>:<id>`. TTLs: **30 days** for 200 hits (codes are immutable), **10 min** for 404 misses, never cache 429/5xx.
 - **Abuse limits:** D1 `daily_counts` table (`0002_daily_counts.sql`) tracks `pob-link:fetch` against `POB_LINK_DAILY_CAP` (cache hits do not count). Without `0002`, `/api/pob-link` and `/api/err` fail closed with `503`.
-- **Logging (PR #11):** `apps/web/worker/pobLink.ts` emits one structured `console.log({ pobLink: 'hit' | 'hit-missing' | 'fetch', site, outcome })` per request (no id or IP) and `console.warn` on KV get/put errors.
+- **Logging (PR #11):** `apps/web/worker/pobLink.ts` emits one structured `console.log({ pobLink: <outcome>, site, cache? })` per request (outcomes `hit`, `hit-missing`, `capped`, `code`, `missing`, `busy`, `failed`; no id or IP; `cache` is false when KV is not bound) and `console.warn` on KV get/put errors.
 - **Disable link import:** unset `NEXT_PUBLIC_NINJA_PROXY_BASE` in Workers Builds and retry the build.
 - **KV scope:** use D1 for counters, rate limits, TTLs, and cron purges; use KV only for edge-cached, eventually consistent reads.
 

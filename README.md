@@ -1,8 +1,8 @@
 # POE-2-Companion
 
-An unofficial Path of Exile 2 endgame companion. Paste a Path of Building 2 code and get a ranked, evidence-backed read of the character (gear, skills, defences, damage), along with a progression checklist, an Atlas planner and a farming dashboard. Not affiliated with or endorsed by Grinding Gear Games.
+An unofficial Path of Exile 2 endgame companion. Paste a Path of Building 2 code and get a ranked, evidence-backed read of the character (gear, skills, defences, damage), along with a campaign and endgame checklist, an Atlas planner, build guides and trade search. The farming dashboard is hidden until its 1.0 values are verified. Not affiliated with or endorsed by Grinding Gear Games.
 
-Static Next.js site; all state lives in the browser (`localStorage`).
+Static Next.js site; all state lives in the browser (`localStorage`). What is live, open and planned next is in [STATE.md](STATE.md).
 
 ## Layout
 
@@ -11,6 +11,8 @@ Static Next.js site; all state lives in the browser (`localStorage`).
 | `apps/web` | The website (Next.js static export to `apps/web/out`). |
 | `packages/core` | The analysis engine (pure TypeScript, no I/O). The web app imports its built `dist/`. |
 | `packages/data/generated` | Pre-generated PoE2 game data (JSON), copied into the site at build time. |
+| `packages/pob-calc` | Path of Building 2's own calculator, compiled to run in the browser. |
+| `tools/pob2`, `scripts/pob2` | The extractor that turns PoB2 into the game data. |
 | `tools/userscript` | Browser userscript, served by the site at `/poe2-companion.user.js`. |
 
 ## Develop
@@ -63,14 +65,14 @@ Static files are served straight from assets. The Worker (`apps/web/worker`) onl
 
 - `/api/shares` and `/character/<id>` short links, stored in the D1 database `poe2-shares` (binding `DB`).
 - `POST /api/err`: an anonymous error beacon. It keeps per-day counts of a fixed `kind` (render, uncaught, rejection, analyze, engine) and route, nothing else. Read them with `npx wrangler d1 execute poe2-shares --remote --command "SELECT * FROM daily_counts WHERE name LIKE 'err:%' ORDER BY day DESC, n DESC"`.
-- `GET /api/pob-link?site=&id=`: reads the PoB code behind a pobb.in, Maxroll, poe2db, Pastebin or Rentry link, cached in the optional KV binding `CACHE`. Off in the UI until `NEXT_PUBLIC_NINJA_PROXY_BASE` is set (below). Each request logs one `{ pobLink: <outcome>, site }` line (outcomes `hit`, `hit-missing`, `capped`, `code`, `missing`, `busy`, `failed`; never the id), so Workers observability shows the KV hit rate.
+- `GET /api/pob-link?site=&id=`: reads the PoB code behind a pobb.in, Maxroll, poe2db, Pastebin or Rentry link, cached in the optional KV binding `CACHE`. Off in the UI until `NEXT_PUBLIC_NINJA_PROXY_BASE` is set (below). Each request logs one `{ pobLink: <outcome>, site, cache? }` line (outcomes `hit`, `hit-missing`, `capped`, `code`, `missing`, `busy`, `failed`; never the id), so Workers observability shows the KV hit rate.
 - 404s, and a daily cron that purges expired shares and counts older than 30 days.
 
 Tables are in `apps/web/migrations`. The Workers Builds deploy command applies pending migrations before deploying (`npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc && npx wrangler deploy --config apps/web/wrangler.jsonc`), so a merged migration goes live with its code. Keep migrations additive (`IF NOT EXISTS`): the old Worker version serves against the new schema until the deploy finishes. To check for drift, `npx wrangler d1 migrations list poe2-shares --remote --config apps/web/wrangler.jsonc` lists migrations not yet applied to the remote database (none means it matches `apps/web/migrations`). Previews don't apply migrations, and `d1 migrations apply` can't resolve `poe2-shares-preview` (it's only listed under `previews`, wrangler 4.169.1), so apply every new migration to it by hand in the same PR: run the file through the D1 query API (`POST /accounts/{id}/d1/database/0bd40ae9-c772-4d4b-ab52-3bbcb4710696/query`), then `INSERT INTO d1_migrations (name) VALUES ('<file name>')`.
 
 Per-client burst limits (`ratelimits` in `wrangler.jsonc`: 5 share creates, 10 beacons, 20 link reads per IP per minute) answer 429 with `Retry-After`; the link import backs off on its own and Copy link falls back to the long link.
 
-Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget during 1.0 launch week.
+Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget during 1.0 launch week (still at that size; `STATE.md` item 14).
 
 Build-site link import is on: KV namespace `poe2-cache` is pinned as `CACHE` in `apps/web/wrangler.jsonc`, and Workers Builds sets `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev`. Unset that variable and retry the build to turn it off. poe.ninja import stays off (`NINJA_IMPORT_BLOCKED` in `apps/web/src/lib/proxy.ts`).
 
@@ -82,8 +84,7 @@ Optional build-time variables:
 - `NEXT_PUBLIC_POB_ENGINE_BASE`: server PoB engine fallback.
 - `NEXT_PUBLIC_LEAGUES`: the live challenge leagues, comma-separated, newest first (the first is the trade league). Unset keeps the list in `apps/web/src/lib/constants.ts`.
 - `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1`: patch-day banner ("New patch: some data may be outdated") while the game data still predates the live patch.
-
-- `NEXT_PUBLIC_LAUNCH_AT`: the 1.0 start instant as ISO 8601 with a zone (`2026-12-11T19:00:00Z`). Shows a strip on every page with the time in the viewer's zone, flips to "1.0 is live" at that instant and hides after 7 days. Unset or without a zone: no strip.
+- `NEXT_PUBLIC_LAUNCH_AT`: the 1.0 start instant as ISO 8601 with a zone (`2026-12-11T19:00:00Z`). Its week is over, so it has no effect now. It shows a strip on every page with the time in the viewer's zone, flips to "1.0 is live" at that instant and hides after 7 days. Unset or without a zone: no strip.
 - `NEXT_PUBLIC_LIVE_PATCH`: the patch players are on (e.g. `1.0.0`). Defaults to the data's patch. When it starts a newer league line than a guide row's `asOfPatch`, that row is labelled "Written for 0.5", and meta builds from the older line leave the home counts and search and move under a "kept for reference" notice on the Builds tab.
 
 On patch day, set these in Workers Builds and retry the build; no code change is needed until the data itself is regenerated.

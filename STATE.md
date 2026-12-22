@@ -1,74 +1,105 @@
 # STATE
 
-Last verified on `main` @ `93d5db8` (2026-12-20, after PRs #83–#122). Keep this file current at the end of every merged PR so new sessions can start without re-auditing history.
+The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `65fe86c` (#129) on 2026-12-21. Update it in every PR, before merge.
 
-## Live State at a Glance
-- **Site / Worker:** `poe2-companion` on Cloudflare Workers Builds (`main`). `preview_urls: true`, isolated preview D1 `poe2-shares-preview` (`0bd40ae9-…`), prod D1 `poe2-shares` (`c32f66a9-…`, migrations `0001`–`0002`), KV `poe2-cache` bound as `CACHE`.
-- **Game data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, in-repo extractor (`tools/pob2`, `scripts/pob2`, `packages/data/scripts`). No RePoE; PoB2 (MIT) is the sole data source.
-- **Browser PoB engine:** **ON.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.27.0-1` (`fe64d19`, matching the data, `engineMatchesData === true`). Source lives in-repo at `packages/pob-calc`.
-- **poe.ninja URL import:** **OFF** (`NINJA_IMPORT_BLOCKED = true`, `apps/web/src/lib/proxy.ts:31`). Build-site link import (`/api/pob-link`) is live in prod; unset in Previews.
-- **1.0 reference builds (#81):** 5 poe2db codes stored byte-for-byte in `packages/core/test/pob2/poe2db-1-0/` (Shadow 22 Fire Trap, Smith of Kitava 99 Shield Wall, Lich 96 Despair, Lich 96 Essence Drain, Oracle 90 Detonate Dead). They are the `/builds` list (F13): metadata in `apps/web/src/data/starterBuilds.ts`, one row per code file (unit test checks the files exist). Copies with PoB oracles in `packages/core/test/reference/poe2db-*/` (PR 5).
-- **CI:** `build-web` builds once and runs `npm run js-budget -w @poe2/web` (no Lighthouse CI); 4 e2e shards download `web-out`. `a11y.spec` covers WCAG 2.0/2.1/2.2 A/AA + 404, Ctrl K dialog, mobile More/Menu sheets.
-- **Repo cleanup (2026-12-18):** `.github/dependabot.yml` deleted (`c6fe52c`; PR `#82` replaced by finish-1-0 PR 1 (#88, merged)), `.claude/hooks/{block-generated,rebuild-core}.mjs` deleted, `.claude/skills/cloudflare-ops` deleted (removed dead pointer from `CLAUDE.md`).
+Finished plans are deleted, not archived here: git history has them (`git log --diff-filter=D -- docs/plans`).
 
-## Completed Tracks
-- **Gilded Atlas v2 redesign:** PRs #56–#61 (all screens + Home + Character Overview). Source of truth: `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
-- **1.0 League & Campaign/Endgame content:** Conquerors of Wraeclast (#62), campaign 1.0 rewards/routes/bench (#63, #64, #66, #67), 1.0 primer & Duelist/Shadow on `/start` (#65), endgame 1.0 Atlas points (#68), `poe2-ui` plugin (#69).
-- **Cloudflare follow-ups:** T1 docs, T2 `/api/pob-link` hit/miss logging (#11), T3 isolated preview builds (#12–#13). Runbook: `docs/runbooks/cloudflare.md`.
-- **PoB 1.0 Upgrade:** Batch 0 (decisions), Batch 1 (in-repo extractor + 0.26 data, #50), Batch 2 (engine in `packages/pob-calc` + `pob-calc-v0.26.0-1` lock re-pin, #73).
-- **Web Audit (2026-12):** A (#72), B1–B4 (#71), C1 (#73), C2–C4 (#74), D1 & D3–D6 (#75), E (#76), F1–F5 (#80), F6–F7 (#78; F8 later removed in `c6fe52c`), F10 & F12 (#79), F9 & B5 (#84), F13 /builds re-rank (#95: owner's 5 1.0 codes, rough rank on 2026-12-18 from poe.ninja usage, ConquestCapped, KeenGamer, ARPG Meta). Dropped items recorded in `docs/plans/web-audit-2026-12.md` and `docs/plans/finish-1-0.md` §4.
-- **1.0 prep (#84):** `gemLevelRequirements` wired into `/character` (attack gems; spells fall back to level compare), Mirage Archer → Projected Mirage comments.
+## Now
 
-## Open Work
+- **Site:** https://poe2-companion.demonad.workers.dev, Cloudflare Workers Builds from `main`. Bindings, limits and gotchas: [Cloudflare runbook](docs/runbooks/cloudflare.md).
+- **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`).
+- **Browser calculator:** on. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/plans/pob-1-0-upgrade.md).
+- **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
+- **GitHub:** no open issues. One other open PR, #130 (moves the UI skills into `.claude/skills/`). CI and the freshness check are green on `65fe86c`, but see item 1.
 
-**Single source of order: `docs/plans/finish-1-0.md`** (status table with file:line evidence, PRs 1–7, Gemini batch G, owner step).
+## Open work, in priority order
 
-- **S1 (Sonnet):** PR 1 dependency updates replacing #82 (+ NavBar view-transition fix), PR 2 F11 share previews (#89; character name added 2026-12-18), PR 3 Soul Core limits from PoB `ModRunes.lua`. **Done** (#88, #89, #92).
-- **PR 1 (merged, #88):** replaces Dependabot #82 with the safe bumps (Next 16.5.1, vitest 5.1.2, playwright 1.66, …; TS 5.9 and @types/node 22 stay) and fixes the NavBar view-transition race (skipped transitions no longer throw; no second transition while one is active). #82 is closed.
-- **PR 4 (merged):** support stats with no own `statMap` entry take PoB's global `Data/SkillStatMap.lua` mapping (`pob-skills.json` effects marked `global`); core reads `ElementalDamage` MORE, `DamageGainAs*`, `*Penetration` BASE and attack/cast-flagged `Speed` from them. Brutality I/II, Elemental Penetration now valued; supports with unmapped stats 427 → 302.
-- **PR 5 (merged):** the 5 poe2db 1.0 codes have PoB oracles under `packages/core/test/reference/poe2db-*/`; `offence-accuracy.test.ts` runs on them with the 1.0 data. No 1.0 code meets the 25% main-skill bar: 5 mains are spells/traps/granted skills core does not estimate, Smith's Shield Wall is −96% (shield-armour damage + Resolute Technique not modelled). `oracle-data-7d6f530` and `helpers/oracle-data.ts` deleted; 0.5 codes and `legacy-oracles.json` stay (many tests read them).
-- **PR 6 (merged):** Guard: `defense.guard` from PoB `sharedGuardAbsorb` (typed Guard is not exported by PoB), listed first in `effectivePool` (PoB spends it first, `CalcDefence.lua:515-581`); only the Oracle Detonate Dead code has it (304). Inevitable Critical Hits (Oracle notable Forced Outcome): parsed as PoB's flag, `offence/pass.ts` applies PoB's re-roll loop (`CalcOffence.lua:4072-4101`) as a rounded less crit bonus and 100% crit. No golden moved.
-- **PR 7 (merged):** `monster-stats.json` is built by `npm run data:build` (`build-monster-stats.mjs`): life, physical damage, armour, evasion, accuracy, ailment and poise thresholds from PoB `Data/Misc.lua:6-15` (life and damage byte-equal to the old RePoE values); map levels (`tiers`, `enemyLevels`, `mapLevels`, `mapsByLevel`) from the committed input `packages/data/sources/monster-map-levels.json`, which has no PoB source. Added to `version.json` `artifacts`.
-- **S2 (Opus): done.** PRs 4–7 merged (#96–#99). Batch G can start (finish-1-0 §5 prompt).
-- **G (Gemini, after S2):** 1.0 atlas tree builder, `trade2-stats.json` refetch, G3 rest of F13 (Duelist/Shadow starters in `startClasses.ts`, Farm tiers; proposal first). `/builds` is done (#95).
-- **G1 (`gemini/atlas-tree-1-0`, #101):** adds `packages/data/scripts/build-atlas-tree.mjs` (`build:atlas-tree`) for poe2db 1.0 (`Atlas-1.0`, 282 nodes / 307 edges) and updates `atlasTree.ts`, `trapNodes.ts`, `endgameUpdate.ts`, `strategies.ts`, `roadmap.ts`, and atlas tests for 1.0 renames/removals; `packages/data/generated/atlas-tree.json` snapshot committed (02611c9).
-- **Atlas 1.0.0c refresh (2026-12-20):** `packages/data/sources/atlas-tree-patches.json` holds official node changes newer than the poe2db 1.0 snapshot; `build-atlas-tree.mjs` applies them after building (`--reapply` patches the committed artifact without refetching; fails loudly if a node or line no longer matches) and lists them in the artifact's `patches`. Desert Adept (53605) now carries its 1.0.0c effect (GGG 1.0.0c notes, post 12865). No other Atlas node text changed in GGG's notes through 1.0.0c. Arbiter repeat-kill points are confirmed by GGG (1.0.0b Hotfix 2, post 9380); 3 per kill shows in Basic since #119 (two guides agree; GGG gives no number).
-- **G2 (`gemini/trade2-stats`, #100, merged):** adds `packages/data/scripts/fetch-trade2-stats.mjs` for 1.0.0 trade2 stats (+1,285 / −118 stat IDs vs 0.5.5); `packages/data/trade2-stats.json` snapshot committed (02611c9); the script now exits 1 on zero entries.
-- **G3 (`gemini/f13-proposal`, #102, merged):** `docs/plans/f13-proposal.md` proposing 1.0 starter ranks for all 10 classes (including Duelist/Shadow) and 1.0 farm tiers for `strategies.ts`; approved and applied 2026-12-19 (starter ranks on `/start`, 1.0 farm tiers; `TIER_LIST_PATCH` now `1.0`; flagged rows stay unranked on 0.5.x).
-- **Basic/Pro detail (foundation):** site-wide `detailMode` (`apps/web/src/lib/detailMode.ts`, key `poe2-endgame-companion:detail:v1`, default Basic) with `<Detail>`, `<ProOnly>`, `<DetailToggle>` (`components/shared/Detail.tsx`); switch in the header Menu and on `/start`; reference rows on `/start` §3 (loot filters). Copy rules: DESIGN.md "Basic and Pro copy". Start, Campaign, Builds and Trade search adopt the mode in #109.
-- **Release guidance (2026-12-19):** Home and What’s New separate the externally checked 1.0.0c Hotfix 5 from the December 14 1.0.0 data snapshot and the browser PoB pin. Campaign uses the Sanguar names and preserves legacy search and tick IDs. Start documents both account filter paths. Merged in #110.
-- **Build catalog:** Direct 1.0 creator guides with campaign progression use the starter stage. The five original PoB snapshots keep their IDs in leveling and endgame. Best-in-slot stays empty pending evidence. Campaign reward links are separate from ticks. Venom Draught and Shark Fin picks are respeccable (confirmed in #119). The five snapshot builds carry verified PoB codes with Analyze in Character (#120); the Mobalytics guides stay link-only (no code on their pages).
-- **Campaign evidence pass (B3):** tracker totals count confirmed rows only (24 weapon set points, 100 Spirit); Doryani's +2 (Act 6) confirmed Dec 20 by ConquestCapped, Outputlag and GameRiv. Choice bonuses are never added. Act 5 and Act 6 reward rows carry dated GameRiv reference links (`CampaignStep.links`, not objectives). Venom and Shark Fin picks are changeable on the Passive Skill screen (GGG's 1.0 announcement plus ConquestCapped and Outputlag, Dec 20). 3 Atlas points per Arbiter kill shows in Basic (Output Lag and AOEAH agree; GGG gives no number).
-- **Methodology (B4, 2026-12-20):** `/methodology` rewritten from current code in Basic/Pro: data contract (checked patch, snapshot, engine, `DATA_STATUS` rows), how a pasted code is read and the engine reproduction check, guide sourcing. Ladder damage grade and 0.5.5 farm rules moved to a dated `#archive` (`#farm-planner` anchor kept). Character code unchanged.
-- **Compare Both (B6, 2026-12-20):** Character's third slot opens once both slots have an analysis. Rows from core `buildComparison` (`packages/core/src/compare/build-comparison.ts`): level as context, life, Spirit total/unreserved, four resistances on the effective value in percentage points (uncapped as context), main-skill DPS only when skill, source, PoB version and config signature match. Missing is `unavailable`/`unsupported`, never 0. Desktop table, phone stacked rows; caveat in Basic/Pro. Nothing is written to either slot.
-- **Farm hold (Run 1, `fix/poe2-hide-farm`):** `FARM_PUBLIC = false` in `apps/web/src/lib/farmAvailability.ts` hides Farm from nav, footer, Home, search, sitemap, 404, companion, Builds and the install shortcuts; `/dashboard/` renders only a holding page (Checklist + Atlas links). Planner source, data and saved loadouts are untouched; planner e2e specs skip while it is false. Flip it (and restore the manifest shortcut) when the 1.0 farm rules are verified.
-- **Farm 1.0 data (N4, 2026-12-20):** `data/farm/tablets-1.0.json` replaces `tablets-0.5.5.json`: 1.0 tablet rules (Map Device, 1–3 slots by Waystone mod count, City +1 with History of the Precursors at −25% effect, rare via Divine Power / Environment of the Exceptional), 1.0 tablet-effect nodes (Matriarch's/Patriarch's Power). Modifier values are still 0.5.5 PoE2DB rolls, all marked unverified. Farm stays hidden.
-- **Mobile/a11y polish (B7, 2026-12-20):** reduced motion keeps short colour/opacity feedback and drops movement (globals.css); Character tabs fade at the edge while more tabs are off-screen (`useScrollFade`); `--z-*` layer scale in `tokens.css`; phone tab labels stay 12px at 280px; v2.css and the other stray hex literals are named tokens; relic star chart focus is a 2px ring. Atlas list-first (#122) and the bottom-nav restructure (#121) shipped after it.
-- **Phone nav restructure (NAV-01, 2026-12-20):** the phone tab bar is Home, Progress (Checklist; current on Campaign and Atlas), Character, Builds, More. More lists Progression first, then Start here, Trade search, What's new, Methodology. Desktop TopNav unchanged. Merged in #121.
-- **Atlas list-first on phones (ATLAS-01, #122, 2026-12-20):** below 721px `/atlas` opens on `AtlasNextCard` (step, leg, Basic/Pro reason, Prev / Tick / Next, View in tree) above the guide list in the page scroll; the map shows only in the full-screen map view (Open map, View in tree or a row's Map button), over the tab bar, closed by Close map, Escape or back. The phone bottom sheet is gone; desktop unchanged. Rules in DESIGN.md "Atlas on phones". E2E helpers `openAtlasMap` / `closeAtlasMap` / `atlasSteps` in `e2e/fixtures.ts`.
-- **Owner:** clear stale `NEXT_PUBLIC_LIVE_PATCH` / `NEXT_PUBLIC_LEAGUES` / `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` overrides in Workers Builds (prod + Previews); code defaults are already 1.0. Optional live KV check on `/api/pob-link` (runbook §3).
-- **Watch:** PoB2 fork `dev` is 11 commits past the pin (Fox Idol, Flame Breath, Corrupted Blood, Enfeeble fixes). Re-pin data + engine + oracles together on the next release tag (runbook §1).
-- **Dropped (2026-12-18):** D2, PX8, Phase E ideas, patch queue + golden corpus, Duelist/Shadow constellation art, legacy-roll matching. Obsolete: block/ailment/leech/radius/trap/Decay ports (PoB engine supplies them), `ONE_ZERO_CONFIRMED` (gates only a newer line now), one-zero e2e, `KNOWN_DATA_GAPS` (removed in #53).
+Review **1, 2 and 3** first. Status is **ready** (can start now), **blocked** (with what it waits on) or **needs me** (Addy).
 
-## Key Gotchas (Do Not Re-learn)
-- `packages/pob-calc/vendor/pob2` is a symlink to `../../../vendor/pob2`; Emscripten NODEFS must mount `realpathSync(...)`.
-- Never `wrangler versions upload` a test build — with `preview_urls: true`, it uses prod bindings. Test branches via `wrangler preview` only.
-- Previews inherit **no** bindings/vars from top level; new Worker bindings/vars must be duplicated under `previews`, and D1 migrations must be applied to `poe2-shares-preview` manually.
-- `poe2brain` is GPL-3.0-only. Keep this repo MIT — use PoB2 (MIT) only.
-- 0.26 `itemBases` are keyed by metadata id (names repeat); never key by bare base name.
-- `LIVE_PATCH` defaults to `version.json` `gameVersion`; `dataStatus.ts` reports the artifact patch and tree line against the separately checked game patch.
-- `gear-score-reference.test.ts` goldens update with `UPDATE_GOLDEN=1`, not `-u`.
-- PR #82's 404 e2e failure (`Transition was skipped`) is deterministic on both projects, not a flake: it surfaced with the Next 16.5.1 bump; Next only starts view transitions through React `<ViewTransition>` (unused here), so the skipped transition was our own `document.startViewTransition` in `NavBar.tsx` `useRouteTransitions` with unhandled rejections. Fixed in PR 1. TypeScript 7 breaks typescript-eslint; stay on 5.9.x.
-- Core reads defence, block, ailment and DoT values from PoB output; port a PoB mechanic into core only when a core calc consumes it.
-- Local e2e: build with `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid` and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
+| # | Priority | Status | Item | Where | Done when |
+|---|---|---|---|---|---|
+| **1** | High | ready in part: the new source needs `pathofexile2.com` | **Freshness check cannot see 1.0 patches.** It reads GGG's "Early Access Patch Notes" forum, whose newest numbered patch is 0.5.5h, and reports any older result as "matches". A 1.0.0d would pass as current. | `scripts/pob2/freshness.mjs` (`PATCH_NOTES_URL`, `newestPatch`, `evaluate`) and its test | It reads where GGG posts 1.0.x notes, a source older than `CHECKED_GAME` warns instead of passing, and a fixture test covers both |
+| **2** | High | ready | **Codes saved before PoB 0.27.0 lose their quest rewards in the calculator.** The example matches 98 of 115 stats, and this fits 11 of the 17 misses: PoB 0.27.0 moved the rewards from Config to the tree, so Spirit falls by 100 (-30 to -130) and Life by 159. The other 6 rise with Armour (32,129 to 40,760), cause unknown. PoB itself gives the same numbers (`reference/poe2db-smith-*/oracle.json`), so our build of it is not at fault. The page's totals come from the code and are unaffected; the comparison, the skills the calculator adds and Item builder runs are. Core already handles old codes (`legacyQuestRewards`). | `packages/pob-calc/lua/calc.lua`, `packages/core/src/pob/engine.ts`; the pattern is in `code-breakdowns.ts` | An old code's quest rewards count in the engine run, or the page says why they don't; the Armour gap is explained |
+| **3** | High | ready | **Start page has wrong class facts.** Spirit Walker is listed under Druid; the game data has it under Huntress. Warbringer and Amazon show A/S where the sourced rank is A, and Blood Mage leaves out its D/C starter rank. | `apps/web/src/data/startClasses.ts`; sourced ranks in [f13-proposal](docs/plans/f13-proposal.md) | Ascendancies match `passive-tree.json` and ranks match the sourced table |
+| 4 | High | blocked: needs poe2db.tw or poe2wiki.net | **Farm values.** All 63 tablet and Waystone modifiers are 0.5.5 rolls marked unverified. Also open: Waystone mod limit (sources say 6, 8 or 10), Expedition stacking (+35% or +70%), Ancient Infuser. | `apps/web/src/data/farm/tablets-1.0.json` | Each value has a 1.0 source, or is removed |
+| 5 | High | blocked by 4 | **Bring Farm back.** Old "Div/hr" returns sit on rows now labelled 1.0; four strategies have no 1.0 source (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`). | `lib/farmAvailability.ts`, `data/strategies.ts`, `public/manifest.webmanifest`, `components/farm/*`, 6 e2e specs (all in `apps/web`) | Flag is true, install shortcut is back, the skipped Farm tests pass (31 `test()` blocks), Quick Picks and the map select are checked, old returns are dated or gone |
+| 6 | Medium | ready | **Stale site text.** Campaign status still calls Doryani's reward "provisional" (settled in #119). The boss diagram says "0.5.5 FULL UNLOCK" for a rule 1.0 removed. A Ritual tip describes the ended Forbidden Rites league as live. What's new has no PoB 0.27.0 entry and still says the site uses the December 14 data. | `data/dataStatus.ts:102-103`, `components/diagrams/BossOrder.tsx:16`, `data/roadmap.ts:502`, `data/changelog.ts` (all in `apps/web/src`) | Each line is true for 1.0.0c or dated |
+| 7 | Medium | blocked: needs a source, or an in-game look | **Lumerius: Act 5 or Act 6?** Campaign has Lumerius ending Act 5 and The Beast ending Act 6. Our own 1.0.0c row puts Lumerius under "Final Act 6 boss". | `apps/web/src/data/campaign.ts:627`, `endgameUpdate.ts` (`delta-1-0-0c-final-boss`) | Both files agree, with a source |
+| 8 | Medium | blocked: needs a source | **Two 1.0.0c facts:** does a Breach Hive still waste Breach Tablet charges, and does Expedition still award Atlas points? | `apps/web/src/data/trapNodes.ts:23`, `endgameUpdate.ts`, `bosses.ts:81`, `roadmap.ts:579` | Confirmed or removed |
+| 9 | Medium | blocked: needs 1.0 sources | **Guide rows still sourced from 0.5.x.** The site labels them; nobody has re-read them for 1.0. Bosses, roadmap, mechanics, benchmarks, biomes, currency milestones, common mistakes, Trial of Chaos, and "Soul Cores whose value changed in 0.5.5". | `apps/web/src/data/*.ts` rows using the 0.5 helpers in `sourceMeta.ts`; `components/AuditPanel.tsx` | Rows re-sourced on 1.0, or retired |
+| 10 | Low | blocked: needs a second source | **Single-source campaign rows:** the Act 6 route and its area levels, and the four Blood Basin league quests. | `campaign.ts` (`act6Route`), `leagueQuests.ts` | Second source or a live run agrees |
+| 11 | Low | ready | **Blazing Critical auto-config.** "Crit recently" no longer turns it on in PoB 0.27.0. Idea: a rule for `conditionBlazingCritical`. | `packages/pob-calc/lua/autoconfig.lua` | A crit build with the gem gets it suggested |
+| 12 | Low | blocked: needs codes | **Creator PoB codes.** Six Mobalytics guides are link-only because their pages publish no code. | `apps/web/src/data/starterBuilds.ts` | A code decodes and matches its card |
+| 13 | Low | ready | **Code comments point at old plan names** (`docs/plans/*`, "finish-1-0 PR n"). They are why two files are still in `docs/plans/`. | `package.json`, `startClasses.ts`, `sourceMeta.ts`, `e2e/pob-engine-browser.spec.ts`, `monster-map-levels.json`, three core tests and `test/pob2/poe2db-1-0/README.md` (which also calls the reference codes byte copies; #127 re-saved them) | Comments updated, then the two files can move |
+| 14 | Low | needs me | **Launch-week daily caps are still on.** The config says to lower `SHARE_DAILY_CAP` from 15000 to 5000 once launch traffic settles. | `apps/web/wrangler.jsonc` (`vars`) | Lowered, or kept on purpose |
+| 15 | Low | needs me | **Checks never confirmed live:** share-link preview tags (#89), the link-import cache hit (runbook §3, uses production traffic), and the UI skills loading in a new cloud session (#130, which replaces the plugin from #69 and #128). | Live site; #130 | Each seen working once |
+| 16 | Later | ready, large | **Spell, trap and shield damage in core.** No 1.0 reference build meets the 25% bar: spells and granted skills get no estimate, Fire Trap and Shield Wall read 96% low. 292 of 628 supports have a stat core can't read. The calculator covers this; core is the fallback. | `packages/core/src/offence`, gaps listed in `test/offence-accuracy.test.ts` | Main skill within 25% of PoB, bar not loosened |
 
-## Owner Decisions (Locked)
-- Core TypeScript stays the calculator; browser PoB engine is the answer key.
-- Gilded Atlas v2: site-wide shared re-skin, live constellation sky/astrolabe on every page (`starmap.svg` only in Home hero + CharBanner), Home keeps `LastCharacterCard` + `DataStatusList`, no fake data for empty mockup slots.
-- Breakpoints use range syntax `(width >= N)` / `(width < N)` (single primary breakpoint at 980px).
-- Keep ninja dead code (~2.4 KB gzip on `/character`) until `NINJA_IMPORT_BLOCKED` can flip back.
-- Keep 21 life-regen mods in `unresolvedStatIds` (per-second text floors).
-- F11 previews show character name (when the import has one), class, ascendancy, level and main skill; never the account (owner changed this 2026-12-18). F13: `/builds` is the owner's 5 supplied 1.0 builds, roughly ranked (#95, owner's call 2026-12-18); the rest of F13 (starter ranks for all 10 classes, Farm tiers) is applied from Gemini's G3 proposal (2026-12-19). Batch 4 goes full: monster tables from PoB, trade stats refetched, 1.0 atlas tree.
+Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to Farm (sources in [f13-proposal](docs/plans/f13-proposal.md)).
 
-## Resume Prompt
-> Read `STATE.md`, `AGENTS.md` and `docs/plans/finish-1-0.md`. Pick the first PR in finish-1-0 §2 that is not merged, use the matching prompt in §5, and follow its Files, Tests and Done. Update this file when it merges.
+## Blockers
+
+- **Sources (1, 4, 5, 7, 8, 9):** cloud sessions were refused by `poe2db.tw` and `pathofexile2.com` on 2026-12-21. GGG's 1.0 notes are on the second one.
+- **Cloud session limits, from earlier sessions:** tag pushes and branch deletes were refused, and Playwright's browser would not install, so e2e runs in CI.
+
+## My steps (Addy)
+
+1. **Allow these hosts** in the Claude environment's network settings before the planning session: `poe2db.tw`, `pathofexile2.com`, `www.poe2wiki.net`, `maxroll.gg`, `mobalytics.gg`, `pobb.in`.
+2. **Workers Builds variables:** make sure `NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES` and `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` are unset for Production and Previews, and leave `NEXT_PUBLIC_NINJA_PROXY_BASE` alone. Production looks right from outside (patch 1.0.0, current leagues, no outdated banner); Previews were not checked.
+3. **Daily caps (item 14):** say whether launch traffic has settled.
+4. **In game or on the Xbox:** which act Lumerius ends (item 7), the loot filter menu path on `/start`, and whether a trade link opens the console realm (`/trade` says unverified).
+5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104).
+
+## Settled, don't reopen without new evidence
+
+**Game facts**
+- Halls of the Dead tattoos are permanent (in-game check, Dec 16; one guide disagrees). Venom Draught and Shark Fin picks can be changed (#119).
+- Doryani's Act 6 reward counts, for 24 weapon set points in total. Arbiter kills give 3 Atlas points each; two guides agree and GGG gives no number (#119).
+- Three PoB 0.27.0 changes are accepted as shipped: Pure Brutality loses its 30% more Physical, three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127).
+
+**Product**
+- Core TypeScript stays the calculator; the browser PoB engine is the answer key. Port a PoB mechanic into core only when a core calculation uses it.
+- PoB2 (MIT) at the pinned commit is the only source for game mechanics. No RePoE, and no GPL code (`poe2brain`).
+- poe.ninja URL import stays off while its Cloudflare challenge blocks it. Its small unused code stays.
+- Saved IDs stay stable for progress, quests, Atlas and Character, including `RETIRED_ATLAS_CLUSTER_IDS`.
+- Campaign level targets stay empty. Guide copy has Basic and Pro; Character analysis results do not.
+- Share previews show the character name, class, ascendancy, level and main skill, never the account (#94).
+- `/builds` keeps the owner's five 1.0 snapshots; Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
+- Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
+- TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
+
+**Dropped**
+- Web audit: preloading Cinzel, raising 11px text to 12px, retuning `--dmg-*` colours, moving the CSP into the header, more rate limits on `/api/pob-link` (it has them), removing `'wasm-unsafe-eval'` (the calculator needs it).
+- Unspecced ideas: progress QR sync, snapshot diff, boss matrix, compact toggle, `share_target` callout.
+- Duelist and Shadow constellation art; matching 0.5 legacy rolls; porting block, ailment, leech, radius and Decay maths to core.
+- From the pob-redux review (MIT, `a2f6b33`): a patch queue on top of the PoB pin, and a corpus of thousands of real builds. Re-pin on PoB releases instead.
+
+## Done
+
+Labels in brackets are the ones code comments and tests use.
+
+| Batch | PRs | What it did |
+|---|---|---|
+| Launch base | #1–#25 | Site import, Cloudflare Worker with short links, D1, KV and Previews, `/start`, Campaign, starter builds, 1.0 readiness |
+| Character phases A–F | #26–#33 | Verdict plate, Damage tab, Defence headline, calmer loading states |
+| Repo and Claude setup | #34–#44 | `AGENTS.md` split, hooks (later removed), audit and CSP fixes |
+| Constellation, item builder | #45–#47 | Health checks as stars, share card, Next step and Best item plans |
+| PoB 0.26.0 upgrade [Batches 0–2] | #49–#54, #73 | Extractor and calculator moved into this repo, data on 1.0 |
+| Gilded Atlas v2 | #55–#61 | Site-wide redesign; rules in `apps/web/DESIGN.md` and `TASTE.md` |
+| 1.0 content | #62–#69 | New league, campaign rewards and routes, 1.0 primer, Atlas points, `poe2-ui` plugin |
+| Web audit [A–F13] | #70–#80, #84, #89, #94, #95 | Patch labels, status rows, JS budget, WCAG scans, example character, share previews, `/builds` re-rank |
+| Finish 1.0 [finish-1-0 PR 1–7] | #81, #83, #85–#88, #92, #93, #96–#99 | Dependency updates, Soul Core limits, PoB's global stat map, 1.0 oracles (PR 5: known estimate gaps, item 16), Guard and Inevitable crits, monster tables |
+| Batch G [G1–G3, F13] | #100–#102, #104, #105 | 1.0 Atlas tree, trade stats refetch, starter ranks and farm tiers |
+| Basic/Pro | #106, #109 | Site-wide detail switch, then Start, Campaign, Builds and Trade |
+| Farm hold and rules [N4] | #107, #126 | Farm hidden; 1.0.0c tablet rules in, values still 0.5.5 |
+| 1.0 progression and release | #108, #110, #111 | Atlas and Checklist progression, release status and changelog, starter guides split from snapshots |
+| Atlas 1.0.0c refresh | #112 | Desert Adept, through `packages/data/sources/atlas-tree-patches.json` |
+| Campaign evidence [B3] | #113, #119 | Only confirmed rewards counted; disputed facts settled |
+| Methodology, polish [B4, B7] | #114, #115 | Methodology rewritten for 1.0; reduced motion and mobile fixes |
+| Character compare [B5, B6] | #116–#118, #120 | Overcap advice, Reference slot, Compare Both, Analyze in Character on 5 snapshots |
+| Phone layout | #121–#123 | New tab bar; Atlas opens on a list |
+| 1.0.0c and freshness | #124, #125 | Daily stale-data check; 1.0.0c endgame copy |
+| PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
+| Claude settings | #128 | Settings file repaired, `code-reviewer` agent added |
+
+Closed without merging: #48, #82, #103 (each replaced, see My steps 5).

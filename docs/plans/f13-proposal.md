@@ -1,83 +1,55 @@
-# F13 Proposal: 1.0 Class Starters & Farm Strategy Re-Rank
+# 1.0 starter and farm ranks: sources
 
-**Status:** Approved and applied (2026-12-19; owner let Claude answer open items with its best recommendation). Flagged farm rows (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`) stay unranked on their 0.5.x sources; the optional new 1.0 rows (Trial of the Sekhemas, Conquerors Castle & Treasury) are not added.  
-**Prepared:** 2026-12-18 (UTC) · **Target patch:** `1.0` (`Conquerors of Wraeclast`, live 2026-12-11; hotfix `1.0.0c` 2026-12-17).  
-**Scope:** `apps/web/src/data/startClasses.ts`, `apps/web/src/data/strategies.ts` (which drives `TIER_LIST_PATCH` → `farmCardDesc` in `apps/web/src/lib/patch.ts:99`), and `apps/web/src/data/sourceMeta.ts`.  
-**Out of scope:** `apps/web/src/data/starterBuilds.ts` (`/builds` is already complete in PR #95 and untouched here).
+The evidence behind the ranks on `/start` and the Farm tiers (F13). Applied in #105 on 2026-12-19. Ids S1 to S8 are the keys of `TIER_LISTS_10` in `apps/web/src/data/sourceMeta.ts`; S9 and S10 are used only here. Per-row reasons are in git history (#102, #104).
 
-> **Note on rough ranks:** Per owner guidance (2026-12-18), rough 1.0 tiers/ranks backed by dated 1.0 sources are used below. Rows without a direct 1.0 source are explicitly flagged and will stay un-bumped (`0.5.x`) or be retired as directed by the owner.
+Ranks are rough. Bump a row's `asOfPatch` only with a dated source for that patch.
 
----
+## 1. Sources (all fetched 2026-12-18 UTC)
 
-## 1. Sources Used (All Fetched 2026-12-18 UTC)
+| ID | Source | Published | URL |
+|---|---|---|---|
+| S1 | TimeSaver.gg, top 1,000 experience ladder tier list | 2026-12-17, 1.0.0c | https://timesaver.gg/guides/poe-2/tier-list |
+| S2 | ConquestCapped, class and ascendancy tier list | 2026-12-12 | https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/ |
+| S3 | Mobalytics, league starter tier list | 2026-12, 1.0 launch | https://mobalytics.gg/poe-2/tier-list |
+| S5 | ConquestCapped, Infiltrator guide | 2026-12-10 | https://conquestcapped.com/guides/path-of-exile-2/infiltrator-ascendancy/ |
+| S6 | ConquestCapped, farming tier list | 2026-12-12 | https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/ |
+| S7 | Maxroll, endgame farming tier list | 2026-12-17 | https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list |
+| S8 | PlayerAuctions, currency farming guide | 2026-12-17 | https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/ |
+| S9 | MMOEXP, currency farming guide | 2026-12-11 | https://www.mmoexp.com/News/poe2-1-0-currency-farming-guide-best-methods-atlas-strategies-trading-tips.html |
+| S10 | poe2k patch notes; Steam Forbidden Rites FAQ | 2026-12-11; 2026-08-30 | https://poe2k.com/db/patch-notes ; https://store.steampowered.com/news/app/2694490/view/686389356312658547 |
 
-| ID | Source | Published / Snapshot | URL | Fetch Date (UTC) |
-| --- | --- | --- | --- | --- |
-| **S1** | TimeSaver.gg — PoE 2 1.0 Experience Ladder Tier List (Top 1,000 Conquerors of Wraeclast characters) | 2026-12-17 (Patch 1.0.0c) | https://timesaver.gg/guides/poe-2/tier-list | 2026-12-18 |
-| **S2** | ConquestCapped — PoE 2 Class & Ascendancy Tier List for 1.0 (aggregates Fubgun, Mobalytics, Maxroll) | 2026-12-12 | https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/ | 2026-12-18 |
-| **S3** | Mobalytics — PoE 2 1.0 League Starter Tier List | 2026-12 (1.0 launch) | https://mobalytics.gg/poe-2/tier-list | 2026-12-18 |
-| **S5** | ConquestCapped — Infiltrator Ascendancy Guide (1.0) | 2026-12-10 | https://conquestcapped.com/guides/path-of-exile-2/infiltrator-ascendancy/ | 2026-12-18 |
-| **S6** | ConquestCapped — PoE 2 Farming Tier List (1.0) | 2026-12-12 | https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/ | 2026-12-18 |
-| **S7** | Maxroll — Endgame Farming Tier List for PoE 2 Conquerors of Wraeclast 1.0 (BawLoch) | 2026-12-17 | https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list | 2026-12-18 |
-| **S8** | PlayerAuctions — Path of Exile 2 (1.0.0c) Best Currency Farming Guide | 2026-12-17 | https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/ | 2026-12-18 |
-| **S9** | MMOEXP — PoE 2 1.0 Currency Farming Guide | 2026-12-11 | https://www.mmoexp.com/News/poe2-1-0-currency-farming-guide-best-methods-atlas-strategies-trading-tips.html | 2026-12-18 |
-| **S10** | poe2k Patch Notes & Hotfixes (1.0 / 0.5.5 Forbidden Rites) + Steam Forbidden Rites FAQ | 2026-12-11 / 2026-08-30 | https://poe2k.com/db/patch-notes ; https://store.steampowered.com/news/app/2694490/view/686389356312658547 | 2026-12-18 |
+## 2. Class starters
 
----
+The site differs from this table on Druid, Huntress, Warrior and Witch: STATE.md item 3.
 
-## 2. Class Starters (`apps/web/src/data/startClasses.ts`)
+| Class | Rank | Ascendancies | Sources |
+|---|---|---|---|
+| Mercenary | S | Tactician S, Gemling S/A, Witchhunter C | S1, S2, S3 |
+| Monk | S | Acolyte of Chayula S, Martial Artist S/B, Invoker C | S1, S2, S3 |
+| Ranger | A | Pathfinder S/A, Deadeye A | S1, S2, S3 |
+| Shadow | A | Infiltrator S, Assassin B | S1, S2, S5 |
+| Duelist | A | Master at Arms S/B, Knight C/B | S1, S2, S3 |
+| Huntress | A | Ritualist S on the ladder and C as a starter, Amazon A, Spirit Walker A/S | S1, S2, S3 |
+| Warrior | A | Titan A/S, Warbringer A, Smith of Kitava C | S1, S2, S3 |
+| Witch | A | Lich A, Infernalist A/B, Blood Mage B on the ladder and D/C as a starter | S1, S2, S3 |
+| Druid | B | Shaman and Oracle, 0.6% of the ladder together | S1, S2, S3 |
+| Sorceress | B | Stormweaver B, Disciple of Varashta B, Chronomancer C | S1, S2 |
 
-Currently, Duelist and Shadow carry `asOfPatch: "1.0"` play-style/ascendancy rows without starter ranks, and the 8 early-access classes carry `asOfPatch: "0.5"` general archetypes. Proposed 1.0 starter ranking across all 10 classes (with Duelist and Shadow highlighted):
+## 3. Farm strategies
 
-| Class | Current `asOfPatch` | Proposed 1.0 Rank | One-Line Reason | Sources (URL & UTC Fetch Date) |
-| --- | --- | --- | --- | --- |
-| **Mercenary** | `0.5` | **S** (Tactician S, Gemling S/A, Witchhunter C) | Crossbows lead 1.0; Tactician (14.5% of top 1,000, 19 in top 100) and Gemling Legionnaire (5.8%) are S-tier starters on Mobalytics and ConquestCapped. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Monk** | `0.5` | **S** (Acolyte of Chayula S, Martial Artist S/B, Invoker C) | Acolyte of Chayula (13.8% of top 1,000) and Martial Artist (2.9%) are S-tier on Mobalytics and ConquestCapped, while Invoker lags in campaign. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Ranger** | `0.5` | **A** (Pathfinder S/A, Deadeye A) | Pathfinder (8.6% ladder share, top day-one crossbow pick) and Deadeye (3.6%, bows/crossbows) are fast, reliable starters across all three sources. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Shadow** *(new in 1.0)* | `1.0` | **A** (Infiltrator **S**, Assassin **B**) | Infiltrator traps/daggers are S-tier on Mobalytics and ConquestCapped (2.1% top-1,000 share), while Assassin (0.6%) is B-tier and still settling. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S5](https://conquestcapped.com/guides/path-of-exile-2/infiltrator-ascendancy/) (2026-12-18) |
-| **Duelist** *(new in 1.0)* | `1.0` | **A** (Master at Arms **S/B**, Knight **C/B**) | Master at Arms (Cyclone/Charged Slash) is S-tier on Mobalytics and ConquestCapped (1.6% ladder share), while Knight (1.3%) is C-tier on ConquestCapped and harder for new players. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Huntress** | `0.5` | **A** (Ritualist S ladder / C starter, Amazon A, Spirit Walker A/S) | Ritualist leads the top-1,000 experience ladder (18.3%) as an endgame scaler, while Amazon is an A-tier starter and Spirit Walker's Tamed Beast build is A/S-tier for bosses on Mobalytics and ConquestCapped (Spirit Walker is a Huntress ascendancy). | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Warrior** | `0.5` | **A** (Titan A/S, Warbringer A, Smith of Kitava C) | Mace/Warrior buffs and jewel-socket changes lift Titan (8.4% ladder share) to an A/S-tier starter and Warbringer (1.2%) to A-tier; Smith of Kitava (0.7%) sits at C. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Witch** | `0.5` | **A** (Lich A, Infernalist A/B, Blood Mage B ladder rank, D/C starter) | Lich holds 8.3% of the top-1,000 ladder (A-tier on TimeSaver and ConquestCapped), while Infernalist (2.0%, 5 in top 100) scales hard but needs more setup. Blood Mage ranks B on the ladder but only D/C as a starter. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Druid** | `0.5` | **B** (Shaman/Oracle low share) | Druid has only 0.6% combined top-1,000 ladder share (Spirit Walker is a Huntress ascendancy, not Druid). | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18), [S3](https://mobalytics.gg/poe-2/tier-list) (2026-12-18) |
-| **Sorceress** | `0.5` | **B** (Stormweaver B, Disciple of Varashta B, Chronomancer C) | ConquestCapped rates Sorceress B-tier overall (Chronomancer C) and all three ascendancies total 1.9% of the top-1,000 ladder. | [S1](https://timesaver.gg/guides/poe-2/tier-list) (2026-12-18), [S2](https://conquestcapped.com/guides/path-of-exile-2/class-tier-list/) (2026-12-18) |
+| # | ID | Tier | Sources |
+|---|---|---|---|
+| 1 | `expedition-runes-of-aldur` | S | S6, S7, S8 |
+| 2 | `abyss-amanamu` | S | S6, S8 |
+| 3 | `boss-rush-tablet-rush` | A | S6, S7 |
+| 4 | `ritual-city` | A | S6, S7, S8 |
+| 5 | `breach-genesis-budget` | B | S6, S7, S8 |
+| 6 | `delirium-lineage-rush` | B | S6, S7 |
+| 7 | `breach-rares` | B | S7, S6 |
+| 8 | `trial-of-chaos-soul-cores` | B | S6, S7 |
+| 9 | `currency-abyss-hardwell` | C | S7, S8 |
+| 10 | `vaal-temple-atziri` | C | S6, S7 |
 
-> **Schema note:** `StartClass` (`apps/web/src/data/startClasses.ts:10-20`) has only `playStyle`, `newIn`, `ascendancies` and `source`. Adding starter ranks needs a schema change (a new optional rank field) before the follow-up can apply this table.
+**Unranked, no direct 1.0 source:** `breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `azmerian-wisps`, and `forbidden-rites-ritual`, whose event league ended on 2026-12-11 (S10). They keep their 0.5.x sources.
 
----
-
-## 3. Farm Strategies (`apps/web/src/data/strategies.ts`)
-
-`TIER_LIST_PATCH` (`apps/web/src/data/strategies.ts:254`) derives from `newestPatch(farmingStrategies.filter((s) => s.tier))`, which feeds `farmCardDesc(TIER_LIST_PATCH, LIVE_PATCH)` in `apps/web/src/lib/patch.ts:99`. Once approved and applied with `asOfPatch: "1.0"`, `TIER_LIST_PATCH` will automatically move from `"0.5.5"` to `"1.0"` and `farmCardDesc` will switch to `"What to farm in 1.0, and what each boss needs."`.
-
-| ID | Strategy | Current (0.5.5) | Proposed 1.0 Tier & Rank | One-Line Reason | Sources (URL & UTC Fetch Date) |
-| --- | --- | --- | --- | --- | --- |
-| `expedition-runes-of-aldur` | Expedition | S (#1) | **S (#1)** | Consensus #1 farm in 1.0 (S-tier on ConquestCapped & Maxroll; #1 accessible on PlayerAuctions) via Grand Expedition currency chests and Logbooks. | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18), [S8](https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/) (2026-12-18) |
-| `abyss-amanamu` | Omen Abyss — Omen of Light (Amanamu) | S (#2) | **S (#2)** | S-tier on ConquestCapped (Omen of Light ~3.2 Div, Abyssal Echoes ~1.6 Div) and #2 accessible farm on PlayerAuctions; easiest low-investment loop. | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S8](https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/) (2026-12-18) |
-| `boss-rush-tablet-rush` | Boss Rush / Tablet Rush | Unranked (#11) | **A (#3)** | Promoted to A-tier in 1.0 on ConquestCapped (fragments, boss uniques, Lineage Supports) and Maxroll (Citadel Hunting A, Tablet Farming B). | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18) |
-| `ritual-city` | Ritual (City) | A (#6) | **A (#4)** | A-tier on both ConquestCapped (Rite of the Nameless, crafting omens ~2–19 Div) and Maxroll, and #4 endgame challenge farm on PlayerAuctions. | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18), [S8](https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/) (2026-12-18) |
-| `breach-genesis-budget` | Breach Hiveblood (Genesis Tree) | S (#3) | **B (#5)** | Drops from 0.5.5 S to 1.0 B-tier on ConquestCapped (slower map clear) and #5 balanced farm on PlayerAuctions (Maxroll ranks Breach Gold Farming A, Rares B). | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18), [S8](https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/) (2026-12-18) |
-| `delirium-lineage-rush` | Delirium / Lineage rush | S (#4) | **B (#6)** | Drops from 0.5.5 S to 1.0 B-tier on both ConquestCapped (crowded Liquid Emotions/Splinters market) and Maxroll (`Delirium Boss Rush` B). | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18) |
-| `breach-rares` | Breach rares | A (#5) | **B (#7)** | Drops from 0.5.5 A to 1.0 B-tier on Maxroll (`Breach Rare Monster Farming` B) and ConquestCapped (Breach overall B). | [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18), [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18) |
-| `trial-of-chaos-soul-cores` | Trial of Chaos (Soul Cores) | Unranked (#13) | **B (#8)** | Newly ranked in 1.0: B-tier on ConquestCapped (rewards with no Atlas progress needed; lost run loses rewards) and C-tier on Maxroll. | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18) |
-| `currency-abyss-hardwell` | Currency Abyss / Hardwell (Ulaman) | B (#7) | **C (#9)** | Maxroll ranks `Abyssal Chest Farming` C-tier in 1.0; PlayerAuctions notes Ulaman Currency Coffers stay accessible early but are outscaled by Omen Abyss. | [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18), [S8](https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/) (2026-12-18) |
-| `vaal-temple-atziri` | Vaal Temple → Atziri | Unranked (#10) | **C (#10)** | Newly ranked in 1.0: C-tier on ConquestCapped (`Atziri's Temple`, slow to set up and knowledge-heavy) and B-tier on Maxroll (`Atziri Boss Rush`). | [S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-18), [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-18) |
-| `breach-delirium-200` | Breach + 200% Delirium | Unranked (#8) | **Unranked — FLAGGED (#11)** | No 1.0 tier list ranks a Breach + 200% Delirium hybrid specifically (PlayerAuctions covers standalone 200% Delirium; Maxroll ranks `200% Deli Abyss` A). Keep at `0.5.4b` unverified. | **No direct 1.0 source** (partial context: [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list), [S8](https://www.playerauctions.com/path-of-exile-2-guide/tips-guides/best-currency-farming-guide/), 2026-12-18) |
-| `abyss-delirium-ritual-hybrid` | Abyss + Delirium + Ritual (0.5.4) | Unranked (#9) | **Unranked — FLAGGED (#12)** | No 1.0 source ranks this 0.5.4 three-mechanic hybrid (Maxroll ranks 2-mechanic `200% Deli Abyss` A without Ritual). Keep at `0.5.4b` unverified. | **No direct 1.0 source** (partial context: [S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list), 2026-12-18) |
-| `forbidden-rites-ritual` | Forbidden Rites campaign Ritual + Sacred Blooms | Unranked (#12) | **Retired — FLAGGED (#13)** | Forbidden Rites was the 0.5.5 event league (Sept 4 – Dec 11, 2026) and ended when 1.0 `Conquerors of Wraeclast` launched; recommend retiring/archiving or flagging as legacy 0.5.5. | [S10](https://poe2k.com/db/patch-notes) (2026-12-18), [Steam FAQ](https://store.steampowered.com/news/app/2694490/view/686389356312658547) (2026-12-18) |
-| `azmerian-wisps` | Azmerian Wisps | Unranked (#14) | **Unranked — FLAGGED (#14)** | No 1.0 farming tier list ranks Azmerian Wisps as a standalone farming strategy. Keep at `0.5.4b` unverified. | **No direct 1.0 source** |
-
-### Optional New 1.0 Rows (for Owner Decision)
-Not currently in `strategies.ts`, but prominently ranked in 1.0 sources:
-1. **Trial of the Sekhemas** — **A-tier** on Maxroll ([S7](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list)) and **B-tier** on ConquestCapped ([S6](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/)).
-2. **Conquerors of Wraeclast (Castle & Treasury)** — 1.0 league mechanic covered by MMOEXP ([S9](https://www.mmoexp.com/News/poe2-1-0-currency-farming-guide-best-methods-atlas-strategies-trading-tips.html)) with troop gold costs halved in `1.0.0c` ([S10](https://poe2k.com/db/patch-notes)).
-
----
-
-## 4. Planned Follow-Up After Owner Approval
-
-Once approved, the follow-up commit on this branch will:
-1. Add 1.0 ranking source helpers/metadata in `apps/web/src/data/sourceMeta.ts`.
-2. Update `apps/web/src/data/startClasses.ts` (`asOfPatch: "1.0"` on all approved class rows, adding Duelist/Shadow and EA starter ranks per owner feedback).
-3. Update `apps/web/src/data/strategies.ts` (`tier`, `rank`, `source` with `asOfPatch: "1.0"` on sourced rows; leave flagged rows at `0.5.x` or retire `forbidden-rites-ritual` per owner feedback).
-4. Update affected unit and e2e expectations (`apps/web/test/patchLabelling.test.ts`, `apps/web/test/oneZeroMechanics.test.ts`, `apps/web/test/content.test.ts`, and any `apps/web/e2e/` specs asserting `TIER_LIST_PATCH` or `startClasses`).
+**Ranked in 1.0 but not on the site:** Trial of the Sekhemas (A on S7, B on S6), and Conquerors Castle & Treasury (S9; troop Gold costs halved in 1.0.0c, S10).
