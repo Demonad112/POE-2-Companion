@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { analyzeDps } from '../src/dps/index.js'
 import { unwrapCharModel } from '../src/analyze.js'
 import { analyzeCharacter } from '../src/analyze.js'
-import { reconcile } from '../src/reconcile/index.js'
+import { driftLabel, reconcile } from '../src/reconcile/index.js'
 import type { CharModel } from '../src/model/types.js'
 import { mainWithReferenceDefence } from './helpers/main-build.js'
 
@@ -24,6 +24,20 @@ const model = {
     },
   },
 } as unknown as CharModel
+
+describe('driftLabel', () => {
+  it('names a stat the way a player reads it', () => {
+    expect(driftLabel('breakdown:life')).toBe('Life')
+    expect(driftLabel('breakdown:fireResistance')).toBe('Fire Resistance')
+    expect(driftLabel('physicalMaximumHit')).toBe('Physical Max Hit')
+    expect(driftLabel('dps:Storm Wave')).toBe('Storm Wave DPS')
+    expect(driftLabel('breakdown:stat_88')).toBe('Unnamed stat 88')
+  })
+
+  it('leaves no id in any check on the reference build', () => {
+    for (const c of reconcile(mainWithReferenceDefence(), {}).checks) expect(driftLabel(c.stat), c.stat).toMatch(/^[A-Z]/)
+  })
+})
 
 describe('unmapped stat ids', () => {
   const report = reconcile(model, {})

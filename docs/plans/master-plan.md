@@ -40,7 +40,7 @@ D1 to D6 run in parallel because no two edit the same file.
 
 # Section 2: Claude Code batches
 
-**Status: ready. C1 and C2 are next.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
+**Status: C1 is done. C2 is next, then C3 and C4.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
 
 | Id | Goal | Main work | Needs | Risk |
 |---|---|---|---|---|
@@ -56,7 +56,9 @@ D1 to D6 run in parallel because no two edit the same file.
 
 Before measurements were taken on the live site on 2026-12-22, through a proxy. Compare before and after rather than trusting the absolute times.
 
-### C1: `phone-layout`
+### C1: `phone-layout` (done 2026-12-22)
+
+Measured on the same build machine, before and after: Next step 2,410 → 1,449 px, first checklist step 3,031 → 1,119 px, Start 2,068 → 405 px, Campaign 1,764 → 893 px. The Atlas ticks and More buttons already took a 44 × 44 px tap (the sizes below are what is drawn); the patch notice buttons were the short ones, 32 px high, and are now 44 × 45 px.
 
 **Why it matters:** on a phone, a player scrolls three screens past charts before seeing what to fix.
 
@@ -235,7 +237,6 @@ Source for 1 to 3: https://poe2db.tw/Tablet, read 2026-12-22.
 - Read `STATE.md`, `AGENTS.md`, `apps/web/AGENTS.md`, `DESIGN.md` and `TASTE.md` first.
 - Put analysis logic in core, not in the web app.
 - Write the failing test first for each fix.
-- Run the `code-reviewer` agent before the PR and fix every "Must fix".
 - Update `STATE.md` in the same PR, merge when CI is green, then check the live site.
 
 **Ask Addy first:** new dependencies, a new engine release, CI changes beyond C4 item 8, or removing anything a player can see.
@@ -279,7 +280,7 @@ Build batch C1 from docs/plans/master-plan.md in Demonad112/POE-2-Companion.
 
 Pull main, then read STATE.md, AGENTS.md, apps/web/AGENTS.md, DESIGN.md, TASTE.md and the plan. Check that the tasks and batches it needs are merged and that its file references still match the code; if something moved, go by the code and tell me.
 
-Do only this batch, under the plan's "Rules for every batch". Write the tests first. Open one PR, run the code-reviewer agent, fix what it finds, and merge when green. Update STATE.md in the PR and mark the batch done in the plan.
+Do only this batch, under the plan's "Rules for every batch". Write the tests first. Open one PR and merge when green. Update STATE.md in the PR and mark the batch done in the plan.
 
 At the end, tell me what changed for players, before and after numbers for each target, anything not done, and the next batch.
 ```

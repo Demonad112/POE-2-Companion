@@ -26,6 +26,9 @@ const sha = typeof lock.sha256 === 'string' && /^[0-9a-f]{64}$/.test(lock.sha256
  */
 export const POB_CALC_DIR = `${BASE_PATH}/pob-calc/${sha ? sha.slice(0, 16) : 'unpinned'}/`
 
+/** What the first run downloads, as the page says it (`pob-calc.js`: ~3.8 MB). */
+export const ENGINE_DOWNLOAD = 'about 4 MB'
+
 /** The PoB2 commit the pinned engine release runs (`pob-calc.lock.json` `pinCommit`). */
 export const ENGINE_POB_COMMIT: string = lock.pinCommit
 /** The PoB2 commit the shipped data was extracted from (`generated/version.json` `pobCommit`). */

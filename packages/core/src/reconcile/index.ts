@@ -14,7 +14,7 @@
 import type { CharModel } from '../model/types.js'
 import { analyzeDefense } from '../defense/index.js'
 import { analyzeDps } from '../dps/index.js'
-import { indexBreakdowns, verifyTotal } from '../model/breakdowns.js'
+import { STAT_IDS, indexBreakdowns, verifyTotal } from '../model/breakdowns.js'
 
 /**
  * `unmapped` is a stat whose id has no known name. It is shown with its values
@@ -94,6 +94,30 @@ function check(
           ? 'Sources agree.'
           : 'Sources disagree — treat this number with caution.'),
   }
+}
+
+/** The checks that are not on a breakdown row, by their `stat` id. */
+const CHECK_LABEL: Readonly<Record<string, string>> = Object.freeze({
+  life: 'Life',
+  energyShield: 'Energy Shield',
+  armour: 'Armour',
+  evasion: 'Evasion Rating',
+  evadeChance: 'Evade Chance',
+  physicalMaximumHit: 'Physical Max Hit',
+  fireMaximumHit: 'Fire Max Hit',
+  coldMaximumHit: 'Cold Max Hit',
+  lightningMaximumHit: 'Lightning Max Hit',
+  chaosMaximumHit: 'Chaos Max Hit',
+})
+const BREAKDOWN_LABEL = new Map(Object.values(STAT_IDS).map((d) => [d.key, d.label]))
+
+/** A check's `stat` id as a player reads it: `breakdown:life` is "Life". `breakdown:stat_88`, which has no known name, is "Unnamed stat 88". */
+export function driftLabel(stat: string): string {
+  if (stat.startsWith('dps:')) return `${stat.slice(4)} DPS`
+  const key = stat.replace(/^breakdown:/, '')
+  const unnamed = /^stat_(\d+)$/.exec(key)
+  if (unnamed) return `Unnamed stat ${unnamed[1]}`
+  return BREAKDOWN_LABEL.get(key) ?? CHECK_LABEL[key] ?? key
 }
 
 export interface ReconciliationReport {
