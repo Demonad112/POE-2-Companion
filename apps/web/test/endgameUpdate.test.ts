@@ -7,7 +7,16 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { essences, FAILABLE_MAPS_1_0, oneZeroDeltas, oneZeroZeroCDeltas, patchDeltas, regexStrings, REGEX_MAX_LENGTH } from "@/data/endgameUpdate";
+import {
+  essences,
+  FAILABLE_MAPS_1_0,
+  oneZeroDeltas,
+  oneZeroZeroCDeltas,
+  patchDeltas,
+  regexStrings,
+  REGEX_MAX_LENGTH,
+  trialOfChaosRules,
+} from "@/data/endgameUpdate";
 import { glossary } from "@/data/glossary";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
@@ -94,6 +103,34 @@ describe("0.5.5 content", () => {
   it("has a unique id on every delta and essence", () => {
     expect(new Set(patchDeltas.map((d) => d.id)).size).toBe(patchDeltas.length);
     expect(new Set(essences.map((e) => e.id)).size).toBe(essences.length);
+  });
+
+  it("drops the unread hotfix row and the ended Forbidden Rites league", () => {
+    const ids = patchDeltas.map((d) => d.id);
+    expect(ids).not.toContain("delta-hotfix-055c");
+    expect(ids).not.toContain("delta-wildwood");
+    const now = [
+      ...patchDeltas.map((d) => d.now),
+      ...oneZeroDeltas.map((d) => d.now),
+      ...oneZeroZeroCDeltas.flatMap((d) => [d.now.basic, d.now.pro ?? ""]),
+      ...roadmapSteps.flatMap((s) => s.tips ?? []),
+    ];
+    for (const line of now) expect(line).not.toMatch(/Forbidden Rites|Sacred Bloom|Viridian Wildwood/);
+  });
+
+  it("keeps confirmed and unverified Trial of Chaos facts apart", () => {
+    const facts = patchDeltas.find((d) => d.id === "delta-trials")!;
+    const bonuses = patchDeltas.find((d) => d.id === "delta-trials-bonuses")!;
+    expect(facts.source).toMatchObject({ verified: "confirmed", asOfPatch: "1.0" });
+    expect(facts.now).not.toMatch(/chest|area-level/);
+    expect(bonuses.source).toMatchObject({ verified: "unverified", asOfPatch: "0.5.5" });
+    expect(bonuses.now).toMatch(/reward chest after every Trial of Chaos room/);
+
+    // Plain rules first, then every rule that only the 0.5.5 spec states, marked as such.
+    const marked = trialOfChaosRules.map((r) => r.endsWith("(0.5.5 spec, unverified)."));
+    expect(marked).toEqual([...marked].sort());
+    expect(marked.filter((m) => !m)).toHaveLength(3);
+    for (const r of trialOfChaosRules) if (/chest|17 new|40%|Fates/.test(r)) expect(r).toMatch(/unverified/);
   });
 
   it("keeps the two build-strength tracks in the roadmap", () => {

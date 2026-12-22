@@ -499,7 +499,6 @@ export const roadmapSteps: RoadmapStep[] = [
     ],
     tips: [
       "Don't run Ritual tablets during the 5 body-part maps (web-digest tip; tablets may interfere with the quest drop).",
-      "Forbidden Rites: Rituals spawn in every map and drop Sacred Blooms, which add the Viridian Wildwood (Azmeri Wisp trails) to nearby Atlas maps. The standalone Viridian Wildwood unique map is disabled (spec, unverified).",
     ],
     relatedMistakeIds: ["m-golden-rule-tablets-while-questing"],
     source: video05Source(["VSeDfybR3Cc@25:21", "5Vp_3gUFbwI@09:57"]),
@@ -578,7 +577,7 @@ export const roadmapSteps: RoadmapStep[] = [
     description:
       "Follow the Logbook quest line from the Ruins of Kingsmarch. Grand Expeditions awarded Atlas points in 0.5.5, and 1.0 guides say Expedition keeps that award — so this chain pays for itself.",
     tips: [
-      "Expedition Tablets stack 1 to 4 per map: 1 tablet = 1 Expedition, 2 = +1 Verisium Remnant and +35% density, 3 = +1 Expedition, 4 (city maps) = +1 Verisium Remnant and +35% density (spec, unverified).",
+      "Expedition Tablets stack 1 to 4 per map: 1 tablet = 1 Expedition, 2 = +1 Verisium Remnant and +35% density, 3 = +1 Expedition, 4 (city maps) = +1 Verisium Remnant and +35% density (two 1.0 guides agree).",
     ],
     actionItems: [
       "Get the Logbook at the Ruins of Kingsmarch and clear its Expeditions",

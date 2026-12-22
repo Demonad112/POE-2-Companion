@@ -5,17 +5,20 @@ import {
 } from "@/data/endgameUpdate";
 import { Accordion } from "@/components/shared/Accordion";
 
+/** The modifier and wager lists still rest on the 0.5.5 spec alone, so each heading says so. */
+const unverified = <span className="font-normal normal-case tracking-normal text-ink-mute">0.5.5, unverified</span>;
+
 export function TrialOfChaosPanel() {
   const free = trialOfChaosModifiers.filter((m) => m.tier === "free");
   const avoid = trialOfChaosModifiers.filter((m) => m.tier === "avoid");
   return (
     <Accordion
       id="trial-of-chaos"
-      title="Trial of Chaos (0.5.5 rework)"
-      summary="Pause and resume, a chest every room, 30 rooms on one Ultimatum, which modifiers to take and which wagers."
+      title="Trial of Chaos"
+      summary="Pause and resume, 30 rooms on one Ultimatum, which modifiers to take and which wagers."
       badge={
         <span className="border border-accent-line px-1.5 py-0.5 text-[length:var(--fs-11)] text-accent">
-          Spec-sourced, unverified
+          Rules checked on 1.0
         </span>
       }
     >
@@ -27,7 +30,7 @@ export function TrialOfChaosPanel() {
         </ul>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">Take: free or buffs loot</h3>
+            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">Take: free or buffs loot {unverified}</h3>
             <ul className="space-y-1">
               {free.map((m) => (
                 <li key={m.name}>
@@ -38,7 +41,7 @@ export function TrialOfChaosPanel() {
             </ul>
           </div>
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-danger">Avoid: run-killers</h3>
+            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-danger">Avoid: run-killers {unverified}</h3>
             <ul className="space-y-1">
               {avoid.map((m) => (
                 <li key={m.name}>
@@ -50,7 +53,7 @@ export function TrialOfChaosPanel() {
           </div>
         </div>
         <div>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">Wagers</h3>
+          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">Wagers {unverified}</h3>
           <ul className="list-disc space-y-1 pl-5 text-ink-dim">
             {trialOfChaosWagers.map((w) => (
               <li key={w}>{w}</li>
@@ -58,8 +61,8 @@ export function TrialOfChaosPanel() {
           </ul>
         </div>
         <p className="text-xs text-ink-mute">
-          Source: the 0.5.5 endgame update spec (Lolcohol&apos;s Trial of Chaos guide and the patch notes). Not re-read
-          against them here.
+          Leaving and resuming, rewards and the 30-room chain: TimeSaver (Dec 18, 2026) and ConquestCapped (Dec 12,
+          2026). Modifiers, wagers and lines marked unverified come from the 0.5.5 update spec.
         </p>
       </div>
     </Accordion>
