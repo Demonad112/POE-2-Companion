@@ -24,6 +24,12 @@
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-h) + 1rem);
   }
 }
+/* A full sentence: without max-content the centred toast wraps at half the screen. */
+.save-warning {
+  width: max-content;
+  font-family: var(--font-body);
+  font-size: var(--fs-13);
+}
 .update-toast button {
   min-height: var(--tap-min);
   min-width: var(--tap-min);

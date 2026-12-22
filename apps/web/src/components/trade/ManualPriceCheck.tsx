@@ -132,14 +132,7 @@ export function ManualPriceCheck() {
     <div className="flex flex-col gap-5">
       <section data-surface="data" className="card space-y-4" aria-labelledby="trade-search-title">
         <h2 id="trade-search-title" className="section-title !mb-0">Search</h2>
-        <p className="max-w-prose text-sm text-ink-dim" data-trade-intro>
-          <Detail
-            text={{
-              basic: "Pick a base and the mods you want, then open the link. The trade site shows the prices; this page doesn't.",
-              pro: "The link is a trade2 search: your base type plus one stat filter per mod, with the minimum you set, if any. It opens prefilled through the site's ?q= parameter, where you can compare live asking prices.",
-            }}
-          />
-        </p>
+        <TradeIntro />
 
         {empty ? (
           <p className="text-sm text-warn" role="status">
@@ -179,7 +172,7 @@ export function ManualPriceCheck() {
                   ))}
                 </ul>
               )}
-              <p className="chip w-fit border-accent-line text-accent">Rare or magic · item level 60+</p>
+              <ItemChip />
             </div>
 
             <div className="space-y-2">
@@ -304,37 +297,51 @@ export function ManualPriceCheck() {
   )
 }
 
+const TradeIntro = () => (
+  <p className="max-w-prose text-sm text-ink-dim" data-trade-intro>
+    <Detail
+      text={{
+        basic: "Pick a base and the mods you want, then open the link. The trade site shows the prices; this page doesn't.",
+        pro: "The link is a trade2 search: your base type plus one stat filter per mod, with the minimum you set, if any. It opens prefilled through the site's ?q= parameter, where you can compare live asking prices.",
+      }}
+    />
+  </p>
+)
+
+const ItemChip = () => <p className="chip w-fit border-accent-line text-accent">Rare or magic · item level 60+</p>
+
 const TradeNote = () => <p>The ?q= link prefills filters on trade2 (checked 2026-11-02).</p>
 
 /**
- * The page's shape while the stat snapshot and bases load (D6): the section titles and field labels are real
- * (they are in the static HTML), the inputs and chips are still blocks. The min-height matches the loaded page.
+ * The page while the stat snapshot and bases load (D6): the titles, intro and labels are real and in the static HTML,
+ * so they paint and are read at once; only the inputs and chips are still blocks. The min-height matches the loaded page.
  */
 function TradeSkeleton() {
   return (
-    <div className="flex min-h-[840px] flex-col gap-5 md:min-h-[660px]" role="status" aria-busy="true" data-testid="trade-skeleton">
-      <span className="sr-only">Loading trade data…</span>
-      <section data-surface="data" className="card space-y-4" aria-hidden="true">
-        <p className="section-title !mb-0">Search</p>
+    <div className="flex min-h-[840px] flex-col gap-5 md:min-h-[660px]" aria-busy="true" data-testid="trade-skeleton">
+      <span className="sr-only" role="status">Loading trade data…</span>
+      <section data-surface="data" className="card space-y-4" aria-labelledby="trade-search-title">
+        <h2 id="trade-search-title" className="section-title !mb-0">Search</h2>
+        <TradeIntro />
         <div className="space-y-2">
           <p className="label-metric">Base type</p>
-          <div className="skeleton h-11 w-full" />
-          <div className="skeleton h-7 w-56" />
+          <div className="skeleton h-11 w-full" aria-hidden="true" />
+          <ItemChip />
         </div>
         <div className="space-y-2">
           <p className="label-metric">Mods</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" aria-hidden="true">
             {[44, 36, 52, 40, 32].map((w) => (
               <div key={w} className="skeleton h-7" style={{ width: `${w * 4}px`, maxWidth: '100%' }} />
             ))}
           </div>
-          <div className="skeleton h-11 w-full" />
+          <div className="skeleton h-11 w-full" aria-hidden="true" />
         </div>
       </section>
-      <section data-surface="data" className="card space-y-3" aria-hidden="true">
-        <p className="section-title !mb-0">Link</p>
-        <div className="skeleton h-4 w-44" />
-        <div className="flex flex-wrap gap-2">
+      <section data-surface="data" className="card trade-link space-y-3" aria-labelledby="trade-out-title">
+        <h2 id="trade-out-title" className="section-title !mb-0">Link</h2>
+        <div className="skeleton h-4 w-44" aria-hidden="true" />
+        <div className="flex flex-wrap gap-2" aria-hidden="true">
           <div className="skeleton h-11 w-40" />
           <div className="skeleton h-11 w-28" />
         </div>

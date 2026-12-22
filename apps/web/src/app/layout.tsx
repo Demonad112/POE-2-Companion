@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
 import { ServiceWorker } from '@/components/ServiceWorker'
+import { SaveWarning } from '@/components/SaveWarning'
 import { NavBar } from '@/components/layout/NavBar'
 import { MobileTabBar } from '@/components/layout/MobileTabBar'
 import { Footer } from '@/components/layout/Footer'
@@ -120,6 +121,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased">
         <ServiceWorker />
+        <SaveWarning />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface-raised focus:inline-flex focus:min-h-11 focus:items-center focus:px-3 focus:py-2 focus:text-sm"

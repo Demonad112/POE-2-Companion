@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/shared/Link'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { CURRENT_PATCH } from '@/lib/constants'
 

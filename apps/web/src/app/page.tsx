@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { preload } from "react-dom";
+import Link from "@/components/shared/Link";
+import { BASE_PATH } from "@/lib/basePath";
 import { CURRENT_PATCH, LIVE_PATCH } from "@/lib/constants";
 import { farmCardDesc, patchStory } from "@/lib/patch";
 import { TIER_LIST_PATCH } from "@/data/strategies";
@@ -51,6 +53,8 @@ function modules(): Module[] {
 }
 
 export default function Home() {
+  // The hero's star map is a CSS background, found only after the styles: it is Home's largest paint.
+  preload(`${BASE_PATH}/images/starmap.svg`, { as: "image", fetchPriority: "high" });
   const story = patchStory(LIVE_PATCH, CURRENT_PATCH, TIER_LIST_PATCH);
   const steps = stepSummaries().map(({ id, title }) => ({ id, title }));
   return (

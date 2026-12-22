@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ENDGAME_LINKS, isActive } from "./navLinks";

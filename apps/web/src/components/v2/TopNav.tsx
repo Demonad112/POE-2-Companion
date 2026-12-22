@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import Link from '@/components/shared/Link'
 import { BASE_PATH } from '@/lib/basePath'
 import { Badge } from './Badge'
 

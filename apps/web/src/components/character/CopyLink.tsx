@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import type { OutlineBox, OutlineConfigMode, OutlineNinjaFill, SharePreview } from '@poe2/core'
-import { characterShareLink, createShortLink, SHARE_API_BASE } from '@/lib/pobLink'
+import { characterShareLink, createShortLink, sharedStatus, SHARE_API_BASE } from '@/lib/pobLink'
 import { Button } from '@/components/shared/controls'
 
 /** How long the share sheet waits for a short link before using the long one (it needs the tap's user activation). */
@@ -58,24 +58,31 @@ export function CopyLink({
     return short.current.link
   }
 
-  const done = (msg: string | null) => {
+  const done = (msg: string | null, ms = 2500) => {
     setStatus(msg)
-    window.setTimeout(() => setStatus(null), 2500)
+    window.setTimeout(() => setStatus(null), ms)
   }
 
   const share = async (longOnly = false) => {
     const long = characterShareLink(window.location.href, { url, code, box, config, ninja })
     if (!long) return
     const pending = longOnly ? null : shortLink()
+    let fellBack = false
+    const orLong = (l: string | null) => {
+      fellBack = !l
+      return l ?? long
+    }
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-        const link = pending ? ((await withTimeout(pending, SHARE_SHEET_WAIT_MS, null)) ?? long) : long
+        const link = pending ? orLong(await withTimeout(pending, SHARE_SHEET_WAIT_MS, null)) : long
         await navigator.share({ title: `${name} — PoE2 Endgame Companion`, url: link })
+        // The share sheet is its own confirmation; only the fallback needs saying.
+        if (fellBack) done(sharedStatus({ fellBack, shared: true }), 6000)
         return
       }
       if (pending && typeof ClipboardItem === 'function' && navigator.clipboard?.write) {
         // A promised clipboard item keeps the tap's user activation across the request (Safari drops it after an await).
-        const text = pending.then((l) => l ?? long)
+        const text = pending.then(orLong)
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })])
         } catch (err) {
@@ -83,9 +90,9 @@ export function CopyLink({
           await navigator.clipboard.writeText(await text)
         }
       } else {
-        await navigator.clipboard.writeText(pending ? ((await pending) ?? long) : long)
+        await navigator.clipboard.writeText(pending ? orLong(await pending) : long)
       }
-      done('Link copied')
+      done(sharedStatus({ fellBack, shared: false }), fellBack ? 6000 : 2500)
     } catch (err) {
       // Closing the share sheet is not a failure worth reporting.
       if ((err as Error).name !== 'AbortError') done('Could not copy — use the address bar')

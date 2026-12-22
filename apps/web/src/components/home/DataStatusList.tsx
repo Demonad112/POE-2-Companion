@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import { CHECKED_GAME, CHECKED_SOURCES, SHIPPED_RELEASE, SHOWN_STATUS, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
 import { Detail } from "@/components/shared/Detail";
 
