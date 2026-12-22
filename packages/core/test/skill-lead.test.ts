@@ -33,7 +33,7 @@ describe('splitLead (C1)', () => {
 describe('killLine (C1)', () => {
   const row = (tier: number, ttk: number, score: number) => ({ tier, areaLevel: 64 + tier, life: 1, ttk, score, grade: 'A' as const })
   it('reads the hardest tier, never as 0.0 s', () => {
-    expect(killLine({ rows: [row(1, 0.05, 100), row(16, 0.24, 82)] })).toBe('A tier 16 rare dies in 0.2 s.')
+    expect(killLine({ rows: [row(1, 0.05, 100), row(16, 0.24, 82)] })).toBe('A tier 16 rare dies in 0.24 s.')
     expect(killLine({ rows: [row(16, 0.03, 100)] })).toBe('A tier 16 rare dies in under 0.1 s.')
     expect(killLine({ rows: [row(16, 14.2, 0)] })).toBe('A tier 16 rare dies in 14 s.')
     expect(killLine(null)).toBeNull()

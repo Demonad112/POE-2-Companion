@@ -14,6 +14,7 @@ import { dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxi
 import { Badge, CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
 import { cap } from './dmg'
 import { Detail } from '@/components/shared/Detail'
+import { RetryButton } from '@/components/shared/DataFailures'
 import { characterName, sourceLabel } from '@/lib/characterName'
 import '@/styles/buildcard.css'
 
@@ -27,9 +28,12 @@ export interface AxesState {
   /** The gear review once graded; null while grading or when the data failed. */
   gear: GearReview | null
   gearState: 'ready' | 'loading' | 'closed'
+  /** The data that did not load, when that is why gear has no grade. */
+  gearFailed: 'item data' | 'gem data' | null
   damage: DamageAxis | null
   /** False until the damage grade has settled (the browser engine may still be running). */
   damageReady: boolean
+  damageFailed: boolean
 }
 
 /** A figure as text: the whole number, as "Why these grades" and the Damage tab show it (A2). */
@@ -143,7 +147,7 @@ function Grade({ letter, note }: { letter: string | null; note?: ReactNode }) {
  */
 export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesState }) {
   const { defense, dps } = analysis
-  const { defence, gear, gearState, damage, damageReady } = axes
+  const { defence, gear, gearState, gearFailed, damage, damageReady, damageFailed } = axes
   const notes = sealNotes({ defence, gear, damage })
 
   const hit = defense.lowestMaximumHit !== null && defense.lowestMaximumHit > 0 ? defense.lowestMaximumHit : null
@@ -203,13 +207,15 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
             ? focus
               ? focus.headline
               : notes.gear ?? `${graded.graded} of ${graded.total} items graded`
-            : gearState === 'loading'
+            : gearFailed
+              ? `Not graded, couldn't load ${gearFailed}`
+              : gearState === 'loading'
               ? 'Grading your items…'
               : gear
                 ? 'No item could be graded'
                 : 'Not graded'
         }
-        meta={focus ? [<span key="focus" data-over-cap-focus={focus.type}><Detail text={focus.advice} /></span>] : swap ? [<span key="swap">{swap.plain}</span>] : undefined}
+        meta={gearFailed ? [<RetryButton key="retry" />] : focus ? [<span key="focus" data-over-cap-focus={focus.type}><Detail text={focus.advice} /></span>] : swap ? [<span key="swap">{swap.plain}</span>] : undefined}
         foot={graded && focus ? <Badge>Graded: {graded.graded} / {graded.total} slots</Badge> : undefined}
         footRule={false}
       />
@@ -231,6 +237,7 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         }
         chart={skill?.damageSplit.length ? <SplitBar parts={skill.damageSplit.map((p) => ({ type: p.type as DamageType, percent: p.percent }))} legend={false} /> : undefined}
         meta={[
+          damageFailed ? <>Not graded, couldn&apos;t load monster data</> : null,
           notes.damage ? <>{notes.damage}{headline?.includesDot ? ', incl. damage over time' : ''}</> : null,
           crit.length ? (
             <>

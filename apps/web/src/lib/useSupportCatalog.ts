@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'react'
 import { SupportCatalog, type PobSkillData } from '@poe2/core'
 import { dataUrl } from '@/lib/basePath'
+import { useRetryableLoad } from '@/lib/dataFailures'
 
 const DATA_URL = dataUrl('pob-skills.json')
 
@@ -21,6 +22,7 @@ export type SupportCatalogState =
 
 export function useSupportCatalog(enabled: boolean): SupportCatalogState {
   const [state, setState] = useState<SupportCatalogState>({ status: 'idle' })
+  const attempt = useRetryableLoad('gem data', state.status === 'error')
 
   useEffect(() => {
     if (!enabled) return
@@ -43,7 +45,7 @@ export function useSupportCatalog(enabled: boolean): SupportCatalogState {
     return () => {
       cancelled = true
     }
-  }, [enabled])
+  }, [enabled, attempt])
 
   return state
 }

@@ -34,6 +34,7 @@ const TABS: { id: TabId; label: string }[] = [
 
 const early = atlasClusters.filter((c) => c.group === "early-progression").sort((a, b) => a.order - b.order);
 const general = atlasClusters.filter((c) => c.group === "general").sort((a, b) => a.order - b.order);
+const mechanics = atlasClusters.filter((c) => c.group === "mechanic-subtree");
 
 /** Which tab (and mechanic) holds an element id. */
 function locate(id: string): { tab: TabId; mechanic?: Mechanic } | null {
@@ -57,6 +58,7 @@ export function AtlasTabs() {
   const count = (id: TabId): string | null => {
     if (id === "path") return `${early.filter((c) => isClusterAllocated(c.id)).length}/${early.length}`;
     if (id === "late") return `${general.filter((c) => isClusterAllocated(c.id)).length}/${general.length}`;
+    if (id === "mechanics") return `${mechanics.filter((c) => isClusterAllocated(c.id)).length}/${mechanics.length}`;
     if (id === "forks") return `${memoryForks.filter((f) => isForkAllocated(f.id)).length}/${memoryForks.length}`;
     if (id === "traps") return String(atlasTrapNodes.length);
     return null;

@@ -74,6 +74,7 @@ describe('verdict (B1)', () => {
   it('never reads a very fast kill as 0.0 s', () => {
     expect(verdict({ defence: def(0.84, 'A'), defense, gear: null, damage: damage(30, 'D', 0.03) }).text).toBe('A tier 16 rare takes you under 0.1 s to kill.')
     expect(sealNotes({ defence: null, gear: null, damage: damage(100, 'S', 0.03) }).damage).toBe('A rare dies in under 0.1 s')
+    expect(sealNotes({ defence: null, gear: null, damage: damage(70, 'B', 0.406) }).damage).toBe('A rare dies in 0.41 s')
   })
 
   it('skips an ungraded gear axis', () => {
@@ -87,7 +88,7 @@ describe('sealNotes (B2)', () => {
     expect(sealNotes({ defence: { score: 0.84, range: null }, gear: gear(68, 'B'), damage: damage(88, 'A') })).toEqual({
       defence: '84% of the rubric',
       gear: '7 of 9 items graded',
-      damage: 'A rare dies in 0.2 s',
+      damage: 'A rare dies in 0.20 s',
     })
   })
 

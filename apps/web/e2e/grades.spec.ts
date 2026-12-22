@@ -17,7 +17,7 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await expect(page.locator('[data-seal="gear"] [data-seal-letter]')).toHaveText(/^[SABCD]$/, { timeout: 30_000 })
   await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('B')
   await expect(page.locator('[data-seal="defence"]')).toContainText('84% of the rubric')
-  await expect(page.locator('[data-seal="damage"]')).toContainText('A rare dies in 0.5 s')
+  await expect(page.locator('[data-seal="damage"]')).toContainText('A rare dies in 0.50 s')
   // B4: "Why these grades" shows the working, from core: the defence score against the rubric and what a damage grade
   // means (time to kill a base rare from the code's own TotalDPS, 186,706 here). Holding up / Gaps are callouts.
   const why = page.locator('#assessment')

@@ -85,21 +85,21 @@ function OverviewPanel({
   defAxis,
   damage,
   damageReady,
+  damageFailed,
   expandFindings,
   fixesReady,
-}: PanelProps & { defAxis: DefenceAxis; damage: DamageAxis | null; damageReady: boolean; expandFindings: boolean; fixesReady: boolean }) {
+}: PanelProps & { defAxis: DefenceAxis; damage: DamageAxis | null; damageReady: boolean; damageFailed: boolean; expandFindings: boolean; fixesReady: boolean }) {
   const returning = changedFor(a, history.snapshots).available
   const { proDetail } = usePrefs()
-  const { review, ready } = useGearReview(a, tiersState, catalogState)
+  const { review, ready, failed: gearFailed } = useGearReview(a, tiersState, catalogState)
   const steps = useMemo(
-    () => nextSteps({ defence: defAxis, swaps: review?.swaps ?? [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations) }),
-    [a, defAxis, review, damage],
+    () => nextSteps({ defence: defAxis, swaps: ready ? (review?.swaps ?? []) : [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations) }),
+    [a, defAxis, review, ready, damage],
   )
   // Gear is graded on load: "grading…" until the affix data and the gem data are in (or either failed, then it is not graded).
-  const gearFailed = tiersState.status === 'error' || catalogState.status === 'error'
   const gearState = ready || gearFailed ? 'ready' : 'loading'
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
-  const axes = { defence: defAxis, gear: ready ? review : null, gearState, damage, damageReady } as const
+  const axes = { defence: defAxis, gear: ready ? review : null, gearState, gearFailed, damage, damageReady, damageFailed } as const
   return (
     <Panel id="overview" title="Overview">
       <div className="v2 ov2">
@@ -113,7 +113,7 @@ function OverviewPanel({
             <MaxHitCard analysis={a} />
             <DamageSplitCard analysis={a} />
             <V2Card title="Health checks" className="ov2-health">
-              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} settled={fixesReady} />
+              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} damageDataFailed={damageFailed} settled={fixesReady} />
             </V2Card>
           </div>
           <div className="ov2-col">
@@ -185,14 +185,14 @@ export function CharacterResults({
   onLoadAnother: () => void
 }) {
   const props: PanelProps = { analysis: a, history, tiersState, treeState, catalogState, analysisOptions, pobCode: pobCode ?? outlineInput?.code ?? null }
-  const { axis: damage, ready: damageReady } = useDamageAxis(a)
+  const { axis: damage, ready: damageReady, failed: damageFailed } = useDamageAxis(a)
   const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense), [a])
   const health = useMemo(
     () => ({
-      checks: healthChecks({ analysis: a, defence: defAxis, damage, damagePending: !damageReady, damageLever: damageLever(a.recommendations) }),
+      checks: healthChecks({ analysis: a, defence: defAxis, damage, damagePending: !damageReady, damageDataFailed: damageFailed, damageLever: damageLever(a.recommendations) }),
       immunities: provenImmunities(a),
     }),
-    [a, defAxis, damage, damageReady],
+    [a, defAxis, damage, damageReady, damageFailed],
   )
   const code = pobCode ?? outlineInput?.code
   // A reference build is never shared from here (no `#pob=` link carries its code) and has its own load and clear
@@ -245,7 +245,7 @@ export function CharacterResults({
         </>
       )}
     >
-      {tab === 'overview' ? <OverviewPanel {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
+      {tab === 'overview' ? <OverviewPanel {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} damageFailed={damageFailed} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
       {tab === 'damage' ? <DamageTab {...props} outlineInput={outlineInput} /> : null}

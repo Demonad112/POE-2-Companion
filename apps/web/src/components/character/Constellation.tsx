@@ -59,17 +59,19 @@ export function Constellation({
   defence,
   damage,
   damagePending,
+  damageDataFailed,
   settled,
 }: {
   analysis: Analysis
   defence: DefenceAxis
   damage: DamageAxis | null
   damagePending: boolean
+  damageDataFailed: boolean
   settled: boolean
 }) {
   const checks = useMemo(
-    () => healthChecks({ analysis, defence, damage, damagePending, damageLever: damageLever(analysis.recommendations) }),
-    [analysis, defence, damage, damagePending],
+    () => healthChecks({ analysis, defence, damage, damagePending, damageDataFailed, damageLever: damageLever(analysis.recommendations) }),
+    [analysis, defence, damage, damagePending, damageDataFailed],
   )
   const immunities = useMemo(() => provenImmunities(analysis), [analysis])
   const fixed = useFixed(analysis, checks, settled && !damagePending)

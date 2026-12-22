@@ -46,6 +46,11 @@ function input(over: {
 const status = (i: HealthInput, id: string) => healthChecks(i).find((c) => c.id === id)!.status
 
 describe('healthChecks', () => {
+  it('blames the data, not the code, when the damage data could not be loaded', () => {
+    const damage = healthChecks({ ...input({ damage: null }), damageDataFailed: true }).find((c) => c.id === 'damage')!
+    expect(damage).toMatchObject({ status: 'unknown', problem: 'Not graded: the monster data did not load.', nextStep: null })
+  })
+
   it('returns the six checks in order', () => {
     expect(healthChecks(input()).map((c) => c.id)).toEqual(['fire', 'cold', 'lightning', 'chaos', 'largest-hit', 'damage'])
   })

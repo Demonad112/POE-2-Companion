@@ -4,14 +4,9 @@ import type { DetailText } from "@/lib/detailMode";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { comparePatch, patchLine } from "@/lib/patch";
 import { REWARD_COUNT_LABEL } from "./campaign";
+import { CHECKED_GAME } from "./checkedGame";
 
-export const CHECKED_GAME = {
-  patch: "1.0.0c",
-  hotfix: 5,
-  checkedOn: "2026-12-19",
-  patchUrl: "https://pathofexile2.com/community/post/12865/comment/16932",
-  hotfixUrl: "https://pathofexile2.com/community/post/15409",
-} as const;
+export { CHECKED_GAME };
 
 export const SHIPPED_RELEASE = {
   artifactPatch: dataVersion.gameVersion,

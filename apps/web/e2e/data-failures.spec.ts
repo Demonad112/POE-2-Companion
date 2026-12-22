@@ -1,0 +1,73 @@
+import { mainCode } from './main-payload'
+import { expect, openTab, test } from './fixtures'
+
+/** C2: a data file that fails to load is said out loud, with a retry, and nothing is graded without it. */
+
+async function analyse(page: import('@playwright/test').Page) {
+  await page.goto('character/')
+  await page.getByLabel('PoB code, build link or character JSON').fill(mainCode)
+  await page.getByRole('button', { name: 'Analyse code' }).click()
+}
+
+const NO_GEMS = "Not graded, couldn't load gem data"
+
+test('gem data blocked: no gear grade on Overview or Gear, and Retry brings it back', async ({ page }) => {
+  await page.route(/pob-skills\.json/, (route) => route.abort())
+  await analyse(page)
+
+  const seal = page.locator('[data-seal="gear"]')
+  await expect(seal).toContainText(NO_GEMS, { timeout: 30_000 })
+  await expect(seal.locator('[data-seal-letter]')).toHaveText('—')
+  await openTab(page, 'gear')
+  const card = page.locator('[data-gear-review="failed"]')
+  await expect(card).toContainText(NO_GEMS)
+  await expect(page.getByLabel(/^Gear grade/)).toHaveCount(0)
+
+  await page.unroute(/pob-skills\.json/)
+  await card.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByLabel('Gear grade B')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('data-failures')).toHaveCount(0)
+  await openTab(page, 'overview')
+  await expect(seal.locator('[data-seal-letter]')).toHaveText(/^[SABCD]$/)
+})
+
+test('monster data blocked: the verdict still settles, one line says why, and Retry grades damage', async ({ page }) => {
+  await page.route(/monster-stats\.json/, (route) => route.abort())
+  await analyse(page)
+
+  const line = page.getByTestId('data-failures')
+  await expect(line).toContainText("Couldn't load monster data", { timeout: 30_000 })
+  await expect(page.locator('#verdict-title')).toHaveText(/\.$/, { timeout: 30_000 })
+  await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('—')
+  await expect(page.locator('[data-seal="damage"]')).toContainText("Not graded, couldn't load monster data")
+
+  await page.unroute(/monster-stats\.json/)
+  await line.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('B', { timeout: 30_000 })
+  await expect(line).toHaveCount(0)
+})
+
+test('item and tree data blocked: one line names both', async ({ page }) => {
+  await page.route(/(mod-tiers|passive-tree)\.json/, (route) => route.abort())
+  await analyse(page)
+  const line = page.getByTestId('data-failures')
+  await expect(line).toContainText('item data', { timeout: 30_000 })
+  await expect(line).toContainText('passive tree')
+  await expect(line).toHaveCount(1)
+  await expect(page.locator('[data-seal="gear"]')).toContainText("Not graded, couldn't load item data")
+})
+
+test('the page header names the data patch and the checked patch', async ({ page }) => {
+  await page.goto('character/')
+  await expect(page.locator('header.page-title')).toContainText(/Data 1\.0\.0 · checked 1\.0\.0c/)
+})
+
+test('Home says what its Atlas count covers, and the Atlas tabs add up to it', async ({ page }) => {
+  await page.goto('')
+  await expect(page.locator('[data-tool-status="atlas"]')).toHaveText('0 / 42 across all Atlas lists')
+  await page.goto('atlas/')
+  const tabs = page.getByRole('tablist', { name: 'Atlas guide sections' })
+  for (const [name, count] of [['Path', '0/17'], ['Memory forks', '0/3'], ['Mechanics', '0/17'], ['Late game', '0/5']] as const) {
+    await expect(tabs.getByRole('tab', { name: new RegExp(`^${name}`) })).toContainText(count)
+  }
+})

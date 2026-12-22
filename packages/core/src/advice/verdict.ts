@@ -9,7 +9,7 @@
 
 import type { Grade } from '../gear/grade.js'
 import type { DefenseSummary } from '../defense/index.js'
-import type { DamageAxis } from '../score/damage-axis.js'
+import { killSecs, type DamageAxis } from '../score/damage-axis.js'
 import type { DefenceAxis } from '../score/defence-axis.js'
 import type { GearReview } from './gear-review.js'
 import { resistanceTypesOf } from '../gear/score.js'
@@ -36,7 +36,6 @@ const RANK: Record<Grade, number> = { D: 0, C: 1, B: 2, A: 3, S: 4 }
 const ORDER: VerdictAxis[] = ['defence', 'damage', 'gear']
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const num = (n: number) => Math.round(n).toLocaleString('en-US')
-const secs = (s: number) => (s < 0.1 ? 'under 0.1' : s < 10 ? s.toFixed(1) : num(s))
 
 /** Each graded axis as a grade and a 0–100 score; ungraded axes are left out. */
 function graded(i: VerdictInput): { axis: VerdictAxis; grade: Grade; score: number }[] {
@@ -96,7 +95,7 @@ function gearVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
 function damageVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
   const d = i.damage!
   const hardest = d.rows.reduce((a, b) => (b.score < a.score ? b : a))
-  return { text: `A tier ${hardest.tier} rare takes you ${secs(hardest.ttk)} s to kill.`, detail: d.sentence }
+  return { text: `A tier ${hardest.tier} rare takes you ${killSecs(hardest.ttk)} s to kill.`, detail: d.sentence }
 }
 
 /** The verdict: the weakest graded axis's top finding, as one short sentence. */
@@ -124,6 +123,6 @@ export function sealNotes(i: {
     : null
   const gear = i.gear && i.gear.axis.grade ? `${i.gear.axis.graded} of ${i.gear.axis.total} items graded` : null
   const hardest = i.damage?.rows.length ? i.damage.rows.reduce((a, b) => (b.score < a.score ? b : a)) : null
-  const damage = hardest ? `A rare dies in ${secs(hardest.ttk)} s` : null
+  const damage = hardest ? `A rare dies in ${killSecs(hardest.ttk)} s` : null
   return { defence, gear, damage }
 }

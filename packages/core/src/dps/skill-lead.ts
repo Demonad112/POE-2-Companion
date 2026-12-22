@@ -5,7 +5,7 @@
 
 import type { DamageSplit } from './index.js'
 import type { DamageType } from '../model/types.js'
-import type { DamageAxis } from '../score/damage-axis.js'
+import { killSecs, type DamageAxis } from '../score/damage-axis.js'
 
 /** The fixed order the split bar draws its segments in. */
 export const SPLIT_ORDER: readonly DamageType[] = ['physical', 'fire', 'cold', 'lightning', 'chaos']
@@ -52,7 +52,5 @@ export function splitLead(split: readonly DamageSplit[]): SplitLead {
 export function killLine(damage: Pick<DamageAxis, 'rows'> | null): string | null {
   if (!damage?.rows.length) return null
   const hardest = damage.rows.reduce((a, b) => (b.score < a.score ? b : a))
-  const t = hardest.ttk
-  const secs = t < 0.1 ? 'under 0.1' : t < 10 ? t.toFixed(1) : Math.round(t).toLocaleString('en-US')
-  return `A tier ${hardest.tier} rare dies in ${secs} s.`
+  return `A tier ${hardest.tier} rare dies in ${killSecs(hardest.ttk)} s.`
 }

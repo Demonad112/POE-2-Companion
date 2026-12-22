@@ -5,6 +5,7 @@ import { DATA_POB_VERSION, ENGINE_POB_VERSION, engineDataLine } from '@/lib/pobE
 import { ENGINE_ON, usePobEngineStatus } from '@/lib/usePobEngine'
 import { EngineStatus } from './tabs/EngineStatus'
 import { Detail } from '@/components/shared/Detail'
+import { DataFailures } from '@/components/shared/DataFailures'
 import { fmt } from '@/components/ui'
 
 /**
@@ -49,6 +50,7 @@ export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
       ) : (
         <p>{line}</p>
       )}
+      <DataFailures />
       <EngineStatus analysis={a} />
       <LineCheckNote analysis={a} />
     </section>
