@@ -109,6 +109,6 @@ Labels in brackets are the ones code comments and tests use.
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
 | Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
 | True logic [C2] | #140 | Damage grade edges match the rubric, "not graded" with Retry when data fails to load, data and checked patch labels, one named Atlas count, freshness can't pass on an old source |
-| Rules and cloud setup | this PR | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
+| Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).
