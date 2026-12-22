@@ -34,7 +34,6 @@ import { usePassiveTree } from '@/lib/usePassiveTree'
 import { slotForHash, useCharacterTab } from '@/lib/characterTab'
 import { ReferenceSlot, SlotSwitcher } from '@/components/character/ReferenceSlot'
 import type { CharacterMode } from '@/lib/referenceBuild'
-import { CompareBoth } from '@/components/character/CompareBoth'
 import { characterName } from '@/lib/characterName'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 
@@ -43,6 +42,12 @@ import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 // import starts, in parallel with the proxy, not after the first analysis.
 const loadResults = () => import('@/components/character/CharacterResults')
 const CharacterResults = dynamic(() => loadResults().then((m) => m.CharacterResults), {
+  ssr: false,
+  loading: () => <Skeleton />,
+})
+
+// Only shown once both slots have an analysis and Compare Both is chosen.
+const CompareBoth = dynamic(() => import('@/components/character/CompareBoth').then((m) => m.CompareBoth), {
   ssr: false,
   loading: () => <Skeleton />,
 })
