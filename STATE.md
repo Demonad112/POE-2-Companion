@@ -105,6 +105,6 @@ Labels in brackets are the ones code comments and tests use.
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added (removed later at the owner's request), UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
-| Phone layout, advice first [C1] | this PR | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
+| Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).
