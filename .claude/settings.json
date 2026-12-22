@@ -7,7 +7,6 @@
       "Bash(npx vitest *)",
       "Bash(npx tsc *)",
       "Bash(npx eslint *)",
-      "Bash(npx playwright test *)",
       "Bash(npx wrangler deploy --dry-run *)",
       "PowerShell(npm run *)",
       "PowerShell(npm test *)",
@@ -15,7 +14,6 @@
       "PowerShell(npx vitest *)",
       "PowerShell(npx tsc *)",
       "PowerShell(npx eslint *)",
-      "PowerShell(npx playwright test *)",
       "PowerShell(npx wrangler deploy --dry-run *)"
     ]
   }
