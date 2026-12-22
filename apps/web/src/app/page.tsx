@@ -54,7 +54,7 @@ function modules(): Module[] {
 
 export default function Home() {
   // The hero's star map is a CSS background, found only after the styles: it is Home's largest paint.
-  preload(`${BASE_PATH}/images/starmap.svg`, { as: "image" });
+  preload(`${BASE_PATH}/images/starmap.svg`, { as: "image", fetchPriority: "high" });
   const story = patchStory(LIVE_PATCH, CURRENT_PATCH, TIER_LIST_PATCH);
   const steps = stepSummaries().map(({ id, title }) => ({ id, title }));
   return (
