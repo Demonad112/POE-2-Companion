@@ -328,10 +328,11 @@ function removedResistances(mod: ItemModAnalysis): GearSwap['removes'] {
 
 /** Analyse one equipped item against the affix ladders for its base. */
 export function analyzeItem(
-  item: EquippedItem,
+  equipped: EquippedItem,
   tiers: ModTiers,
   defense: DefenseSummary | null = null,
 ): ItemAnalysis {
+  const item = { ...equipped, baseType: tiers.baseNameOf(equipped.baseType, equipped.rarity) }
   const warnings: string[] = []
   const baseTags = tiers.tagsForBase(item.baseType)
   const itemClass = tiers.classForBase(item.baseType)
@@ -554,7 +555,7 @@ export function findResistanceSwaps(
   for (const item of items) {
     if (!item.active) continue
     const raw = rawItems.find((i) => i.slotId === item.slotId)
-    const baseTags = raw ? tiers.tagsForBase(raw.baseType) : null
+    const baseTags = raw ? tiers.tagsForBase(tiers.baseNameOf(raw.baseType, raw.rarity)) : null
     if (!baseTags) continue
 
     for (const mod of item.mods) {

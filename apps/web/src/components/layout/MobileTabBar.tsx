@@ -2,7 +2,8 @@
 
 import Link from "@/components/shared/Link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useCloseOnBack } from "@/lib/closeOnBack";
 import { keyboardOpen } from "@/lib/keyboardOpen";
 import { OPEN_SEARCH_EVENT, preloadSearch } from "./CommandPalette";
 import { ProToggle } from "@/components/shared/ProToggle";
@@ -20,6 +21,7 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const typing = useKeyboardOpen();
   const [more, setMore] = useState(false);
+  useCloseOnBack(more, useCallback(() => setMore(false), []));
   useEffect(() => {
     if (!more) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);

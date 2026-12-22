@@ -9,6 +9,7 @@
  * rather than showing a zero, and a mockup slot with no data behind it is left out.
  */
 
+import { critMultiplierText } from '@/lib/crit'
 import { Fragment, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
 import { Badge, CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
@@ -167,10 +168,11 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
 
   const skill = dps.primary
   const headline = headlineDps(skill)
+  const multiplier = skill ? critMultiplierText(skill) : null
   const crit = skill
     ? [
         skill.critChance !== null ? ['Crit chance', `${skill.critChance.toFixed(1)}%`] : null,
-        skill.critMultiplier !== null ? ['Crit damage', `×${skill.critMultiplier}`] : null,
+        multiplier !== null ? ['Crit damage', multiplier] : null,
         skill.rate !== null ? ['Uses', `${Math.round(skill.rate * 100) / 100}/s`] : null,
       ].filter((x): x is [string, string] => x !== null)
     : []

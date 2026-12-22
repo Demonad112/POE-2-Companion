@@ -64,6 +64,11 @@ export function engineDataLine({
   return `Calc engine PoB2 ${engine} · Data PoB2 ${data} / tree ${tree} · ${on ? 'on' : 'off'}`
 }
 
+/** The same line in player words, for above the tabs. Advanced carries the full one. */
+export function playerEngineLine({ engine = ENGINE_POB_VERSION, tree = DATA_TREE_VERSION, on }: { engine?: string; tree?: string; on: boolean }): string {
+  return `${on ? `Calculator: Path of Building ${engine}` : 'Calculator off'} · Passive tree ${tree}`
+}
+
 /**
  * True when the engine and the data come from the same PoB2 commit. When they differ (the data moved to a new PoB
  * release before the engine did), the engine stays off: it would calculate a code against another PoB's tree, items

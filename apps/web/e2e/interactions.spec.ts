@@ -48,7 +48,7 @@ test('"Hide completed" hides a ticked step, and reset clears progress', async ({
   await page.goto('checklist/')
   const step = page.getByText('Finish campaign, enter the Ziggurat Refuge', { exact: true }).last()
   await page.getByRole('button', { name: /Mark done/ }).click()
-  await page.getByLabel('Hide completed').check()
+  await page.getByRole('checkbox', { name: 'Hide completed' }).check()
   await expect(step).toBeHidden()
 
   await page.getByRole('button', { name: 'Reset all progress' }).click()

@@ -218,6 +218,18 @@
   .seg-item + .seg-item {
     border-left: 1px solid var(--line);
   }
+  /* Three choices that must all be read: equal columns on phones, a long label wrapping inside its own. */
+  @media (width < 640px) {
+    .seg-thirds {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .seg-thirds .seg-item {
+      padding: 4px 6px;
+      text-align: center;
+      white-space: normal;
+    }
+  }
   /* 280 px phones: 14 px labels need tighter cells so a row of four still fits. */
   @media (width < 341px) {
     .seg-item {

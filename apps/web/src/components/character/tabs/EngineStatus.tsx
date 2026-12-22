@@ -3,7 +3,6 @@
 import type { Analysis } from '@poe2/core'
 import { ENGINE_DOWNLOAD } from '@/lib/pobEngineBrowser'
 import { startPobEngine, usePobEngineStatus } from '@/lib/usePobEngine'
-import { fmt } from '@/components/ui'
 
 /** Phones: starts the calculator, naming what it costs. One tap covers every code loaded in this visit. */
 export function StartEngineButton() {
@@ -45,12 +44,11 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
     warn = true
   } else {
     const ag = note.agreement
-    const worst = ag?.mismatches[0]
     text =
       `Path of Building ${note.pobVersion ?? ''} calculated ${note.skillsAdded} more skill${note.skillsAdded === 1 ? '' : 's'} from your code.` +
       (ag && ag.checked
         ? ` Recalculating your code gave the same value for ${ag.matched} of the ${ag.checked} stats saved in it` +
-          (worst ? ` (largest gap: ${worst.stat}, ${fmt(worst.code)} saved, ${fmt(worst.engine)} recalculated).` : ', so the totals shown are Path of Building’s own.')
+          (ag.matched < ag.checked ? '. Advanced lists the biggest differences.' : ', so the totals shown are Path of Building’s own.')
         : '')
     warn = !!ag && ag.matched < ag.checked
   }

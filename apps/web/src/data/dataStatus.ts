@@ -3,6 +3,7 @@ import engineLock from "../../pob-calc.lock.json";
 import type { DetailText } from "@/lib/detailMode";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { comparePatch, patchLine } from "@/lib/patch";
+import { BUILDS } from "./starterBuilds";
 import { REWARD_COUNT_LABEL } from "./campaign";
 import { CHECKED_GAME, CHECKED_SOURCES } from "./checkedGame";
 
@@ -32,6 +33,8 @@ export interface DataStatusRow {
   contentPatch: string;
   note: DetailText;
   href?: string;
+  /** Something a player uses is still missing from this part, so "Partial" says so. */
+  gap?: boolean;
 }
 
 export function gameDataState(
@@ -114,6 +117,7 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
     id: "builds",
     label: "Build guides and snapshots",
     state: "partial",
+    gap: BUILDS.some((b) => b.kind === "guide" && b.inProgress),
     contentPatch: "1.0",
     note: {
       basic: "Start with a campaign guide, or pick a snapshot at your level to compare gear.",
@@ -144,6 +148,9 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
     href: FARM_PUBLIC ? "/dashboard" : undefined,
   },
 ];
+
+/** The state word beside a part, or null: "Partial" with nothing missing only reads as unfinished. */
+export const stateWord = (row: DataStatusRow): string | null => (row.state === "partial" && !row.gap ? null : STATE_LABEL[row.state]);
 
 /** The parts the site lists: a hidden one isn't named at all. */
 export const SHOWN_STATUS = DATA_STATUS.filter((row) => row.state !== "archived");

@@ -1,14 +1,15 @@
 import Link from "@/components/shared/Link";
-import { CHECKED_GAME, CHECKED_SOURCES, SHIPPED_RELEASE, SHOWN_STATUS, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
+import { CHECKED_GAME, CHECKED_SOURCES, SHIPPED_RELEASE, SHOWN_STATUS, stateWord, type DataStatusRow } from "@/data/dataStatus";
 import { Detail } from "@/components/shared/Detail";
 
 function Row({ row }: { row: DataStatusRow }) {
   // A quiet line per part: the state as a small toned word (never colour alone), the part, and its note on the line
   // under it. No chip frames and no middle-dot joins, so the panel stays a level below Up next (DESIGN.md).
+  const word = stateWord(row);
   const body = (
     <>
-      <span className="ds-state" data-state={row.state}>
-        {STATE_LABEL[row.state]}
+      <span className="ds-state" data-state={word ? row.state : undefined}>
+        {word}
       </span>
       <span className="min-w-0">
         <span className="ds-label">{row.label}</span>

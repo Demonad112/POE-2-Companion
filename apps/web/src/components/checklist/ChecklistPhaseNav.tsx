@@ -8,7 +8,7 @@ import { ScrollFade } from "@/components/shared/ScrollFade";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { Gauge } from "@/components/shared/Gauge";
 
-/** Sticky phase rail: one scrollable row of chips (n/total + a small gauge each), with the hide-completed toggle beside it. */
+/** Sticky phase rail: one scrollable row of chips (n/total + a small gauge each), with the hide-completed toggle beside it (under it on phones). */
 export function ChecklistPhaseNav() {
   const { completedStepIds, hideCompleted, setHideCompleted } = useChecklistState();
   const done = new Set(completedStepIds);
@@ -16,6 +16,7 @@ export function ChecklistPhaseNav() {
   const [reading] = useScrollSpy(ROADMAP_INDEX.map((g) => phaseAnchor(g.phase)));
 
   return (
+    <>
     <nav
       aria-label="Checklist phases"
       data-surface="data"
@@ -57,14 +58,19 @@ export function ChecklistPhaseNav() {
         );
       })}
       </ScrollFade>
-      <label className="phase-rail-hide ml-auto flex shrink-0 cursor-pointer items-center gap-1.5 px-1 text-xs text-ink-mute pointer-coarse:min-h-(--tap-min)">
-        <input
-          type="checkbox"
-          checked={hideCompleted}
-          onChange={(e) => setHideCompleted(e.target.checked)}
-        />
-        Hide completed
-      </label>
+      <HideCompleted className="ml-auto shrink-0 max-[981px]:hidden" checked={hideCompleted} onChange={setHideCompleted} />
     </nav>
+    {/* Phones: its own row under the rail, so it never cuts off the third phase, and not part of the sticky bar. */}
+    <HideCompleted className="-my-5 justify-end min-[981px]:hidden" checked={hideCompleted} onChange={setHideCompleted} />
+    </>
+  );
+}
+
+function HideCompleted({ className, checked, onChange }: { className: string; checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className={`phase-rail-hide flex min-h-(--tap-min) cursor-pointer items-center gap-1.5 px-1 text-xs text-ink-mute ${className}`}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      Hide completed
+    </label>
   );
 }

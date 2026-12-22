@@ -585,7 +585,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Bring it back to Kingsmarch, sail to the crater and kill its boss",
     ],
     source: video05Source(["VSeDfybR3Cc@30:23", "5Vp_3gUFbwI@10:44"], {
-      note: "Boss and item names are from auto-captions; 'Tiscalion's Flame' is unverified.",
+      note: "Boss and item names are from auto-captions.",
     }),
   },
 
@@ -597,9 +597,9 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Commit to a juiced single-mechanic farming loop",
     why: "Late game pays best from one juiced mechanic with matching biomes, tablets and Master.",
     description:
-      "Pick one S-tier farm from the dashboard (Expedition, Omen Abyss, Breach Hiveblood, Delirium/Lineage rush), match biomes and tablets to it, and pair the right Master (Hilda for boss rushes and Omen Abyss, Jado for unique/Lineage hunts, Doryani for safety and biome control).",
+      "Pick one S-tier farm (Expedition, Omen Abyss, Breach Hiveblood, Delirium/Lineage rush), match biomes and tablets to it, and pair the right Master (Hilda for boss rushes and Omen Abyss, Jado for unique/Lineage hunts, Doryani for safety and biome control).",
     actionItems: [
-      "Choose a farm from the ranked strategy list",
+      "Choose one of those four farms",
       "Set biomes to match it (default loadout: Grass + Forest + Mountain or Desert)",
       "Roll Waystones: Alchemy + 2 Exalts = 6 mods = 3 tablet slots (zero revives)",
     ],

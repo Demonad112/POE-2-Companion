@@ -27,6 +27,13 @@ function Letter({ letter, label }: { letter: string; label: string }) {
   )
 }
 
+/** The line under the gear grade. A line can be wasted with no stat to swap it for, so "no wasted lines" checks both. */
+export function gearVerdict({ swaps, report }: Pick<GearReview, 'swaps' | 'report'>): string {
+  if (swaps.length) return 'Fix the lines below first: each one is doing nothing for your build.'
+  const wasted = report.slots.some((s) => s.wasted.length > 0)
+  return `${wasted ? 'No line has a clearly better swap.' : 'No wasted lines.'} Upgrade the lowest-graded slot next.`
+}
+
 function slotGrade(s: SlotScore) {
   if (s.grade === null) return <Tag>not graded</Tag>
   return <Tag tone={GRADE_TONE[s.grade]}>{`${s.grade} · ${Math.round(s.score!)}`}</Tag>
@@ -78,7 +85,7 @@ export function GearReviewCard({ review, ready, failed }: { review: GearReview |
         </h3>
       </div>
       <p className="mt-2 text-sm text-ink">
-        {swaps.length ? 'Fix the lines below first: each one is doing nothing for your build.' : 'No wasted lines. Upgrade the lowest-graded slot next.'}
+        {gearVerdict(review)}
       </p>
       <ProOnly>
         <p className="mt-1 text-xs leading-relaxed text-ink-mute">

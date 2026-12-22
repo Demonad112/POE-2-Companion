@@ -1,7 +1,8 @@
 'use client'
 
 import Link from '@/components/shared/Link'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCloseOnBack } from '@/lib/closeOnBack'
 import { CURRENT_PATCH, LEAGUE_LABEL } from '@/lib/constants'
 import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 import { applyCompact, compactMode } from '@/lib/compactMode'
@@ -21,6 +22,7 @@ export function NavMenu() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const { on } = useLocalStore(compactMode)
+  useCloseOnBack(open, useCallback(() => setOpen(false), []))
 
   // Keep <html data-compact> in step with the stored choice.
   useEffect(() => applyCompact(on), [on])

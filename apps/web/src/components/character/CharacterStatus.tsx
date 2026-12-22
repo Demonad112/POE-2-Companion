@@ -1,7 +1,7 @@
 'use client'
 
 import { disabledChecks, driftLabel, type Analysis, type EngineGate } from '@poe2/core'
-import { DATA_POB_VERSION, ENGINE_POB_VERSION, engineDataLine } from '@/lib/pobEngineBrowser'
+import { DATA_POB_VERSION, ENGINE_POB_VERSION, playerEngineLine } from '@/lib/pobEngineBrowser'
 import { ENGINE_ON, usePobEngineStatus } from '@/lib/usePobEngine'
 import { EngineStatus } from './tabs/EngineStatus'
 import { Detail } from '@/components/shared/Detail'
@@ -28,8 +28,8 @@ export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
           : null
   const groups = disabledChecks(a, engine)
   const line = (
-    <span data-testid="engine-line" className="font-mono">
-      {engineDataLine({ on: ENGINE_ON })}
+    <span data-testid="engine-line">
+      {playerEngineLine({ on: ENGINE_ON })}
     </span>
   )
   const off = [...new Set(groups.flatMap((g) => g.checks))]

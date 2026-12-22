@@ -18,7 +18,7 @@ test('a code on a newer tree lists every unconfirmed check as off, with the newe
   await page.getByLabel('PoB code, build link or character JSON').fill(newerCode)
   await page.getByRole('button', { name: 'Analyse code' }).click()
   const status = page.getByTestId('character-status')
-  await expect(status.getByTestId('engine-line')).toContainText(/^Calc engine PoB2 \S+ · Data PoB2 \S+ \/ tree \S+ · (on|off)$/)
+  await expect(status.getByTestId('engine-line')).toContainText(/^(Calculator: Path of Building \S+|Calculator off) · Passive tree \S+$/)
   const list = status.getByTestId('disabled-checks')
   await expect(list).toContainText('Not checked:')
   await expect(list).toContainText('passive tree')

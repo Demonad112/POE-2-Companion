@@ -40,12 +40,23 @@ What the [master plan](master-plan.md) leaves out on purpose. Nothing here block
 - Farm list at `/dashboard`: the ten sourced strategies, ranked.
 - Farm planner data: five tablet modifiers become prefixes, `t-exp-remnant` becomes a 30–40% chance, two modifiers exist only on unique tablets, old Waystone modifiers go.
 
+## UI batch (from the phone audit, not broken)
+
+- Looks and hierarchy: items 9–17 of the "PoE2 Companion mobile UI audit" (repeated Character banner, tall page headers, no site name on phones, headline figures in mono, two-row Character tabs, stars behind text, long Builds cards, two Basic/Pro controls, tall Home cards).
+- Android: the home-screen name "Endgame", Checklist and Atlas blocking on a slow CPU, landscape, 130% text, manifest screenshots.
+- Atlas map node names overlap on desktop.
+
+## Needs Addy's yes to remove or reword (batch 5 left them)
+
+- "Guide in progress" on three Builds cards (the creators' own guides).
+- How it works keeps a "Farm planner (1.0.0c rules, not in use)" archive; in Basic its heading has nothing under it.
+- The Sheet still shows "Critical damage multiplier 0 ×" for a build that never crits (the code's own figure).
+
 ## Found during the batches
 
-- (Batch 1) The source note on `step-chain-expedition` (`data/roadmap.ts`) still says "'Tiscalion's Flame' is unverified". The row is confirmed, so it shows as a tooltip in Pro. `data/bosses.ts` has the same note, hidden with Farm.
-- (Batch 1) `step-juiced-loop` still points readers to "the dashboard" and a ranked strategy list, which are hidden with Farm.
 - (Batch 4) Saved data that parses but has one part in the wrong shape still loses that part with no copy (`salvage` in `lib/storage.ts`). Only data that can't be read at all is copied to `<key>:unreadable`.
 - (Batch 2) Not checked on a real phone: the stuck Link card on `/trade` with the on-screen keyboard up, and the safe area on iPhone.
 - (Batch 3) A pre-0.27.0 code is only judged when two checked stats match one way and none the other. With a single such stat, or only charm, flask or threshold choices picked, the engine isn't run on it.
 - (Batch 3) The data doesn't tie the two +30 Spirit quest nodes to their acts, so either may be added for either reward. Totals are the same.
-- (Batch 3) On an old code with rewards restored, the engine line can name a `Spec:…Inc` stat as the largest gap (PoB 0.27.0 counts quest rewards as tree). It is expected, but reads like a fault.
+- (Batch 5) The header menu button measured 41 px tall in its 44 px box at 390 px; what overlaps it wasn't found.
+- (Batch 5) Back closes menus through `CloseWatcher`; a browser without it still leaves the page. Not tried on a real Android phone.

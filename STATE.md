@@ -15,7 +15,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next: batch 5, final phone review**, from the [master plan](docs/plans/master-plan.md). Batches 1 to 4 are done. The site is finished when all five are merged.
+**Next:** all five batches of the [master plan](docs/plans/master-plan.md) are merged. Before the site is finished: the Discord card check (My steps 6). After it: batch 6 (sources for hidden rows) and a UI batch from [review-later](docs/plans/review-later.md).
 
 "Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 2, 3, 6, 7, 11 and 12 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
@@ -48,7 +48,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 3. **Daily caps (item 14):** say whether launch traffic has settled.
 4. **In game or on the Xbox:** the loot filter menu path on `/start`, and whether a trade link opens the console realm.
 5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104), `claude/tonight-card` (closed as #136), `claude/exciting-cray-yz1gq1` (#145, replaced by the master plan).
-6. **Share-link preview (item 15):** paste a short link into Discord or Reddit once and check that the card shows. Batch 5 stops and asks for this.
+6. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (the example character) into Discord once and check that the card shows. This is the one step of batch 5 left.
 
 ## Settled, don't reopen without new evidence
 
@@ -116,6 +116,7 @@ Labels in brackets are the ones code comments and tests use.
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
 | Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
 | Batch 3: old PoB codes | #150 | Quest rewards of pre-0.27.0 codes restored for the engine, decided by exact fit with the code's totals; choice effect ids exported from PoB; `Buffer` fallbacks removed |
+| Batch 5: final phone review | #152 | Phone faults fixed: ×0 crit damage, developer text moved to Advanced, "Partial" only where something is missing, checklist toggle and bar, trade list cover, config choices, Home motto, Android Back closes menus, magic and Exceptional bases open in the item builder, a gear line that denied wasted lines. Discord card check is still Addy's |
 | Batch 4: saving and speed | #149 | One warning when a save is refused, unreadable data copied to `<key>:unreadable` before it is replaced, "Copy link" says when a short link fails, nav, menu, footer and Home links don't prefetch, star map preloaded on Home, Trade intro and labels in the static HTML. On a slowed phone, deployed preview against the live site: Home largest paint went from 2.3 to 1.3 s (about 400 kB downloaded) and Trade from 4.4 to 1.2 s |
 
 Closed without merging: #48, #82, #103 and #145 (each replaced), #136 (dropped). See My steps 5.

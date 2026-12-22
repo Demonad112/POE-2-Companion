@@ -69,7 +69,7 @@ test('the readiness list is quiet: state words without chip frames (polish)', as
   await page.goto('')
   // The shipped data is 1.0.0 and LIVE_PATCH defaults to it, so the list reads "What works right now".
   const list = page.getByRole('region', { name: 'What works right now' })
-  await expect(list.locator('.ds-state').first()).toBeVisible()
+  await expect(list.locator('.ds-state[data-state]').first()).toBeVisible()
   await expect(list.locator('.chip')).toHaveCount(0)
-  expect(await list.locator('.ds-state').first().evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')
+  expect(await list.locator('.ds-state[data-state]').first().evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')
 })

@@ -33,7 +33,7 @@ test('the engine stays off, and says why, while it runs another PoB2 release tha
   const engine = list.locator('[data-group="engine"]')
   await expect(engine).toContainText(/runs PoB2 \S+ and the site data is PoB2 \S+/)
   await expect(engine).toContainText('labeled estimates')
-  await expect(page.getByTestId('engine-line')).toContainText(/· off$/)
+  await expect(page.getByTestId('engine-line')).toContainText(/^Calculator off · /)
   await openTab(page, 'damage')
   await expect(page.locator('#panel-damage')).not.toContainText('others calculated by PoB')
 })

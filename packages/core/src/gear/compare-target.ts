@@ -28,6 +28,7 @@ export interface CompareTarget {
 export interface CompareCandidate {
   name: string
   baseType: string
+  rarity?: string
 }
 
 export interface CompareInput {
@@ -61,14 +62,15 @@ export function compareTarget({ candidate, equipped, tiers, weaponSet, fits }: C
   const same = live.find((e) => e.name === candidate.name && e.baseType === candidate.baseType)
   if (same) return { kind: 'already-equipped', slotIds: [], note: `${candidate.name} is already worn in ${same.slotLabel}.` }
 
-  const cls = tiers.classForBase(candidate.baseType)
+  const base = tiers.baseNameOf(candidate.baseType, candidate.rarity ?? '')
+  const cls = tiers.classForBase(base)
   if (!cls) return { kind: 'unknown', slotIds: [], note: `Can't compare: "${candidate.baseType}" is not in the base data, so its slot is unknown.` }
 
   const set = weaponSet ?? 1
   const mainId = set === 1 ? 7 : 15
   const offId = set === 1 ? 6 : 16
   const at = (id: number) => live.find((e) => e.slotId === id)
-  const twoHand = (tiers.tagsForBase(candidate.baseType) ?? []).includes('twohand')
+  const twoHand = (tiers.tagsForBase(base) ?? []).includes('twohand')
 
   if (MAIN_HAND.has(cls)) {
     if (twoHand) {

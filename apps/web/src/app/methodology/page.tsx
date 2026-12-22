@@ -6,7 +6,7 @@ import { ScrollSpyNav } from '@/components/shared/ScrollSpyNav'
 import { AnchorLink } from '@/components/shared/AnchorLink'
 import { METHODOLOGY_SECTIONS } from '@/data/methodology'
 import { Detail, DetailToggle, ProOnly } from '@/components/shared/Detail'
-import { CHECKED_GAME, SHOWN_STATUS, SHIPPED_RELEASE, STATE_LABEL } from '@/data/dataStatus'
+import { CHECKED_GAME, SHOWN_STATUS, SHIPPED_RELEASE, stateWord } from '@/data/dataStatus'
 import { REWARD_COUNT_LABEL } from '@/data/campaign'
 
 export const metadata: Metadata = pageMeta('Methodology', 'What data the site runs on, how the Character page reads a Path of Building code, how guide facts are sourced, and what is never guessed.')
@@ -38,7 +38,7 @@ function Section({ id, children }: { id: string; children: ReactNode }) {
 
 function Rows({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-line pt-3">
+    <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 border-t border-line pt-3 sm:grid-cols-[auto_1fr]">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="font-mono text-xs text-ink">{k}</dt>
@@ -93,13 +93,13 @@ export default function MethodologyPage() {
               }
             />
           </p>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-3">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 border-t border-line pt-3 sm:grid-cols-[auto_1fr]">
             {SHOWN_STATUS.map((row) => (
               <div key={row.id} className="contents">
                 <dt className="text-ink">
                   {row.label}
                   <span className="block font-mono text-xs text-ink-dim">
-                    {STATE_LABEL[row.state]} · {row.contentPatch}
+                    {[stateWord(row), row.contentPatch].filter(Boolean).join(' · ')}
                   </span>
                 </dt>
                 <dd>
@@ -110,8 +110,8 @@ export default function MethodologyPage() {
           </dl>
           <ProOnly>
             <p>
-              Current means checked against the game patch above. Partial means part of it still waits on a source or a
-              live check.
+              Current means checked against the game patch above. Partial means something you would use there is still
+              missing.
             </p>
           </ProOnly>
         </Section>
