@@ -59,6 +59,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Three PoB 0.27.0 changes are accepted as shipped: Pure Brutality loses its 30% more Physical, three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127).
 
 **Product**
+- Browser (e2e) tests run in GitHub checks. Coding agents run them only when the owner asks (2026-12-22).
 - Core TypeScript stays the calculator; the browser PoB engine is the answer key. Port a PoB mechanic into core only when a core calculation uses it.
 - PoB2 (MIT) at the pinned commit is the only source for game mechanics. No RePoE, and no GPL code (`poe2brain`).
 - poe.ninja URL import stays off while its Cloudflare challenge blocks it. Its small unused code stays.

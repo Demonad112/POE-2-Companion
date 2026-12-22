@@ -267,11 +267,7 @@ npm run build -w @poe2/web
 npm run js-budget -w @poe2/web
 ```
 
-```bash
-cd apps/web && npx playwright test e2e/home.spec.ts e2e/character.spec.ts --project mobile -g "above the fold" --trace off
-```
-
-CI runs the full browser suite on each PR that changes code. After merging, open the changed pages on the live site at 390 px and desktop width, and compare them with the batch's targets.
+Browser tests run only in CI, on each PR that changes code; don't run them in a session unless Addy asks. After merging, open the changed pages on the live site at 390 px and desktop width, and compare them with the batch's targets.
 
 ## Start prompt for Section 2
 

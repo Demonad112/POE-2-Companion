@@ -29,6 +29,6 @@ This skill is the base, not the whole job. Also load the one that fits the task:
 ## Verify before calling UI work done
 1. `npm run check` from the repo root.
 2. `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid npm run build -w @poe2/web` (without the variable, import e2e specs, including B1, time out), then look at the changed pages in Playwright at 1440 and 390 wide. Check no horizontal scroll, long names, and empty/zero state.
-3. Above-the-fold changes: from `apps/web`, `npx playwright test e2e/home.spec.ts e2e/character.spec.ts --project mobile -g "above the fold" --trace off`.
+3. Don't run `playwright test` unless the owner asks: GitHub checks run e2e. Above-the-fold changes need the PR's e2e check green.
 4. Keep `data-testid` attributes; e2e tests anchor on them.
 5. The full e2e suite must be green on the PR before merge. State anything not checked.

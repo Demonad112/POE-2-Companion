@@ -12,7 +12,7 @@ npm run dev                              # builds core, syncs data, then next de
 npm run check                            # typecheck + lint + all unit tests (CI's `check` job also runs coverage, `npm audit --omit=dev --audit-level=high` and a parse of `.claude/settings.json`)
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
-npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests against apps/web/out; build first
+npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these. Coding agents run them only when the owner asks (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
@@ -71,7 +71,8 @@ Single-context: one root `CONTEXT.md` (shared vocabulary) and `docs/adr/` (creat
 
 ## PR Workflow
 
-- UI changes need a green e2e run before merging. CI runs the suite on every PR; run it locally only on a machine that can take it (see `apps/web/AGENTS.md`).
+- **Agents don't run e2e (`playwright test`, any spec or subset) unless the owner asks for it in that session.** GitHub checks run the suite on every PR that changes code; wait for them, and if one fails, debug from the CI logs and push the fix. If only a local run can settle a failure, ask first.
+- UI changes need a green e2e check on the PR before merging.
 
 ## Handoff Docs
 
