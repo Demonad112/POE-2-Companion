@@ -120,6 +120,33 @@ describe('quest rewards of a code saved before PoB2 0.27.0', () => {
     expect((await questRewardPlan(await noEvasion(await newWithoutRewards(SMITH)), tree)).verdict).toBe('unclear')
   })
 
+  it('is unclear when totals point both ways', async () => {
+    // Smith's Spirit and Evasion only fit with the rewards; Life and Mana are set to what fits only without them.
+    const code = await edited(original(SMITH), (xml) => withStats(xml, { Life: 2875, Mana: 551 }))
+    expect((await questRewardPlan(code, tree)).verdict).toBe('unclear')
+  })
+
+  it.each([
+    ['a spec', '<Spec title="Other > one" nodes="1"><URL>x</URL></Spec>'],
+    ['a self-closing spec', '<Spec title="Empty" nodes="1"/>'],
+  ])('adds to the active spec only, after %s', async (_name, other) => {
+    const code = await edited(original(SMITH), (xml) => xml.replace('activeSpec="1"', 'activeSpec="2"').replace(/<Spec\b/, `${other}<Spec`))
+    const plan = await questRewardPlan(code, tree)
+    expect(plan.verdict).toBe('add')
+    const snap = readPobSnapshot(await decodePobExport(await withQuestRewards(code, plan)))
+    expect(snap.tree.specs[0]).toMatchObject({ nodes: [1], variantOverrides: [] })
+    expect(snap.tree.specs[1]!.nodes).toEqual(expect.arrayContaining(plan.nodes))
+    expect(snap.tree.specs[1]!.variantOverrides).toEqual(plan.overrides)
+  })
+
+  it('adds to an active spec written self-closing', async () => {
+    const plan = await questRewardPlan(original(SMITH), tree)
+    const bare = await edited(original(SMITH), (xml) => xml.replace(/<Spec\b[\s\S]*?<\/Spec>/, '<Spec nodes="1"/>'))
+    const snap = readPobSnapshot(await decodePobExport(await withQuestRewards(bare, plan)))
+    expect(snap.tree.specs[0]!.nodes).toEqual([1, ...plan.nodes])
+    expect(snap.tree.specs[0]!.variantOverrides).toEqual(plan.overrides)
+  })
+
   it('stops reading the rewards into the breakdowns of a code whose totals carry none', async () => {
     const code = await newWithoutRewards(ESSENCE)
     const cb = codeBreakdowns(await readPobSnapshotFromCode(code), await pobToCharModel(code), tree)!

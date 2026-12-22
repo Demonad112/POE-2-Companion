@@ -61,13 +61,18 @@ export async function questRewardPlan(code: string, tree: PassiveTree): Promise<
   return plan
 }
 
+/** One `<Spec>`, self-closing or not. Attribute values are skipped whole: a title may hold `>` or `/`. */
+const SPEC = /<Spec\b(?:"[^"]*"|[^>"/])*(?:\/>|>[\s\S]*?<\/Spec>)/g
+
 /** The XML with the plan's nodes and picks on the active `<Spec>`. */
 function addToSpec(xml: string, plan: QuestRewardPlan): string {
   const active = Number(/<Tree\b[^>]*\bactiveSpec="(\d+)"/.exec(xml)?.[1] ?? 1)
-  const specs = [...xml.matchAll(/<Spec\b[^>]*>[\s\S]*?<\/Spec>/g)]
+  const specs = [...xml.matchAll(SPEC)]
   const spec = specs[active - 1] ?? specs[0]
   if (!spec) return xml
-  let next = spec[0].replace(/\bnodes="([^"]*)"/, (_, ids: string) => `nodes="${[ids, ...plan.nodes].filter(Boolean).join(',')}"`)
+  let next = spec[0]
+    .replace(/\s*\/>$/, '></Spec>')
+    .replace(/\bnodes="([^"]*)"/, (_, ids: string) => `nodes="${[ids, ...plan.nodes].filter(Boolean).join(',')}"`)
   const picks = plan.overrides.map((o) => `<VariantOverride nodeId="${o.nodeId}" effectId="${o.effectId}"/>`).join('')
   if (picks) {
     if (/<Overrides\s*\/>/.test(next)) next = next.replace(/<Overrides\s*\/>/, `<Overrides>${picks}</Overrides>`)
