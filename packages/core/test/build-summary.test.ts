@@ -88,3 +88,14 @@ describe('nextSteps', () => {
     expect(unknown[0]).not.toHaveProperty('cost')
   })
 })
+
+describe('nextSteps with data that did not load (C2)', () => {
+  it('never says "Nothing urgent" about what was not checked', () => {
+    const [step] = nextSteps({ defence: null, swaps: [], damage: null, unchecked: ['gear', 'damage'] })
+    expect(step).toEqual({ area: 'clear', text: "Couldn't check gear or damage this time. Retry, or check again later." })
+  })
+  it('keeps the steps it can give', () => {
+    const steps = nextSteps({ defence: null, swaps: [], damage: null, unchecked: ['gear'], findings: [{ id: 'x', area: 'damage', text: 'Do x.' }] })
+    expect(steps.map((s) => s.text)).toEqual(['Do x.'])
+  })
+})

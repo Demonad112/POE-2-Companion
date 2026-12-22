@@ -14,13 +14,13 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next: C2 (`true-logic`)**, then C3 (`old-codes`) with C4 (`lighter-cleaner`), from the [master plan](docs/plans/master-plan.md). C1 and its content tasks, D1 to D7, are done.
+**Next: C3 (`old-codes`) with C4 (`lighter-cleaner`)**, from the [master plan](docs/plans/master-plan.md). C1, C2 and the content tasks, D1 to D7, are done.
 
 "Goes to" names the master plan batch that covers the item, or **Later** (no batch yet; most need a source). Numbers stay the same when an item closes, so 3, 6, 7, 11 and 12 are gone: 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
 | # | Priority | Goes to | Item | Where | Done when |
 |---|---|---|---|---|---|
-| **1** | High | C2, then Later | **Freshness check cannot see 1.0 patches.** It reads GGG's "Early Access Patch Notes" forum, whose newest numbered patch is 0.5.5h, and reports any older result as "matches". A 1.0.0d would pass as current. C2 stops the false "matches"; an automatic check needs a feed a script can read. | `scripts/pob2/freshness.mjs` (`PATCH_NOTES_URL`, `newestPatch`, `evaluate`) and its test | C2: a source older than `CHECKED_GAME` warns instead of passing, with a fixture test. Later: it reads where GGG posts 1.0.x notes |
+| **1** | High | Later | **Freshness check cannot see 1.0 patches.** It reads GGG's "Early Access Patch Notes" forum, whose newest numbered patch is 0.5.5h. Since C2 it warns "can't see 1.0 patches, check by hand" and the run summary no longer says "current", but a 1.0.0d still has to be spotted by hand. An automatic check needs a feed a script can read. | `scripts/pob2/freshness.mjs` (`PATCH_NOTES_URL`) and its test | It reads where GGG posts 1.0.x notes |
 | **2** | High | C3 | **Codes saved before PoB 0.27.0 lose their quest rewards in the calculator.** The example (Smith) matches 98 of 115 stats, and this fits 11 of the 17 misses: PoB 0.27.0 moved the rewards from Config to the tree, so Spirit falls by 100 (-30 to -130) and Life by 159. The other 6 rise with Armour (32,129 to 40,760), cause unknown. Three more reference builds and their oracles have the same gap: Essence Drain Lich (Spirit -100, Life -86), Oracle (-100, -107) and Shadow (-30, -20). Despair Lich keeps its Spirit and Life. PoB itself gives the same numbers (`reference/poe2db-*/oracle.json`), so our build of it is not at fault. The page's totals come from the code and are unaffected; the comparison, the skills the calculator adds and Item builder runs are. Core already handles old codes (`legacyQuestRewards`). | `packages/pob-calc/lua/calc.lua`, `packages/core/src/pob/engine.ts`; the pattern is in `code-breakdowns.ts` | An old code's quest rewards count in the engine run, or the page says why they don't; the Armour gap is explained |
 | 4 | High | C6, rest Later | **Farm values.** 36 of the 48 tablet modifiers are confirmed for 1.0 (#133). Still 0.5.5 rolls: `t-magic-monsters`, `t-rare-monsters`, `t-monster-rarity`, `t-gold`, `t-experience`, `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted` (C6), `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress` (Later), and all 15 Waystone modifiers (C6 changes some). "Tier 16 by corruption, area level = tier + 64" is also unverified. The 6 / 10 Waystone modifier limit and Expedition stacking are confirmed. | `apps/web/src/data/farm/tablets-1.0.json` | Each value has a 1.0 source, or is removed |
 | 5 | High | C5, planner Later | **Bring Farm back.** C5 shows a ranked list of the ten sourced farms. The planner waits for item 4. The Expedition strategy text still says Irradiated Tablets roll 2 extra map modifiers; the confirmed value is 1 (`t-extra-modifiers`), so C5 fixes that line. Four strategies have no 1.0 source and stay out (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`). The old "Div/hr" returns are gone (#133). | `lib/farmAvailability.ts`, `data/strategies.ts`, `public/manifest.webmanifest`, `components/farm/*`, 6 e2e specs (all in `apps/web`) | C5: the list is live. Planner: flag is true, install shortcut is back, the skipped Farm tests pass (31 `test()` blocks), Quick Picks and the map select are checked |
@@ -59,6 +59,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Three PoB 0.27.0 changes are accepted as shipped: Pure Brutality loses its 30% more Physical, three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127).
 
 **Product**
+- Browser (e2e) tests run in GitHub checks. Coding agents run them only when the owner asks (2026-12-22).
 - Core TypeScript stays the calculator; the browser PoB engine is the answer key. Port a PoB mechanic into core only when a core calculation uses it.
 - PoB2 (MIT) at the pinned commit is the only source for game mechanics. No RePoE, and no GPL code (`poe2brain`).
 - poe.ninja URL import stays off while its Cloudflare challenge blocks it. Its small unused code stays.
@@ -106,5 +107,6 @@ Labels in brackets are the ones code comments and tests use.
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
 | Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
+| True logic [C2] | #140 | Damage grade edges match the rubric, "not graded" with Retry when data fails to load, data and checked patch labels, one named Atlas count, freshness can't pass on an old source |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).

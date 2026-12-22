@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Triad } from "@/components/layout/Triad";
 import { CURRENT_PATCH, LEAGUE_LABEL } from "@/lib/constants";
+import { CHECKED_GAME } from "@/data/checkedGame";
 
 /**
  * The one page header: eyebrow, two-tone title, rule, description, meta row.
@@ -33,7 +34,7 @@ export function PageHeader({
       <Triad />
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-dim">{description}</p>
       <p className="label-metric mt-3">
-        Patch {CURRENT_PATCH} · {LEAGUE_LABEL}
+        Data {CURRENT_PATCH} · checked {CHECKED_GAME.patch} · {LEAGUE_LABEL}
         {source ? ` · ${source}` : ""}
       </p>
     </header>

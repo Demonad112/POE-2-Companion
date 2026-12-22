@@ -40,7 +40,7 @@ D1 to D6 run in parallel because no two edit the same file.
 
 # Section 2: Claude Code batches
 
-**Status: C1 is done. C2 is next, then C3 and C4.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
+**Status: C1 and C2 are done. C3 and C4 are next.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
 
 | Id | Goal | Main work | Needs | Risk |
 |---|---|---|---|---|
@@ -88,7 +88,9 @@ Measured on the same build machine, before and after: Next step 2,410 → 1,449 
 
 ---
 
-### C2: `true-logic`
+### C2: `true-logic` (done 2026-12-22)
+
+Example build: kill time "0.4 s" and a score just under its band → "0.41 s", grade B. Blocked gem data: a gear grade without the main skill → "Not graded" with Retry. Header: "Patch 1.0.0" → "Data 1.0.0 · checked 1.0.0c". Home: "0 / 42 Atlas nodes" → "0 / 42 across all Atlas lists". Freshness: "matches" on a 0.5 source → a warning to check by hand. No golden file changed.
 
 **Why it matters:** some grades and labels are wrong, and one failure hides itself.
 
@@ -265,11 +267,7 @@ npm run build -w @poe2/web
 npm run js-budget -w @poe2/web
 ```
 
-```bash
-cd apps/web && npx playwright test e2e/home.spec.ts e2e/character.spec.ts --project mobile -g "above the fold" --trace off
-```
-
-CI runs the full browser suite on each PR that changes code. After merging, open the changed pages on the live site at 390 px and desktop width, and compare them with the batch's targets.
+Browser tests run only in CI, on each PR that changes code; don't run them in a session unless Addy asks. After merging, open the changed pages on the live site at 390 px and desktop width, and compare them with the batch's targets.
 
 ## Start prompt for Section 2
 

@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import { SupportCatalog, activeSkillSet, estimateOffence, linkCheck, readPobSnapshotFromCode, type OffenceData, type PobSkillData, type PobSnapshot, type SelfCheckReport } from '@poe2/core'
 import { Empty, fmt } from '@/components/ui'
 import { loadDataFile } from '@/lib/useDataFile'
+import { useRetryableLoad } from '@/lib/dataFailures'
 
 async function loadOffenceData(): Promise<{ data: OffenceData; catalog: SupportCatalog }> {
   const [bases, levels, skills, tree] = await Promise.all([
@@ -39,6 +40,7 @@ export type SkillEstimates =
   | { status: 'none' }
   | { status: 'loading' }
   | { status: 'error' }
+  | { status: 'no-data' }
   | { status: 'ready'; report: SelfCheckReport; links: ReturnType<typeof linkCheck>['findings']; showAnyway: () => void }
 
 /**
@@ -46,24 +48,29 @@ export type SkillEstimates =
  * off; under own/none config (`exactOnly`) no estimate is made.
  */
 export function useSkillEstimates(code: string | null, exactOnly: boolean): SkillEstimates {
-  const [loaded, setLoaded] = useState<{ code: string; result: Loaded | 'error' } | null>(null)
+  const [loaded, setLoaded] = useState<{ code: string; result: Loaded | 'error' | 'no-data' } | null>(null)
   const [anywayFor, setAnywayFor] = useState<string | null>(null)
+
+  const attempt = useRetryableLoad('skill data', !!code && loaded?.result === 'no-data')
 
   useEffect(() => {
     if (!code) return
     let live = true
-    Promise.all([readPobSnapshotFromCode(code), loadOffenceData()]).then(
-      ([snap, { data, catalog }]) => live && setLoaded({ code, result: { data, catalog, snap } }),
-      () => live && setLoaded({ code, result: 'error' }),
+    const fail = (result: 'error' | 'no-data') => () => {
+      if (live) setLoaded({ code, result })
+    }
+    readPobSnapshotFromCode(code).then(
+      (snap) => loadOffenceData().then(({ data, catalog }) => live && setLoaded({ code, result: { data, catalog, snap } }), fail('no-data')),
+      fail('error'),
     )
     return () => {
       live = false
     }
-  }, [code])
+  }, [code, attempt])
 
   if (!code) return { status: 'none' }
   if (loaded?.code !== code) return { status: 'loading' }
-  if (loaded.result === 'error') return { status: 'error' }
+  if (loaded.result === 'error' || loaded.result === 'no-data') return { status: loaded.result }
   const { snap, data, catalog } = loaded.result
   return {
     status: 'ready',
@@ -96,6 +103,7 @@ export function DamageEstimates({ estimates: est, listSkills = true }: { estimat
     )
   }
   if (est.status === 'loading') return <p className="text-sm text-ink-dim" data-estimates="loading">Reading every skill…</p>
+  if (est.status === 'no-data') return <Empty>Skill estimates need data that did not load.</Empty>
   if (est.status === 'error') return <Empty>Skill estimates could not be read from this code.</Empty>
   const { report, links } = est
   return (

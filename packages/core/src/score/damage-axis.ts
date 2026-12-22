@@ -16,7 +16,8 @@ export const TTK_TIERS = Object.freeze([
 ])
 /** Time to kill at or under this scores 100; at or over TTK_WORST_S scores 0; log scale between, so each grade band is a doubling. */
 export const TTK_BEST_S = 0.1
-export const TTK_WORST_S = 10
+/** Each doubling of kill time costs 15 points, so the bands sit exactly on the grade edges. */
+export const TTK_WORST_S = 0.1 * 2 ** (100 / 15)
 
 /** What each grade means as a time to kill a base rare: S is 0.2 s or faster, then each band doubles. D is anything slower than the last. */
 export const DAMAGE_BANDS: readonly { grade: Grade; maxTtk: number | null }[] = [
@@ -58,7 +59,12 @@ export function ttkScore(ttk: number): number {
   return Math.round(Math.min(100, Math.max(0, s)) * 10) / 10
 }
 
-const fmt = (s: number): string => (s < 10 ? s.toFixed(1) : Math.round(s).toLocaleString('en-US'))
+/** A kill time as text. Under 1 s the grade edges are 0.2 apart or less, so one decimal would hide which side it is on. */
+export function killSecs(s: number): string {
+  if (s < 0.1) return 'under 0.1'
+  if (s < 1) return s.toFixed(2)
+  return s < 10 ? s.toFixed(1) : Math.round(s).toLocaleString('en-US')
+}
 
 /** Null when the code carries no main-skill DPS or the life table lacks a graded level. */
 export function damageAxis(input: { dps: number | undefined; life: Readonly<Record<string, number>> }): DamageAxis | null {
@@ -82,6 +88,6 @@ export function damageAxis(input: { dps: number | undefined; life: Readonly<Reco
     dps,
     label: 'project judgement',
     bands: DAMAGE_BANDS,
-    sentence: `A base rare at tier ${hardest.tier} dies in ${fmt(hardest.ttk)} s at ${Math.round(dps).toLocaleString('en-US')} damage per second.`,
+    sentence: `A base rare at tier ${hardest.tier} dies in ${killSecs(hardest.ttk)} s at ${Math.round(dps).toLocaleString('en-US')} damage per second.`,
   }
 }

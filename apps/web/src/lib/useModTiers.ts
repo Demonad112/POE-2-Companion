@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { analyzeItem, analyzeJewels, ModTiers, type Analysis, type DisplayOnlyMod, type ModTierData, type MonkGloveEntry } from '@poe2/core'
 import { dataUrl } from '@/lib/basePath'
+import { useRetryableLoad } from '@/lib/dataFailures'
 
 const DATA_URL = dataUrl('mod-tiers.json')
 const MONK_URL = dataUrl('monk-gloves.json')
@@ -41,6 +42,11 @@ export function useModTiers(enabled: boolean, needsDisplay = false, martialArtis
   }, [martialArtist])
   const [displayAsked, setDisplayAsked] = useState(false)
   const [displayDone, setDisplayDone] = useState(false)
+  const [displayFailed, setDisplayFailed] = useState(false)
+  const [monkFailed, setMonkFailed] = useState(false)
+  const attempt = useRetryableLoad('item data', enabled && state.status === 'error')
+  const monkAttempt = useRetryableLoad('monk glove data', enabled && monkFailed)
+  const displayAttempt = useRetryableLoad('item mod text', enabled && displayFailed)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- latch
@@ -65,18 +71,29 @@ export function useModTiers(enabled: boolean, needsDisplay = false, martialArtis
       })
       // Still failing: those mods keep their raw-id fallback; the ladders still work.
       .catch(() => {
-        if (!cancelled) setDisplayDone(true)
+        if (cancelled) return
+        setDisplayDone(true)
+        setDisplayFailed(true)
       })
     return () => {
       cancelled = true
     }
   }, [displayAsked, displayDone, state.status])
 
+  // A retry of the mod text only clears the "done" latch, so the effect above runs again.
+  useEffect(() => {
+    if (!displayAttempt) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- answering the retry button
+    setDisplayDone(false)
+    setDisplayFailed(false)
+  }, [displayAttempt])
+
   useEffect(() => {
     if (!enabled) return
     let cancelled = false
     // eslint-disable-next-line react-hooks/set-state-in-effect -- kicking off a fetch against an external system
     setState({ status: 'loading' })
+    setMonkFailed(false)
     // A reload swaps in a lean ModTiers, so the display text must be fetched again.
     setDisplayDone(false)
 
@@ -84,8 +101,14 @@ export function useModTiers(enabled: boolean, needsDisplay = false, martialArtis
     // fetch leaves those lines unresolved, as before, and never blocks the ladders.
     const monk: Promise<MonkGloveEntry[] | null> = monkRef.current
       ? fetch(MONK_URL)
-          .then((res) => (res.ok ? (res.json() as Promise<MonkGloveEntry[]>) : null))
-          .catch(() => null)
+          .then((res) => {
+            if (!res.ok) throw new Error(`the glove data returned ${res.status}`)
+            return res.json() as Promise<MonkGloveEntry[]>
+          })
+          .catch(() => {
+            if (!cancelled) setMonkFailed(true)
+            return null
+          })
       : Promise.resolve(null)
 
     fetch(DATA_URL)
@@ -108,7 +131,7 @@ export function useModTiers(enabled: boolean, needsDisplay = false, martialArtis
     return () => {
       cancelled = true
     }
-  }, [enabled])
+  }, [enabled, attempt, monkAttempt])
 
   return state
 }

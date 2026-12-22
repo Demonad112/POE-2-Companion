@@ -28,7 +28,7 @@ function useStatus(props: ToolStatusProps): { text: string; active: boolean } {
     case "atlas": {
       const { allocatedClusterIds, allocatedForkIds } = state.atlas;
       const done = countIn(props.atlasIds, [...allocatedClusterIds, ...allocatedForkIds]);
-      return { text: `${done} / ${props.atlasIds.length} Atlas nodes`, active: done > 0 };
+      return { text: `${done} / ${props.atlasIds.length} across all Atlas lists`, active: done > 0 };
     }
     case "dashboard": {
       const id = state.dashboard.pinnedStrategyId;

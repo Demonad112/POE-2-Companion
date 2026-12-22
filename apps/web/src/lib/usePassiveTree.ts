@@ -19,6 +19,7 @@
 import { useEffect, useState } from 'react'
 import { PassiveTree, type PassiveTreeData } from '@poe2/core'
 import { loadDataFile } from '@/lib/useDataFile'
+import { useRetryableLoad } from '@/lib/dataFailures'
 
 export type PassiveTreeState =
   | { status: 'idle' }
@@ -49,8 +50,9 @@ export function loadPassiveTree(): Promise<PassiveTree> {
 
 export function usePassiveTree(enabled: boolean): PassiveTreeState {
   const [state, setState] = useState<PassiveTreeState>(cached ? { status: 'ready', tree: cached } : { status: 'idle' })
+  const attempt = useRetryableLoad('passive tree', enabled && state.status === 'error')
 
-  // Depends on `enabled` alone, deliberately. Including `state.status` here
+  // Depends on `enabled` and the retry count, deliberately. Including `state.status` here
   // made a failed fetch retry forever: the effect set `loading`, the status dep
   // changed, the effect re-ran, the fetch rejected, the status went back to
   // `error`, and round again — refetching a 4 MB artifact on every pass and
@@ -78,7 +80,7 @@ export function usePassiveTree(enabled: boolean): PassiveTreeState {
     return () => {
       cancelled = true
     }
-  }, [enabled])
+  }, [enabled, attempt])
 
   return state
 }

@@ -4,18 +4,43 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { DAMAGE_BANDS, damageAxis, RARE_LIFE_MULT, ttkScore } from '../src/score/damage-axis.js'
+import { gradeFor } from '../src/gear/grade.js'
+import { DAMAGE_BANDS, damageAxis, killSecs, RARE_LIFE_MULT, TTK_WORST_S, ttkScore } from '../src/score/damage-axis.js'
 
 const life = { '79': 24852, '80': 31065 }
 
 describe('ttkScore', () => {
-  it('is log-scaled: 0.1 s is 100, 10 s is 0, and each grade band is a doubling of the time', () => {
+  it('is log-scaled: 0.1 s is 100, TTK_WORST_S is 0, and each grade band is a doubling of the time', () => {
     expect(ttkScore(0.1)).toBe(100)
-    expect(ttkScore(10)).toBe(0)
+    expect(ttkScore(TTK_WORST_S)).toBe(0)
     expect(ttkScore(0.01)).toBe(100)
     expect(ttkScore(100)).toBe(0)
     expect(Math.round(ttkScore(0.25))).toBe(80)
     expect(Math.round(ttkScore(0.5))).toBe(65)
+  })
+})
+
+describe('grade edges match the published rubric', () => {
+  it.each([
+    [0.2, 85, 'S', 'A'],
+    [0.4, 70, 'A', 'B'],
+    [0.8, 55, 'B', 'C'],
+    [1.6, 40, 'C', 'D'],
+  ] as const)('%s s scores exactly %s, grade %s; just slower is %s', (ttk, score, grade, slower) => {
+    expect(ttkScore(ttk)).toBe(score)
+    expect(gradeFor(ttkScore(ttk))).toBe(grade)
+    expect(gradeFor(ttkScore(ttk * 1.01))).toBe(slower)
+  })
+
+  it('grades a kill at the edge from the DPS it comes from', () => {
+    const rare = life['80'] * RARE_LIFE_MULT
+    expect(damageAxis({ dps: rare / 0.4, life })).toMatchObject({ score: 70, grade: 'A' })
+  })
+})
+
+describe('killSecs', () => {
+  it('shows two decimals under 1 s, one up to 10 s, and never 0.0', () => {
+    expect([0.03, 0.1, 0.406, 0.999, 1, 1.62, 14.2].map(killSecs)).toEqual(['under 0.1', '0.10', '0.41', '1.00', '1.0', '1.6', '14'])
   })
 })
 
@@ -43,7 +68,7 @@ describe('damageAxis', () => {
   it('grades by the harder tier, T16, and states it in one short sentence', () => {
     const axis = damageAxis({ dps: 372908, life })!
     expect(axis.score).toBe(axis.rows[1]!.score)
-    expect(axis.sentence).toMatch(/^A base rare at tier 16 dies in 0\.\d+ s/)
+    expect(axis.sentence).toMatch(/^A base rare at tier 16 dies in 0\.\d\d s/)
     expect(axis.sentence.length).toBeLessThanOrEqual(140)
   })
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkedGame, evaluate, newestPatch, patchKey } from './freshness.mjs';
+import { checkedGame, evaluate, newestPatch, patchKey, summaryTitle } from './freshness.mjs';
 import { ROOT } from './run.mjs';
 
 const pin = { manifestVersion: '0.26.0', commit: 'a'.repeat(40) };
@@ -54,6 +54,20 @@ test('newestPatch reads forum titles', () => {
 });
 
 test('checkedGame reads the real CHECKED_GAME', () => {
-  const c = checkedGame(readFileSync(join(ROOT, 'apps/web/src/data/dataStatus.ts'), 'utf8'));
+  const c = checkedGame(readFileSync(join(ROOT, 'apps/web/src/data/checkedGame.ts'), 'utf8'));
   assert.ok(patchKey(c.patch, c.hotfix), `unparseable CHECKED_GAME: ${JSON.stringify(c)}`);
+});
+
+test('a source older than CHECKED_GAME says it cannot see 1.0, never that it matches', () => {
+  for (const latestGame of [newestPatch('<a>0.5.5h Patch Notes</a>'), { patch: '1.0.0c', hotfix: 4 }]) {
+    const r = evaluate({ ...base, latestGame });
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.warnings.length, 1);
+    assert.match(r.warnings[0], /can't see 1\.0 patches, check by hand/);
+    assert.ok(r.warnings[0].includes(latestGame.patch));
+    assert.ok(!r.notes.some((n) => /matches/.test(n)));
+    assert.equal(summaryTitle(r), '## Could not confirm the site data is current');
+  }
+  assert.equal(summaryTitle(evaluate(base)), '## Site data is current');
+  assert.equal(summaryTitle(evaluate({ ...base, latestPob: 'v0.27.0' })), '## Site data is behind');
 });

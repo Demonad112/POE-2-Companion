@@ -63,6 +63,8 @@ export function nextSteps(i: {
   /** The cost kind of the damage finding the lever comes from. */
   damageLeverCost?: CostKind | null
   findings?: readonly StepFinding[]
+  /** Areas whose data did not load: an empty list must not read as all fine. */
+  unchecked?: readonly ('gear' | 'damage')[]
 }): NextStep[] {
   const known = (k: CostKind | null | undefined): { cost?: Exclude<CostKind, 'unknown'> } => (k && k !== 'unknown' ? { cost: k } : {})
   // A resistance tip is priced by the finding that raises the same resistance; a weak-hit tip has no one finding behind it.
@@ -88,6 +90,11 @@ export function nextSteps(i: {
     push({ area: f.area, text: f.text, findingId: f.id, ...known(f.cost) })
   }
   for (const t of tips.slice(1)) push(defenceStep(t))
-  if (!steps.length) return [{ area: 'clear', text: 'Nothing urgent. Keep levelling and check again after your next upgrade.' }]
+  if (!steps.length) {
+    const text = i.unchecked?.length
+      ? `Couldn't check ${i.unchecked.join(' or ')} this time. Retry, or check again later.`
+      : 'Nothing urgent. Keep levelling and check again after your next upgrade.'
+    return [{ area: 'clear', text }]
+  }
   return steps
 }

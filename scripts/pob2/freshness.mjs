@@ -3,9 +3,10 @@
 // Fails with a plain message when the site is behind:
 //   - PoB: the latest PathOfBuilding-PoE2 release vs vendor/pob2/PIN.json, generated/version.json and the browser
 //     engine lock (apps/web/pob-calc.lock.json). These three also have to agree with each other.
-//   - Game: the newest patch on GGG's patch-notes forum vs CHECKED_GAME in apps/web/src/data/dataStatus.ts.
+//   - Game: the newest patch on GGG's patch-notes forum vs CHECKED_GAME in apps/web/src/data/checkedGame.ts.
 //     A newer letter patch or league line fails; a newer hotfix only warns. If the forum can't be read (blocked,
 //     challenge page, layout change) the game half warns instead of failing, so a bad fetch never reads as "current".
+//     The same goes for a forum whose newest patch is older than CHECKED_GAME: it can't see the patches that matter.
 // No issues, no PRs: a failed scheduled run is the notification.
 // Usage: node scripts/pob2/freshness.mjs   (env: GITHUB_TOKEN, POB_RELEASE_REPO, PATCH_NOTES_URL)
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -56,7 +57,7 @@ export function checkedGame(source) {
   const block = /CHECKED_GAME\s*=\s*\{([\s\S]*?)\}/.exec(source)?.[1] ?? '';
   const patch = /patch:\s*["']([^"']+)["']/.exec(block)?.[1];
   const hotfix = Number(/hotfix:\s*(\d+)/.exec(block)?.[1] ?? 0);
-  if (!patch) throw new Error('could not read CHECKED_GAME.patch from apps/web/src/data/dataStatus.ts');
+  if (!patch) throw new Error('could not read CHECKED_GAME.patch from apps/web/src/data/checkedGame.ts');
   return { patch, hotfix };
 }
 
@@ -93,12 +94,20 @@ export function evaluate({ pin, version, lock, checked, latestPob, latestGame })
     const live = patchKey(latestGame.patch, latestGame.hotfix);
     if (!have) errors.push(`CHECKED_GAME.patch "${checked.patch}" is not a patch like 1.0.0c.`);
     else if (compareKeys(live.slice(0, 4), have.slice(0, 4)) > 0)
-      errors.push(`The game is a patch ahead of the site: GGG has posted ${label(latestGame)}, and the site was last checked against ${label(checked)}. Review the patch notes, update the content, then CHECKED_GAME in apps/web/src/data/dataStatus.ts.`);
+      errors.push(`The game is a patch ahead of the site: GGG has posted ${label(latestGame)}, and the site was last checked against ${label(checked)}. Review the patch notes, update the content, then CHECKED_GAME in apps/web/src/data/checkedGame.ts.`);
+    else if (compareKeys(live, have) < 0)
+      warnings.push(`The patch-notes forum's newest patch is ${label(latestGame)}, older than the checked ${label(checked)}, so this check can't see 1.0 patches, check by hand on GGG's site.`);
     else if (live[4] > have[4])
       warnings.push(`A newer hotfix is out: ${label(latestGame)} (site checked against ${label(checked)}). Read it and bump CHECKED_GAME.hotfix if nothing needs changing.`);
     else notes.push(`Game patch ${label(checked)} matches the newest patch notes (${label(latestGame)}).`);
   }
   return { errors, warnings, notes };
+}
+
+/** The run summary's heading. A warning means something was not checked, so it must not read as current. */
+export function summaryTitle({ errors, warnings }) {
+  if (errors.length) return '## Site data is behind';
+  return warnings.length ? '## Could not confirm the site data is current' : '## Site data is current';
 }
 
 async function latestPobRelease() {
@@ -129,7 +138,7 @@ async function main() {
     pin: json('vendor/pob2/PIN.json'),
     version: json('packages/data/generated/version.json'),
     lock: json('apps/web/pob-calc.lock.json'),
-    checked: checkedGame(readFileSync(join(ROOT, 'apps/web/src/data/dataStatus.ts'), 'utf8')),
+    checked: checkedGame(readFileSync(join(ROOT, 'apps/web/src/data/checkedGame.ts'), 'utf8')),
     latestPob: await latestPobRelease(),
     latestGame: await latestGamePatch(),
   });
@@ -138,7 +147,7 @@ async function main() {
   for (const e of result.errors) console.log(`::error title=Site data is behind::${e}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const lines = [
-      result.errors.length ? '## Site data is behind' : '## Site data is current',
+      summaryTitle(result),
       ...result.errors.map((e) => `- ❌ ${e}`),
       ...result.warnings.map((w) => `- ⚠️ ${w}`),
       ...result.notes.map((n) => `- ✅ ${n}`),

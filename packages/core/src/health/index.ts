@@ -34,6 +34,8 @@ export interface HealthInput {
   damage: DamageAxis | null
   /** True while the damage grade is still being worked out. */
   damagePending?: boolean
+  /** True when the monster data failed to load, so no damage grade can be worked out. */
+  damageDataFailed?: boolean
   /** The action of the top damage finding, when there is one. */
   damageLever?: string | null
 }
@@ -100,14 +102,14 @@ function largestHitCheck({ analysis, defence }: HealthInput): HealthCheck {
   }
 }
 
-function damageCheck({ damage, damagePending, damageLever }: HealthInput): HealthCheck {
+function damageCheck({ damage, damagePending, damageDataFailed, damageLever }: HealthInput): HealthCheck {
   if (!damage) {
     return {
       id: 'damage',
       status: 'unknown',
       value: null,
-      problem: damagePending ? 'Still working out your damage.' : 'No main-skill damage figure to grade.',
-      nextStep: damagePending ? null : 'Import a Path of Building code with your main skill selected.',
+      problem: damagePending ? 'Still working out your damage.' : damageDataFailed ? 'Not graded: the monster data did not load.' : 'No main-skill damage figure to grade.',
+      nextStep: damagePending || damageDataFailed ? null : 'Import a Path of Building code with your main skill selected.',
     }
   }
   const fine = FINE_GRADES.has(damage.grade)

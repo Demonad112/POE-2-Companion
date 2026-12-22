@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CHECKED_GAME, DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
+import { CHECKED_GAME, CHECKED_SOURCES, DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
 import { Detail } from "@/components/shared/Detail";
 
 function Row({ row }: { row: DataStatusRow }) {
@@ -49,7 +49,7 @@ export function DataStatusList({
         <div>
           <dt className="font-semibold text-ink">Checked game patch</dt>
           <dd>
-            <a href={CHECKED_GAME.hotfixUrl} className="text-accent underline">{CHECKED_GAME.patch} Hotfix {CHECKED_GAME.hotfix}</a>
+            <a href={CHECKED_SOURCES.hotfixUrl} className="text-accent underline">{CHECKED_GAME.patch} Hotfix {CHECKED_GAME.hotfix}</a>
             {" · Checked "}<time dateTime={CHECKED_GAME.checkedOn}>{CHECKED_GAME.checkedOn}</time>
           </dd>
         </div>

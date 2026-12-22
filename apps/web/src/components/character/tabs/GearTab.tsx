@@ -9,10 +9,10 @@ import { Panel } from './Panel'
 import type { PanelProps } from './types'
 
 export default function GearTab({ analysis: a, tiersState, catalogState, pobCode }: PanelProps) {
-  const { review, ready } = useGearReview(a, tiersState, catalogState)
+  const { review, ready, failed } = useGearReview(a, tiersState, catalogState)
   return (
     <Panel id="gear" title="Gear">
-      <GearReviewCard review={review} ready={ready} />
+      <GearReviewCard review={review} ready={ready} failed={failed} />
       <SpareToTradeCard analysis={a} />
       <InactiveBondedNote analysis={a} />
       <GearTargets

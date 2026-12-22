@@ -9,6 +9,7 @@
 import type { GearReview, SlotScore, StatSwap } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
 import { Tag } from '@/components/ui'
+import { RetryButton } from '@/components/shared/DataFailures'
 
 const GRADE_TONE: Record<string, 'good' | 'accent' | 'warn' | 'danger' | 'default'> = {
   S: 'good', A: 'good', B: 'accent', C: 'warn', D: 'danger',
@@ -51,7 +52,15 @@ function SwapItem({ swap }: { swap: StatSwap }) {
 }
 
 /** Gear tab: the gear grade, each slot's grade or why it has none, and the stat swaps (biggest waste first). */
-export function GearReviewCard({ review, ready }: { review: GearReview | null; ready: boolean }) {
+export function GearReviewCard({ review, ready, failed }: { review: GearReview | null; ready: boolean; failed: 'item data' | 'gem data' | null }) {
+  if (failed) {
+    return (
+      <section className="card flex flex-wrap items-center gap-3 p-4 sm:p-5" data-gear-review="failed">
+        <p className="text-sm text-ink">Not graded, couldn&apos;t load {failed}.</p>
+        <RetryButton />
+      </section>
+    )
+  }
   if (!review || !ready) {
     return (
       <section className="card p-4 sm:p-5" aria-busy="true" data-gear-review="loading">
