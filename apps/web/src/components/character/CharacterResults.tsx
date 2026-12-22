@@ -73,9 +73,10 @@ function prefetchTabs() {
 }
 
 /**
- * The Overview panel (Gilded Atlas v2): the verdict, three grade cards, then two columns. Left: Resistances & Cap,
- * Max Effective Hit Taken, the damage split and the health-check constellation. Right: Next 3 steps (with all findings
- * in place), Holding up / Gaps and "Why these grades". Since-last-import and what could not be checked stay.
+ * The Overview panel (Gilded Atlas v2): the verdict, three grade cards, then Next 3 steps (with all findings in place),
+ * so a phone reaches the advice before the charts (C1). From 981px up it is two columns (overview-v2.css). Left:
+ * Resistances & Cap, Max Effective Hit Taken, the damage split and the health-check constellation. Right: Next 3 steps,
+ * Holding up / Gaps and "Why these grades". Since-last-import and what could not be checked stay.
  */
 function OverviewPanel({
   analysis: a,
@@ -105,18 +106,8 @@ function OverviewPanel({
       <div className="v2 ov2">
         <VerdictLine analysis={a} axes={axes} />
         <GradeCards analysis={a} axes={axes} />
-        <FreshnessLine analysis={a} />
-        {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}
         <div className="ov2-cols">
-          <div className="ov2-col">
-            <ResistanceCard analysis={a} />
-            <MaxHitCard analysis={a} />
-            <DamageSplitCard analysis={a} />
-            <V2Card title="Health checks" className="ov2-health">
-              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} settled={fixesReady} />
-            </V2Card>
-          </div>
-          <div className="ov2-col">
+          <div className="ov2-next">
             <NextSteps
               steps={steps}
               report={a.recommendations}
@@ -136,6 +127,20 @@ function OverviewPanel({
                 </>
               }
             />
+          </div>
+          <div className="ov2-since">
+            <FreshnessLine analysis={a} />
+            {returning ? <ChangedSincePanel analysis={a} snapshots={history.snapshots} /> : null}
+          </div>
+          <div className="ov2-col" data-col="figures">
+            <ResistanceCard analysis={a} />
+            <MaxHitCard analysis={a} />
+            <DamageSplitCard analysis={a} />
+            <V2Card title="Health checks" className="ov2-health">
+              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} settled={fixesReady} />
+            </V2Card>
+          </div>
+          <div className="ov2-col" data-col="reading">
             <HoldingUp assessment={a.assessment} />
             <BuildScore assessment={a.assessment} keystones={a.keystones} axis={defAxis} damage={damage} crossValidated={a.pobStats !== null && (a.reconciliation?.major ?? 0) === 0} />
           </div>

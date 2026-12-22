@@ -8,13 +8,13 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Site:** https://poe2-companion.demonad.workers.dev, Cloudflare Workers Builds from `main`. Bindings, limits and gotchas: [Cloudflare runbook](docs/runbooks/cloudflare.md).
 - **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`).
-- **Browser calculator:** on. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
+- **Browser calculator:** on. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. One open PR: #136 (Tonight card on Home), on hold and not part of the plan; merge or close it before C4, which also changes Home. CI passed on #132 to #135. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
 ## Open work, in priority order
 
-**Next: C1 (`phone-layout`) and C2 (`true-logic`)** from the [master plan](docs/plans/master-plan.md). They can run in parallel; merge C2 first, because both change the Character Overview. Its content tasks, D1 to D7, are done.
+**Next: C2 (`true-logic`)**, then C3 (`old-codes`) with C4 (`lighter-cleaner`), from the [master plan](docs/plans/master-plan.md). C1 and its content tasks, D1 to D7, are done.
 
 "Goes to" names the master plan batch that covers the item, or **Later** (no batch yet; most need a source). Numbers stay the same when an item closes, so 3, 6, 7, 11 and 12 are gone: 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
@@ -105,5 +105,6 @@ Labels in brackets are the ones code comments and tests use.
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added, UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
+| Phone layout, advice first [C1] | this PR | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).

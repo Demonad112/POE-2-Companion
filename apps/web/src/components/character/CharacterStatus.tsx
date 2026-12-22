@@ -1,6 +1,6 @@
 'use client'
 
-import { disabledChecks, type Analysis, type EngineGate } from '@poe2/core'
+import { disabledChecks, driftLabel, type Analysis, type EngineGate } from '@poe2/core'
 import { DATA_POB_VERSION, ENGINE_POB_VERSION, engineDataLine } from '@/lib/pobEngineBrowser'
 import { ENGINE_ON, usePobEngineStatus } from '@/lib/usePobEngine'
 import { EngineStatus } from './tabs/EngineStatus'
@@ -65,7 +65,7 @@ function LineCheckNote({ analysis: a }: { analysis: Analysis }) {
   const r = a.reconciliation
   if (a.source !== 'pob-export' || !r || r.major === 0) return null
   const majors = r.checks.filter((c) => c.severity === 'major')
-  const names = majors.slice(0, 3).map((c) => c.stat).join(', ')
+  const names = majors.slice(0, 3).map((c) => driftLabel(c.stat)).join(', ')
   const more = majors.length > 3 ? ` and ${majors.length - 3} more` : ''
   const n = `${r.major} stat${r.major === 1 ? '' : 's'}`
   return (
@@ -79,7 +79,7 @@ function LineCheckNote({ analysis: a }: { analysis: Analysis }) {
             {majors.slice(0, 3).map((c, i) => (
               <span key={c.stat}>
                 {i ? '; ' : ''}
-                {c.stat} {c.ninja !== null ? fmt(c.ninja) : '?'} total, {c.other !== null ? fmt(c.other) : '?'} from lines
+                {driftLabel(c.stat)} {c.ninja !== null ? fmt(c.ninja) : '?'} total, {c.other !== null ? fmt(c.other) : '?'} from lines
               </span>
             ))}
             {more}. Totals and grades use Path of Building’s figures; only the per-item shares of these stats are affected. Advanced → Cross-validation lists every check.

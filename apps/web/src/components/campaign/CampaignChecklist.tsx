@@ -138,23 +138,11 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
   const levelText = act.levelTarget ? `${act.levelTarget[0]} to ${act.levelTarget[1]}` : undefined;
   return (
     <section aria-label={act.title} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 min-[981px]:-order-2">
         <h2 className="font-heading text-[length:var(--fs-22)] font-bold text-ink">{act.title}</h2>
         {act.newIn ? <span className="border border-accent px-2 py-0.5 text-xs font-medium text-accent">New in {act.newIn}</span> : null}
         <SourceFlag source={act.source} />
       </div>
-
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {act.checkpoints.map((c) => {
-          const text = c.kind === "level" ? levelText : c.text;
-          return (
-            <li key={c.kind} className="card p-3" data-checkpoint={c.kind}>
-              <div className="label-metric">{c.label}</div>
-              <div className={`mt-1 text-sm ${text ? "text-ink" : "text-ink-mute"}`}>{text ?? PLACEHOLDER}</div>
-            </li>
-          );
-        })}
-      </ul>
 
       {act.steps.length === 0 ? (
         <div className="card p-6" data-act-placeholder>
@@ -170,6 +158,19 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
           ))}
         </ol>
       )}
+
+      {/* Phones reach the ticks first; from 981px up these sit above them. */}
+      <ul className="grid gap-3 sm:grid-cols-3 min-[981px]:-order-1">
+        {act.checkpoints.map((c) => {
+          const text = c.kind === "level" ? levelText : c.text;
+          return (
+            <li key={c.kind} className="card p-3" data-checkpoint={c.kind}>
+              <div className="label-metric">{c.label}</div>
+              <div className={`mt-1 text-sm ${text ? "text-ink" : "text-ink-mute"}`}>{text ?? PLACEHOLDER}</div>
+            </li>
+          );
+        })}
+      </ul>
 
       {act.rewardGuide ? (
         <a href={act.rewardGuide.href} className="flex min-h-11 w-fit items-center text-sm text-accent underline">
@@ -205,7 +206,7 @@ export function CampaignChecklist() {
   const act = campaignActs.find((a) => a.act === selected) ?? campaignActs[0];
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 min-[981px]:gap-5">
       <div role="note" className="border border-accent/40 bg-accent/10 p-3 text-sm text-ink-dim" data-campaign-banner>
         <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong>{" "}
         <Detail

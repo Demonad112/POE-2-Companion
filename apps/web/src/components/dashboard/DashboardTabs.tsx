@@ -58,7 +58,7 @@ export function DashboardTabs() {
       requestAnimationFrame(() => {
         const el = document.getElementById(id);
         if (el instanceof HTMLDetailsElement) el.open = true;
-        el?.scrollIntoView({ block: "center" });
+        el?.scrollIntoView({ block: "start" });
       });
     };
     sync();

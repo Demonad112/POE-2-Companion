@@ -169,8 +169,8 @@ export default function MethodologyPage() {
             <p>
               <strong className="text-ink">When the engine doesn’t run:</strong> when the code was made for a different
               passive tree than the one shipped, when the engine and the data come from different Path of Building
-              versions, or on devices likely to be short of memory (under 4 GB reported, iPhone and iPad). It downloads
-              about 3.8 MB once, and takes about 20 seconds per skill group. Without it you still get every figure the
+              versions, or on devices likely to be short of memory (under 4 GB reported, iPhone and iPad). On phones it
+              waits until you tap “Calculate every skill”. It downloads about 3.8 MB once, and takes about 20 seconds per skill group. Without it you still get every figure the
               code stores.
             </p>
             <p>

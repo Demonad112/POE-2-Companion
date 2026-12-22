@@ -1,8 +1,18 @@
 'use client'
 
 import type { Analysis } from '@poe2/core'
-import { usePobEngineStatus } from '@/lib/usePobEngine'
+import { ENGINE_DOWNLOAD } from '@/lib/pobEngineBrowser'
+import { startPobEngine, usePobEngineStatus } from '@/lib/usePobEngine'
 import { fmt } from '@/components/ui'
+
+/** Phones: starts the calculator, naming what it costs. One tap covers every code loaded in this visit. */
+export function StartEngineButton() {
+  return (
+    <button type="button" className="btn btn-secondary btn-sm justify-self-start" onClick={startPobEngine} data-testid="engine-start">
+      Calculate every skill ({ENGINE_DOWNLOAD})
+    </button>
+  )
+}
 
 /**
  * One line at banner level (C3) on what Path of Building's engine is doing or added for a pasted code, or why it
@@ -12,6 +22,7 @@ import { fmt } from '@/components/ui'
 export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
   const status = usePobEngineStatus()
   if (a.source !== 'pob-export' || status.status === 'off') return null
+  if (status.status === 'tap') return <StartEngineButton />
   const note = a.engine
   let text: string
   let warn = false
@@ -21,7 +32,7 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
         ? 'Calculating every skill with Path of Building’s engine. This takes about 10 seconds.'
         : status.phase === 'calc'
           ? 'Calculating every skill with Path of Building’s engine in your browser. This takes about 20 seconds.'
-          : 'Starting Path of Building’s engine in your browser (about 4 MB the first time, then cached).'
+          : `Starting Path of Building’s engine in your browser (${ENGINE_DOWNLOAD} the first time, then cached).`
   } else if (status.status === 'unsupported' || status.status === 'mismatch') {
     return null
   } else if (status.status === 'error') {

@@ -91,7 +91,11 @@ function Field({ f, label }: { f: OutlineField<unknown>; label?: string }) {
         <span className="min-w-0 break-words">{valueText(f)}</span>
         {missing ? null : <ProvenanceBadge provenance={f.provenance} />}
       </dd>
-      {b ? <Why b={b} /> : null}
+      {b ? (
+        <dd className="w-full">
+          <Why b={b} />
+        </dd>
+      ) : null}
     </div>
   )
 }
@@ -105,18 +109,18 @@ function Group({ id, title, note, children }: { id: string; title: string; note?
         </h3>
       </summary>
       {note ? <p className="mt-1 text-xs leading-relaxed text-ink-dim">{note}</p> : null}
-      <dl className="mt-2">{children}</dl>
+      <div className="mt-2">{children}</div>
     </details>
   )
 }
 
 function Fields({ fields }: { fields: OutlineField<unknown>[] }) {
   return (
-    <>
+    <dl>
       {fields.map((f) => (
         <Field key={f.key} f={f} />
       ))}
-    </>
+    </dl>
   )
 }
 
@@ -310,7 +314,9 @@ export function CharacterSheet({
       <Group id="sheet-skills" title="Skills" note="DPS shows only where Path of Building computed it.">
         {o.skills.map((g) => (
           <div key={g.index} className="border-b border-line/60 py-1.5 last:border-b-0">
-            <Field f={g.dps} label={g.label} />
+            <dl>
+              <Field f={g.dps} label={g.label} />
+            </dl>
             <p className="pb-1 text-xs text-ink-mute">
               {gemsOf(g)}
             </p>

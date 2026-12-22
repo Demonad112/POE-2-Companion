@@ -395,7 +395,6 @@ code,
   .patch-banner button {
     min-height: 0;
   }
-
   .patch-banner p {
     text-shadow: 0 0 6px var(--page), 0 0 2px var(--page);
   }
@@ -497,7 +496,19 @@ code,
 
 /* Fragment targets clear the sticky header and any sticky index under it. */
 main [id] {
-  scroll-margin-top: calc(var(--nav-h) + 3.5rem);
+  scroll-margin-top: calc(var(--nav-h) + 4rem);
+}
+
+/* Touch: the notice is 32px tall, so its 44px targets reach a little over the header below it. Unlayered, to win over
+   the hit-area utility. */
+@media (pointer: coarse) {
+  .patch-banner {
+    position: relative;
+    z-index: calc(var(--z-header) + 1);
+  }
+  .patch-banner .hit-area::after {
+    height: calc(var(--tap-min) + 0.875rem);
+  }
 }
 
 /* Set before paint by the banner bootstrap in layout.tsx, so a dismissed

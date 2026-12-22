@@ -102,7 +102,7 @@ export function AtlasGuidePanel() {
       if (window.matchMedia(PHONE_QUERY).matches) setFull(false);
       if (found.mechanic) setMechanic(found.mechanic);
       // After the tab renders, bring the target into view.
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center" }));
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
     };
     sync();
     window.addEventListener("hashchange", sync);

@@ -1,4 +1,10 @@
+import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures'
+
+/** Phones fold the reward totals to one line (C1). */
+async function openTotals(tracker: Locator, isMobile: boolean) {
+  if (isMobile) await tracker.getByRole('button', { name: /^Permanent rewards/ }).click()
+}
 
 test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists', async ({ page }) => {
   await page.goto('campaign/')
@@ -22,9 +28,10 @@ test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists'
   await expect(page.locator('[data-act-mistake]')).toBeVisible()
 })
 
-test('reward tracker sums ticked rewards, and steps show zone, reward and choice badges', async ({ page }) => {
+test('reward tracker sums ticked rewards, and steps show zone, reward and choice badges', async ({ page, isMobile }) => {
   await page.goto('campaign/')
   const tracker = page.locator('[data-reward-tracker]')
+  await openTotals(tracker, isMobile)
   const points = tracker.getByRole('progressbar', { name: 'Weapon set points' })
   await expect(points).toHaveAttribute('aria-valuenow', '0')
   // Confirmed rows only; Doryani's +2 was confirmed by three 1.0 guides.
@@ -40,6 +47,7 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   await expect(tracker.locator('[data-reward-stat="cold"]')).toContainText('+10%')
 
   await page.reload()
+  await openTotals(tracker, isMobile)
   await expect(points).toHaveAttribute('aria-valuenow', '2')
   await expect(page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 1/ }).locator('[data-act-rewards]')).toContainText('2/')
 
@@ -58,7 +66,7 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   await expect(page.locator('[data-step-zone]').filter({ hasText: 'Level' }).first()).toBeVisible()
 })
 
-test('league-only quest rows show under their own tag and leave the act progress alone', async ({ page }) => {
+test('league-only quest rows show under their own tag and leave the act progress alone', async ({ page, isMobile }) => {
   await page.goto('campaign/')
   const acts = page.getByRole('navigation', { name: 'Acts' })
   const act1 = acts.getByRole('button', { name: /Act 1/ })
@@ -75,6 +83,7 @@ test('league-only quest rows show under their own tag and leave the act progress
   await page.reload()
   await expect(forged.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(act1).toContainText('0/')
+  await openTotals(page.locator('[data-reward-tracker]'), isMobile)
   await expect(page.locator('[data-reward-tracker]').getByRole('progressbar', { name: 'Weapon set points' })).toHaveAttribute('aria-valuenow', '0')
 
   await acts.getByRole('button', { name: /Act 6/ }).click()

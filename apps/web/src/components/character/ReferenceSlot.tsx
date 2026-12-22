@@ -23,7 +23,7 @@ import { usePassiveTree } from '@/lib/usePassiveTree'
 import { useSupportCatalog } from '@/lib/useSupportCatalog'
 import { useBaseCatalog } from '@/lib/useBaseCatalog'
 import { useGemLevelRequirements } from '@/lib/useGemLevelRequirements'
-import { unsupportedTree, usePobEngine } from '@/lib/usePobEngine'
+import { PobEngineCode, unsupportedTree, usePobEngine } from '@/lib/usePobEngine'
 import type { CharacterHistory } from '@/lib/useCharacterHistory'
 import type { DetailText } from '@/lib/detailMode'
 import {
@@ -352,23 +352,25 @@ export function ReferenceSlot({ onLeave, onAnalysis }: { onLeave: () => void; on
           ) : reference && !analysis ? (
             <Skeleton />
           ) : analysis ? (
-            <CharacterResults
-              analysis={analysis}
-              sourceUrl={null}
-              pobCode={code}
-              outlineInput={code ? { code, box: 'pob', config: 'own', name: null } : null}
-              history={NO_HISTORY}
-              tiersState={tiersState}
-              treeState={treeState}
-              catalogState={catalogState}
-              analysisOptions={analysisOptions}
-              fixesReady={tiersSettled}
-              tab={tab}
-              target={null}
-              onTab={onTab}
-              importOpen={false}
-              onLoadAnother={noop}
-            />
+            <PobEngineCode value={code}>
+              <CharacterResults
+                analysis={analysis}
+                sourceUrl={null}
+                pobCode={code}
+                outlineInput={code ? { code, box: 'pob', config: 'own', name: null } : null}
+                history={NO_HISTORY}
+                tiersState={tiersState}
+                treeState={treeState}
+                catalogState={catalogState}
+                analysisOptions={analysisOptions}
+                fixesReady={tiersSettled}
+                tab={tab}
+                target={null}
+                onTab={onTab}
+                importOpen={false}
+                onLoadAnother={noop}
+              />
+            </PobEngineCode>
           ) : null}
         </div>
       </section>

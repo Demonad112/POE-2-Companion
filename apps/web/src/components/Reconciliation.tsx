@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { ReconciliationReport } from '@poe2/core'
+import { driftLabel, type ReconciliationReport } from '@poe2/core'
 import { Panel, Tag, fmt } from './ui'
 
 /**
@@ -52,7 +52,7 @@ export function Reconciliation({ report, bare = false }: { report: Reconciliatio
             <ul className="mt-3 space-y-2">
               {unverifiable.map((c) => (
                 <li key={c.stat} className="bg-surface-sunken px-3 py-2">
-                  <span className="font-mono text-xs text-ink">{c.stat}</span>
+                  <span className="text-xs text-ink">{driftLabel(c.stat)}</span>
                   <p className="mt-1 text-[length:var(--fs-11)] leading-relaxed text-ink-mute">{c.note}</p>
                 </li>
               ))}
@@ -64,7 +64,7 @@ export function Reconciliation({ report, bare = false }: { report: Reconciliatio
           {shown.map((c) => (
             <li key={c.stat} className="bg-surface-sunken px-3 py-2">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-mono text-xs text-ink">{c.stat}</span>
+                <span className="text-xs text-ink">{driftLabel(c.stat)}</span>
                 <span className="tabular text-xs text-ink-dim">
                   {fmt(c.ninja)} vs {c.other === null ? 'n/a' : fmt(c.other)}
                 </span>
@@ -84,7 +84,7 @@ export function Reconciliation({ report, bare = false }: { report: Reconciliatio
             {unmapped.map((c) => (
               <li key={c.stat} className="bg-surface-sunken px-3 py-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-mono text-xs text-ink">{c.stat}</span>
+                  <span className="text-xs text-ink">{driftLabel(c.stat)}</span>
                   <span className="tabular text-xs text-ink-dim">
                     {fmt(c.ninja)} vs {c.other === null ? 'n/a' : fmt(c.other)}
                   </span>
