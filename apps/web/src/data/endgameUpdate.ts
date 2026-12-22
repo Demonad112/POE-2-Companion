@@ -3,11 +3,13 @@ import type { DetailText } from "@/lib/detailMode";
 import { digestSource, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL } from "./sourceMeta";
 
 /**
- * 0.5.5 "Forbidden Rites" endgame reference: what changed from 0.5.0, the Trial
- * of Chaos rework, deterministic essence crafting and the in-game search
- * strings. Rows already confirmed elsewhere in the guide carry patchSource();
- * anything only the endgame update spec states is a digest claim, so it shows
- * as unverified until a patch note or video backs it.
+ * 0.5.5 endgame reference: what changed from 0.5.0, the Trial of Chaos rules,
+ * deterministic essence crafting and the in-game search strings. Rows already
+ * confirmed elsewhere in the guide carry patchSource(), and Trial of Chaos facts
+ * that dated 1.0 guides repeat carry guides10Source(). Anything only the endgame
+ * update spec states is a digest claim, so it shows as unverified until a patch
+ * note or video backs it. Rows about the Forbidden Rites league itself are gone:
+ * it ended on 2026-12-11.
  */
 const SPEC_ONLY =
   "From the 0.5.5 endgame update spec, which cites the official patch notes and creator guides. Not re-read against them here.";
@@ -58,13 +60,6 @@ export const patchDeltas: PatchDelta[] = [
     source: patchSource(),
   },
   {
-    id: "delta-hotfix-055c",
-    system: "Hotfix 0.5.5c (2026-09-18)",
-    before: "Not covered by this guide.",
-    now: "A hotfix landed on 2026-09-18. Its changes, including whether the Soul Core Limit is per character or per item type, have not been read against the notes here.",
-    source: digestSource("Dated in the project handoff only. The contents of the hotfix were not checked, so treat any 0.5.5 figure in this guide as possibly superseded."),
-  },
-  {
     id: "delta-delirium",
     system: "Delirium scaling and fog",
     before: "Pack count scaled to 200% Deliriousness; Grand Mirror spread fog to 8 to 16 maps.",
@@ -82,17 +77,19 @@ export const patchDeltas: PatchDelta[] = [
     source: digestSource(SPEC_ONLY),
   },
   {
-    id: "delta-wildwood",
-    system: "Forbidden Rites and Viridian Wildwood",
-    before: "Viridian Wildwood was a standalone Unique Map.",
-    now: "The Unique Map is disabled. Rituals spawn in every map and drop Sacred Blooms, which add the Viridian Wildwood (Azmeri Wisp trails) to a cluster of nearby Atlas maps.",
-    source: digestSource(SPEC_ONLY),
+    id: "delta-trials",
+    system: "Trial of Chaos",
+    before: "Had to be finished in one sitting, with corrupted rare trash rewards.",
+    now: "You can leave and resume from the same room, completion rewards are Currency and Soul Cores, and one 10-trial Inscribed Ultimatum can continue twice, to 30 rooms.",
+    source: guides10Source(
+      "TimeSaver's Trial of Chaos guide (Dec 18, 2026, 1.0.0c) gives all three; ConquestCapped's (Dec 12, 2026) gives the rewards and the 30 rooms, and says the rules carry over into 1.0. The older behaviour is from the 0.5.5 endgame update spec.",
+    ),
   },
   {
-    id: "delta-trials",
-    system: "Trial of Chaos and Trial of Sekhemas",
-    before: "Trial of Chaos had to be finished in one sitting, with corrupted rare trash rewards and no Atlas compensation.",
-    now: "Pause and resume between rooms, a reward chest after every room, rewards limited to Currency and Soul Cores, and one Inscribed Ultimatum chains up to 30 rooms. Both Trials get inherent area-level pack, rarity and Exceptional item bonuses.",
+    id: "delta-trials-bonuses",
+    system: "Trial of Chaos and Trial of Sekhemas bonuses",
+    before: "Trial of Chaos had no Atlas compensation.",
+    now: "A reward chest after every Trial of Chaos room. Both Trials get inherent area-level pack, rarity and Exceptional item bonuses.",
     source: digestSource(SPEC_ONLY),
   },
 ];
@@ -216,7 +213,7 @@ export const oneZeroZeroCDeltas: PatchDeltaDetail[] = [
     before: "Phase 3 could kill you with damage you couldn't see, and one of the boss's main skills had no cooldown.",
     now: {
       basic: "Phases 2 and 3 are harder overall but easier to read, and the unseen-damage bug is fixed.",
-      pro: "GGG rebalanced phases 2 and 3 to be more challenging, with clearer warnings, after hotfixes fixed a phase 3 desync that dealt unseen damage and a main skill with no cooldown. Lumerius' phase 2 triple pulse slam now tracks you less, and Cannon Fire and Beam Barrages no longer aim exactly where you stand.",
+      pro: "GGG rebalanced phases 2 and 3 to be more challenging, with clearer warnings, after hotfixes fixed a phase 3 desync that dealt unseen damage and a main skill with no cooldown. Separately, for Lumerius, the Act 5 boss: the phase 2 triple pulse slam tracks you less, and Cannon Fire and Beam Barrages no longer aim exactly where you stand.",
     },
     source: ggg10Source("1.0.0c", NOTES_1_0_0C),
   },
@@ -242,10 +239,12 @@ export const oneZeroZeroCDeltas: PatchDeltaDetail[] = [
 ];
 
 export const trialOfChaosRules: string[] = [
-  "Pause or leave between any two rooms, and resume later.",
-  "A reward chest spawns after every room.",
-  "Completion rewards are Currency and Soul Cores only. 17 new Soul Cores were added; attribute-conversion cores went from 20% to 40%.",
-  "One Inscribed Ultimatum chains Floors 10, 20 and 30, which is how you reach all three Trialmaster Fates: Deadly, Cowardly and Victorious.",
+  "You can leave and resume later from the same room.",
+  "Completion rewards are Currency and Soul Cores.",
+  "One 10-trial Inscribed Ultimatum can continue twice, to 30 rooms.",
+  "Chaining Floors 10, 20 and 30 is how you reach all three Trialmaster Fates: Deadly, Cowardly and Victorious (0.5.5 spec, unverified).",
+  "17 new Soul Cores were added, and attribute-conversion cores went from 20% to 40% (0.5.5 spec, unverified).",
+  "A reward chest spawns after every room (0.5.5 spec, unverified).",
 ];
 
 export const trialOfChaosModifiers: TrialModifier[] = [

@@ -27,6 +27,12 @@ describe("V1 step diagrams", () => {
     for (const l of labels) expect(l).toBe(l.toUpperCase());
   });
 
+  it("does not promise the 0.5.5 full unlock on the second Arbiter of Divinity kill", () => {
+    const html = renderToStaticMarkup(createElement(BossOrder));
+    expect(html).toContain("REPEAT KILLS: ATLAS POINTS");
+    expect(html).not.toMatch(/FULL UNLOCK|0\.5\.5/);
+  });
+
   it.each(Object.entries(svgs))("%s draws its boxes as engraved plates (IMG-2)", (_, Svg) => {
     const html = renderToStaticMarkup(createElement(Svg));
     expect(html).toContain("var(--metal-hi)");

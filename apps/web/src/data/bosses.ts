@@ -78,7 +78,7 @@ export const pinnacleBosses: PinnacleBoss[] = [
       "Olroth drops Tiscalion's Flame — bring it to Kingsmarch and sail to the crater boss",
     ],
     notes:
-      "Grand Expeditions awarded Atlas points in 0.5.5 (Lazy Exile), and 1.0 guides say Expedition keeps that award. Older guides also list Runic Splinters as a fragment currency without a count.",
+      "Grand Expeditions awarded Atlas points in 0.5.5 (Lazy Exile), and 1.0 guides say Expedition keeps that award. Older guides also list Runic Splinters as a fragment currency without a count. The Aberration gives 6 Expedition Atlas points per kill (Maxroll and ConquestCapped, 1.0). Guides don't give a number for the other Expedition bosses.",
     source: video05Source(["VSeDfybR3Cc@30:23", "5Vp_3gUFbwI@10:44"], {
       note: "Boss and item names are from auto-captions; 'Tiscalion's Flame' is unverified.",
     }),

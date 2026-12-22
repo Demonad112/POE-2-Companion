@@ -13,7 +13,7 @@ const BOSSES = [
     unlock: "QUEST VERSION: OPENS TOP OF ATLAS",
     weak: { fill: ink.fire, text: "WEAK TO FIRE, RESISTS LIGHTNING" },
   },
-  { name: "ARBITER OF DIVINITY #2", unlock: "NON-QUEST: 0.5.5 FULL UNLOCK", weak: null },
+  { name: "ARBITER OF DIVINITY #2", unlock: "REPEAT KILLS: ATLAS POINTS", weak: null },
 ];
 
 export default function BossOrder() {
