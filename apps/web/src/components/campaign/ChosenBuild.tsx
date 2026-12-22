@@ -9,7 +9,7 @@ export function ChosenBuild() {
   const { chosenBuildId } = usePrefs();
   const b = BUILDS.find((x) => x.id === chosenBuildId);
   return (
-    <p className="card flex flex-wrap items-center gap-x-3 px-4 py-1 text-sm" data-testid="campaign-build">
+    <p className="card flex flex-wrap items-center gap-x-3 px-4 py-0 text-sm" data-testid="campaign-build">
       {b ? (
         <>
           <span className="text-ink-dim">Your build:</span>

@@ -61,7 +61,7 @@ export function ChecklistPhaseNav() {
       <HideCompleted className="ml-auto shrink-0 max-[981px]:hidden" checked={hideCompleted} onChange={setHideCompleted} />
     </nav>
     {/* Phones: its own row under the rail, so it never cuts off the third phase, and not part of the sticky bar. */}
-    <HideCompleted className="justify-end min-[981px]:hidden" checked={hideCompleted} onChange={setHideCompleted} />
+    <HideCompleted className="-my-5 justify-end min-[981px]:hidden" checked={hideCompleted} onChange={setHideCompleted} />
     </>
   );
 }
