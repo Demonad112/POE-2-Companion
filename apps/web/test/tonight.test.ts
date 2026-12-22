@@ -13,6 +13,8 @@ describe("tonight session", () => {
     expect(paceMinutes([10, 20])).toBe(15);
     expect(stepsThatFit(45, [10, 20])).toBe(3);
     expect(stepsThatFit(20, [30])).toBe(0);
+    // 14 of 20 minutes left at 6 minutes a step
+    expect(stepsThatFit(secondsLeft(20, 0, 6 * MIN) / 60, [6])).toBe(2);
   });
 
   it("ignores ticks under a minute and keeps the last ten samples", () => {

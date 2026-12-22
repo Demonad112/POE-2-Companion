@@ -31,9 +31,10 @@ export function paceMinutes(samples: readonly number[]): number | null {
   return samples.length ? samples.reduce((a, b) => a + b, 0) / samples.length : null;
 }
 
-export function stepsThatFit(budget: number, samples: readonly number[]): number | null {
+/** `minutes` is the time available: what is left of a running session, or the whole length before one starts. */
+export function stepsThatFit(minutes: number, samples: readonly number[]): number | null {
   const pace = paceMinutes(samples);
-  return pace === null ? null : Math.floor(budget / pace);
+  return pace === null ? null : Math.floor(minutes / pace);
 }
 
 /** A tick within a minute is catching up the checklist, not a step played. */

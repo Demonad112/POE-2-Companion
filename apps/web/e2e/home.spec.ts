@@ -86,7 +86,7 @@ test('the Tonight card times a session and ticks the real checklist step', async
   await expect(card.getByRole('timer')).toHaveText(/^1[34]:\d\d$/)
   await card.getByRole('button', { name: 'Done, next step' }).click()
   await expect(card.getByRole('link')).not.toHaveText(first)
-  await expect(card).toContainText('≈ est. 3 steps fit')
+  await expect(card).toContainText('≈ est. 2 steps fit in the time left')
   await expect(page.getByTestId('home-next')).toContainText(/ · 1\/\d+$/)
 
   await page.reload()

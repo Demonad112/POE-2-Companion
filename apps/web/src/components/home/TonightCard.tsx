@@ -34,7 +34,7 @@ export function TonightCard({ steps }: { steps: { id: string; title: string }[] 
   // `now` lags a new start by one tick; never let that read as more time than the budget.
   const left = running ? secondsLeft(budget, startedAt, Math.max(now, startedAt)) : budget * 60;
   const next = steps.find((s) => !completedStepIds.includes(s.id));
-  const fit = stepsThatFit(budget, samples);
+  const fit = running && left === 0 ? null : stepsThatFit(left / 60, samples);
 
   const start = () => {
     const at = Date.now();
@@ -91,7 +91,7 @@ export function TonightCard({ steps }: { steps: { id: string; title: string }[] 
 
       {fit === null ? null : (
         <p className="tonight-note">
-          ≈ est. {fit} {fit === 1 ? "step fits" : "steps fit"}, at your pace over {samples.length} timed
+          ≈ est. {fit} {fit === 1 ? "step fits" : "steps fit"}{running ? " in the time left" : ""}, at your pace over {samples.length} timed
         </p>
       )}
       {running && left === 0 ? <p className="tonight-note">Time is up.</p> : null}

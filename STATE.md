@@ -1,6 +1,6 @@
 # STATE
 
-The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `5f3175e` (#133) on 2026-12-22. Update it in every PR, before merge.
+The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `b604680` (#135) on 2026-12-22. Update it in every PR, before merge.
 
 Finished plans are deleted, not archived here: git history has them (`git log --diff-filter=D -- docs/plans`).
 
@@ -10,7 +10,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`).
 - **Browser calculator:** on. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
-- **GitHub:** no open issues and no other open PRs. CI passed on #132, #133 and #134. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
+- **GitHub:** no open issues and no open PRs once #136 merges. CI passed on #132 to #135. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
 ## Open work, in priority order
 
@@ -105,6 +105,6 @@ Labels in brackets are the ones code comments and tests use.
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added, UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
-| Tonight card | (this PR) | Home session timer (20 / 45 / 90 min) beside the next checklist step; "Done" ticks it. Step estimates use only the player's own timed steps (`poe2-tonight:v1`) |
+| Tonight card | #136 | Home session timer (20 / 45 / 90 min) beside the next checklist step; "Done" ticks it. Step estimates use the time left and only the player's own timed steps (`poe2-tonight:v1`) |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).
