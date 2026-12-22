@@ -14,7 +14,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next: batch 3, old PoB codes**, from the [master plan](docs/plans/master-plan.md). Then batches 4 and 5 in order. The site is finished when all five are merged.
+**Next: batch 3, old PoB codes**, from the [master plan](docs/plans/master-plan.md), then batch 5. Batch 4 (saving and speed) is done. The site is finished when all five are merged.
 
 "Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 3, 6, 7, 11 and 12 are gone: 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
@@ -115,5 +115,6 @@ Labels in brackets are the ones code comments and tests use.
 | Finish plan | #146 | Master plan replaced by batches 1 to 5, `review-later.md` added, two decisions recorded |
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
 | Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
+| Batch 4: saving and speed | PR | One warning when a save is refused, unreadable data copied to `<key>:unreadable` before it is replaced, "Copy link" says when a short link fails, nav, menu, footer and Home links don't prefetch, star map preloaded on Home, Trade intro and labels in the static HTML. On a slowed phone: Home 627 to 374 kB with largest paint 1.5 s before and after, Trade 4.6 to 1.1 s (local build) |
 
 Closed without merging: #48, #82, #103 and #145 (each replaced), #136 (dropped). See My steps 5.
