@@ -77,7 +77,7 @@ describe("campaign data", () => {
     for (const s of allSteps) expect(s.title).not.toMatch(/Reforging Bench/);
   });
 
-  it("lists the Act 6 route in order, unverified, with the dreams before Oriana and Doryani last", () => {
+  it("lists the Act 6 route in order, confirmed by poe2db and ConquestCapped, with the dreams before Oriana and Doryani last", () => {
     const act6 = campaignActs[5].steps;
     expect(act6.map((s) => s.zone)).toEqual([
       "Corrupted Expanse",
@@ -91,8 +91,9 @@ describe("campaign data", () => {
     ]);
     expect(act6.map((s) => s.areaLevel)).toEqual([61, 61, 61, 61, 63, 64, 64, undefined]);
     for (const s of act6) {
-      if (s.id === "campaign-a6-oriana" || s.id === "campaign-a6-doryani") expect(s.verified).toBe("confirmed");
-      else expect(s.verified).toBe("unverified");
+      expect(s.verified, s.id).toBe("confirmed");
+      // Doryani's hand-in is in town, so it rests on the reward guides and not on a poe2db zone page.
+      if (s.id !== "campaign-a6-doryani") expect(s.sources, s.id).toEqual(expect.arrayContaining(["poe2db", "ConquestCapped"]));
     }
     expect(JSON.stringify(campaignActs[5].tips)).not.toContain("filled after a live run");
     expect(campaignActs[5].tips?.join(" ")).toContain("any order");

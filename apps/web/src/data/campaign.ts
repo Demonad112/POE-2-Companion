@@ -116,10 +116,11 @@ const REWARD_SOURCES = ["ConquestCapped", "Outputlag", "GameClubz"];
 /** Act 5 zones, levels, waypoints and bosses: poe2db's area list and ConquestCapped's Act 5 route agree. */
 const ROUTE_SOURCES = ["poe2db", "ConquestCapped"];
 /**
- * Act 6 zones, order, levels and bosses: only ConquestCapped's 1.0 Act 6 page (Dec 12, 2026) gives them. poe2db's
- * Act 6 page still lists Interlude zones and is not used. Unverified until a second source or a live run agrees.
+ * Act 6 zones, levels and bosses: poe2db's zone pages (read Dec 22, 2026) and ConquestCapped's 1.0 Act 6 page
+ * (Dec 12, 2026) agree. poe2db labels these zones "Act: Interlude" (ids G6_…), not Act 6, so the act and the order
+ * come from ConquestCapped.
  */
-const ACT6_ROUTE_SOURCES = ["ConquestCapped"];
+const ACT6_ROUTE_SOURCES = ["poe2db", "ConquestCapped"];
 
 /** GameRiv's 1.0 Act 5 bonus list (Dec 13, 2026): all four Act 5 rewards with amounts, zones and hand-ins. */
 const ACT5_BONUS_LINK: StepLink = { label: "GameRiv: Act 5 permanent bonuses (1.0, Dec 13)", href: "https://gameriv.com/path-of-exile-2-act-5-permanent-bonuses/" };
@@ -156,11 +157,11 @@ const route = (step: Omit<CampaignStep, "verified" | "sources">): CampaignStep =
   sources: ROUTE_SOURCES,
 });
 
-/** An Act 6 route zone: one dated 1.0 source, so unverified. */
+/** An Act 6 route zone: two sources agree on it, so confirmed. */
 const act6Route = (step: Omit<CampaignStep, "verified" | "sources" | "tier">): CampaignStep => ({
   tier: "required",
   ...step,
-  verified: "unverified",
+  verified: "confirmed",
   sources: ACT6_ROUTE_SOURCES,
 });
 
@@ -675,14 +676,14 @@ const actsInput: ActInput[] = [
         description: "One of the three dreams. Do them in any order.",
         why: "One of the three dreams that open Oriana's Dream.",
       }),
-      reward({
+      withSources(["poe2db"], {
         id: "campaign-a6-oriana",
         title: "Kill Oriana, the Fractured",
         zone: "Oriana's Dream",
         areaLevel: 63,
         description: "Oriana's Dream opens once all three dreams are done. She is on the main story path, so you can't miss her.",
         why: "+2 weapon set passive points.",
-        tips: ["The reward is confirmed by three guides; the area level comes from one 1.0 source."],
+        tips: ["The reward is confirmed by three guides; poe2db and ConquestCapped agree on the area level."],
         rewards: [points()],
         links: [ACT6_BONUS_LINK],
       }),
@@ -724,7 +725,7 @@ const actsInput: ActInput[] = [
       "Cap your fire, cold and lightning resistances before Oriana and The Beast.",
     ],
     rewardGuide: { label: "Act 6 reward walkthrough", href: "https://conquestcapped.com/guides/path-of-exile-2/act-6/" },
-    source: guides("Rewards checked against three 1.0 guide sites. Route and area levels from one 1.0 guide (ConquestCapped, Dec 12, 2026), unverified."),
+    source: guides("Rewards checked against three 1.0 guide sites. Zones, area levels and bosses checked against poe2db (Dec 22, 2026) and ConquestCapped (Dec 12, 2026)."),
   },
 ];
 
