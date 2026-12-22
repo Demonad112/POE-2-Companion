@@ -7,6 +7,7 @@ import { CompactAlerts } from "@/components/compact/CompactAlerts";
 import { DataStatusList } from "@/components/home/DataStatusList";
 import { HomeProgress } from "@/components/home/HomeProgress";
 import { LastCharacterCard } from "@/components/home/LastCharacterCard";
+import { TonightCard } from "@/components/home/TonightCard";
 import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
 import { HomeHero, ModuleCard, ThreadRail, type ModuleCardProps } from "@/components/v2";
 import { strategyNames } from "@/lib/homeStats";
@@ -76,6 +77,10 @@ export default function Home() {
 
       <div data-compact-keep>
         <HomeProgress steps={steps} />
+      </div>
+
+      <div data-compact-hide>
+        <TonightCard steps={steps} />
       </div>
 
       <div className="home-modules" data-compact-hide>

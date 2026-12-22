@@ -73,3 +73,35 @@ test('the readiness list is quiet: state words without chip frames (polish)', as
   await expect(list.locator('.chip')).toHaveCount(0)
   expect(await list.locator('.ds-state').first().evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')
 })
+
+test('the Tonight card times a session and ticks the real checklist step', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('')
+  const card = page.getByTestId('home-tonight')
+  const first = (await card.getByRole('link').textContent())!
+  await card.getByRole('button', { name: '20 min' }).click()
+  await expect(card.getByRole('timer')).toHaveText('20:00')
+  await card.getByRole('button', { name: 'Start session' }).click()
+  await page.clock.fastForward('06:00')
+  await expect(card.getByRole('timer')).toHaveText(/^1[34]:\d\d$/)
+  await card.getByRole('button', { name: 'Done, next step' }).click()
+  await expect(card.getByRole('link')).not.toHaveText(first)
+  await expect(card).toContainText('≈ est. 3 steps fit')
+  await expect(page.getByTestId('home-next')).toContainText(/ · 1\/\d+$/)
+
+  await page.reload()
+  await expect(card.getByRole('button', { name: 'End session' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
+})
+
+test('picking a length does not bring an expired Tonight session back', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('')
+  const card = page.getByTestId('home-tonight')
+  await card.getByRole('button', { name: '20 min' }).click()
+  await card.getByRole('button', { name: 'Start session' }).click()
+  await page.clock.fastForward('01:40:00')
+  await card.getByRole('button', { name: '90 min' }).click()
+  await expect(card.getByRole('timer')).toHaveText('90:00')
+  await expect(card.getByRole('button', { name: 'Start session' })).toBeVisible()
+})

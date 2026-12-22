@@ -105,5 +105,6 @@ Labels in brackets are the ones code comments and tests use.
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added, UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
+| Tonight card | (this PR) | Home session timer (20 / 45 / 90 min) beside the next checklist step; "Done" ticks it. Step estimates use only the player's own timed steps (`poe2-tonight:v1`) |
 
 Closed without merging: #48, #82, #103 (each replaced, see My steps 5).
