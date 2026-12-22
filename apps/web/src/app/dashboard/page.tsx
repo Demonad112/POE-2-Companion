@@ -12,10 +12,10 @@ import { FARM_PUBLIC } from "@/lib/farmAvailability";
 
 export const metadata: Metadata = FARM_PUBLIC
   ? pageMeta('Farming Dashboard', 'What to farm, what bosses need, and which builds are strong right now.')
-  : { ...pageMeta('Farm on hold', 'The farm planner is on hold while its 1.0 rules are verified.'), robots: { index: false } }
+  : { ...pageMeta('Endgame', 'Follow the checklist into maps, then plan your Atlas tree.'), robots: { index: false } }
 
 /**
- * Farm hold: while `FARM_PUBLIC` is false the route renders only the holding page, so a direct URL, an old #farm-* or
+ * Farm hidden: while `FARM_PUBLIC` is false the route renders only the short endgame page, so a direct URL, an old #farm-* or
  * #quick-* hash, or a client navigation can't mount the planner or the old panels. Their source stays for the return.
  */
 export default function DashboardPage() {
@@ -27,10 +27,10 @@ function FarmHoldPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         tool="dashboard"
-        eyebrow="Farming strategy"
-        title="Farm"
-        accent="on hold"
-        description="The farm planner is on hold while its 1.0 rules are verified."
+        eyebrow="Endgame"
+        title="Start your"
+        accent="endgame"
+        description="Follow the checklist into maps, then plan your Atlas tree."
       />
       <FarmHold />
     </div>

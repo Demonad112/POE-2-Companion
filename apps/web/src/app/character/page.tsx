@@ -543,7 +543,7 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
       </div>
 
       <footer className="mt-12 border-t border-line pt-5 text-[length:var(--fs-11)] leading-relaxed text-ink-mute">
-        Character data from your Path of Building code (poe.ninja&apos;s character page exports one; its URL import is paused). Path of Exile 2 is a trademark of Grinding Gear Games; this is an unofficial
+        Character data from your Path of Building code (poe.ninja&apos;s character page exports one). Path of Exile 2 is a trademark of Grinding Gear Games; this is an unofficial
         fan-made tool.
       </footer>
     </>

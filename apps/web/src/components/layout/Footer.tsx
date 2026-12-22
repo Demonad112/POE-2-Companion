@@ -1,5 +1,7 @@
 "use client";
 
+import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
+import { countIn } from "@/lib/progressCount";
 import Link from "next/link";
 import { useRef } from "react";
 import { CURRENT_PATCH, LEAGUES } from "@/lib/constants";
@@ -34,7 +36,7 @@ export function Footer() {
   const { state } = usePersistedState();
   const dialog = useRef<HTMLDialogElement>(null);
   const { on: compact } = useLocalStore(compactMode);
-  const steps = state.checklist.completedStepIds.length;
+  const steps = countIn(ROADMAP_STEP_IDS, state.checklist.completedStepIds);
 
   return (
     <footer className="site-footer border-t border-line py-8 text-xs text-ink-mute">

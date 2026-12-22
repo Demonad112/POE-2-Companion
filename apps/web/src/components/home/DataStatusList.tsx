@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CHECKED_GAME, CHECKED_SOURCES, DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
+import { CHECKED_GAME, CHECKED_SOURCES, SHIPPED_RELEASE, SHOWN_STATUS, STATE_LABEL, type DataStatusRow } from "@/data/dataStatus";
 import { Detail } from "@/components/shared/Detail";
 
 function Row({ row }: { row: DataStatusRow }) {
@@ -63,14 +63,13 @@ export function DataStatusList({
         </div>
       </dl>
       <ul className={forceOpen ? "ds-list mt-4 grid" : "ds-list mt-4 hidden sm:grid"} data-testid="data-status-list">
-        {DATA_STATUS.map((row) => (
+        {SHOWN_STATUS.map((row) => (
           <Row key={row.id} row={row} />
         ))}
       </ul>
       {forceOpen ? null : (
         <p className="mt-2 text-sm text-ink-dim sm:hidden">
-          {DATA_STATUS.find((row) => row.id === "farm")?.state === "archived" ? "Farm is on hold. " : null}
-        <Link href="/whats-new" className="text-accent underline underline-offset-2">
+          <Link href="/whats-new" className="text-accent underline underline-offset-2">
           See the list
           </Link>
         </p>

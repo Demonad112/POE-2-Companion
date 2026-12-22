@@ -11,7 +11,7 @@ export const ROADMAP_INDEX: readonly { phase: RoadmapPhase; ids: readonly string
   { phase: "campaign-end", ids: ["step-campaign-end", "step-atlas-rules", "step-hilda-contract", "step-waystone-engine"] },
   { phase: "precursor-fortress", ids: ["step-precursor-tower", "step-gateways", "step-enigma-chambers", "step-sustain-cluster"] },
   { phase: "arbiter-of-ash", ids: ["step-arbiter-of-ash"] },
-  { phase: "t11-checkpoint", ids: ["step-build-strength-fork", "step-t11-park", "step-doryani-revival", "step-delirium-part1", "step-abyss-breach", "step-level85-ascendancy"] },
+  { phase: "t11-checkpoint", ids: ["step-t11-park", "step-doryani-revival", "step-delirium-part1", "step-abyss-breach", "step-level85-ascendancy"] },
   { phase: "arbiter-of-divinity-loop", ids: ["step-find-halls", "step-kill-divinity", "step-memory-forks", "step-repeat-divinity-loop", "step-cardinal-device", "step-spend-full-tree"] },
   { phase: "full-tree", ids: ["step-close-out-tree"] },
   { phase: "masters-and-mechanics", ids: ["step-chain-doryani", "step-chain-hilda", "step-chain-jado", "step-chain-ritual", "step-chain-vaal-temple", "step-chain-delirium", "step-chain-abyss", "step-chain-breach", "step-chain-expedition"] },

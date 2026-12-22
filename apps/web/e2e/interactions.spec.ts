@@ -55,7 +55,7 @@ test('"Hide completed" hides a ticked step, and reset clears progress', async ({
   const confirm = page.getByRole('dialog', { name: /Reset all progress/ })
   await expect(confirm).toContainText('1 completed step')
   await confirm.getByRole('button', { name: 'Reset progress' }).click()
-  await expect(page.getByText('Step 1 of 32 · 0 done')).toBeVisible()
+  await expect(page.getByText('Step 1 of 31 · 0 done')).toBeVisible()
 })
 
 test('a Path of Building code gets the full analysis, with what a code lacks named', async ({ page }) => {
@@ -104,22 +104,22 @@ test('the soft-brick list is grouped and warns that the tree cannot be respecced
   await expect(page.locator('#trap-reactive-hive-breach')).toBeVisible()
 })
 
-test('the checklist carries the 1.0 and 0.5.5 change tables, Trial of Chaos and essence panels', async ({ page }) => {
+test('the checklist carries the 1.0 and 0.5.5 change tables, without the unfinished sections', async ({ page }) => {
   await page.goto('checklist/')
-  for (const id of ['#patch-1-0-changes', '#patch-0-5-5-changes', '#trial-of-chaos', '#essence-crafting']) {
+  for (const id of ['#patch-1-0-changes', '#patch-0-5-5-changes']) {
     await page.locator(`${id} > summary`).click()
   }
   await expect(page.locator('#delta-1-0-failable-maps')).toContainText('Derelict Mansion')
   await expect(page.getByText('Arbiter of Divinity ×5').first()).toBeVisible()
-  await expect(page.getByText('Wager of the Future').first()).toBeVisible()
-  await expect(page.getByText('Omen of Sinistral Crystallisation').first()).toBeVisible()
-  await expect(page.getByText('Pick your track: fast-track to T15, or park at T11').first()).toBeAttached()
+  await expect(page.locator('#trial-of-chaos, #essence-crafting')).toHaveCount(0)
+  await expect(page.locator('#delta-delirium, #delta-rakiata')).toHaveCount(0)
+  await expect(page.getByText('Pick your track: fast-track to T15, or park at T11')).toHaveCount(0)
 })
 
 test('new panels cause no horizontal overflow', async ({ page }) => {
   for (const path of ['atlas/', 'checklist/']) {
     await page.goto(path)
-    for (const id of ['#atlas-regex', '#patch-1-0-changes', '#patch-0-5-5-changes', '#trial-of-chaos', '#essence-crafting']) {
+    for (const id of ['#atlas-regex', '#patch-1-0-changes', '#patch-0-5-5-changes']) {
       const el = page.locator(`${id} > summary`)
       if (await el.count()) await el.click()
     }

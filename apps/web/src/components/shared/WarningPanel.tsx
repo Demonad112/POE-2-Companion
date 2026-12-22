@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import type { CommonMistake, Stage } from "@/lib/types";
+import { isShown } from "@/lib/visibleRows";
 import { Tag } from "./Tag";
 
 function Chevron() {
@@ -33,7 +34,7 @@ export function WarningPanel({
   /** False when a parent disclosure already wraps it. */
   collapsible?: boolean;
 }) {
-  const relevant = useMemo(() => mistakes.filter((m) => m.appliesToStage.includes(stage)), [mistakes, stage]);
+  const relevant = useMemo(() => mistakes.filter((m) => isShown(m) && m.appliesToStage.includes(stage)), [mistakes, stage]);
   const outer = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {

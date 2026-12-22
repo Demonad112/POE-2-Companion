@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { orderedSteps } from "@/lib/roadmapOrder";
 import { progressTotals, stepSummaries } from "@/lib/stepSummary";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
+import { isShown } from "@/lib/visibleRows";
 
 describe("stepSummaries", () => {
   it("keeps every step, in play order, with the same action items", () => {
@@ -21,6 +22,6 @@ describe("stepSummaries", () => {
   });
 
   it("counts the same Atlas total the Atlas progress hook does", () => {
-    expect(progressTotals().atlasTotal).toBe(atlasClusters.length + memoryForks.length);
+    expect(progressTotals().atlasTotal).toBe([...atlasClusters, ...memoryForks].filter(isShown).length);
   });
 });

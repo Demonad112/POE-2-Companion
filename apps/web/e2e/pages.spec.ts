@@ -18,7 +18,7 @@ const ROUTES = [
   { path: '', heading: /Path of Exile 2/ },
   { path: 'checklist/', heading: 'Progression Checklist' },
   { path: 'atlas/', heading: /Atlas/ },
-  { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /on hold/ },
+  { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /Start your endgame/ },
   { path: 'character/', heading: /Character/ },
   { path: 'methodology/', heading: /How the analysis works/ },
   { path: 'whats-new/', heading: /What’s new/ },
@@ -102,7 +102,7 @@ test('a cross-page search result lands on its section', async ({ page }) => {
   await expect(page.locator('#step-campaign-end')).toBeVisible()
 })
 
-test('Farm on hold: search and old dashboard links show only the holding page', async ({ page }) => {
+test('Farm on hold: search and old dashboard links show only the short endgame page', async ({ page }) => {
   test.skip(FARM_PUBLIC, 'only while Farm is on hold')
   await page.goto('')
   const search = await openSearch(page)

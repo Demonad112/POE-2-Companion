@@ -4,6 +4,9 @@ import { useCallback, useMemo } from "react";
 import { usePersistedState } from "./usePersistedState";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { countIn } from "@/lib/progressCount";
+import { isShown } from "@/lib/visibleRows";
+
+const SHOWN_IDS = [...atlasClusters, ...memoryForks].filter(isShown).map((n) => n.id);
 
 export function useAtlasProgress() {
   const { state, setState } = usePersistedState();
@@ -49,16 +52,13 @@ export function useAtlasProgress() {
     [allocatedForkIds]
   );
 
-  // Count only ids that still exist, as the checklist and home tool card do.
+  // Count only ids that are still shown, as the checklist and home tool card do.
   const allocatedCount = useMemo(
     () =>
-      countIn(
-        [...atlasClusters, ...memoryForks].map((n) => n.id),
-        [...allocatedClusterIds, ...allocatedForkIds]
-      ),
+      countIn(SHOWN_IDS, [...allocatedClusterIds, ...allocatedForkIds]),
     [allocatedClusterIds, allocatedForkIds]
   );
-  const allocationTotal = atlasClusters.length + memoryForks.length;
+  const allocationTotal = SHOWN_IDS.length;
   const allocationPercent =
     allocationTotal === 0 ? 0 : Math.round((allocatedCount / allocationTotal) * 100);
 

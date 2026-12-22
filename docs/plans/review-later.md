@@ -42,4 +42,5 @@ What the [master plan](master-plan.md) leaves out on purpose. Nothing here block
 
 ## Found during the batches
 
-Nothing yet.
+- (Batch 1) The source note on `step-chain-expedition` (`data/roadmap.ts`) still says "'Tiscalion's Flame' is unverified". The row is confirmed, so it shows as a tooltip in Pro. `data/bosses.ts` has the same note, hidden with Farm.
+- (Batch 1) `step-juiced-loop` still points readers to "the dashboard" and a ranked strategy list, which are hidden with Farm.

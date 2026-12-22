@@ -27,7 +27,7 @@ export function RegexPanel() {
                 <span className="text-sm font-medium text-ink">{r.label}</span>
                 <Tag tone={r.where === "atlas" ? "accent" : "default"}>{r.where === "atlas" ? "Atlas tree" : "Stash / vendor"}</Tag>
                 <span className="tabular text-[length:var(--fs-micro)] text-ink-mute">{r.regex.length} chars</span>
-                <SourceFlag source={r.source} />
+                <SourceFlag source={r.source} hideUnverified />
               </div>
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                 <code className="break-all bg-surface-sunken px-2 py-1 font-mono text-xs text-ink">{r.regex}</code>

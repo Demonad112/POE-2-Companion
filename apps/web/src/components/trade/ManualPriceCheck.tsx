@@ -299,12 +299,11 @@ export function ManualPriceCheck() {
           </p>
         </div>
       </ProOnly>
-      <p className="text-sm text-ink-dim">Console realms are unverified.</p>
     </div>
   )
 }
 
-const TradeNote = () => <p>The ?q= link prefills filters on trade2 (checked 2026-11-02). Console realms are unverified.</p>
+const TradeNote = () => <p>The ?q= link prefills filters on trade2 (checked 2026-11-02).</p>
 
 /**
  * The page's shape while the stat snapshot and bases load (D6): the section titles and field labels are real

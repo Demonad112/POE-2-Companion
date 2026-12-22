@@ -145,7 +145,7 @@ test('the phone patch notice is one short line and its ⓘ opens the full note',
   const banner = page.locator('.patch-banner p')
   await expect(banner).toContainText('community data')
   await page.getByRole('button', { name: 'About patch data' }).click()
-  await expect(page.getByRole('region', { name: 'What changed' })).toContainText('unverified/conflicting')
+  await expect(page.getByRole('region', { name: 'What changed' })).toContainText('Shipped data patch')
 })
 
 for (const width of [280, 320, 390]) {
