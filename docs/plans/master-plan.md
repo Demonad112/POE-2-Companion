@@ -237,7 +237,6 @@ Source for 1 to 3: https://poe2db.tw/Tablet, read 2026-12-22.
 - Read `STATE.md`, `AGENTS.md`, `apps/web/AGENTS.md`, `DESIGN.md` and `TASTE.md` first.
 - Put analysis logic in core, not in the web app.
 - Write the failing test first for each fix.
-- Run the `code-reviewer` agent before the PR and fix every "Must fix".
 - Update `STATE.md` in the same PR, merge when CI is green, then check the live site.
 
 **Ask Addy first:** new dependencies, a new engine release, CI changes beyond C4 item 8, or removing anything a player can see.
@@ -281,7 +280,7 @@ Build batch C1 from docs/plans/master-plan.md in Demonad112/POE-2-Companion.
 
 Pull main, then read STATE.md, AGENTS.md, apps/web/AGENTS.md, DESIGN.md, TASTE.md and the plan. Check that the tasks and batches it needs are merged and that its file references still match the code; if something moved, go by the code and tell me.
 
-Do only this batch, under the plan's "Rules for every batch". Write the tests first. Open one PR, run the code-reviewer agent, fix what it finds, and merge when green. Update STATE.md in the PR and mark the batch done in the plan.
+Do only this batch, under the plan's "Rules for every batch". Write the tests first. Open one PR and merge when green. Update STATE.md in the PR and mark the batch done in the plan.
 
 At the end, tell me what changed for players, before and after numbers for each target, anything not done, and the next batch.
 ```
