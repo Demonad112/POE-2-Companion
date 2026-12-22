@@ -19,7 +19,7 @@
  */
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
-import { fetchPobEngine, type PobEngineResult } from '@poe2/core'
+import { fetchPobEngine, withQuestRewards, type PobEngineResult } from '@poe2/core'
 import dataVersion from '../../../../packages/data/generated/version.json'
 import {
   browserEngineSuitable,
@@ -31,17 +31,27 @@ import {
   type BrowserEnginePhase,
 } from './pobEngineBrowser'
 import { reportError } from './errBeacon'
+import { questRewardsFor } from './questRewards'
 
 export const POB_ENGINE_BASE = (process.env.NEXT_PUBLIC_POB_ENGINE_BASE || '').replace(/\/+$/, '')
 
 export type PobEngineTransport = 'browser' | 'server'
+
+type Answer = {
+  result: PobEngineResult
+  where: PobEngineTransport
+  /** Set when a code saved before PoB 0.27.0 had its quest rewards added back; `uncounted` names those that couldn't be. */
+  questRewards?: { uncounted: string[] }
+}
 
 export type PobEngineStatus =
   | { status: 'off' }
   /** A phone: ready to run, waiting for the player to ask for it (`startPobEngine`). */
   | { status: 'tap' }
   | { status: 'loading'; where: PobEngineTransport; phase?: BrowserEnginePhase }
-  | { status: 'ready'; result: PobEngineResult; where: PobEngineTransport }
+  | ({ status: 'ready' } & Answer)
+  /** The code doesn't show whether its quest rewards are in its totals: nothing calculated from it is shown. */
+  | { status: 'unclear' }
   | { status: 'error'; message: string; where: PobEngineTransport }
   /** The code's passive tree is not the one the engine and data ship: calculating it would give wrong numbers. */
   | { status: 'unsupported'; declared: string; shipped: string }
@@ -85,7 +95,7 @@ const subscribe = (l: () => void) => {
 }
 
 // Answers by code for this visit: going back to a code already calculated costs nothing.
-const answered = new Map<string, { result: PobEngineResult; where: PobEngineTransport }>()
+const answered = new Map<string, Answer>()
 
 /** Phones wait for a tap; the width is DESIGN.md's phone layout, the pointer keeps narrow desktop windows out. */
 const TAP_TO_START_QUERY = '(width < 981px) and (pointer: coarse)'
@@ -149,39 +159,48 @@ export function usePobEngine(code: string | null, declaredTree: string | null = 
     }
     const hit = answered.get(code)
     if (hit) {
-      set({ status: 'ready', result: hit.result, where: hit.where })
+      set({ status: 'ready', ...hit })
       return
     }
-    if (first === 'browser' && !started && window.matchMedia(TAP_TO_START_QUERY).matches) {
-      set({ status: 'tap' })
-      return
-    }
+    const waits = first === 'browser' && !started && window.matchMedia(TAP_TO_START_QUERY).matches
+    set(waits ? { status: 'tap' } : { status: 'loading', where: first })
     const ctrl = new AbortController()
     const live = () => !ctrl.signal.aborted
     let where: PobEngineTransport = first
     const viaServer = () => {
       where = 'server'
       if (live()) set({ status: 'loading', where: 'server' })
-      return fetchPobEngine(code, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal: ctrl.signal })
+      return fetchPobEngine(engineCode, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal: ctrl.signal })
     }
+    // The pasted code stays the status key and the character; this copy of it is only what the engine calculates.
+    let engineCode = code
     const run = async (): Promise<{ result: PobEngineResult; where: PobEngineTransport }> => {
       if (first === 'server') return { result: await viaServer(), where: 'server' }
-      set({ status: 'loading', where: 'browser' })
       try {
-        const result = await calcInBrowser(code, { signal: ctrl.signal, onPhase: (phase) => live() && set({ status: 'loading', where: 'browser', phase }) })
+        const result = await calcInBrowser(engineCode, { signal: ctrl.signal, onPhase: (phase) => live() && set({ status: 'loading', where: 'browser', phase }) })
         return { result, where: 'browser' }
       } catch (err) {
         if (POB_ENGINE_BASE && live() && fallsBack(err as Error & { kind?: string })) return { result: await viaServer(), where: 'server' }
         throw err
       }
     }
+    const start = async () => {
+      const plan = await questRewardsFor(code)
+      if (!live()) return
+      if (plan.verdict === 'unclear') {
+        set({ status: 'unclear' })
+        return
+      }
+      if (waits) return
+      engineCode = await withQuestRewards(code, plan)
+      if (!live()) return
+      const answer: Answer = { ...(await run()), ...(plan.verdict === 'add' ? { questRewards: { uncounted: plan.uncounted } } : {}) }
+      answered.set(code, answer)
+      if (answered.size > 8) answered.delete(answered.keys().next().value!)
+      if (live()) set({ status: 'ready', ...answer })
+    }
     // A run this effect has given up on (the code changed) never writes the status: it belongs to the new code.
-    run().then(
-      (answer) => {
-        answered.set(code, answer)
-        if (answered.size > 8) answered.delete(answered.keys().next().value!)
-        if (live()) set({ status: 'ready', ...answer })
-      },
+    start().catch(
       (err: Error) => {
         if (live() && err.name !== 'AbortError') {
           set({ status: 'error', message: err.message, where })

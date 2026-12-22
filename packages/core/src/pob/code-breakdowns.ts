@@ -236,10 +236,53 @@ function isLive(itemSlot: number, live: WeaponSet): boolean {
 }
 
 /**
+ * The quest rewards a pre-0.27.0 code counts from its Config inputs, as PoB2 0.26.0 read them: a Stat reward on unless
+ * switched off, an Options reward off unless its input holds one of the offered texts. `chosen` is what it grants.
+ */
+export function savedQuestRewards(snap: PobSnapshot, base: CharacterBase): { key: string; label: string; chosen: string }[] {
+  const inputs: Record<string, unknown> = activeConfigSet(snap)?.inputs ?? {}
+  const out: { key: string; label: string; chosen: string }[] = []
+  for (const q of base.legacyQuestRewards ?? []) {
+    const saved = inputs[q.key]
+    let chosen: string | null = null
+    if (q.stat !== undefined) chosen = saved === false ? null : q.stat
+    else if (typeof saved === 'string' && q.options?.includes(saved)) chosen = saved
+    if (chosen) out.push({ key: q.key, label: q.label, chosen })
+  }
+  return out
+}
+
+/** PoB2 0.27.0 moved quest rewards onto the tree: a code that allocates one of those nodes already counts them. */
+export function hasQuestNodes(model: CharModel, tree: PassiveTree): boolean {
+  return normalizePassives(model).live.some((id) => tree.node(id)?.isQuestReward)
+}
+
+/**
+ * Whether a code with no quest-reward node still counts its saved rewards in its totals. A 0.27.0 code with none picked
+ * looks the same as an old one, so the totals decide: each covered stat is added up with and without the rewards, and
+ * only exact reproductions count. `rewards` or `none` when exactly one side reproduces something the other does not;
+ * `unclear` when both or neither do.
+ */
+export function questRewardFit(snap: PobSnapshot, model: CharModel, tree: PassiveTree): 'rewards' | 'none' | 'unclear' {
+  const withThem = readBreakdowns(snap, model, tree, true)
+  const without = readBreakdowns(snap, model, tree, false)
+  if (!withThem || !without) return 'unclear'
+  const only = (a: CodeBreakdowns, b: CodeBreakdowns) => a.checks.some((c, i) => c.agrees && !b.checks[i]!.agrees)
+  const yes = only(withThem, without)
+  return yes === only(without, withThem) ? 'unclear' : yes ? 'rewards' : 'none'
+}
+
+/**
  * Read a code's per-stat breakdowns. Null when the tree data carries no `characterBase` (built before CP-5): without
- * the base values no stat could add up, so nothing is claimed.
+ * the base values no stat could add up, so nothing is claimed. An old code's quest rewards are read unless its own
+ * totals show it was saved without them (`questRewardFit`).
  */
 export function codeBreakdowns(snap: PobSnapshot, model: CharModel, tree: PassiveTree): CodeBreakdowns | null {
+  const old = tree.characterBase !== null && !hasQuestNodes(model, tree) && savedQuestRewards(snap, tree.characterBase).length > 0
+  return readBreakdowns(snap, model, tree, old && questRewardFit(snap, model, tree) !== 'none')
+}
+
+function readBreakdowns(snap: PobSnapshot, model: CharModel, tree: PassiveTree, addSavedRewards: boolean): CodeBreakdowns | null {
   const base: CharacterBase | null = tree.characterBase
   if (!base) return null
   const stats = snap.playerStats
@@ -360,20 +403,10 @@ export function codeBreakdowns(snap: PobSnapshot, model: CharModel, tree: Passiv
     for (const text of node.stats) readInto(text, source, node.name || `node ${id}`)
   }
 
-  // --- quest rewards: a saved input, else PoB's default (a Stat reward on, an Options reward off) ---
-  // PoB2 0.27.0 moved them onto the tree (read above as passives). A code that allocates no quest-reward node was saved
-  // before that, with the rewards as Config inputs: read those from PoB2 0.26.0's list.
-  const live = normalizePassives(model).live
-  const savedBeforeQuestNodes = !live.some((id) => tree.node(id)?.isQuestReward)
-  const quests = base.questRewards.length ? base.questRewards : savedBeforeQuestNodes ? (base.legacyQuestRewards ?? []) : []
-  for (const q of quests) {
-    const saved = inputs[q.key]
-    let chosen: string | null = null
-    if (q.stat !== undefined) chosen = saved === false ? null : q.stat
-    else if (typeof saved === 'string' && q.options?.includes(saved)) chosen = saved
-    if (!chosen) continue
+  // --- quest rewards of a pre-0.27.0 code (0.27.0's are passives, read above) ------------------------
+  for (const q of addSavedRewards ? savedQuestRewards(snap, base) : []) {
     const source = sourceOf(SOURCE.quest, q.label)
-    for (const text of chosen.split('\n')) if (text.trim()) readInto(text, source, q.label)
+    for (const text of q.chosen.split('\n')) if (text.trim()) readInto(text, source, q.label)
   }
 
   // --- assemble poe.ninja's shape, totals from PoB, and check each against its parts ---------------

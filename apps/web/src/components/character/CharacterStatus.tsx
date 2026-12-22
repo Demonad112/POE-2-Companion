@@ -23,7 +23,9 @@ export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
       ? { kind: 'mismatch', engine: ENGINE_POB_VERSION, data: DATA_POB_VERSION }
       : status.status === 'unsupported'
         ? { kind: 'unsupported', declared: status.declared, shipped: status.shipped }
-        : null
+        : status.status === 'unclear'
+          ? { kind: 'quest-rewards' }
+          : null
   const groups = disabledChecks(a, engine)
   const line = (
     <span data-testid="engine-line" className="font-mono">

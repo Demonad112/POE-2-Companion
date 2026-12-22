@@ -17,7 +17,7 @@ export function StartEngineButton() {
 /**
  * One line at banner level (C3) on what Path of Building's engine is doing or added for a pasted code, or why it
  * failed. Why it did not run at all (a mismatched release, an unsupported tree) is in the disabled-checks list beside it
- * (`CharacterStatus`), so those two states render nothing here.
+ * (`CharacterStatus`), so those states render nothing here.
  */
 export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
   const status = usePobEngineStatus()
@@ -33,7 +33,7 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
         : status.phase === 'calc'
           ? 'Calculating every skill with Path of Building’s engine in your browser. This takes about 20 seconds.'
           : `Starting Path of Building’s engine in your browser (${ENGINE_DOWNLOAD} the first time, then cached).`
-  } else if (status.status === 'unsupported' || status.status === 'mismatch') {
+  } else if (status.status === 'unsupported' || status.status === 'mismatch' || status.status === 'unclear') {
     return null
   } else if (status.status === 'error') {
     text = `Path of Building’s engine is unavailable (${status.message}). Only the main skill’s damage is shown.`
@@ -54,9 +54,18 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
         : '')
     warn = !!ag && ag.matched < ag.checked
   }
+  const rewards = status.status === 'ready' ? status.questRewards : undefined
   return (
-    <p role="status" data-testid="engine-status" className={`text-xs leading-relaxed ${warn ? 'text-warn' : 'text-ink-mute'}`}>
-      {text}
-    </p>
+    <>
+      <p role="status" data-testid="engine-status" className={`text-xs leading-relaxed ${warn ? 'text-warn' : 'text-ink-mute'}`}>
+        {text}
+      </p>
+      {rewards ? (
+        <p data-testid="quest-rewards-added" className="text-xs leading-relaxed text-ink-mute">
+          This code is from before PoB 0.27.0, so its quest rewards were added back before calculating.
+          {rewards.uncounted.length ? ` Not counted: ${rewards.uncounted.join(', ')}.` : ''}
+        </p>
+      ) : null}
+    </>
   )
 }

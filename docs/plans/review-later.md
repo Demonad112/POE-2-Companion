@@ -44,3 +44,6 @@ What the [master plan](master-plan.md) leaves out on purpose. Nothing here block
 
 - (Batch 1) The source note on `step-chain-expedition` (`data/roadmap.ts`) still says "'Tiscalion's Flame' is unverified". The row is confirmed, so it shows as a tooltip in Pro. `data/bosses.ts` has the same note, hidden with Farm.
 - (Batch 1) `step-juiced-loop` still points readers to "the dashboard" and a ranked strategy list, which are hidden with Farm.
+- (Batch 3) A pre-0.27.0 code whose only picked rewards touch no checked stat (charm, flask or threshold choices with every stat reward off) can't be judged from its totals, so the engine isn't run on it.
+- (Batch 3) The data doesn't tie the two +30 Spirit quest nodes to their acts, so either may be added for either reward. Totals are the same.
+- (Batch 3) On an old code with rewards restored, the engine line can name a `Spec:…Inc` stat as the largest gap (PoB 0.27.0 counts quest rewards as tree). It is expected, but reads like a fault.

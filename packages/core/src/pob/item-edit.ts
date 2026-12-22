@@ -19,12 +19,9 @@ export class PobEditError extends Error {
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
-  if (typeof btoa === 'function') {
-    let bin = ''
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-    return btoa(bin)
-  }
-  return Buffer.from(bytes).toString('base64')
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(bin)
 }
 
 async function deflate(bytes: Uint8Array): Promise<Uint8Array> {

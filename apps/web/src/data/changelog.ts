@@ -23,6 +23,13 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         kind: 'app',
         text: {
+          basic: 'Codes saved before PoB 0.27.0 get their quest rewards back in the calculator.',
+          pro: 'PoB 0.27.0 moved quest rewards from Config onto the passive tree. Where a code’s own totals count them, they are added back before the engine runs, and one line says so. Where the totals don’t show it either way, the engine isn’t run and only the saved totals show.',
+        },
+      },
+      {
+        kind: 'app',
+        text: {
           basic: 'On phones, what to do next is near the top of Character, Checklist, Start and Campaign.',
           pro: 'Phones only: Next step follows the grades, and reward totals in Campaign fold to one line. On every screen, Start opens with links to its four steps and Checklist steps come before the planners. Links to a step or cluster land under the header.',
         },

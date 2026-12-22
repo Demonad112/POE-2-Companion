@@ -1,16 +1,19 @@
 'use client'
 
-import { fetchPobEngine, type PobEngineResult } from '@poe2/core'
+import { fetchPobEngine, withQuestRewards, type PobEngineResult } from '@poe2/core'
 import { calcInBrowser } from './pobEngineBrowser'
 import { pickTransport, POB_ENGINE_BASE } from './usePobEngine'
+import { questRewardsFor } from './questRewards'
 
 /**
  * Calculate one edited PoB code (the item builder's damage button). Same transports as the Damage tab's engine, but it
  * never touches that tab's status: the answer goes back to the caller. Throws when no engine is available.
+ * `original` is the code `edited` was made from: it decides which quest rewards are added, as for its own run.
  */
-export async function calcEditedCode(code: string, signal: AbortSignal): Promise<PobEngineResult> {
+export async function calcEditedCode(original: string, edited: string, signal: AbortSignal): Promise<PobEngineResult> {
   const first = pickTransport()
   if (!first) throw new Error('The PoB engine is not available on this device.')
+  const code = await withQuestRewards(edited, await questRewardsFor(original))
   const viaServer = () => fetchPobEngine(code, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal })
   if (first === 'server') return viaServer()
   try {
