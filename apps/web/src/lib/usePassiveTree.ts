@@ -50,7 +50,7 @@ export function loadPassiveTree(): Promise<PassiveTree> {
 
 export function usePassiveTree(enabled: boolean): PassiveTreeState {
   const [state, setState] = useState<PassiveTreeState>(cached ? { status: 'ready', tree: cached } : { status: 'idle' })
-  const attempt = useRetryableLoad('passive tree', state.status === 'error')
+  const attempt = useRetryableLoad('passive tree', enabled && state.status === 'error')
 
   // Depends on `enabled` and the retry count, deliberately. Including `state.status` here
   // made a failed fetch retry forever: the effect set `loading`, the status dep

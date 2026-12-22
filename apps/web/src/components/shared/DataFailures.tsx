@@ -1,10 +1,10 @@
 'use client'
 
-import { dataFailures, useDataFailures } from '@/lib/dataFailures'
+import { retryFailures, useDataFailures } from '@/lib/dataFailures'
 
 export function RetryButton() {
   return (
-    <button type="button" className="btn btn-secondary btn-sm" onClick={dataFailures.retry}>
+    <button type="button" className="btn btn-secondary btn-sm" onClick={retryFailures}>
       Retry
     </button>
   )

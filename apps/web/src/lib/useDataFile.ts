@@ -22,6 +22,8 @@ export function loadDataFile<T>(name: string): Promise<T> {
 
 /** What the failed-to-load line calls each file. */
 const LABELS: Readonly<Record<string, string>> = {
+  'bases.json': 'item base data',
+  'skill-levels.json': 'gem level data',
   'monster-stats.json': 'monster data',
   'soul-cores.json': 'Soul Core data',
 }
@@ -29,7 +31,7 @@ const LABELS: Readonly<Record<string, string>> = {
 export function useDataFileState<T>(name: string, enabled = true): { data: T | null; failed: boolean } {
   const [data, setData] = useState<T | null>(null)
   const [failed, setFailed] = useState(false)
-  const attempt = useRetryableLoad(LABELS[name] ?? name, failed)
+  const attempt = useRetryableLoad(LABELS[name] ?? name, enabled && failed)
   useEffect(() => {
     if (!enabled) return
     let live = true

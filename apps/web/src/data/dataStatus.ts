@@ -4,9 +4,9 @@ import type { DetailText } from "@/lib/detailMode";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { comparePatch, patchLine } from "@/lib/patch";
 import { REWARD_COUNT_LABEL } from "./campaign";
-import { CHECKED_GAME } from "./checkedGame";
+import { CHECKED_GAME, CHECKED_SOURCES } from "./checkedGame";
 
-export { CHECKED_GAME };
+export { CHECKED_GAME, CHECKED_SOURCES };
 
 export const SHIPPED_RELEASE = {
   artifactPatch: dataVersion.gameVersion,

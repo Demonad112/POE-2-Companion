@@ -22,7 +22,7 @@ export type SupportCatalogState =
 
 export function useSupportCatalog(enabled: boolean): SupportCatalogState {
   const [state, setState] = useState<SupportCatalogState>({ status: 'idle' })
-  const attempt = useRetryableLoad('gem data', state.status === 'error')
+  const attempt = useRetryableLoad('gem data', enabled && state.status === 'error')
 
   useEffect(() => {
     if (!enabled) return

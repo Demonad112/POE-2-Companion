@@ -94,8 +94,8 @@ function OverviewPanel({
   const { proDetail } = usePrefs()
   const { review, ready, failed: gearFailed } = useGearReview(a, tiersState, catalogState)
   const steps = useMemo(
-    () => nextSteps({ defence: defAxis, swaps: ready ? (review?.swaps ?? []) : [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations) }),
-    [a, defAxis, review, ready, damage],
+    () => nextSteps({ defence: defAxis, swaps: ready ? (review?.swaps ?? []) : [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations), unchecked: [...(gearFailed ? ['gear' as const] : []), ...(damageFailed ? ['damage' as const] : [])] }),
+    [a, defAxis, review, ready, damage, gearFailed, damageFailed],
   )
   // Gear is graded on load: "grading…" until the affix data and the gem data are in (or either failed, then it is not graded).
   const gearState = ready || gearFailed ? 'ready' : 'loading'

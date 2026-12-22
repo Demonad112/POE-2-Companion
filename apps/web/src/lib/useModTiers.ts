@@ -44,9 +44,9 @@ export function useModTiers(enabled: boolean, needsDisplay = false, martialArtis
   const [displayDone, setDisplayDone] = useState(false)
   const [displayFailed, setDisplayFailed] = useState(false)
   const [monkFailed, setMonkFailed] = useState(false)
-  const attempt = useRetryableLoad('item data', state.status === 'error')
-  const monkAttempt = useRetryableLoad('monk glove data', monkFailed)
-  const displayAttempt = useRetryableLoad('item mod text', displayFailed)
+  const attempt = useRetryableLoad('item data', enabled && state.status === 'error')
+  const monkAttempt = useRetryableLoad('monk glove data', enabled && monkFailed)
+  const displayAttempt = useRetryableLoad('item mod text', enabled && displayFailed)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- latch

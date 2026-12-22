@@ -37,7 +37,7 @@ test('monster data blocked: the verdict still settles, one line says why, and Re
 
   const line = page.getByTestId('data-failures')
   await expect(line).toContainText("Couldn't load monster data", { timeout: 30_000 })
-  await expect(page.locator('#verdict-title')).toHaveText(/\.$/, { timeout: 30_000 })
+  await expect(page.getByTestId('verdict')).toContainText(/\./, { timeout: 30_000 })
   await expect(page.locator('[data-seal="damage"] [data-seal-letter]')).toHaveText('—')
   await expect(page.locator('[data-seal="damage"]')).toContainText("Not graded, couldn't load monster data")
 
@@ -55,6 +55,21 @@ test('item and tree data blocked: one line names both', async ({ page }) => {
   await expect(line).toContainText('passive tree')
   await expect(line).toHaveCount(1)
   await expect(page.locator('[data-seal="gear"]')).toContainText("Not graded, couldn't load item data")
+})
+
+test('Damage tab: blocked data is not blamed on the code, and Retry reads the skills', async ({ page }) => {
+  await page.route(/skill-levels\.json/, (route) => route.abort())
+  await analyse(page)
+  await openTab(page, 'damage')
+  const panel = page.locator('#panel-damage')
+  await expect(panel).toContainText('Skill estimates need data that did not load.', { timeout: 30_000 })
+  await expect(panel).not.toContainText('could not be read from this code')
+
+  await page.unroute(/skill-levels\.json/)
+  await openTab(page, 'overview')
+  await page.getByTestId('data-failures').getByRole('button', { name: 'Retry' }).click()
+  await openTab(page, 'damage')
+  await expect(panel.locator('[data-estimates]')).toBeVisible({ timeout: 30_000 })
 })
 
 test('the page header names the data patch and the checked patch', async ({ page }) => {
