@@ -13,6 +13,32 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
+## Batch 5 handoff (paused 2026-12-22)
+
+Paused at the owner's request. **No code has changed; batch 5 is not done.** Delete this section when the batch finishes. Reviewed: the live site at `ba7ee0d`, deployed, all checks green. Review skills used: `web-interface-guidelines`, `agent-skills:accessibility-engineering`.
+
+**Checked** at 390x844, fresh profile: Home, Start, Campaign, Builds, Character (empty), Checklist, Atlas (Path tab), Trade (no search open), `/dashboard`, How it works, What's new, the offline page, the 404 page. No sideways page scroll, and no console errors apart from the 404 page's own request.
+
+**Seen in screenshots or measured, not yet fixed or investigated**
+
+| Where | What | Still to find out |
+|---|---|---|
+| Character (empty) | The config selector is cut off: the third option reads "No co…" (`components/ImportBar.tsx`) | Whether it scrolls sideways; wrap it if so |
+| How it works | The "what works" table inside the card is squeezed to about one word per line in its second column | Which styles to stack it with on phones |
+| Every page header | Logo link is 36 x 44 px; the menu button's tap area measured 41 px tall in a 44 px box | What overlaps the button |
+| Campaign | "Pick a starter build" link is 20 px tall inside a much larger box | Make the whole box the link, or not |
+| Offline page | "Saved on this device" is an empty box when opened directly | Whether the service worker path fills it, and what it shows with nothing saved |
+| Home, What's new, How it works | Status rows say "Partial"; Builds cards say "Guide in progress"; How it works has a "not in use" farm planner archive | Owner's call: not on the plan's section 2 list, so ask before removing |
+
+**Reported by the coordinating session, not yet confirmed here:** the stuck Link card on `/trade` covering mod search results. **Already in [review-later](docs/plans/review-later.md), not yet fixed:** the `step-juiced-loop` wording and the `step-chain-expedition` source note.
+
+**Not started**
+- Character with the example loaded (seven tabs), the other four Atlas tabs, menus, search, 1280 px, dead links.
+- Full path (open a build, analyse, copy link, open in a fresh profile). No short link has been made, so there is no link for the Discord check yet.
+- Saved progress from before the update, with ticks on hidden step ids.
+- The two recommendations (example grade card below the first screen; `Spec:…Inc` as the "largest gap").
+- Failing tests, fixes, `npm run check`, coverage, build, JS budget (only `npm ci` has run).
+
 ## Open work, in priority order
 
 **Next: batch 5, final phone review**, from the [master plan](docs/plans/master-plan.md). Batches 1 to 4 are done. The site is finished when all five are merged.
