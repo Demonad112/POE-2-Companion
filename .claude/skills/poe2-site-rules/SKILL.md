@@ -7,7 +7,9 @@ description: Project facts, design tokens, hard constraints and verification ste
 
 `apps/web/src/app/tokens.css`, `apps/web/DESIGN.md`, `apps/web/TASTE.md` and the repo's `AGENTS.md` files are the source of truth. Read them first; if they disagree with this skill, they win. Gilded Atlas v2 is the target: match the owner's mockups, don't invent a third look.
 
-This skill is the base, not the whole job. Also load the one that fits the task: cramped, misaligned or hard-to-scan layout, type or spacing → `ui-type-and-space`; premium, polish, wow, less generic → `ui-depth-and-wow`; options, directions or a redesign → `ui-design-critique-loop`; reviewing a component or page for accessibility, focus or keyboard → `web-interface-guidelines`; re-renders or slow React → `vercel-react-best-practices`; morphs or animated navigation → `vercel-react-view-transitions`.
+This skill is the base, not the whole job. Also load the one that fits the task: reviewing a component or page for accessibility, focus or keyboard → `web-interface-guidelines`; re-renders, bundle size or slow React → `vercel-react-best-practices`. Type, spacing, depth, motion and polish rules are in `DESIGN.md` and `TASTE.md`.
+
+For a redesign, first build 3 static options that differ in structure (not just colour), outside `apps/web`. Look at each at 1440 and 390 wide, fix the worst defects and recommend one. Page-to-page morphs already exist (`NavBar.tsx`, `styles/motion.css`): extend those, don't add a second system.
 
 ## Stack
 - Next.js 16 App Router with `output: 'export'`, React 19, Tailwind 4, deployed as Cloudflare Workers static assets.

@@ -7,6 +7,8 @@ packages/data/generated/** linguist-generated
 *.expected.json text eol=lf
 # Vitest snapshots are written with LF; keep them LF on Windows too.
 *.snap text eol=lf
+# Shell scripts run on Linux; CRLF breaks them.
+*.sh text eol=lf
 # Browser PoB engine (packages/pob-calc): pristine third-party C sources, and oracle fixtures copied byte for byte.
 packages/pob-calc/third_party/** linguist-vendored -text
 packages/pob-calc/fixtures/oracle/** -text linguist-generated

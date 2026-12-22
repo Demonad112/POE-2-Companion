@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations; in cloud sessions `gh issue` and `gh pr` get a 403, so use `gh api` or the GitHub tools there.
 
 ## Conventions
 
