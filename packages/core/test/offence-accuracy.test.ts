@@ -1,5 +1,5 @@
 /**
- * finish-1-0 PR 5: the mini-calc against PoB on the 1.0 reference codes, with the 1.0 game data (packages/data/generated).
+ * The mini-calc against PoB on the 1.0 reference codes, with the 1.0 game data (packages/data/generated).
  * Oracles: test/reference/<name>/groups.oracle.json, written by headless PoB2 at vendor/pob2/PIN.json (npm run pob2:oracle).
  *
  * Acceptance bar (unchanged from Batch 3.1): the main skill within 25% of the code's TotalDPS, calibrated. No 1.0

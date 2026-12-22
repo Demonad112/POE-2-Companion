@@ -1,5 +1,5 @@
 /**
- * finish-1-0 PR 6: the two PoE2 1.0 mechanics core calculates itself.
+ * The two PoE2 1.0 mechanics core calculates itself.
  *
  * Guard: PoB2 PlayerStat `sharedGuardAbsorb` (Modules/BuildDisplayStats.lua:195), spent before every other pool
  * (Modules/CalcDefence.lua:515-581). The Oracle Detonate Dead 1.0 code carries 304 Guard; its PoB oracle
