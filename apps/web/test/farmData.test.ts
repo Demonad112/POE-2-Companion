@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { farmData, validateFarmData, unverifiedCount, countByConfidence, findMod } from '@/data/farm'
 import { farmingStrategies } from '@/data/strategies'
 
+/** Not on poe2db's 1.0 tablet table, or changed in a way this file can't express yet: still 0.5.5 rolls. */
+const UNVERIFIED_TABLET_MODS = [
+  't-magic-monsters', 't-rare-monsters', 't-monster-rarity', 't-gold', 't-experience',
+  't-exp-remnant', 't-ovs-boss-mod', 't-ovs-hunted',
+  't-item-quantity', 't-exp-artifact', 't-exp-remnant-effect', 't-del-progress',
+]
+
 describe('farm data (patch 1.0.0c)', () => {
   it('validates: sources, stats, ranges, unique ids', () => {
     expect(validateFarmData()).toEqual([])
@@ -25,6 +32,14 @@ describe('farm data (patch 1.0.0c)', () => {
     expect(errs.some((e) => e.includes('min > max'))).toBe(true)
     expect(errs.some((e) => e.includes('duplicate id'))).toBe(true)
   })
+  it('36 tablet mods are confirmed from the 1.0 poe2db table; the other 12 and every Waystone mod stay unverified', () => {
+    const unverified = farmData.tabletMods.filter((m) => m.confidence === 'unverified').map((m) => m.id)
+    expect(unverified.sort()).toEqual([...UNVERIFIED_TABLET_MODS].sort())
+    const confirmed = farmData.tabletMods.filter((m) => m.confidence === 'confirmed')
+    expect(confirmed).toHaveLength(36)
+    for (const m of confirmed) expect(m.sources).toEqual(['poe2db-tablet-1.0'])
+    for (const m of farmData.waystoneMods) expect(m.confidence).toBe('unverified')
+  })
   it('counts confidence labels; the one fact-check "unverified" weight is counted', () => {
     const c = countByConfidence()
     expect(c.unverified).toBe(unverifiedCount)
@@ -43,7 +58,6 @@ describe('farm data (patch 1.0.0c)', () => {
     expect(farmData.patch).toBe('1.0.0c')
     expect(farmData.rules.tabletSlots).toEqual([{ minWaystoneMods: 0, slots: 1 }, { minWaystoneMods: 3, slots: 2 }, { minWaystoneMods: 6, slots: 3 }])
     expect(farmData.effectModifiers.map((e) => e.id)).toEqual(['matriarchs-power', 'patriarchs-power', 'history-of-the-precursors'])
-    for (const m of [...farmData.tabletMods, ...farmData.waystoneMods]) expect(m.confidence).toBe('unverified')
     expect(farmData.rules.rarity.rare.totalBase).toBe(3)
     expect(farmData.rules.waystoneMaxModsCorrupted).toBe(10)
   })

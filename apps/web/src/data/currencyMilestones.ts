@@ -33,7 +33,7 @@ export const currencyMilestones: CurrencyMilestone[] = [
     id: "juicing-audit-threshold",
     label: "Juicing audit thresholds",
     description:
-      "If a Breach setup nets under 30 Div/hr, audit your tablets. If you're pulling only 8-10 Ex per juiced run, you're missing a juicing layer — usually sub-tree depth or Master pairing.",
+      "If a farm keeps paying less than the same setup did for others, audit your tablets first. The missing layer is usually sub-tree depth or Master pairing (0.5.x advice).",
     source: strategySource(),
   },
 ];

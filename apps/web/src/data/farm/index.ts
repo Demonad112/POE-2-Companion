@@ -1,7 +1,7 @@
 import raw from './tablets-1.0.json'
 import type { Confidence, FarmData, TabletMod, WaystoneMod } from '@/lib/farm/types'
 
-/** Farm reference data for patch 1.0.0c (rules re-checked 2026-12-20; modifier values still 0.5.5 and marked unverified), typed. Converting the JSON import is one cast; `validateFarmData` checks the shape. */
+/** Farm reference data for patch 1.0.0c (rules re-checked 2026-12-20; most tablet values read on poe2db 2026-12-22; Waystone values and the rows marked unverified are still 0.5.5), typed. Converting the JSON import is one cast; `validateFarmData` checks the shape. */
 export const farmData = raw as unknown as FarmData
 
 const modsById = new Map<string, TabletMod | WaystoneMod>()
