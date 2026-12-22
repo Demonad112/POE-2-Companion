@@ -11,18 +11,18 @@ The 1.0 data work has landed. What is left splits in two: wrong or old text, whi
 - **Order:** content first. This replaces the earlier "phone layout first".
 - **Old content:** remove it if it is dead. Keep 0.5.x advice that may still hold, with its patch shown.
 - **Facts:** use only the research already done.
-- **Merging:** each task or batch is one PR, merged when CI is green.
+- **Merging:** the Duet tasks shipped as four PRs; each batch is one PR. All merge when CI is green.
 
 ---
 
 # Section 1: Duet tasks
 
-**Status: in progress.** D1 to D7 ship as four PRs instead of seven, with one commit per task:
+**Status: done on 2026-12-22.** D1 to D7 shipped as four PRs instead of seven:
 
-1. **Site text:** D1, D2 and D3.
-2. **Farm data:** D4 and D5.
-3. **Docs:** D6, plus adding this plan to the repo.
-4. **Close out:** D7, after the other three merge.
+1. **Site text:** D1, D2 and D3 (#134).
+2. **Farm data:** D4 and D5 (#133).
+3. **Docs:** D6, plus adding this plan to the repo (#132).
+4. **Close out:** D7 (#135).
 
 | Id | Task | Start | Risk |
 |---|---|---|---|
@@ -40,7 +40,7 @@ D1 to D6 run in parallel because no two edit the same file.
 
 # Section 2: Claude Code batches
 
-**Status: waits for D7.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
+**Status: ready. C1 and C2 are next.** One PR per batch, in a fresh session. Short paths are under `apps/web/src`.
 
 | Id | Goal | Main work | Needs | Risk |
 |---|---|---|---|---|
@@ -147,7 +147,7 @@ Method for before and after: Playwright at 390 × 844, median of 3, fresh profil
 3. **Home:** preload the hero star map on Home only (`app/page.tsx`).
 4. **Example freeze:** profile first, then split the work into smaller pieces. If that needs a rewrite, record the profile and stop there.
 5. **Offline and caching:** skip `noModule` files in `public/sw.js`, and add a one-day cache rule for `/icons/*` in `public/_headers`.
-6. **Saving:** warn when a save fails, and keep a copy of unreadable saved data before replacing it (`lib/storage.ts`, `lib/localStore.ts`). Storage keys don't change.
+6. **Saving:** warn when a save fails, and keep a copy of unreadable saved data before replacing it (`lib/storage.ts`, `lib/localStore.ts`). Storage keys don't change. When a short link can't be made, say so; today the long link is copied without a word (`components/character/CopyLink.tsx`).
 7. **JS budget:** stop counting the `noModule` file and lower every budget to the real size plus 5%. This makes the check stricter. The reset must never raise a page's real allowance.
 8. **CI:** build with `NEXT_PUBLIC_SHARE_API_BASE` set to a fake host, so the short-link tests run (`.github/workflows/ci.yml`).
 9. **Dead code:** delete `StarChart.tsx`, `useItemBuilderPlans` and `TYPE_ORDER`. Keep `FARM_HREF` for C5 and all of `icons/v2`, which a test requires.
@@ -219,6 +219,15 @@ Source for 1 to 3: https://poe2db.tw/Tablet, read 2026-12-22.
 | Trial of the Sekhemas, Conquerors Castle | Strategy details |
 
 **Later, no research needed:** spell, trap and shield damage in core. It is large, and the calculator already covers it.
+
+**Found on phones, not in a batch** (390 px, measured in a planning session on 2026-12-22)
+
+- **Character:** the seven tabs run to 692 px, so Progress and Advanced start off screen (`CharacterTabs.tsx`).
+- **Atlas map:** the command bar scrolls sideways and "Traps" starts off screen (`AtlasCommandBar.tsx`).
+- **Builds:** the filters fill about 500 to 900 px, and the first guide starts at 968 px.
+- **Trade:** "Open on trade site" is at 1,033 px.
+
+**Not tested yet:** keyboard focus order, the calculator's timeout and out-of-memory handling, and an old tab left open across a deploy.
 
 ## Rules for every batch
 

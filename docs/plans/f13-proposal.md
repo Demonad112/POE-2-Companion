@@ -20,7 +20,7 @@ Ranks are rough. Bump a row's `asOfPatch` only with a dated source for that patc
 
 ## 2. Class starters
 
-The site differs from this table on Druid, Huntress, Warrior and Witch: STATE.md item 3.
+`/start` has matched this table since #134.
 
 | Class | Rank | Ascendancies | Sources |
 |---|---|---|---|
