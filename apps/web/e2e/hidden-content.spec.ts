@@ -1,11 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { expect, test } from './fixtures'
 
 // Batch 1: unfinished content is hidden, not labelled. This reads the built HTML, so closed panels and tooltips count too.
 
-const OUT = fileURLToPath(new URL('../out', import.meta.url))
+const OUT = join(__dirname, '../out')
 const BANNED = /unverified|conflicting sources|on hold|\bpaused\b|filled after a live run/gi
 
 test('no built page says unverified, on hold or paused outside What’s new', ({ isMobile }) => {
