@@ -3,7 +3,7 @@
 import { Button } from '@/components/shared/controls'
 import { Detail } from '@/components/shared/Detail'
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
-import { isShown } from "@/lib/visibleRows";
+import { isShown } from '@/lib/visibleRows'
 import type { DetailText } from '@/lib/detailMode'
 import { useAtlasMap } from './AtlasMapContext'
 

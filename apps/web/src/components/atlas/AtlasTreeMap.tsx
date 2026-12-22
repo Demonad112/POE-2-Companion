@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { TreeNode } from '@poe2/core'
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
-import { isShown } from "@/lib/visibleRows";
+import { isShown } from '@/lib/visibleRows'
 import { atlasTrapNodes } from '@/data/trapNodes'
 import { useAtlasProgress } from '@/hooks/useAtlasProgress'
 import type { AtlasTree } from '@/lib/useAtlasTree'

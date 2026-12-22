@@ -1,5 +1,5 @@
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
-import { isShown } from "@/lib/visibleRows";
+import { isShown } from '@/lib/visibleRows'
 
 /** The tabs on /atlas. Only the first three have a sequence the map can number. */
 export type AtlasTab = 'path' | 'forks' | 'mechanics' | 'late' | 'traps'

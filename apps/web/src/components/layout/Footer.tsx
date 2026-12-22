@@ -1,12 +1,12 @@
 "use client";
 
-import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
-import { countIn } from "@/lib/progressCount";
 import Link from "next/link";
 import { useRef } from "react";
 import { CURRENT_PATCH, LEAGUES } from "@/lib/constants";
 import { withoutHiddenFarm } from "@/lib/farmAvailability";
 import { compactMode } from "@/lib/compactMode";
+import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
+import { countIn } from "@/lib/progressCount";
 import { useLocalStore } from "@/lib/localStore";
 import { InstallButton } from "@/components/InstallButton";
 import { usePersistedState } from "@/hooks/usePersistedState";

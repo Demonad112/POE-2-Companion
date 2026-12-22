@@ -16,6 +16,8 @@ import { roadmapSteps } from "@/data/roadmap";
 import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
 import { STEP_TITLES } from "@/data/stepTitles";
 import { atlasTrapNodes } from "@/data/trapNodes";
+import { ChecklistStep } from "@/components/checklist/ChecklistStep";
+import { PersistedStateProvider } from "@/hooks/usePersistedState";
 import { progressGroups } from "@/components/fx/sky/progressData";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { routeSteps } from "@/lib/atlasRoute";
@@ -91,6 +93,19 @@ describe("what batch 1 hides", () => {
   });
 });
 
+describe("shown step numbers", () => {
+  it("run 1..31 with no gap, matching the Next step card's position", () => {
+    const shown = orderedSteps.map((step) => {
+      const row = createElement(ChecklistStep, { step, gates: [], avoid: [], isNext: false });
+      const html = renderToStaticMarkup(createElement(PersistedStateProvider, null, row));
+      return Number(html.match(/>#(?:<!-- -->)?(\d+)</)?.[1]);
+    });
+    expect(shown).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
+    // NextStepCard counts "Step n of 31" by position in these summaries.
+    expect(stepSummaries().map((s) => s.id)).toEqual(orderedSteps.map((s) => s.id));
+  });
+});
+
 describe("Atlas traps and search strings (the one exception)", () => {
   it("stay, and stay marked unverified in the data", () => {
     expect(atlasTrapNodes).toHaveLength(9);
@@ -128,7 +143,9 @@ describe("single unverified sentences", () => {
       patchDeltas.filter(isShown).map((d) => [d.system, d.before, d.now]),
       glossary.map((g) => [g.short, g.definition]),
       ATLAS_POINT_SOURCES,
-      searchIndex.filter((e) => !e.id.startsWith("trap-")).map((e) => [e.title, e.subtitle]),
+      searchIndex.map((e) => [e.title, e.subtitle]),
+      atlasTrapNodes.map((t) => t.problem),
+      regexStrings.map((r) => r.label),
     ]);
     expect(text).not.toMatch(/unverified|conflicting sources|on hold|paused/i);
   });

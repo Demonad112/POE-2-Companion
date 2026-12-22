@@ -20,7 +20,7 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Reactive Hiveseeding",
     affects: "Breach",
     problem:
-      "10% chance for a completed Breach to add a Breach Hive to nearby maps. Before 1.0.0c a Hive kept Unstable Breaches out; since 1.0.0c they can spawn in the same map. Whether a Hive still wastes Breach Tablet charges is unverified.",
+      "10% chance for a completed Breach to add a Breach Hive to nearby maps. Before 1.0.0c a Hive kept Unstable Breaches out; since 1.0.0c they can spawn in the same map. GGG's note doesn't say whether a Hive still wastes Breach Tablet charges.",
     avoidIf: "Always, unless you deliberately farm hives",
     severity: "avoid",
     group: 1,

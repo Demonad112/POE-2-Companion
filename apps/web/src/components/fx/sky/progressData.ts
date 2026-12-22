@@ -1,6 +1,6 @@
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
 import { PHASE_ORDER, orderedSteps } from '@/lib/roadmapOrder'
-import { isShown } from "@/lib/visibleRows";
+import { isShown } from '@/lib/visibleRows'
 import type { AtlasClusterGroup, PersistedState, RoadmapPhase } from '@/lib/types'
 import type { ProgressGroup } from './progress'
 

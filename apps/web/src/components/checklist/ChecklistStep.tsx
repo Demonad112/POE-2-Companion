@@ -11,6 +11,7 @@
  */
 
 import type { BenchmarkGate as BenchmarkGateType, CommonMistake, RoadmapStep } from "@/lib/types";
+import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
 import { CircleToggle } from "@/components/shared/CircleToggle";
 import { BenchmarkGate } from "@/components/shared/BenchmarkGate";
 import { SourceFlag } from "@/components/shared/SourceFlag";
@@ -74,7 +75,7 @@ export function ChecklistStep({
         }`}
       >
         <summary className="flex cursor-pointer list-none items-center gap-2.5 py-2.5 pr-3 pl-10 [&::-webkit-details-marker]:hidden">
-          <span className="tabular w-6 shrink-0 text-[length:var(--fs-11)] text-ink-mute">#{step.order}</span>
+          <span className="tabular w-6 shrink-0 text-[length:var(--fs-11)] text-ink-mute">#{ROADMAP_STEP_IDS.indexOf(step.id) + 1}</span>
           <span
             className={`title-sentence min-w-0 flex-1 text-[length:var(--fs-16)] ${complete ? "text-ink-mute line-through" : "text-ink"}`}
           >
