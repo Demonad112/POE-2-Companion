@@ -1,6 +1,6 @@
 # STATE
 
-The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `5f3175e` (#133) on 2026-12-22. Update it in every PR, before merge.
+The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `4ff672a` (#143) on 2026-12-22. Update it in every PR, before merge.
 
 Finished plans are deleted, not archived here: git history has them (`git log --diff-filter=D -- docs/plans`).
 
@@ -10,7 +10,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`).
 - **Browser calculator:** on. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
-- **GitHub:** no open issues. One open PR: #136 (Tonight card on Home), on hold and not part of the plan; merge or close it before C4, which also changes Home. CI passed on #132 to #135. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
+- **GitHub:** no open issues. One open PR: #136 (Tonight card on Home), on hold and not part of the plan; merge or close it before C4, which also changes Home. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
 ## Open work, in priority order
 

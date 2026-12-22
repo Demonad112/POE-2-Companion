@@ -9,6 +9,9 @@ coverage/
 .env
 .env.local
 .env*.local
+.dev.vars
+.dev.vars.*
+.claude/settings.local.json
 .DS_Store
 *.log
 npm-debug.log*
