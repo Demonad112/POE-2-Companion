@@ -14,6 +14,7 @@ import { TRADE_LEAGUE, TRADE_STATUS } from '@/lib/constants'
 import { tradeStatusOrDefault } from '@/lib/tradeStatus'
 import { ProvenanceBadge } from '@/components/shared/ProvenanceBadge'
 import { Button, Input } from '@/components/shared/controls'
+import '@/styles/trade.css'
 
 interface Chip {
   id: string
@@ -258,7 +259,7 @@ export function ManualPriceCheck() {
       </section>
 
       {!empty && (
-        <section data-surface="data" className="card space-y-3" aria-labelledby="trade-out-title">
+        <section data-surface="data" className="card trade-link space-y-3" aria-labelledby="trade-out-title">
           <h2 id="trade-out-title" className="section-title !mb-0">Link</h2>
           {result && !result.ok && (
             <p className="text-sm text-warn" role="alert">

@@ -502,15 +502,42 @@
   .atlas-map-area {
     display: none;
   }
+  /* The five tabs sit on two rows of three; Open map takes the sixth cell, after them in the page order. */
   .atlas-bar {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .atlas-bar-tabs {
-    flex: 1 1 auto;
+  .atlas-bar-tabs,
+  .atlas-full-btn {
+    grid-area: 1 / 1;
+  }
+  .atlas-bar-tabs .seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  /* The count goes under the name, so "Memory forks" keeps one line at 390px. */
+  .atlas-bar-tabs .seg-item {
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    padding: 4px 2px;
+    white-space: normal;
+    text-align: center;
+  }
+  .atlas-bar-tabs .seg-item:nth-child(4) {
+    border-left: 0;
+  }
+  .atlas-bar-tabs .seg-item:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
   }
   .atlas-full-btn {
-    flex: none;
+    place-self: end;
+    /* The cell, less the strip's 1px edge. */
+    width: calc(100% / 3 - 2px);
     min-height: var(--tap-min);
+    margin: 0 1px 1px 0;
+    padding-inline: 4px;
   }
   .atlas-next {
     display: flex;

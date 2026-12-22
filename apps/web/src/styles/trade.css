@@ -1,0 +1,22 @@
+/* Below the desktop width the Link card sticks above the tab bar, so "Open on trade site" is on the first screen while
+   the page order stays Search, then Link. Not on short screens (a phone on its side), where it would hide the page. */
+@media (width < 981px) and (height >= 600px) {
+  .trade-link {
+    position: sticky;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--z-sticky);
+    padding: 12px 14px;
+  }
+  /* Open, Copy and Share fit one row at 390px. */
+  .trade-link .btn {
+    padding-inline: 10px;
+  }
+  /* Compact mode hides the tab bar. */
+  :root[data-compact] .trade-link {
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* A field or chip that takes focus scrolls clear of the stuck card. */
+  :root:has(.trade-link) {
+    scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 11rem);
+  }
+}

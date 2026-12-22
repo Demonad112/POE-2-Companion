@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Detail, ProOnly } from "@/components/shared/Detail";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { usePrefs } from "@/hooks/usePrefs";
 import { BASE_PATH } from "@/lib/basePath";
 import {
   NO_FILTERS,
+  activeFilterCount,
   BUILDS,
   BUILD_STAGES,
   canAnalyzeBuild,
@@ -140,7 +141,28 @@ export function BuildPicker() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration
     if (query) setFilters(filtersFromQuery(query));
   }, []);
+  const [open, setOpen] = useState(false);
 
+  return <BuildPickerView {...{ filters, setFilters, open, setOpen, chosenBuildId, setChosenBuildId }} />;
+}
+
+/** The page under the state above. `open` is the phone filter panel; from 981px the filters always show. */
+export function BuildPickerView({
+  filters,
+  setFilters,
+  open,
+  setOpen,
+  chosenBuildId,
+  setChosenBuildId,
+}: {
+  filters: BuildFilters;
+  setFilters: Dispatch<SetStateAction<BuildFilters>>;
+  open: boolean;
+  setOpen: Dispatch<SetStateAction<boolean>>;
+  chosenBuildId: string | null;
+  setChosenBuildId: (id: string | null) => void;
+}) {
+  const active = activeFilterCount(filters);
   const shown = filterBuilds(BUILDS, filters);
   const chosen = BUILDS.find((b) => b.id === chosenBuildId);
   const set = (patch: Partial<BuildFilters>) => setFilters((f) => ({ ...f, ...patch }));
@@ -169,7 +191,17 @@ export function BuildPicker() {
         </p>
       ) : null}
 
-      <form className="grid grid-cols-2 gap-3 lg:grid-cols-6" aria-label="Build filters" onSubmit={(e) => e.preventDefault()}>
+      <button
+        type="button"
+        className="btn btn-secondary self-start min-[981px]:hidden"
+        aria-expanded={open}
+        aria-controls="build-filters"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {active ? `Filters (${active} active)` : "Filters"}
+      </button>
+
+      <form id="build-filters" className={`${open ? "grid" : "hidden min-[981px]:grid"} grid-cols-2 gap-3 lg:grid-cols-6`} aria-label="Build filters" onSubmit={(e) => e.preventDefault()}>
         {SELECTS.map((s) => (
           <label key={s.key} className="flex flex-col gap-1 text-sm text-ink-dim">
             {s.label}
