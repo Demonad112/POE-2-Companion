@@ -9,13 +9,13 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Site:** https://poe2-companion.demonad.workers.dev, Cloudflare Workers Builds from `main`. Bindings, limits and gotchas: [Cloudflare runbook](docs/runbooks/cloudflare.md).
 - **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`).
 - **Browser calculator:** on. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
-- **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). When the totals fit neither way, the engine isn't run.
+- **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
 ## Open work, in priority order
 
-**Next: batch 2, phone layout at 390 px**, from the [master plan](docs/plans/master-plan.md). Batch 3 (old PoB codes) is done ahead of it. Then batches 4 and 5 in order. The site is finished when all five are merged.
+**Next: batch 4, saving and speed**, from the [master plan](docs/plans/master-plan.md). Then batch 5. The site is finished when all five are merged.
 
 "Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 2, 3, 6, 7, 11 and 12 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
@@ -114,6 +114,7 @@ Labels in brackets are the ones code comments and tests use.
 | Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
 | Finish plan | #146 | Master plan replaced by batches 1 to 5, `review-later.md` added, two decisions recorded |
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
+| Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
 | Batch 3: old PoB codes | this PR | Quest rewards of pre-0.27.0 codes restored for the engine, decided by exact fit with the code's totals; choice effect ids exported from PoB; `Buffer` fallbacks removed |
 
 Closed without merging: #48, #82, #103 and #145 (each replaced), #136 (dropped). See My steps 5.

@@ -113,6 +113,13 @@ describe('quest rewards of a code saved before PoB2 0.27.0', () => {
     expect((await questRewardPlan(code, tree)).verdict).toBe('unclear')
   })
 
+  it('is unclear when a single total decides it, either way', async () => {
+    // Smith is decided by Spirit and Evasion: without Evasion, one exact match is left.
+    const noEvasion = (code: string) => edited(code, (xml) => xml.replace(/<PlayerStat stat="Evasion"[^>]*\/>/, ''))
+    expect((await questRewardPlan(await noEvasion(original(SMITH)), tree)).verdict).toBe('unclear')
+    expect((await questRewardPlan(await noEvasion(await newWithoutRewards(SMITH)), tree)).verdict).toBe('unclear')
+  })
+
   it('stops reading the rewards into the breakdowns of a code whose totals carry none', async () => {
     const code = await newWithoutRewards(ESSENCE)
     const cb = codeBreakdowns(await readPobSnapshotFromCode(code), await pobToCharModel(code), tree)!

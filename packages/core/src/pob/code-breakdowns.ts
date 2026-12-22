@@ -260,16 +260,19 @@ export function hasQuestNodes(model: CharModel, tree: PassiveTree): boolean {
 /**
  * Whether a code with no quest-reward node still counts its saved rewards in its totals. A 0.27.0 code with none picked
  * looks the same as an old one, so the totals decide: each covered stat is added up with and without the rewards, and
- * only exact reproductions count. `rewards` or `none` when exactly one side reproduces something the other does not;
- * `unclear` when both or neither do.
+ * only exact reproductions count. `rewards` or `none` when one side alone reproduces at least two stats the other does
+ * not, and the other side none. A single match can be chance (an unread +30 Spirit is the size of a reward), so it is
+ * `unclear`, as is anything else.
  */
 export function questRewardFit(snap: PobSnapshot, model: CharModel, tree: PassiveTree): 'rewards' | 'none' | 'unclear' {
   const withThem = readBreakdowns(snap, model, tree, true)
   const without = readBreakdowns(snap, model, tree, false)
   if (!withThem || !without) return 'unclear'
-  const only = (a: CodeBreakdowns, b: CodeBreakdowns) => a.checks.some((c, i) => c.agrees && !b.checks[i]!.agrees)
+  const only = (a: CodeBreakdowns, b: CodeBreakdowns) => a.checks.filter((c, i) => c.agrees && !b.checks[i]!.agrees).length
   const yes = only(withThem, without)
-  return yes === only(without, withThem) ? 'unclear' : yes ? 'rewards' : 'none'
+  const no = only(without, withThem)
+  if (yes >= 2 && !no) return 'rewards'
+  return no >= 2 && !yes ? 'none' : 'unclear'
 }
 
 /**
