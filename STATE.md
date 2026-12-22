@@ -14,6 +14,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
+The plan for what's next is the [master plan](docs/plans/master-plan.md): content tasks D1 to D7 first, then batches C1 to C6.
+
 Review **1, 2 and 3** first. Status is **ready** (can start now), **blocked** (with what it waits on) or **needs me** (Addy).
 
 | # | Priority | Status | Item | Where | Done when |
