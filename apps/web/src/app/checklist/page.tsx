@@ -9,8 +9,6 @@ import { CommonMistakesPanel } from "@/components/checklist/CommonMistakesPanel"
 import { GlossaryPanel } from "@/components/checklist/GlossaryPanel";
 import { MechanicsPrimer } from "@/components/checklist/MechanicsPrimer";
 import { OneZeroChangesPanel, OneZeroZeroCChangesPanel, PatchChangesPanel } from "@/components/checklist/PatchChangesPanel";
-import { TrialOfChaosPanel } from "@/components/checklist/TrialOfChaosPanel";
-import { EssenceCraftingPanel } from "@/components/checklist/EssenceCraftingPanel";
 import { NextStepCard } from "@/components/checklist/NextStepCard";
 import { ChecklistTools } from "@/components/checklist/ChecklistTools";
 import { AtlasPointsCard } from "@/components/shared/AtlasPointsCard";
@@ -18,6 +16,7 @@ import { ProgressTransfer } from "@/components/checklist/ProgressTransfer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { stepsByPhase } from "@/lib/roadmapOrder";
 import { stepSummaries } from "@/lib/stepSummary";
+import { isShown } from "@/lib/visibleRows";
 
 export const metadata: Metadata = pageMeta('Progression Checklist', 'What to do next, from campaign end to your farming loop. Tick steps as you go.')
 
@@ -51,7 +50,7 @@ export default function ChecklistPage() {
                 phase={phase}
                 steps={steps}
                 benchmarkGates={benchmarkGates}
-                mistakes={commonMistakes.filter((m) => steps.some((s) => s.relatedMistakeIds?.includes(m.id)))}
+                mistakes={commonMistakes.filter((m) => isShown(m) && steps.some((s) => s.relatedMistakeIds?.includes(m.id)))}
               />
             ))}
           </div>
@@ -67,8 +66,6 @@ export default function ChecklistPage() {
           <OneZeroChangesPanel />
           <MechanicsPrimer />
           <PatchChangesPanel />
-          <TrialOfChaosPanel />
-          <EssenceCraftingPanel />
           <GlossaryPanel />
           <CommonMistakesPanel />
         </section>

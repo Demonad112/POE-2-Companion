@@ -65,7 +65,7 @@ export function TrapNodePanel() {
               <div className="border-t border-line px-3 py-2.5 text-xs leading-relaxed text-ink-dim">
                 <p>{trap.problem}</p>
                 <div className="mt-1.5">
-                  <ProOnly><SourceFlag source={trap.source} /></ProOnly>
+                  <ProOnly><SourceFlag source={trap.source} hideUnverified /></ProOnly>
                 </div>
               </div>
             </details>

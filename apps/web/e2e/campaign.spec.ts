@@ -9,8 +9,9 @@ async function openTotals(tracker: Locator, isMobile: boolean) {
 test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists', async ({ page }) => {
   await page.goto('campaign/')
   await expect(page.locator('[data-campaign-banner]')).toContainText('Checked against 1.0 guides')
-  await expect(page.locator('[data-checkpoint]')).toHaveCount(3)
-  await expect(page.locator('[data-checkpoint="level"]')).toContainText('Filled after a live run')
+  // A checkpoint with nothing to say (the level target) has no card.
+  await expect(page.locator('[data-checkpoint]')).toHaveCount(2)
+  await expect(page.locator('[data-checkpoint="level"]')).toHaveCount(0)
   await expect(page.locator('[data-checkpoint="resistance"]')).toContainText('Cold Resistance')
   const first = page.locator('[data-campaign-step]').first()
   await first.getByRole('button', { name: /^Done:/ }).click()

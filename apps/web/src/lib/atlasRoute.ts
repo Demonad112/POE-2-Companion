@@ -1,4 +1,5 @@
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
+import { isShown } from '@/lib/visibleRows'
 
 /** The tabs on /atlas. Only the first three have a sequence the map can number. */
 export type AtlasTab = 'path' | 'forks' | 'mechanics' | 'late' | 'traps'
@@ -15,13 +16,13 @@ export interface RouteStep {
 
 const byOrder = (group: string) =>
   atlasClusters
-    .filter((c) => c.group === group)
+    .filter((c) => c.group === group && isShown(c))
     .sort((a, b) => a.order - b.order)
     .map((c): RouteStep => ({ num: c.order, kind: 'cluster', id: c.id, name: c.name, treeNodes: c.treeNodes ?? [] }))
 
 const PATH = byOrder('early-progression')
 const LATE = byOrder('general')
-const FORKS = memoryForks.map((f, i): RouteStep => ({ num: i + 1, kind: 'fork', id: f.id, name: f.title, treeNodes: f.treeNodes ?? [] }))
+const FORKS = memoryForks.filter(isShown).map((f, i): RouteStep => ({ num: i + 1, kind: 'fork', id: f.id, name: f.title, treeNodes: f.treeNodes ?? [] }))
 
 /** Path = early-progression clusters by order, Late game = general clusters, Forks = file order; other tabs have none. */
 export function routeSteps(tab: AtlasTab): RouteStep[] {

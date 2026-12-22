@@ -5,11 +5,12 @@ import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { farmingStrategies } from "@/data/strategies";
 import { strategyNames } from "@/lib/homeStats";
 import { progressTotals } from "@/lib/stepSummary";
+import { isShown } from "@/lib/visibleRows";
 
 describe("home module counts", () => {
   it("uses the Atlas unit the tracker divides by", () => {
     const { atlasIds, atlasTotal } = progressTotals();
-    expect(atlasIds).toEqual([...atlasClusters, ...memoryForks].map((n) => n.id));
+    expect(atlasIds).toEqual([...atlasClusters, ...memoryForks].filter(isShown).map((n) => n.id));
     expect(atlasTotal).toBe(atlasIds.length);
   });
 

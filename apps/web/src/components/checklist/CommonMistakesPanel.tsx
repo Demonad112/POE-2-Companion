@@ -1,4 +1,5 @@
 import { commonMistakes } from "@/data/commonMistakes";
+import { isShown } from "@/lib/visibleRows";
 import { WarningPanel } from "@/components/shared/WarningPanel";
 import { Accordion } from "@/components/shared/Accordion";
 
@@ -7,7 +8,7 @@ import { Accordion } from "@/components/shared/Accordion";
  * shows its own relevant warnings, so the full list is reference, not a wall
  * of red on first load.
  */
-const roadmapMistakeIds = commonMistakes.filter((m) => m.appliesToStage.includes("roadmap")).map((m) => m.id);
+const roadmapMistakeIds = commonMistakes.filter((m) => isShown(m) && m.appliesToStage.includes("roadmap")).map((m) => m.id);
 
 export function CommonMistakesPanel() {
   const count = roadmapMistakeIds.length;

@@ -3,6 +3,7 @@ import { commonMistakes } from "@/data/commonMistakes";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { ROADMAP_PHASE_LABELS } from "@/lib/constants";
 import { orderedSteps } from "@/lib/roadmapOrder";
+import { isShown } from "@/lib/visibleRows";
 
 /**
  * Just what "Up next" and the progress cards render, derived from the guide
@@ -32,14 +33,14 @@ export function stepSummaries(): StepSummary[] {
       .filter((g) => step.benchmarkGateIds?.includes(g.id))
       .map((g) => ({ id: g.id, label: g.label, hard: g.severity === "hard-gate" })),
     avoid: commonMistakes
-      .filter((m) => step.relatedMistakeIds?.includes(m.id))
+      .filter((m) => isShown(m) && step.relatedMistakeIds?.includes(m.id))
       .map((m) => ({ id: m.id, title: m.title })),
   }));
 }
 
 /** Totals the home progress card and tool cards divide by. */
 export function progressTotals() {
-  const atlasIds = [...atlasClusters, ...memoryForks].map((n) => n.id);
+  const atlasIds = [...atlasClusters, ...memoryForks].filter(isShown).map((n) => n.id);
   return {
     stepIds: orderedSteps.map((s) => s.id),
     atlasIds,

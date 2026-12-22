@@ -247,9 +247,6 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "One cheap Doryani point gives you an extra revive in maps.",
     description:
       "Clear the nearest corrupted zone's nexus (kill its boss) to unlock Doryani and one point — spend it on the extra revive (Stitch the Flesh).",
-    tips: [
-      "In 0.5.5 a failed Corrupted Nexus could be retried, and dying on the map boss no longer stopped the Corrupted Boss spawning (endgame update spec, unverified, not re-checked on 1.0).",
-    ],
     source: video05Source(["VSeDfybR3Cc@13:09"]),
   },
   {
@@ -526,7 +523,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Delirium — Grand Mirror → Simulacrum → Tangmazu",
     why: "Part 2 of Delirium is the hardest mechanic, so it goes last.",
     description:
-      "Part 2 of Delirium, saved for last because it's the hardest. Since 0.5.5 Grand Mirror fog spreads to exactly 10 maps and pack count stops scaling past 100% Deliriousness (Monster Effectiveness and Rarity still scale to 200%). Recurring Nightmares adds +30% Deliriousness (spec, unverified).",
+      "Part 2 of Delirium, saved for last because it's the hardest. Since 0.5.5 Grand Mirror fog spreads to exactly 10 maps and pack count stops scaling past 100% Deliriousness (Monster Effectiveness and Rarity still scale to 200%).",
     actionItems: [
       "Part 1 done (Withered Willow, 5 fogged bosses → anoints)",
       "Find a Grand Mirror: kill the map boss and its mirrored copy to spread the fog",
@@ -605,9 +602,6 @@ export const roadmapSteps: RoadmapStep[] = [
       "Choose a farm from the ranked strategy list",
       "Set biomes to match it (default loadout: Grass + Forest + Mountain or Desert)",
       "Roll Waystones: Alchemy + 2 Exalts = 6 mods = 3 tablet slots (zero revives)",
-    ],
-    tips: [
-      "Advanced (web digest, unverified): with Omens that block rarity/quantity/effectiveness rerolls active, Chaos a 6-mod Waystone to force monster-rarity and Waystone-drop mods.",
     ],
     relatedMistakeIds: ["m-master-swap", "m-burn-tablets-early"],
     source: videoSource(["2IvZ4D9b5bs@01:40", "-oMeaRoAX-o@05:20", "yHLuC_pnFco@09:14"]),

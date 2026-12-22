@@ -12,6 +12,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
+import { isShown } from "@/lib/visibleRows";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import type { Mechanic } from "@/lib/types";
 import { useAtlasProgress } from "@/hooks/useAtlasProgress";
@@ -32,15 +33,17 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "traps", label: "Traps" },
 ];
 
-const early = atlasClusters.filter((c) => c.group === "early-progression").sort((a, b) => a.order - b.order);
-const general = atlasClusters.filter((c) => c.group === "general").sort((a, b) => a.order - b.order);
-const mechanics = atlasClusters.filter((c) => c.group === "mechanic-subtree");
+const clusters = atlasClusters.filter(isShown);
+const forks = memoryForks.filter(isShown);
+const early = clusters.filter((c) => c.group === "early-progression").sort((a, b) => a.order - b.order);
+const general = clusters.filter((c) => c.group === "general").sort((a, b) => a.order - b.order);
+const mechanics = clusters.filter((c) => c.group === "mechanic-subtree");
 
 /** Which tab (and mechanic) holds an element id. */
 function locate(id: string): { tab: TabId; mechanic?: Mechanic } | null {
   if (id === "atlas-trap-nodes" || atlasTrapNodes.some((t) => t.id === id)) return { tab: "traps" };
-  if (memoryForks.some((f) => f.id === id)) return { tab: "forks" };
-  const cluster = atlasClusters.find((c) => c.id === id);
+  if (forks.some((f) => f.id === id)) return { tab: "forks" };
+  const cluster = clusters.find((c) => c.id === id);
   if (!cluster) return null;
   if (cluster.group === "early-progression") return { tab: "path" };
   if (cluster.group === "general") return { tab: "late" };
@@ -59,7 +62,7 @@ export function AtlasTabs() {
     if (id === "path") return `${early.filter((c) => isClusterAllocated(c.id)).length}/${early.length}`;
     if (id === "late") return `${general.filter((c) => isClusterAllocated(c.id)).length}/${general.length}`;
     if (id === "mechanics") return `${mechanics.filter((c) => isClusterAllocated(c.id)).length}/${mechanics.length}`;
-    if (id === "forks") return `${memoryForks.filter((f) => isForkAllocated(f.id)).length}/${memoryForks.length}`;
+    if (id === "forks") return `${forks.filter((f) => isForkAllocated(f.id)).length}/${forks.length}`;
     if (id === "traps") return String(atlasTrapNodes.length);
     return null;
   };
@@ -134,7 +137,7 @@ export function AtlasGuidePanel() {
               Unlocked after the first Arbiter of Divinity kill. Take whichever of the three branches fits your farm first.
             </Intro>
             <div className="flex flex-col gap-2.5 md:flex-row">
-              {memoryForks.map((fork) => (
+              {forks.map((fork) => (
                 <MemoryForkBranch key={fork.id} fork={fork} />
               ))}
             </div>
@@ -145,7 +148,7 @@ export function AtlasGuidePanel() {
           <>
             <Intro>Commit to one mechanic at a time — the payoff nodes sit deep in each sub-tree.</Intro>
             <Suspense fallback={null}>
-              <MechanicSubTreeList clusters={atlasClusters} {...(mechanic ? { initial: mechanic } : {})} />
+              <MechanicSubTreeList clusters={clusters} {...(mechanic ? { initial: mechanic } : {})} />
             </Suspense>
           </>
         ) : null}

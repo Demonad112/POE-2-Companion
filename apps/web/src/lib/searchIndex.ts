@@ -1,4 +1,5 @@
 import { roadmapSteps } from "@/data/roadmap";
+import { isShown } from "@/lib/visibleRows";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { farmingStrategies } from "@/data/strategies";
 import { pinnacleBosses } from "@/data/bosses";
@@ -53,7 +54,7 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
     id: "character-import",
     title: "Character Import & Analysis",
     subtitle:
-      "Paste a poe.ninja profile URL to see defenses, skills, and gear",
+      "Paste a Path of Building code to see defenses, skills, and gear",
     category: "Character",
     href: "/character",
   },
@@ -94,14 +95,14 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
     category: "Glossary" as const,
     href: "/campaign",
   }] : []),
-  ...roadmapSteps.map((s): SearchEntry => ({
+  ...roadmapSteps.filter(isShown).map((s): SearchEntry => ({
     id: s.id,
     title: s.title,
     subtitle: s.description,
     category: "Checklist",
     href: "/checklist",
   })),
-  ...atlasClusters.map((c): SearchEntry => ({
+  ...atlasClusters.filter(isShown).map((c): SearchEntry => ({
     id: c.id,
     title: c.name,
     subtitle: c.description,
@@ -113,7 +114,7 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
       ? `/atlas?mechanic=${c.mechanic}`
       : "/atlas",
   })),
-  ...memoryForks.map((f): SearchEntry => ({
+  ...memoryForks.filter(isShown).map((f): SearchEntry => ({
     id: f.id,
     title: f.title,
     subtitle: f.description,
@@ -162,14 +163,14 @@ export const searchIndex: SearchEntry[] = withoutHiddenFarm([
     category: "Glossary",
     href: "/checklist",
   })),
-  ...[...primerFacts, ...oneZeroChanges].map((f): SearchEntry => ({
+  ...[...primerFacts, ...oneZeroChanges].filter(isShown).map((f): SearchEntry => ({
     id: f.id,
     title: f.topic,
     subtitle: f.detail,
     category: "Checklist",
     href: "/checklist",
   })),
-  ...commonMistakes.map((m): SearchEntry => ({
+  ...commonMistakes.filter(isShown).map((m): SearchEntry => ({
     id: m.id,
     title: m.title,
     subtitle: m.description,

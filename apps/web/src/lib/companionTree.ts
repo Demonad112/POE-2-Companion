@@ -48,21 +48,21 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
     choices: [{ label: 'Open the checklist', href: '/checklist/' }, BACK],
   },
   fix: {
-    text: 'Import your character from poe.ninja. You get the fixes that matter most, first.',
+    text: 'Paste your character’s PoB code. You get the fixes that matter most, first.',
     choices: [
       { label: 'Import a character', href: '/character/' },
       { label: 'Search the trade site', href: '/trade/' },
       BACK,
     ],
   },
-  // While Farm is on hold (`FARM_PUBLIC`), the farm node is what /dashboard/ opens on: it points to the visible guides.
+  // While Farm is hidden (`FARM_PUBLIC`), the farm node is what /dashboard/ opens on: it points to the visible guides.
   farm: FARM_PUBLIC
     ? {
         text: 'Pick a strategy that fits your build and budget.',
         choices: [{ label: 'Open the farm dashboard', href: '/dashboard/' }, BACK],
       }
     : {
-        text: 'The farm planner is on hold while its 1.0 rules are checked. The checklist and Atlas planner cover endgame.',
+        text: 'For endgame, follow the checklist and plan your Atlas tree.',
         choices: [
           { label: 'Open the checklist', href: '/checklist/' },
           { label: 'Open the Atlas planner', href: '/atlas/' },

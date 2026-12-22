@@ -15,7 +15,7 @@ test('home lists what works on day one, with a text label per state', async ({ p
     await expect(list.getByRole('link', { name: 'See the list' })).toBeVisible()
   } else {
     await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).toContainText('Partial')
-    await expect(list.getByRole('listitem').filter({ hasText: 'Farm planner' })).toContainText('On hold')
+    await expect(list.getByRole('listitem').filter({ hasText: 'Farm planner' })).toHaveCount(0)
   }
 })
 

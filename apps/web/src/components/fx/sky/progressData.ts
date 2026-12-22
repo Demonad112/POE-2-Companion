@@ -1,5 +1,6 @@
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
 import { PHASE_ORDER, orderedSteps } from '@/lib/roadmapOrder'
+import { isShown } from '@/lib/visibleRows'
 import type { AtlasClusterGroup, PersistedState, RoadmapPhase } from '@/lib/types'
 import type { ProgressGroup } from './progress'
 
@@ -17,13 +18,13 @@ const ATLAS_PHASE: Record<AtlasClusterGroup, RoadmapPhase> = {
 
 /** Every checklist step and Atlas node, grouped by phase: steps in play order, then Atlas nodes in allocation order. */
 export function progressGroups(): ProgressGroup<RoadmapPhase>[] {
-  const clusters = [...atlasClusters].sort((a, b) => a.order - b.order)
+  const clusters = atlasClusters.filter(isShown).sort((a, b) => a.order - b.order)
   return PHASE_ORDER.map((phase) => ({
     phase,
     ids: [
       ...orderedSteps.filter((s) => s.phase === phase).map((s) => s.id),
       ...clusters.filter((c) => ATLAS_PHASE[c.group] === phase).map((c) => c.id),
-      ...(phase === ATLAS_PHASE['memory-fork'] ? memoryForks.map((f) => f.id) : []),
+      ...(phase === ATLAS_PHASE['memory-fork'] ? memoryForks.filter(isShown).map((f) => f.id) : []),
     ],
   }))
 }

@@ -3,16 +3,17 @@
 import { Button } from '@/components/shared/controls'
 import { Detail } from '@/components/shared/Detail'
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
+import { isShown } from '@/lib/visibleRows'
 import type { DetailText } from '@/lib/detailMode'
 import { useAtlasMap } from './AtlasMapContext'
 
 /** The reason to take a step: the same Basic/Pro copy its guide row shows. */
 function reasonFor(kind: 'cluster' | 'fork', id: string): DetailText | null {
   if (kind === 'fork') {
-    const fork = memoryForks.find((f) => f.id === id)
+    const fork = memoryForks.find((f) => f.id === id && isShown(f))
     return fork ? { basic: fork.description } : null
   }
-  const c = atlasClusters.find((x) => x.id === id)
+  const c = atlasClusters.find((x) => x.id === id && isShown(x))
   return c ? { basic: c.description, ...(c.descriptionPro ? { pro: c.descriptionPro } : {}) } : null
 }
 

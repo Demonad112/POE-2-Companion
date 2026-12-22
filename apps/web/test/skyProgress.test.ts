@@ -13,6 +13,7 @@ import {
 import { progressGroups } from "@/components/fx/sky/progressData";
 import { CURRENT_PATCH, LEAGUES } from "@/lib/constants";
 import { orderedSteps, PHASE_ORDER } from "@/lib/roadmapOrder";
+import { isShown } from "@/lib/visibleRows";
 
 const layout = layoutProgress(progressGroups());
 const VIEWPORTS: [number, number][] = [
@@ -40,8 +41,8 @@ describe("progress constellation layout (LS1)", () => {
     const ids = layout.stars.map((s) => s.id);
     const expected = [
       ...orderedSteps.map((s) => s.id),
-      ...atlasClusters.map((c) => c.id),
-      ...memoryForks.map((f) => f.id),
+      ...atlasClusters.filter(isShown).map((c) => c.id),
+      ...memoryForks.filter(isShown).map((f) => f.id),
     ];
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual([...expected].sort());

@@ -18,7 +18,6 @@ export const STEP_TITLES: readonly StepTitle[] = [
   { id: "step-enigma-chambers", title: "Enigma Chambers → Weathered + Ancient Crisis Fragments" },
   { id: "step-sustain-cluster", title: "Allocate the sustain/tablet-unlock cluster" },
   { id: "step-arbiter-of-ash", title: "Kill Arbiter of Ash (quest version)" },
-  { id: "step-build-strength-fork", title: "Pick your track: fast-track to T15, or park at T11" },
   { id: "step-t11-park", title: "Grind T11 as the key gearing checkpoint" },
   { id: "step-doryani-revival", title: "Take one Doryani point for the extra revival" },
   { id: "step-delirium-part1", title: "Delirium Part 1 only — amulet anointing unlock" },

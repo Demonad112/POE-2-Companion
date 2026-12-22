@@ -1,4 +1,5 @@
 import { roadmapSteps } from "@/data/roadmap";
+import { isShown } from "@/lib/visibleRows";
 import type { RoadmapPhase, RoadmapStep } from "./types";
 
 /** Checklist phases in play order. */
@@ -15,10 +16,10 @@ export const PHASE_ORDER: RoadmapPhase[] = [
 
 export { phaseAnchor } from "./phaseAnchor";
 
-/** Every step, in the order a player meets them. */
+/** Every shown step, in the order a player meets them. */
 export const orderedSteps: RoadmapStep[] = PHASE_ORDER.flatMap((phase) =>
   roadmapSteps
-    .filter((step) => step.phase === phase)
+    .filter((step) => step.phase === phase && isShown(step))
     .sort((a, b) => a.order - b.order)
 );
 

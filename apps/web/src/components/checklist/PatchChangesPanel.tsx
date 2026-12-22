@@ -3,6 +3,7 @@ import type { PatchDelta } from "@/lib/types";
 import { Accordion } from "@/components/shared/Accordion";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { Detail } from "@/components/shared/Detail";
+import { isShown } from "@/lib/visibleRows";
 
 function DeltaPanel({
   id,
@@ -92,9 +93,9 @@ export function PatchChangesPanel() {
     <DeltaPanel
       id="patch-0-5-5-changes"
       title="0.5.0 → 0.5.5 — what changed in the endgame"
-      summary="If an older guide disagrees with this app, check here first: 2 Divinity kills, boss resistances, Rakiata's Flow, Expedition, Delirium."
+      summary="If an older guide disagrees with this app, check here first: the Fortress unlock, boss resistances, Expedition and Trial of Chaos."
       nowLabel="0.5.5"
-      deltas={patchDeltas}
+      deltas={patchDeltas.filter(isShown)}
       lazy
     />
   );

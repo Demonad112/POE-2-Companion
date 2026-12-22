@@ -17,10 +17,13 @@ export function SourceFlag({
   source,
   livePatch = LIVE_PATCH,
   compact = false,
+  hideUnverified = false,
 }: {
   source: SourceRef;
   livePatch?: string;
   compact?: boolean;
+  /** Atlas traps and search strings show without the label (see `lib/visibleRows`). */
+  hideUnverified?: boolean;
 }) {
   const links = (source.citations ?? [])
     .map((c) => citationUrl(c))
@@ -96,7 +99,7 @@ export function SourceFlag({
           ⚠ Written for {lineLabel(source.asOfPatch)}
         </span>
       )}
-      {source.verified !== "confirmed" && (
+      {source.verified !== "confirmed" && !(hideUnverified && source.verified === "unverified") && (
         <span
           title={source.note ?? "Verify in-game — source data may be stale."}
           className={`inline-flex cursor-help items-center gap-1 border px-2 py-0.5 text-xs font-medium ${STYLES[source.verified]}`}

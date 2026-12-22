@@ -11,10 +11,9 @@ import { GlossSegments, glossSegments } from "@/components/shared/Gloss";
 import { LEAGUE_QUESTS, leagueNoteForAct, leagueQuestsForAct } from "@/data/leagueQuests";
 import { Detail, ProOnly } from "@/components/shared/Detail";
 import { useDetailMode } from "@/lib/detailMode";
+import { isShown } from "@/lib/visibleRows";
 import { RewardTracker } from "./RewardTracker";
 import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "./rewardLabels";
-
-const PLACEHOLDER = "Filled after a live run";
 
 function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onToggle: () => void }) {
   const seen = new Set<string>();
@@ -59,9 +58,6 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
               </span>
             ) : null}
           </span>
-          {step.verified !== "confirmed" ? (
-            <span className="shrink-0 border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-medium text-[var(--warn)]">⚠ Unverified</span>
-          ) : null}
         </summary>
         <div className="space-y-2 border-t border-line px-3 py-3 sm:pl-[4.25rem]">
           <p className="text-sm font-medium text-ink">{why}</p>
@@ -109,7 +105,7 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
 
 /** Optional league-only rows (see `data/leagueQuests.ts`). Not counted in the act progress or the reward tracker. */
 function LeagueQuests({ act, done, toggle }: { act: CampaignAct["act"]; done: Set<string>; toggle: (id: string) => void }) {
-  const steps = leagueQuestsForAct(act);
+  const steps = leagueQuestsForAct(act).filter(isShown);
   const note = leagueNoteForAct(act);
   if (!steps.length && !note) return null;
   return (
@@ -144,31 +140,22 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
         <SourceFlag source={act.source} />
       </div>
 
-      {act.steps.length === 0 ? (
-        <div className="card p-6" data-act-placeholder>
-          <h3 className="font-semibold text-ink">Filled after a live run</h3>
-          <p className="mt-1 text-sm text-ink-dim">
-            {act.title} is new in 1.0. Steps are written after a live playthrough, so nothing here is guessed.
-          </p>
-        </div>
-      ) : (
-        <ol className="space-y-2">
-          {act.steps.map((s) => (
-            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
-          ))}
-        </ol>
-      )}
+      <ol className="space-y-2">
+        {act.steps.map((s) => (
+          <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
+        ))}
+      </ol>
 
       {/* Phones reach the ticks first; from 981px up these sit above them. */}
-      <ul className="grid gap-3 sm:grid-cols-3 min-[981px]:-order-1">
+      <ul className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col min-[981px]:-order-1">
         {act.checkpoints.map((c) => {
           const text = c.kind === "level" ? levelText : c.text;
-          return (
+          return text ? (
             <li key={c.kind} className="card p-3" data-checkpoint={c.kind}>
               <div className="label-metric">{c.label}</div>
-              <div className={`mt-1 text-sm ${text ? "text-ink" : "text-ink-mute"}`}>{text ?? PLACEHOLDER}</div>
+              <div className="mt-1 text-sm text-ink">{text}</div>
             </li>
-          );
+          ) : null;
         })}
       </ul>
 
@@ -212,7 +199,7 @@ export function CampaignChecklist() {
         <Detail
           text={{
             basic: "Tick each reward as you get it. If the game disagrees with this page, trust the game.",
-            pro: "The permanent rewards and the Act 5 route agree across at least two 1.0 guide sites but have not been checked on a live run. Rows marked Unverified have fewer sources; open a row in Pro to see them. Trust the game over this page.",
+            pro: "The permanent rewards and the Act 5 route agree across at least two 1.0 guide sites but have not been checked on a live run. Trust the game over this page.",
           }}
         />
       </div>

@@ -144,3 +144,6 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
     href: FARM_PUBLIC ? "/dashboard" : undefined,
   },
 ];
+
+/** The parts the site lists: a hidden one isn't named at all. */
+export const SHOWN_STATUS = DATA_STATUS.filter((row) => row.state !== "archived");

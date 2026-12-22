@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { TreeNode } from '@poe2/core'
 import { atlasClusters, memoryForks } from '@/data/atlasTree'
+import { isShown } from '@/lib/visibleRows'
 import { atlasTrapNodes } from '@/data/trapNodes'
 import { useAtlasProgress } from '@/hooks/useAtlasProgress'
 import type { AtlasTree } from '@/lib/useAtlasTree'
@@ -21,6 +22,9 @@ import { sizeCanvas, usePanZoom } from '../tree/usePanZoom'
 import { hitTestAtlas, renderAtlas, type AtlasPalette } from './atlasRender'
 import { useAtlasMap, type RouteItem } from './AtlasMapContext'
 import { Button, Input } from '@/components/shared/controls'
+
+const clusters = atlasClusters.filter(isShown)
+const forks = memoryForks.filter(isShown)
 
 function readPalette(el: HTMLElement): AtlasPalette {
   const css = getComputedStyle(el)
@@ -97,7 +101,7 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
 
   // --- what to mark ---------------------------------------------------------
   const guide = useMemo(
-    () => idsFor(atlas, [...atlasClusters.flatMap((c) => c.treeNodes ?? []), ...memoryForks.flatMap((f) => f.treeNodes ?? [])]),
+    () => idsFor(atlas, [...clusters.flatMap((c) => c.treeNodes ?? []), ...forks.flatMap((f) => f.treeNodes ?? [])]),
     [atlas],
   )
   // Only the open tab is numbered: Path = early-progression clusters by order, Late game = general clusters,
@@ -116,8 +120,8 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
   const allocated = useMemo(
     () =>
       idsFor(atlas, [
-        ...atlasClusters.filter((c) => isClusterAllocated(c.id)).flatMap((c) => c.treeNodes ?? []),
-        ...memoryForks.filter((f) => isForkAllocated(f.id)).flatMap((f) => f.treeNodes ?? []),
+        ...clusters.filter((c) => isClusterAllocated(c.id)).flatMap((c) => c.treeNodes ?? []),
+        ...forks.filter((f) => isForkAllocated(f.id)).flatMap((f) => f.treeNodes ?? []),
       ]),
     [atlas, isClusterAllocated, isForkAllocated],
   )
@@ -150,7 +154,7 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
     if (tab === 'traps') return trap
     return idsFor(
       atlas,
-      atlasClusters.filter((c) => c.group !== 'early-progression' && c.group !== 'general').flatMap((c) => c.treeNodes ?? []),
+      clusters.filter((c) => c.group !== 'early-progression' && c.group !== 'general').flatMap((c) => c.treeNodes ?? []),
     )
   }, [atlas, route, tab, trap])
 

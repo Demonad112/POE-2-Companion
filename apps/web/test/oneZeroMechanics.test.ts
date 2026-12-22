@@ -41,9 +41,9 @@ describe("new 1.0 classes", () => {
 });
 
 describe("Charm glossary entry", () => {
-  it("states the 1.0 slot limit and marks single-source slot sources", () => {
+  it("states the 1.0 slot limit and drops the single-source slot sources", () => {
     const charm = glossary.find((g) => g.id === "g-charm")!;
     expect(charm.definition).toMatch(/3 to 6/);
-    expect(charm.definition).toMatch(/unverified/);
+    expect(charm.definition).not.toMatch(/unverified|Idol of Maxarius/);
   });
 });

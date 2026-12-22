@@ -6,7 +6,7 @@ import { ScrollSpyNav } from '@/components/shared/ScrollSpyNav'
 import { AnchorLink } from '@/components/shared/AnchorLink'
 import { METHODOLOGY_SECTIONS } from '@/data/methodology'
 import { Detail, DetailToggle, ProOnly } from '@/components/shared/Detail'
-import { CHECKED_GAME, DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL } from '@/data/dataStatus'
+import { CHECKED_GAME, SHOWN_STATUS, SHIPPED_RELEASE, STATE_LABEL } from '@/data/dataStatus'
 import { REWARD_COUNT_LABEL } from '@/data/campaign'
 
 export const metadata: Metadata = pageMeta('Methodology', 'What data the site runs on, how the Character page reads a Path of Building code, how guide facts are sourced, and what is never guessed.')
@@ -94,7 +94,7 @@ export default function MethodologyPage() {
             />
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-3">
-            {DATA_STATUS.map((row) => (
+            {SHOWN_STATUS.map((row) => (
               <div key={row.id} className="contents">
                 <dt className="text-ink">
                   {row.label}
@@ -111,7 +111,7 @@ export default function MethodologyPage() {
           <ProOnly>
             <p>
               Current means checked against the game patch above. Partial means part of it still waits on a source or a
-              live check. On hold means the page is hidden while its rules are reviewed.
+              live check.
             </p>
           </ProOnly>
         </Section>
@@ -329,20 +329,8 @@ export default function MethodologyPage() {
               data/atlasPoints.ts, packages/data/sources/atlas-tree-patches.json, STATE.md (Atlas 1.0.0c refresh, B3) */}
           <p>
             <Detail
-              basic={
-                <>
-                  Each Campaign and Atlas step names its source and the patch it was checked on. Anything not confirmed is
-                  marked <span className="text-warn">Unverified</span> or{' '}
-                  <span className="text-danger">Conflicting sources</span>, and is never added to a total.
-                </>
-              }
-              pro={
-                <>
-                  Every guide row carries a source, the patch it applies to and a check state: confirmed,{' '}
-                  <span className="text-warn">Unverified</span> or <span className="text-danger">Conflicting sources</span>.
-                  Verify flagged rows in-game.
-                </>
-              }
+              basic="Each Campaign and Atlas step names its source and the patch it was checked on. A step that isn’t confirmed isn’t shown. Atlas traps and search strings are the exception."
+              pro="Every guide row carries a source, the patch it applies to and a check state, and only confirmed rows are shown. Atlas traps and search strings are the exception: they show even where only one source backs them, so check them in-game."
             />
           </p>
           <ProOnly>
@@ -403,9 +391,9 @@ export default function MethodologyPage() {
           {/* packages/core/src/score/index.ts (gradeOffence), packages/core/src/ninja/ladder.ts,
               data/farm/tablets-1.0.json, lib/farm/*, lib/farmAvailability.ts (FARM_PUBLIC) */}
           <p>
-            Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18. The farm planner is on hold:
+            Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18. The farm planner is not part of the site:
             its tablet rules were moved to 1.0.0c on 2026-12-20 and most of its tablet values on 2026-12-22, but its Waystone
-            values are still from 0.5.5 and unverified.
+            values are still from 0.5.5.
           </p>
           <ProOnly>
             <h3 className="font-semibold text-ink">Damage against the ladder (until 2026-11-18)</h3>
@@ -417,7 +405,7 @@ export default function MethodologyPage() {
             </p>
           </ProOnly>
           <h3 id="farm-planner" className="scroll-mt-16 font-semibold text-ink">
-            Farm planner (1.0.0c rules, on hold)
+            Farm planner (1.0.0c rules, not in use)
           </h3>
           <ProOnly>
             <p>
@@ -437,7 +425,7 @@ export default function MethodologyPage() {
               1.0 rules (checked 2026-12-20): tablets go in the Map Device, and the Waystone’s modifier count opens 1 to 3
               slots (0–2 mods: 1, 3–5: 2, 6+: 3). A City map takes a 4th with History of the Precursors, at 25% less tablet
               effect. Most tablet values were read on poe2db on 2026-12-22. Waystone values and the other tablet values are
-              still 0.5.5 rolls and are marked unverified. Spawn weights aren’t available, so roll odds aren’t modelled, and
+              still 0.5.5 rolls. Spawn weights aren’t available, so roll odds aren’t modelled, and
               the danger scale was never calibrated against run logs.
             </p>
             <p>

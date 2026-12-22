@@ -79,10 +79,10 @@ test('the page header names the data patch and the checked patch', async ({ page
 
 test('Home says what its Atlas count covers, and the Atlas tabs add up to it', async ({ page }) => {
   await page.goto('')
-  await expect(page.locator('[data-tool-status="atlas"]')).toHaveText('0 / 42 across all Atlas lists')
+  await expect(page.locator('[data-tool-status="atlas"]')).toHaveText('0 / 41 across all Atlas lists')
   await page.goto('atlas/')
   const tabs = page.getByRole('tablist', { name: 'Atlas guide sections' })
-  for (const [name, count] of [['Path', '0/17'], ['Memory forks', '0/3'], ['Mechanics', '0/17'], ['Late game', '0/5']] as const) {
+  for (const [name, count] of [['Path', '0/17'], ['Memory forks', '0/3'], ['Mechanics', '0/16'], ['Late game', '0/5']] as const) {
     await expect(tabs.getByRole('tab', { name: new RegExp(`^${name}`) })).toContainText(count)
   }
 })
