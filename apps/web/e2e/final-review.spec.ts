@@ -86,3 +86,17 @@ test('the offline page shows no empty list when opened directly', async ({ page 
   await expect(page.getByRole('heading', { name: "You're offline" })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Saved on this device' })).toBeHidden()
 })
+
+test('Checklist: the stuck phase rail leaves no strip of page above it', async ({ page }) => {
+  await page.goto('checklist/')
+  await page.locator('#phase-juiced-farming').scrollIntoViewIfNeeded()
+  const rail = page.getByRole('navigation', { name: 'Checklist phases' })
+  await expect.poll(async () => Math.round((await rail.boundingBox())!.y)).toBe(0)
+})
+
+test('Trade: a common mod that starts with a plus gets no second one', async ({ page }) => {
+  await page.goto('trade/')
+  const chips = page.getByRole('list', { name: 'Common mods' }).getByRole('button')
+  await expect(chips.first()).toBeVisible()
+  expect((await chips.allTextContents()).filter((t) => t.startsWith('+ +'))).toEqual([])
+})

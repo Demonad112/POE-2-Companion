@@ -22,6 +22,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       {
         kind: 'app',
+        text: 'Phone fixes: Back closes the menus, cut-off choices and covered search results are readable, and magic items open in the item builder.',
+      },
+      {
+        kind: 'app',
         text: {
           basic: 'Codes saved before PoB 0.27.0 get their quest rewards back in the calculator.',
           pro: 'PoB 0.27.0 moved quest rewards from Config onto the passive tree. Where a code’s own totals count them, they are added back before the engine runs, and one line says so. Where the totals don’t show it either way, the engine isn’t run and only the saved totals show.',
