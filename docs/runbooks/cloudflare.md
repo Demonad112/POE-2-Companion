@@ -20,7 +20,7 @@ Bindings and variables last verified on `main` @ `c6fe52c` (2026-12-18); engine 
 The browser PoB engine now lives in-repo at `packages/pob-calc` (`@poe2/pob-calc`; moved from `Demonad112/disco-pob-calc`). CI workflow `.github/workflows/pob-calc-build.yml` builds and tests it, and pushing a `pob-calc-vX.Y.Z-N` tag triggers `.github/workflows/pob-calc-release.yml` to publish the release tarball + `.sha256`.
 
 ### Bump procedure
-This is the release half. Regenerate the data and oracles first: [PoB upgrade](../plans/pob-1-0-upgrade.md).
+This is the release half. Regenerate the data and oracles first: [PoB upgrade](pob-upgrade.md).
 
 1. **Update PoB2 pin & publish release:** update `vendor/pob2/PIN.json`, verify `pob-calc` CI is green on `main`, then push tag `pob-calc-vX.Y.Z-N` (tag must match `PIN.json` `manifestVersion`) and wait for the release assets to attach.
 2. **Pin in web app:** run `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N` (writes `repo` and `sha256` into `apps/web/pob-calc.lock.json`).

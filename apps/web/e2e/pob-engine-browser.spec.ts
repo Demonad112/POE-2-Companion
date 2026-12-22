@@ -42,7 +42,7 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   test.skip(info.project.name !== 'desktop', 'desktop only (memory)')
   // Without engine files the page never starts the engine, so there is no status line to wait for.
   test.skip(!engineShipped, 'this build ships no browser engine (no release pinned in pob-calc.lock.json)')
-  // Batch 2 of docs/plans/pob-1-0-upgrade.md re-pinned the engine to the data's PoB2, so this runs; a data bump without
+  // The engine is pinned to the data's PoB2 (docs/runbooks/pob-upgrade.md), so this runs; a data bump without
   // an engine re-pin skips it again and the test above runs instead.
   test.skip(!engineMatchesData, 'the engine runs another PoB2 commit than the data: it stays off (test above)')
   test.setTimeout(150_000)
