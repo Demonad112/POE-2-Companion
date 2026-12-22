@@ -46,12 +46,12 @@ Gotchas:
 
 - `NEXT_PUBLIC_*` variables are inlined at build time, so changing one needs a rebuild. `NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES` and `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` (in `apps/web/src/lib/constants.ts`; see README) are the patch-day switches.
 - The tree check in `packages/core/src/tree/index.ts` (`checkTreeVersion`) marks a character stale if node ids are missing **or** the character's declared tree version differs from the data's `treeName`. When it is stale, keystones aren't trusted from the tree. Keep that gate whenever the tree data is touched.
-- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook, with the rules for accepting changed test results, is `docs/plans/pob-1-0-upgrade.md`; releasing and pinning the engine is `docs/runbooks/cloudflare.md` §1.
+- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook, with the rules for accepting changed test results, is `docs/runbooks/pob-upgrade.md`; releasing and pinning the engine is `docs/runbooks/cloudflare.md` §1.
 - The browser engine runs only while `pob-calc.lock.json` `pinCommit` equals `version.json` `pobCommit` (`engineMatchesData` in `apps/web/src/lib/pobEngineBrowser.ts`): moving the data to a new PoB2 turns it off until the engine is re-pinned.
 
 ### Tests
 
-- Core golden tests (`packages/core/test/golden.test.ts`) pin a stable projection of `analyze()` output for a reference character and patched variants. See `packages/core/test/golden/README.md`. To update after an intended change: `npx vitest run -u` in `packages/core` (or `UPDATE_GOLDEN=1` for `gear-score-reference`), review the diff, and commit the `*.expected.json` files with the change. What counts as intended or a regression: `docs/plans/pob-1-0-upgrade.md`.
+- Core golden tests (`packages/core/test/golden.test.ts`) pin a stable projection of `analyze()` output for a reference character and patched variants. See `packages/core/test/golden/README.md`. To update after an intended change: `npx vitest run -u` in `packages/core` (or `UPDATE_GOLDEN=1` for `gear-score-reference`), review the diff, and commit the `*.expected.json` files with the change. What counts as intended or a regression: `docs/runbooks/pob-upgrade.md`.
 - Real PoB codes used as oracle inputs live under `packages/core/test/reference/<name>/`.
 - Test names and comments use internal tracking codes (e.g. HG1, NI1, DATA-1, PB-5); search for the code to find related tests.
 

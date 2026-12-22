@@ -11,7 +11,7 @@ Pin a PoB2 **release tag** commit, not the head of `dev`.
 1. **Data and oracles:** `npm run pob2:sync -- --commit <sha>`, `npm run data:build`, `npm run pob2:oracle`. Sync takes 8–15 minutes: run it in the background, with `POB2_SYNC_TMP` set to a scratch folder. Needs LuaJIT (`scripts/pob2/install-luajit.sh`) or Docker.
 2. **Calculator source:** follow "Bump PoB2" in [`packages/pob-calc/README.md`](../../packages/pob-calc/README.md) (fixtures, specs, native patches, corpus).
 3. **Review every changed test result** with the rules below.
-4. **Merge, then release:** push a `pob-calc-vX.Y.Z-N` tag, pin it and check the live site with [Cloudflare runbook §1](../runbooks/cloudflare.md#1-bump--pin-the-browser-pob-engine).
+4. **Merge, then release:** push a `pob-calc-vX.Y.Z-N` tag, pin it and check the live site with [Cloudflare runbook §1](cloudflare.md#1-bump--pin-the-browser-pob-engine).
 5. **Verify every PR:** `npm run check`, `npm run test:coverage -w @poe2/core` (floors 90/75), `npm run build -w @poe2/web`, and green CI e2e before merge.
 
 ## Accepting changed test results
