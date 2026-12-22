@@ -99,8 +99,8 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
     state: "partial",
     contentPatch: "1.0.0c",
     note: {
-      basic: "Track your permanent rewards as you play. Some Act 6 details still need a live check.",
-      pro: `The tracker lists ${REWARD_COUNT_LABEL}. The 1.0 guide-based route and the 1.0.0c currency names have different sources. The final Act 6 reward hand-in remains provisional.`,
+      basic: "Track your permanent rewards as you play, through Act 6.",
+      pro: `The tracker lists ${REWARD_COUNT_LABEL}. The 1.0 guide-based route and the 1.0.0c currency names have different sources. Three 1.0 guides agree on the final Act 6 reward from Doryani.`,
     },
     href: "/campaign",
   },
