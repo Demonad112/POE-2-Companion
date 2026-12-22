@@ -62,7 +62,7 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
       </p>
       {rewards ? (
         <p data-testid="quest-rewards-added" className="text-xs leading-relaxed text-ink-mute">
-          This code is from before PoB 0.27.0, so its quest rewards were added back before calculating.
+          Older code: quest rewards added back.
           {rewards.uncounted.length ? ` Not counted: ${rewards.uncounted.join(', ')}.` : ''}
         </p>
       ) : null}
