@@ -48,7 +48,7 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
       `Path of Building ${note.pobVersion ?? ''} calculated ${note.skillsAdded} more skill${note.skillsAdded === 1 ? '' : 's'} from your code.` +
       (ag && ag.checked
         ? ` Recalculating your code gave the same value for ${ag.matched} of the ${ag.checked} stats saved in it` +
-          (ag.matched < ag.checked ? '. Advanced lists the rest.' : ', so the totals shown are Path of Building’s own.')
+          (ag.matched < ag.checked ? '. Advanced lists the biggest differences.' : ', so the totals shown are Path of Building’s own.')
         : '')
     warn = !!ag && ag.matched < ag.checked
   }

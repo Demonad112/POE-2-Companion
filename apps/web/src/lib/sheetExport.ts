@@ -22,11 +22,11 @@ export interface SheetExtras {
 
 export const fmt = (v: unknown): string => (typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v))
 
-/** A field's value as the Sheet prints it: the reason when missing, a roll range in words, else value and unit. */
 /** A figure as the Sheet shows it on screen: the file keeps `valueText`'s "missing: …". */
 export const screenValue = (f: OutlineField<unknown>): string =>
   f.provenance === 'missing' ? `Not available: ${(f as { reason: string }).reason}` : valueText(f)
 
+/** A field's value as the Sheet prints it: the reason when missing, a roll range in words, else value and unit. */
 export function valueText(f: OutlineField<unknown>): string {
   if (f.provenance === 'missing') return `missing: ${(f as { reason: string }).reason}`
   const v = f.value
