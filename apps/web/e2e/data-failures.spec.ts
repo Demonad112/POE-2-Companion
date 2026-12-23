@@ -65,9 +65,13 @@ test('Damage tab: blocked data is not blamed on the code, and Retry reads the sk
   await expect(panel).toContainText('Skill estimates need data that did not load.', { timeout: 30_000 })
   await expect(panel).not.toContainText('could not be read from this code')
 
-  await page.unroute(/skill-levels\.json/)
+  // The Damage tab's own loader leaves with the tab, so wait for the page's loader to have failed too before
+  // unblocking: unblocked first, it can load on its own and there is nothing left to retry.
   await openTab(page, 'overview')
-  await page.getByTestId('data-failures').getByRole('button', { name: 'Retry' }).click()
+  const retry = page.getByTestId('data-failures').getByRole('button', { name: 'Retry' })
+  await expect(retry).toBeVisible({ timeout: 30_000 })
+  await page.unroute(/skill-levels\.json/)
+  await retry.click()
   await openTab(page, 'damage')
   await expect(panel.locator('[data-estimates]')).toBeVisible({ timeout: 30_000 })
 })
