@@ -14,7 +14,7 @@ export function EssenceCraftingPanel() {
       lazy
       anchors={essenceIds}
       title="Essence crafting — Perfect and Corrupted Essences"
-      summary="The 3-prefix / 3-suffix isolation rule, the Crystallisation Omens, and the high-impact endgame essences."
+      summary="Affix limits, the Crystallisation Omens, and the high-impact endgame essences."
       badge={
         <span className="border border-line px-1.5 py-0.5 text-[length:var(--fs-11)] text-ink-mute">
           {shown.length} essences
