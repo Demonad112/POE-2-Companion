@@ -55,6 +55,7 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 
 The batch did audit items 9–17, the Android name, landscape and large-text fixes, Atlas name overlap and a desktop pass. Left:
 
+- **First visit right after a deploy can show "This page fell over"** (seen once on 2026-12-23: a stylesheet chunk failed to load; loading the page again fixed it). A returning visitor hits it, so it is worth fixing before wider sharing.
 - **Checklist and Atlas block on a slow CPU** (audit, about 780 and 540 ms). Rendering closed phases only when opened would break step links, search and find-in-page without more work.
 - **Manifest screenshots** for Android's richer install prompt.
 - **Settings live in two places** (the header menu and the footer). Moving them removes the footer's Settings column, so it needs Addy's yes.
