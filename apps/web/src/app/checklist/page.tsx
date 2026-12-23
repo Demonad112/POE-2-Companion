@@ -9,6 +9,8 @@ import { CommonMistakesPanel } from "@/components/checklist/CommonMistakesPanel"
 import { GlossaryPanel } from "@/components/checklist/GlossaryPanel";
 import { MechanicsPrimer } from "@/components/checklist/MechanicsPrimer";
 import { OneZeroChangesPanel, OneZeroZeroCChangesPanel, PatchChangesPanel } from "@/components/checklist/PatchChangesPanel";
+import { TrialOfChaosPanel } from "@/components/checklist/TrialOfChaosPanel";
+import { EssenceCraftingPanel } from "@/components/checklist/EssenceCraftingPanel";
 import { NextStepCard } from "@/components/checklist/NextStepCard";
 import { ChecklistTools } from "@/components/checklist/ChecklistTools";
 import { AtlasPointsCard } from "@/components/shared/AtlasPointsCard";
@@ -66,6 +68,8 @@ export default function ChecklistPage() {
           <OneZeroChangesPanel />
           <MechanicsPrimer />
           <PatchChangesPanel />
+          <TrialOfChaosPanel />
+          <EssenceCraftingPanel />
           <GlossaryPanel />
           <CommonMistakesPanel />
         </section>

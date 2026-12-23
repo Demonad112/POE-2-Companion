@@ -15,17 +15,17 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next:** all five batches of the [master plan](docs/plans/master-plan.md) are merged. Before the site is finished: the Discord card check (My steps 6). After it: batch 6 (sources for hidden rows) and a UI batch from [review-later](docs/plans/review-later.md).
+**Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). Then the UI batch from [review-later](docs/plans/review-later.md).
 
 "Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 2, 3, 6, 7, 11 and 12 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
 | # | Priority | Goes to | Item | Where | Done when |
 |---|---|---|---|---|---|
 | **1** | High | Later | **Freshness check cannot see 1.0 patches.** It reads GGG's "Early Access Patch Notes" forum, whose newest numbered patch is 0.5.5h. Since C2 it warns "can't see 1.0 patches, check by hand" and the run summary no longer says "current", but a 1.0.0d still has to be spotted by hand. An automatic check needs a feed a script can read. | `scripts/pob2/freshness.mjs` (`PATCH_NOTES_URL`) and its test | It reads where GGG posts 1.0.x notes |
-| 4 | High | Later | **Farm values.** 36 of the 48 tablet modifiers are confirmed for 1.0 (#133). Still 0.5.5 rolls: `t-magic-monsters`, `t-rare-monsters`, `t-monster-rarity`, `t-gold`, `t-experience`, `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress`, and all 15 Waystone modifiers. "Tier 16 by corruption, area level = tier + 64" is also unverified. The 6 / 10 Waystone modifier limit and Expedition stacking are confirmed. | `apps/web/src/data/farm/tablets-1.0.json` | Each value has a 1.0 source, or is removed |
+| 4 | High | Later | **Farm values.** 41 of the 48 tablet modifiers are confirmed for 1.0 (#133, batch 6). Still 0.5.5 rolls: `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress`, and all 15 Waystone modifiers (1.0 has different Waystone mods). "Tier 16 by corruption, area level = tier + 64" is also unverified. The 6 / 10 Waystone modifier limit and Expedition stacking are confirmed. | `apps/web/src/data/farm/tablets-1.0.json` | Each value has a 1.0 source, or is removed |
 | 5 | High | Later | **Bring Farm back.** Farm stays hidden; `/dashboard` is a short endgame page since batch 1. Ten strategies are sourced and could be a ranked list; the planner waits for item 4. The Expedition strategy text still says Irradiated Tablets roll 2 extra map modifiers; the confirmed value is 1 (`t-extra-modifiers`), so fix that line first. Four strategies have no 1.0 source and stay out (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`). The old "Div/hr" returns are gone (#133). | `lib/farmAvailability.ts`, `data/strategies.ts`, `public/manifest.webmanifest`, `components/farm/*`, 6 e2e specs (all in `apps/web`) | The list is live. Planner: flag is true, install shortcut is back, the skipped Farm tests pass (31 `test()` blocks), Quick Picks and the map select are checked |
 | 8 | Medium | Later | **Does a Breach Hive still waste Breach Tablet charges?** GGG's 1.0.0c note doesn't say. Expedition does still award Atlas points: 6 per Aberration kill, with no number for the other bosses. | `apps/web/src/data/trapNodes.ts:23`, `endgameUpdate.ts`, `bosses.ts:81` | Confirmed or removed |
-| 9 | Medium | Later | **Guide rows still sourced from 0.5.x.** The site labels them; nobody has re-read them for 1.0. Bosses, roadmap, mechanics, benchmarks, biomes, currency milestones, common mistakes, and "Soul Cores whose value changed in 0.5.5". Trial of Chaos is partly done: leaving and resuming, rewards and the 30 rooms are confirmed; modifiers, wagers, Trialmaster Fates, chests and the new Soul Cores are not. | `apps/web/src/data/*.ts` rows using the 0.5 helpers in `sourceMeta.ts`; `components/AuditPanel.tsx` | Rows re-sourced on 1.0, or retired |
+| 9 | Medium | Later | **Guide rows still sourced from 0.5.x.** The site labels them; nobody has re-read them for 1.0. Bosses, roadmap, mechanics, benchmarks, biomes, currency milestones and common mistakes. Batch 6 confirmed the Trial of Chaos modifiers and wagers, the essences and three tier rows. | `apps/web/src/data/*.ts` rows using the 0.5 helpers in `sourceMeta.ts` | Re-sourced on 1.0, or retired |
 | 10 | Low | Later | **Single-source campaign rows:** the four Blood Basin league quests. The Act 6 route has its second source (#134). | `leagueQuests.ts` | Second source or a live run agrees |
 | 13 | Low | Later | **Two code comments still point at `f13-proposal.md`.** Its sources have to move to `sourceMeta.ts` before it can go. "finish-1-0" stays in `monster-map-levels.json` on purpose, because the data build reads that file. | `startClasses.ts`, `sourceMeta.ts` (both in `apps/web/src/data`) | The file and both comments are gone |
 | 14 | Low | My steps 3 | **Launch-week daily caps are still on.** The config says to lower `SHARE_DAILY_CAP` from 15000 to 5000 once launch traffic settles. | `apps/web/wrangler.jsonc` (`vars`) | Lowered, or kept on purpose |
@@ -38,7 +38,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 
 ## Blockers
 
-- **Sources (1, 4, 8, 9, 10):** `poe2db.tw` and `pathofexile2.com` answered from cloud sessions on 2026-12-22 (they were refused the day before). GGG's pages need a real browser: a plain fetch gets only a JavaScript shell. What is still missing is a page that states the fact.
+- **Sources (1, 4, 8, 9, 10):** `poe2db.tw` answered from cloud sessions on 2026-12-23, including its tablet, essence, Ultimatum and Atlas passive pages. What batch 6 did not find is listed in [review-later](docs/plans/review-later.md). GGG's pages need a real browser: a plain fetch gets only a JavaScript shell. What is still missing is a page that states the fact.
 - **Cloud session limits:** `gh pr` and `gh issue` get a 403 (use `gh api`). Tag pushes and branch deletes were refused in earlier sessions. Playwright's Chromium did run in a planning session on 2026-12-22, so try it before assuming e2e runs only in CI.
 
 ## My steps (Addy)
@@ -59,6 +59,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Three PoB 0.27.0 changes are accepted as shipped: Pure Brutality loses its 30% more Physical, three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127).
 
 **Product**
+- Batch 6 bar for a hidden row: game data or GGG confirms the effect, and advice needs one 1.0 guide that agrees. A contradicted row takes the source's figure.
 - Unfinished content is hidden, not labelled: guide rows that aren't `confirmed` don't show. One exception: Atlas traps and search strings stay, without their "Unverified" labels, although 8 of 9 traps and all 7 strings rest on one weak source (Addy, 2026-12-22).
 - `/dashboard` is a short endgame page with buttons to the Checklist and Atlas, out of search engines, while Farm is hidden (Addy, 2026-12-22).
 - No usage tracking (Addy, 2026-12-22).
@@ -113,6 +114,7 @@ Labels in brackets are the ones code comments and tests use.
 | True logic [C2] | #140 | Damage grade edges match the rubric, "not graded" with Retry when data fails to load, data and checked patch labels, one named Atlas count, freshness can't pass on an old source |
 | Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
 | Finish plan | #146 | Master plan replaced by batches 1 to 5, `review-later.md` added, two decisions recorded |
+| Batch 6: 1.0 sources | #154 | Essence crafting and Trial of Chaos back on the Checklist with 1.0 figures, search limit 250, Ritual notables, Delirium and Trial reward rows, tier table and five tablet values confirmed; the rest listed in review-later |
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
 | Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
 | Batch 3: old PoB codes | #150 | Quest rewards of pre-0.27.0 codes restored for the engine, decided by exact fit with the code's totals; choice effect ids exported from PoB; `Buffer` fallbacks removed |

@@ -18,6 +18,20 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '1.0.0c',
+    date: '2026-12-23',
+    items: [
+      {
+        kind: 'game',
+        text: 'Checklist: Essence crafting and Trial of Chaos are back, with figures from 1.0. Several essence values were too high and are corrected.',
+      },
+      {
+        kind: 'game',
+        text: 'Atlas: in-game search boxes take 250 characters, not 50. The Ritual notables are listed again, with the right unlock rules.',
+      },
+    ],
+  },
+  {
+    patch: '1.0.0c',
     date: '2026-12-22',
     items: [
       {

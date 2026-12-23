@@ -29,38 +29,36 @@ import { defaultState, parsePersisted } from "@/lib/storage";
 import { isShown } from "@/lib/visibleRows";
 
 const HIDDEN_STEP = "step-build-strength-fork";
-const HIDDEN_CLUSTER = "cluster-ritual-quest-passives";
 const HIDDEN_MISTAKE = "m-ritual-tablets-during-bodach-parts";
-const HIDDEN_DELTAS = ["delta-hall-spawns", "delta-rakiata", "delta-corrupted-nexus", "delta-delirium", "delta-azmeri", "delta-trials-bonuses"];
+const HIDDEN_DELTAS = ["delta-hall-spawns", "delta-rakiata", "delta-corrupted-nexus", "delta-azmeri"];
 const HIDDEN_LEAGUE = [
   "campaign-league-a2-what-lies-sealed",
   "campaign-league-a3-blood-among-the-filth",
   "campaign-league-a4-blood-behind-bars",
   "campaign-league-a5-blood-beneath-the-tombs",
 ];
-const HIDDEN_ESSENCES = ["horror", "hysteria", "abyss", "battle", "enhancement", "body", "ruin", "sorcery"].map((n) => `ess-${n}`);
 
 const leagueRows = Object.values(leagueQuestRows).flat();
 const hiddenIn = <T extends Parameters<typeof isShown>[0] & { id: string }>(rows: readonly T[]) =>
   rows.filter((r) => !isShown(r)).map((r) => r.id);
 
-describe("what batch 1 hides", () => {
-  it("is exactly the rows the plan lists", () => {
+describe("what stays hidden after batch 6", () => {
+  it("is exactly the rows with no 1.0 source", () => {
     expect(hiddenIn(roadmapSteps)).toEqual([HIDDEN_STEP]);
     expect(hiddenIn(commonMistakes)).toEqual([HIDDEN_MISTAKE]);
     expect(hiddenIn(patchDeltas)).toEqual(HIDDEN_DELTAS);
-    expect(hiddenIn(atlasClusters)).toEqual([HIDDEN_CLUSTER]);
+    expect(hiddenIn(atlasClusters)).toEqual([]);
     expect(hiddenIn(memoryForks)).toEqual([]);
     expect(hiddenIn(leagueRows)).toEqual(HIDDEN_LEAGUE);
-    expect(hiddenIn(essences)).toEqual(HIDDEN_ESSENCES);
-    expect(tierBreakpoints.filter((r) => isShown(r)).map((r) => r.tier)).toHaveLength(1);
+    expect(hiddenIn(essences)).toEqual([]);
+    expect(hiddenIn(tierBreakpoints.map((r) => ({ ...r, id: r.tier })))).toEqual([]);
   });
 
-  it("leaves 31 steps, 41 Atlas entries, 18 mistakes, 4 patch rows and 13 league rows", () => {
+  it("leaves 31 steps, 42 Atlas entries, 18 mistakes, 6 patch rows and 13 league rows", () => {
     expect(orderedSteps).toHaveLength(31);
-    expect(progressTotals().atlasTotal).toBe(41);
+    expect(progressTotals().atlasTotal).toBe(42);
     expect(commonMistakes.filter(isShown)).toHaveLength(18);
-    expect(patchDeltas.filter(isShown)).toHaveLength(4);
+    expect(patchDeltas.filter(isShown)).toHaveLength(6);
     expect(leagueRows.filter(isShown)).toHaveLength(13);
   });
 
@@ -76,7 +74,7 @@ describe("what batch 1 hides", () => {
       ...progressGroups().flatMap((g) => g.ids),
       ...searchIndex.map((e) => e.id),
     ];
-    for (const id of [HIDDEN_STEP, HIDDEN_CLUSTER, HIDDEN_MISTAKE]) expect(listed, id).not.toContain(id);
+    for (const id of [HIDDEN_STEP, HIDDEN_MISTAKE]) expect(listed, id).not.toContain(id);
   });
 
   it("keeps saved ticks on hidden ids, without counting them", () => {
@@ -86,7 +84,6 @@ describe("what batch 1 hides", () => {
     state.atlas.allocatedForkIds = memoryForks.map((f) => f.id);
     const loaded = parsePersisted(JSON.stringify(parsePersisted(JSON.stringify(state))));
     expect(loaded.checklist.completedStepIds).toContain(HIDDEN_STEP);
-    expect(loaded.atlas.allocatedClusterIds).toContain(HIDDEN_CLUSTER);
     const { stepIds, atlasIds, atlasTotal } = progressTotals();
     expect(countIn(stepIds, loaded.checklist.completedStepIds)).toBe(stepIds.length);
     expect(countIn(atlasIds, [...loaded.atlas.allocatedClusterIds, ...loaded.atlas.allocatedForkIds])).toBe(atlasTotal);
@@ -107,11 +104,11 @@ describe("shown step numbers", () => {
 });
 
 describe("Atlas traps and search strings (the one exception)", () => {
-  it("stay, and stay marked unverified in the data", () => {
+  it("stay, whether or not a second source backs them", () => {
     expect(atlasTrapNodes).toHaveLength(9);
     expect(regexStrings).toHaveLength(7);
-    expect(atlasTrapNodes.filter((t) => !isShown(t))).toHaveLength(8);
-    expect(regexStrings.filter((r) => !isShown(r))).toHaveLength(7);
+    expect(atlasTrapNodes.filter((t) => !isShown(t))).toHaveLength(7);
+    expect(regexStrings.filter((r) => !isShown(r))).toHaveLength(4);
     const found = new Set(searchIndex.map((e) => e.id));
     for (const t of atlasTrapNodes) expect(found.has(t.id), t.id).toBe(true);
   });
@@ -130,8 +127,6 @@ describe("single unverified sentences", () => {
     const step = (id: string) => orderedSteps.find((s) => s.id === id)!;
     expect(step("step-doryani-revival").tips ?? []).toEqual([]);
     expect(step("step-juiced-loop").tips ?? []).toEqual([]);
-    expect(step("step-chain-delirium").description).not.toContain("Recurring Nightmares");
-    expect(glossary.find((g) => g.id === "g-charm")!.definition).not.toContain("Idol of Maxarius");
     expect(ATLAS_POINT_SOURCES.pro).not.toContain("Precursor Tower");
   });
 

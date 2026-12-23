@@ -26,8 +26,7 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     group: 1,
     source: videoSource(["uMHfOL8sT6I@09:09"], {
       asOfPatch: "1.0",
-      verified: "unverified",
-      note: `${TREE_1_0_NOTE} The tablet-charge detail is from the 0.5.5 soft-brick thread. GGG's 1.0.0c notes (https://pathofexile2.com/community/post/12865) let Unstable Breaches spawn alongside Breach Hives.`,
+      note: `${TREE_1_0_NOTE} ConquestCapped's 1.0 Atlas and Breach farming guides (Dec 12) also say skip it. The tablet-charge detail is from the 0.5.5 soft-brick thread. GGG's 1.0.0c notes (https://pathofexile2.com/community/post/12865) let Unstable Breaches spawn alongside Breach Hives.`,
     }),
   },
   {
@@ -98,8 +97,8 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Bring Forth the Unseen",
     affects: "Ritual",
     problem:
-      "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional boss when activated (replaces 0.5.5's Bring Me Your Leader).",
-    avoidIf: "Your build can't handle extra bosses in a confined Ritual circle",
+      "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional boss when activated (replaces 0.5.5's Bring Me Your Leader). ConquestCapped's 1.0 Ritual guide says take it, since bosses are the richest revives.",
+    avoidIf: "Only if your build can't handle extra bosses in a confined Ritual circle",
     severity: "situational",
     group: 3,
     source: {
@@ -149,9 +148,9 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "I know your childhood fears...",
     affects: "Delirium",
     problem:
-      "More Liquid Emotions, but it dilutes the ones Simulacrum farmers want.",
-    avoidIf: "You farm the Simulacrum",
-    severity: "situational",
+      "Monsters drop 25% more Liquid Emotions, and 20% of those found are Ancient. ConquestCapped's 1.0 Delirium guide says take it, since Ancient Emotions sell to jewel crafters.",
+    avoidIf: "You want only ordinary Liquid Emotions",
+    severity: "optional",
     group: 2,
     source: {
       ...digestSource(

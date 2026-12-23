@@ -70,18 +70,18 @@ export const tierBreakpoints: TierBreakpoint[] = [
     unlocks: "30% movement speed boots, +2 minion helmets",
     purpose: "Leave the campaign with basic structural items",
     source: video05Source(["jOU2zNgLxJ0@08:22"], {
-      verified: "unverified",
-      note: "Affix unlocks per tier come from the web digest; the area levels are from the videos.",
+      asOfPatch: "1.0",
+      note: "Item levels from Path of Building's modifier data (PoB2 fe64d19), read 2026-12-23.",
     }),
   },
   {
     tier: "T6–T7",
     areaLevel: "70–71",
-    unlocks: "Higher resistance tiers and base defences; first power spike",
+    unlocks: "36–40% single-resistance rolls (item level 71)",
     purpose: "Fix your resistance caps before the Enigma Chambers",
     source: video05Source(["jOU2zNgLxJ0@08:22"], {
-      verified: "unverified",
-      note: "Scorpius names T6 and T11 as power spikes; the exact affix list is from the web digest.",
+      asOfPatch: "1.0",
+      note: "Item levels from Path of Building's modifier data (PoB2 fe64d19), read 2026-12-23.",
     }),
   },
   {
@@ -95,11 +95,11 @@ export const tierBreakpoints: TierBreakpoint[] = [
   {
     tier: "T15",
     areaLevel: "79",
-    unlocks: "Top tiers of a few affixes (e.g. 35% movement speed) — plus more niche mods that dilute rolls",
+    unlocks: "Few new affix tiers. 35% movement speed needs item level 82, above the map's area level of 79",
     purpose: "Push only once T11 gear is done and T15 clears at a decent pace",
     source: video05Source(["jOU2zNgLxJ0@08:22", "VSeDfybR3Cc@10:07"], {
-      verified: "conflicting",
-      note: "Older guides describe T15 drops as item level 82; the videos put T15 at area level 79.",
+      asOfPatch: "1.0",
+      note: "Item levels from Path of Building's modifier data (PoB2 fe64d19), read 2026-12-23.",
     }),
   },
 ];

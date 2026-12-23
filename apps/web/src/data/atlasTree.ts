@@ -408,16 +408,15 @@ export const atlasClusters: AtlasCluster[] = [
   {
     id: "cluster-ritual-quest-passives",
     treeNodes: ["Reborn in Shadow", "From the Mists", "Invigorated Sacrifices"],
-    name: "Ritual quest passives: Reborn / Shadow from the Mists, Invigorated Sacrifices, Attrition",
+    name: "Ritual notables: Reborn in Shadow, From the Mists, Invigorated Sacrifices",
     order: 6,
     group: "mechanic-subtree",
     mechanic: "ritual",
     description:
-      "Passives unlocked along the King in the Mists → Bodach chain.",
+      "Reborn in Shadow and From the Mists are open from the start. Invigorated Sacrifices unlocks once you beat the Ritual pinnacle boss; Attrition is one of its options.",
     source: video05Source(["VSeDfybR3Cc@25:21"], {
       asOfPatch: "1.0",
-      verified: "unverified",
-      note: "Reborn in Shadow, From the Mists and Invigorated Sacrifices are confirmed in the 1.0 Atlas tree data (poe2db 1.0 data_us.json, fetched 2026-12-18). Attrition isn't in the tree under that name.",
+      note: "Nodes and unlock rules from https://poe2db.tw/us/Atlas_passive_skill, read 2026-12-23; ConquestCapped's 1.0 Ritual farming guide takes all three.",
     }),
   },
 

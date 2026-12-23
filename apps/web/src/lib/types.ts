@@ -16,6 +16,8 @@ type SourceDoc =
    * `confirmed` when two or more of them agree; the step's `sources` names them.
    */
   | "guides-1.0"
+  /** 1.0 game data: PoE2DB pages and Path of Building's tables at the pinned commit; the note names which. */
+  | "game-data-1.0"
   /** GGG's own 1.0.x patch or hotfix notes on pathofexile2.com; the note names the post. */
   | "patch-notes-1.0";
 export type Verification = "confirmed" | "unverified" | "conflicting";
@@ -359,6 +361,13 @@ export interface TrialModifier {
   name: string;
   detail: string;
   tier: "free" | "avoid";
+  source: SourceRef;
+}
+
+/** One line of a panel's rule or wager list. */
+export interface SourcedLine {
+  text: string;
+  source: SourceRef;
 }
 
 export interface EssenceEntry {

@@ -4,7 +4,6 @@ import { farmingStrategies } from '@/data/strategies'
 
 /** Not on poe2db's 1.0 tablet table, or changed in a way this file can't express yet: still 0.5.5 rolls. */
 const UNVERIFIED_TABLET_MODS = [
-  't-magic-monsters', 't-rare-monsters', 't-monster-rarity', 't-gold', 't-experience',
   't-exp-remnant', 't-ovs-boss-mod', 't-ovs-hunted',
   't-item-quantity', 't-exp-artifact', 't-exp-remnant-effect', 't-del-progress',
 ]
@@ -32,12 +31,12 @@ describe('farm data (patch 1.0.0c)', () => {
     expect(errs.some((e) => e.includes('min > max'))).toBe(true)
     expect(errs.some((e) => e.includes('duplicate id'))).toBe(true)
   })
-  it('36 tablet mods are confirmed from the 1.0 poe2db table; the other 12 and every Waystone mod stay unverified', () => {
+  it('41 tablet mods are confirmed from the 1.0 poe2db tables; the other 7 and every Waystone mod stay unverified', () => {
     const unverified = farmData.tabletMods.filter((m) => m.confidence === 'unverified').map((m) => m.id)
     expect(unverified.sort()).toEqual([...UNVERIFIED_TABLET_MODS].sort())
     const confirmed = farmData.tabletMods.filter((m) => m.confidence === 'confirmed')
-    expect(confirmed).toHaveLength(36)
-    for (const m of confirmed) expect(m.sources).toEqual(['poe2db-tablet-1.0'])
+    expect(confirmed).toHaveLength(41)
+    for (const m of confirmed) expect([['poe2db-tablet-1.0'], ['poe2db-irradiated-tablet-1.0']]).toContainEqual(m.sources)
     for (const m of farmData.waystoneMods) expect(m.confidence).toBe('unverified')
   })
   it('counts confidence labels; the one fact-check "unverified" weight is counted', () => {

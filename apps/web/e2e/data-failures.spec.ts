@@ -65,9 +65,13 @@ test('Damage tab: blocked data is not blamed on the code, and Retry reads the sk
   await expect(panel).toContainText('Skill estimates need data that did not load.', { timeout: 30_000 })
   await expect(panel).not.toContainText('could not be read from this code')
 
-  await page.unroute(/skill-levels\.json/)
+  // The Damage tab's own loader leaves with the tab, so wait for the page's loader to have failed too before
+  // unblocking: unblocked first, it can load on its own and there is nothing left to retry.
   await openTab(page, 'overview')
-  await page.getByTestId('data-failures').getByRole('button', { name: 'Retry' }).click()
+  const retry = page.getByTestId('data-failures').getByRole('button', { name: 'Retry' })
+  await expect(retry).toBeVisible({ timeout: 30_000 })
+  await page.unroute(/skill-levels\.json/)
+  await retry.click()
   await openTab(page, 'damage')
   await expect(panel.locator('[data-estimates]')).toBeVisible({ timeout: 30_000 })
 })
@@ -79,10 +83,10 @@ test('the page header names the data patch and the checked patch', async ({ page
 
 test('Home says what its Atlas count covers, and the Atlas tabs add up to it', async ({ page }) => {
   await page.goto('')
-  await expect(page.locator('[data-tool-status="atlas"]')).toHaveText('0 / 41 across all Atlas lists')
+  await expect(page.locator('[data-tool-status="atlas"]')).toHaveText('0 / 42 across all Atlas lists')
   await page.goto('atlas/')
   const tabs = page.getByRole('tablist', { name: 'Atlas guide sections' })
-  for (const [name, count] of [['Path', '0/17'], ['Memory forks', '0/3'], ['Mechanics', '0/16'], ['Late game', '0/5']] as const) {
+  for (const [name, count] of [['Path', '0/17'], ['Memory forks', '0/3'], ['Mechanics', '0/17'], ['Late game', '0/5']] as const) {
     await expect(tabs.getByRole('tab', { name: new RegExp(`^${name}`) })).toContainText(count)
   }
 })

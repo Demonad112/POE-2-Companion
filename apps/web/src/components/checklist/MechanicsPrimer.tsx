@@ -1,4 +1,5 @@
-import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
+import { oneZeroChanges, primerFacts, tierBreakpoints } from "@/data/mechanicsPrimer";
+import { isShown } from "@/lib/visibleRows";
 import type { PrimerFact } from "@/lib/types";
 import { Accordion } from "@/components/shared/Accordion";
 import { SourceFlag } from "@/components/shared/SourceFlag";
@@ -37,6 +38,34 @@ export function MechanicsPrimer() {
           <p className="text-sm text-ink-mute">Combat rules that moved since early access. Older guides still quote the old numbers.</p>
           <FactList facts={oneZeroChanges} />
         </section>
+
+        <div className="overflow-x-auto border border-line">
+          <table className="w-full min-w-[600px] text-sm">
+            <thead className="border-b border-[var(--line)] bg-[var(--surface-sunken)] text-left text-ink-mute">
+              <tr>
+                <th className="px-3 py-2 font-medium">Tier</th>
+                <th className="px-3 py-2 font-medium">Area level</th>
+                <th className="px-3 py-2 font-medium">What unlocks</th>
+                <th className="px-3 py-2 font-medium">Why it matters</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tierBreakpoints.filter((row) => isShown(row)).map((row) => (
+                <tr key={row.tier} className="border-b border-line last:border-0">
+                  <td className="px-3 py-2 font-medium text-ink">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {row.tier}
+                      <SourceFlag source={row.source} />
+                    </div>
+                  </td>
+                  <td className="px-3 py-2 font-mono text-ink-dim">{row.areaLevel}</td>
+                  <td className="px-3 py-2 text-ink-mute">{row.unlocks}</td>
+                  <td className="px-3 py-2 text-ink-dim">{row.purpose}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </Accordion>
   );
