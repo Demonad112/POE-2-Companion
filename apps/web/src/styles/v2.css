@@ -265,7 +265,7 @@
   @media (width < 480px) {
     .topnav-brand .wm-mid { display: block; }
     .topnav-brand .wm-end { display: none; }
-    .topnav-brand .wordmark { font-size: var(--fs-13); line-height: 1.15; }
+    .topnav-brand .wordmark { font-size: var(--fs-12); line-height: 1.15; }
     .topnav-brand { min-width: var(--tap-min); min-height: var(--tap-min); gap: 8px; }
   }
   @media (width < 360px) {
