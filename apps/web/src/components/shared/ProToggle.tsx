@@ -14,9 +14,9 @@ export function ProToggle({ className = "" }: { className?: string }) {
       onClick={() => setProDetail(!proDetail)}
       className={`hit-area inline-flex items-stretch overflow-hidden rounded-md border border-line-strong text-xs ${className}`}
     >
-      <span className={`px-3 py-1.5 ${proDetail ? "text-ink-dim" : "bg-accent-soft text-accent"}`}>Basic</span>
+      <span className={`flex items-center px-3 py-1.5 ${proDetail ? "text-ink-dim" : "bg-accent-soft text-accent"}`}>Basic</span>
       <span className="sr-only"> / </span>
-      <span className={`border-l border-line-strong px-3 py-1.5 ${proDetail ? "bg-accent-soft text-accent" : "text-ink-dim"}`}>Pro</span>
+      <span className={`flex items-center border-l border-line-strong px-3 py-1.5 ${proDetail ? "bg-accent-soft text-accent" : "text-ink-dim"}`}>Pro</span>
     </button>
   );
 }
