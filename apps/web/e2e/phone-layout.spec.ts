@@ -229,8 +229,12 @@ test('one tap covers the reference build too', async ({ page }) => {
   await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill(mainCode)
   await slot.getByRole('button', { name: 'Inspect as reference' }).click()
   await expect(slot.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
-  await slot.getByTestId('character-status').locator('summary').click()
-  await expect(slot.getByTestId('engine-status')).toBeVisible()
+  // The engine's line is in the notice, which opens itself when the engine fails: tap only while it is closed.
+  await expect(async () => {
+    const line = slot.getByTestId('engine-status')
+    if (!(await line.isVisible())) await slot.getByTestId('character-status').locator('summary').click({ timeout: 2000 })
+    await expect(line).toBeVisible({ timeout: 2000 })
+  }).toPass()
   await slot.getByRole('tab', { name: 'Damage' }).click()
   await expect(page.getByRole('button', { name: /^Calculate every skill/ })).toHaveCount(0)
 })

@@ -53,9 +53,12 @@ test('a pasted code gets every skill group from PoB in the browser', async ({ pa
   await openTab(page, 'damage')
 
   // C3: the engine's progress line sits in the notice under the banner on every tab.
-  await page.getByTestId('character-status').locator('summary').click({ timeout: 30_000 })
   const status = page.getByTestId('engine-status')
-  await expect(status).toBeVisible({ timeout: 30_000 })
+  // Tap only while the notice is closed: it opens itself when the engine fails.
+  await expect(async () => {
+    if (!(await status.isVisible())) await page.getByTestId('character-status').locator('summary').click({ timeout: 2000 })
+    await expect(status).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 30_000 })
   await expect(status).toContainText(/calculated \d+ more skills? from your code/, { timeout: 120_000 })
   // The browser engine must agree with the 1.0 reference export.
   const text = (await status.textContent()) ?? ''
