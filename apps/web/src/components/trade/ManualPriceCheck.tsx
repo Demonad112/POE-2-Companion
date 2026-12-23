@@ -253,7 +253,7 @@ export function ManualPriceCheck() {
 
       {!empty && (
         <section data-surface="data" className="card trade-link space-y-3" data-searching={baseMatches.length + modMatches.length > 0 ? '' : undefined} aria-labelledby="trade-out-title">
-          <h2 id="trade-out-title" className="section-title !mb-0">Link</h2>
+          <h2 id="trade-out-title" className="section-title !mb-3">Link</h2>
           {result && !result.ok && (
             <p className="text-sm text-warn" role="alert">
               This search link is {result.length} characters, over our {8000}-character limit. Remove some mods.
@@ -336,7 +336,7 @@ function TradeSkeleton() {
         </div>
       </section>
       <section data-surface="data" className="card trade-link space-y-3" aria-labelledby="trade-out-title">
-        <h2 id="trade-out-title" className="section-title !mb-0">Link</h2>
+        <h2 id="trade-out-title" className="section-title !mb-3">Link</h2>
         <div className="skeleton h-4 w-44" aria-hidden="true" />
         <div className="flex flex-wrap gap-2" aria-hidden="true">
           <div className="skeleton h-11 w-40" />

@@ -223,7 +223,7 @@ describe('Home pieces', () => {
     const card = (t: string) => <ModuleCard key={t} icon="map" title={t} desc="Acts 1–6 progress" count="1 saved" href="/campaign" />
     const out = html(<ThreadRail>{[card('Campaign'), card('Character')]}</ThreadRail>)
     expect(count(out, /class="thread-node"/)).toBe(2)
-    expect(out).toMatch(/<a class="module-card" href="\/campaign">.*<h2 class="module-title">Campaign<\/h2>.*Launch module <span aria-hidden="true">→<\/span><\/span><\/div><\/a>/)
+    expect(out).toMatch(/<a class="module-card" href="\/campaign">.*<h2 class="module-title">Campaign<\/h2>.*Open <span aria-hidden="true">→<\/span><\/span><\/div><\/a>/)
   })
 })
 

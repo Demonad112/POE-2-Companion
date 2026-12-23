@@ -51,11 +51,15 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 - Farm list at `/dashboard`: the ten sourced strategies, ranked.
 - Farm planner data: five tablet modifiers become prefixes, `t-exp-remnant` becomes a 30–40% chance, two modifiers exist only on unique tablets, old Waystone modifiers go.
 
-## UI batch (from the phone audit, not broken)
+## UI batch: what is left
 
-- Looks and hierarchy: items 9–17 of the "PoE2 Companion mobile UI audit" (repeated Character banner, tall page headers, no site name on phones, headline figures in mono, two-row Character tabs, stars behind text, long Builds cards, two Basic/Pro controls, tall Home cards).
-- Android: the home-screen name "Endgame", Checklist and Atlas blocking on a slow CPU, landscape, 130% text, manifest screenshots.
-- Atlas map node names overlap on desktop.
+The batch did audit items 9–17, the Android name, landscape and large-text fixes, Atlas name overlap and a desktop pass. Left:
+
+- **Checklist and Atlas block on a slow CPU** (audit, about 780 and 540 ms). Rendering closed phases only when opened would break step links, search and find-in-page without more work.
+- **Manifest screenshots** for Android's richer install prompt.
+- **Settings live in two places** (the header menu and the footer). Moving them removes the footer's Settings column, so it needs Addy's yes.
+- **Not seen at 390 px by eye:** agents' browser stops at 500 px; CI covers 390 px.
+- **Item 13 done differently:** the character tabs stay wrapped, in even columns, because of the 2026-12-22 decision in TASTE.md (no sideways scrolling).
 
 ## Needs Addy's yes to remove or reword (batch 5 left them)
 

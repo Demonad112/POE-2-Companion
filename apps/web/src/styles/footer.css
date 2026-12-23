@@ -92,3 +92,12 @@
   align-items: center;
   min-height: 2rem;
 }
+
+/* The sky ends at the footer: its small links otherwise sit in dark halos among the stars. */
+.site-footer {
+  position: relative;
+  background: var(--page);
+}
+.site-footer * {
+  text-shadow: none;
+}

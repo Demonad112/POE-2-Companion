@@ -658,3 +658,16 @@
 #atlas-stage {
   scroll-margin-top: 0;
 }
+
+/* From the list-plus-map layout up: the step's name sits under its count and wraps, rather than being cut short. */
+@media (width >= 721px) {
+  .atlas-step-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .atlas-step-name {
+    line-height: 1.25;
+    white-space: normal;
+  }
+}

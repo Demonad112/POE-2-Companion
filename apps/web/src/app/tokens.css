@@ -108,8 +108,8 @@
   --fs-body: var(--fs-18); /* Z2 */
   --card-pad: 20px; /* S2 */
   --section-pad: 46px;
-  --title-pad-top: 36px;
-  --title-pad-bottom: 14px;
+  --title-pad-top: 20px;
+  --title-pad-bottom: 12px;
   --card-gap: 20px;
   --block-border: 1px solid var(--line);
   --block-border-top: 1px solid var(--line-strong); /* B3 quiet line */
@@ -268,8 +268,8 @@
     --fs-body: var(--fs-16); /* Z1 */
     --card-pad: 28px; /* S1 */
     --section-pad: 72px;
-    --title-pad-top: 56px;
-    --title-pad-bottom: 28px;
+    --title-pad-top: 32px;
+    --title-pad-bottom: 16px;
     --block-border: 1px solid var(--line); /* quiet line, no gold frame */
     --block-border-top: 1px solid var(--line-strong);
     --astro-size: 184px;

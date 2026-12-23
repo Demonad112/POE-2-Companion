@@ -47,3 +47,11 @@ describe('quest rewards status by character slot', () => {
     expect(html).not.toContain('quest rewards are counted')
   })
 })
+
+describe('engine notice (UI batch)', () => {
+  it('keeps the engine line in view and folds the notes under it', () => {
+    const html = slot('main')
+    expect(html).toContain('<details data-testid="character-notes">')
+    expect(html.indexOf('data-testid="engine-status"')).toBeGreaterThan(html.indexOf('</summary>'))
+  })
+})

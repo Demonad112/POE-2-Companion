@@ -28,8 +28,8 @@ export function EssenceCraftingPanel() {
           ))}
         </ul>
         <div className="overflow-x-auto border border-line">
-          <table className="w-full min-w-[620px] text-sm">
-            <thead className="border-b border-[var(--line)] bg-[var(--surface-sunken)] text-left text-ink-mute">
+          <table role="table" className="w-full text-sm sm:min-w-[620px]">
+            <thead className="max-sm:sr-only border-b border-[var(--line)] bg-[var(--surface-sunken)] text-left text-ink-mute">
               <tr>
                 <th className="px-3 py-2 font-medium">Essence</th>
                 <th className="px-3 py-2 font-medium">Slot</th>
@@ -39,16 +39,16 @@ export function EssenceCraftingPanel() {
             </thead>
             <tbody>
               {shown.map((e) => (
-                <tr key={e.id} id={e.id} className="scroll-mt-28 border-b border-line last:border-0">
-                  <td className="px-3 py-2 font-medium text-ink">
+                <tr key={e.id} id={e.id} role="row" className="scroll-mt-28 border-b border-line last:border-0 max-sm:block max-sm:py-1">
+                  <td role="cell" className="px-3 py-2 font-medium text-ink max-sm:block max-sm:py-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {e.name}
                       <SourceFlag source={e.source} />
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-ink-mute">{e.slot}</td>
-                  <td className="px-3 py-2 text-ink-mute">{e.modType}</td>
-                  <td className="px-3 py-2 text-ink-dim">{e.effect}</td>
+                  <td role="cell" className="px-3 py-2 text-ink-mute max-sm:inline-block max-sm:py-0 max-sm:pr-0">{e.slot}</td>
+                  <td role="cell" className="px-3 py-2 text-ink-mute max-sm:inline-block max-sm:py-0">{e.modType}</td>
+                  <td role="cell" className="px-3 py-2 text-ink-dim max-sm:block max-sm:py-1">{e.effect}</td>
                 </tr>
               ))}
             </tbody>

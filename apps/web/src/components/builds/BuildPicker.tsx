@@ -105,26 +105,24 @@ function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; o
         </p>
       ) : null}
       <p className="text-sm text-ink"><Detail text={build.notes} /></p>
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto grid grid-cols-2 gap-2">
+        {build.kind === "snapshot" && canAnalyzeBuild(build) ? (
+          <div className="col-span-2 grid gap-1">
+            <AnalyzeButton build={build} />
+          </div>
+        ) : null}
         <a className="btn btn-secondary" href={build.href} rel="noopener noreferrer" target="_blank">
           {build.kind === "guide" ? "Open guide" : "View PoB snapshot"}
         </a>
-        {build.kind === "guide" ? (
-          <p className="text-sm text-ink-dim">Web guide. If the creator provides a PoB2 export, copy it to import it.</p>
-        ) : canAnalyzeBuild(build) ? (
-          <>
-            <AnalyzeButton build={build} />
-            <p className="text-sm text-ink-dim">Opens as a Reference Build beside your own character. Your saved character is not changed.</p>
-          </>
-        ) : (
-          <p className="text-sm text-ink-dim">
-            To inspect it beside your own character, copy its PoB code and paste it under{" "}
-            <Link href="/character/#slot=reference" className="text-accent underline underline-offset-2">Reference Build</Link>.
-          </p>
-        )}
         <button type="button" className="btn btn-quiet" onClick={onUse} aria-pressed={chosen}>
           {chosen ? "Your build" : "Use this build"}
         </button>
+        {build.kind === "snapshot" && !canAnalyzeBuild(build) ? (
+          <p className="col-span-2 text-sm text-ink-dim">
+            To inspect it beside your own character, copy its PoB code and paste it under{" "}
+            <Link href="/character/#slot=reference" className="text-accent underline underline-offset-2">Reference Build</Link>.
+          </p>
+        ) : null}
       </div>
     </li>
   );
@@ -175,6 +173,11 @@ export function BuildPickerView({
             basic: "Start with a campaign guide. Use a snapshot to compare a character at a specific level.",
             pro: "Starter guides cover campaign progression. Snapshots show one saved character. Any difficulty or budget label is a Companion estimate for that entry.",
           }} />
+        </p>
+        {/* Said here once, not on every card. */}
+        <p className="mt-1 text-ink-dim">
+          Web guides: if the creator shares a PoB2 export, copy it to import it. Analyze in Character opens a snapshot as a
+          Reference Build and leaves your saved character alone.
         </p>
         <ProOnly>
           <p className="mt-1 text-ink-dim" data-testid="build-evidence-note">

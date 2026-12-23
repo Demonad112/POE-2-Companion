@@ -29,15 +29,17 @@ export type ModuleCardProps = {
   /** A count with its noun ("13 saved"). */
   count: ReactNode
   href: string
+  /** The verb on the card's foot ("Open checklist"). */
+  action?: string
   /** View-transition name on the title, matching the tool page's PageHeader `data-vt`. */
   vt?: string
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'title' | 'children'>
 
 /**
- * Home launcher for a tool. The whole card is the link; "Launch module →" is its visible label. Other anchor
+ * Home launcher for a tool. The whole card is the link; its foot says what the tap does. Other anchor
  * attributes (`data-pulse`, `data-linkable`) pass through to the link.
  */
-export function ModuleCard({ icon, title, desc, count, href, vt, className, ...rest }: ModuleCardProps) {
+export function ModuleCard({ icon, title, desc, count, href, action = 'Open', vt, className, ...rest }: ModuleCardProps) {
   return (
     <Link {...rest} className={className ? `module-card ${className}` : 'module-card'} href={href}>
       <ModuleDeco />
@@ -51,7 +53,7 @@ export function ModuleCard({ icon, title, desc, count, href, vt, className, ...r
       <div className="module-foot">
         <span className="count">{count}</span>
         <span className="module-launch">
-          Launch module <span aria-hidden="true">→</span>
+          {action} <span aria-hidden="true">→</span>
         </span>
       </div>
     </Link>
