@@ -1,6 +1,6 @@
-import type { EssenceEntry, PatchDelta, RegexEntry, TrialModifier } from "@/lib/types";
+import type { EssenceEntry, PatchDelta, RegexEntry, SourcedLine, TrialModifier } from "@/lib/types";
 import type { DetailText } from "@/lib/detailMode";
-import { digestSource, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL } from "./sourceMeta";
+import { digestSource, gameData10Source, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL } from "./sourceMeta";
 
 /**
  * 0.5.5 endgame reference: what changed from 0.5.0, the Trial of Chaos rules,
@@ -63,10 +63,9 @@ export const patchDeltas: PatchDelta[] = [
     id: "delta-delirium",
     system: "Delirium scaling and fog",
     before: "Pack count scaled to 200% Deliriousness; Grand Mirror spread fog to 8 to 16 maps.",
-    now: "Pack count caps at 100% Deliriousness, but Monster Effectiveness and Rarity still scale to 200%. Grand Mirror spreads fog to exactly 10 maps, and Recurring Nightmares adds +30% Deliriousness.",
+    now: "Pack count caps at 100% Deliriousness, but Monster Effectiveness and Rarity still scale to 200%. Grand Mirror spreads fog to 10 maps, and Recurring Nightmares adds +30% Deliriousness and 4 more maps.",
     source: patchSource({
-      verified: "unverified",
-      note: "The pack-count cap and 10-map fog spread match the 0.5.5 patch notes already used in this guide. The Recurring Nightmares +30% figure is only in the endgame update spec.",
+      note: "Pack-count cap and fog spread from the 0.5.5 patch notes; Recurring Nightmares from the 1.0 Atlas tree (https://poe2db.tw/us/Delirium, read 2026-12-23).",
     }),
   },
   {
@@ -87,10 +86,10 @@ export const patchDeltas: PatchDelta[] = [
   },
   {
     id: "delta-trials-bonuses",
-    system: "Trial of Chaos and Trial of Sekhemas bonuses",
-    before: "Trial of Chaos had no Atlas compensation.",
-    now: "A reward chest after every Trial of Chaos room. Both Trials get inherent area-level pack, rarity and Exceptional item bonuses.",
-    source: digestSource(SPEC_ONLY),
+    system: "Trial of Chaos reward chests",
+    before: "Rooms didn't each end in a reward chest.",
+    now: "A reward chest spawns after every Trial of Chaos room.",
+    source: guides10Source("Maxroll's (Dec 14) and Ninth Sky's (Dec 17) 1.0 Trial of Chaos guides both date it to 0.5.5."),
   },
 ];
 
@@ -238,63 +237,93 @@ export const oneZeroZeroCDeltas: PatchDeltaDetail[] = [
   },
 ];
 
-export const trialOfChaosRules: string[] = [
-  "You can leave and resume later from the same room.",
-  "Completion rewards are Currency and Soul Cores.",
-  "One 10-trial Inscribed Ultimatum can continue twice, to 30 rooms.",
-  "Chaining Floors 10, 20 and 30 is how you reach all three Trialmaster Fates: Deadly, Cowardly and Victorious (0.5.5 spec, unverified).",
-  "17 new Soul Cores were added, and attribute-conversion cores went from 20% to 40% (0.5.5 spec, unverified).",
-  "A reward chest spawns after every room (0.5.5 spec, unverified).",
+const TRIAL_RULES_SOURCE = guides10Source(
+  "TimeSaver's Trial of Chaos guide (Dec 18, 2026) and ConquestCapped's (Dec 12).",
+);
+const FATES_SOURCE = guides10Source("Maxroll (Dec 14), Ninth Sky (Dec 17) and ConquestCapped (Dec 12) 1.0 guides agree.");
+const CHEST_SOURCE = guides10Source("Maxroll (Dec 14) and Ninth Sky (Dec 17) 1.0 guides.");
+
+export const trialOfChaosRules: SourcedLine[] = [
+  { text: "You can leave and resume later from the same room.", source: TRIAL_RULES_SOURCE },
+  { text: "Completion rewards are Currency and Soul Cores.", source: TRIAL_RULES_SOURCE },
+  { text: "One 10-trial Inscribed Ultimatum can continue twice, to 30 rooms.", source: TRIAL_RULES_SOURCE },
+  {
+    text: "Each room-10 boss drops one Trialmaster Fate: Uxmal the Cowardly, Bahlak the Deadly, Chetza the Victorious. Continuing to rooms 20 and 30 brings the other two bosses.",
+    source: FATES_SOURCE,
+  },
+  {
+    text: "17 new Soul Cores were added, and attribute-conversion cores went from 20% to 40%.",
+    source: digestSource(SPEC_ONLY),
+  },
+  { text: "A reward chest spawns after every room.", source: CHEST_SOURCE },
 ];
+
+const MOD_SOURCE = gameData10Source(
+  "Effects from https://poe2db.tw/us/Ultimatum, read 2026-12-23; take or avoid from ConquestCapped's 1.0 modifier guide (Dec 12).",
+);
+const mod = (name: string, tier: TrialModifier["tier"], detail: string): TrialModifier => ({ name, tier, detail, source: MOD_SOURCE });
 
 export const trialOfChaosModifiers: TrialModifier[] = [
-  { name: "Lethal Rares", detail: "+30 to 100% Rare Monsters.", tier: "free" },
-  { name: "Monster Resistances", detail: "+10 to 50% resistances; also helps Rakiata's Flow users.", tier: "free" },
-  { name: "Unstoppable Monsters", detail: "Free for most builds.", tier: "free" },
-  { name: "Shielded Monsters", detail: "Free for most builds.", tier: "free" },
-  { name: "Blood Globules", detail: "Take the lowest tier.", tier: "free" },
-  { name: "Stalking Shade", detail: "Tier 1 to 2 only; avoid it in Soul Core rooms.", tier: "free" },
-  { name: "Chaotic / Toxic Monsters", detail: "Only if you are Chaos Inoculated or Chaos-capped.", tier: "free" },
-  { name: "Damaged Defences", detail: "20 to 80% less Armour, Evasion and Energy Shield.", tier: "avoid" },
-  { name: "Reduced Resistances", detail: "-15 to -45% Elemental Resistances and -5 to -15% maximum at Tier 3 to 5.", tier: "avoid" },
-  { name: "Reduced Recovery", detail: "20 to 80% less recovery rate.", tier: "avoid" },
-  { name: "Time Paradox", detail: "Buffs expire 50 to 200% faster.", tier: "avoid" },
+  mod("Lethal Rares", "free", "+30 to 100% Rare Monsters; the top tier also gives Rares an extra modifier."),
+  mod("Monster Resistances", "free", "+10 to 50% monster resistances. Free for physical builds; elemental and chaos builds lose damage."),
+  mod("Unstoppable Monsters", "free", "Free unless your build relies on stuns, freezes or slows."),
+  mod("Shielded Monsters", "free", "Free with decent damage."),
+  mod("Blood Globules", "free", "Dodge roll just before a globule falls."),
+  mod("Stalking Shade", "free", "Tier 1 is easy to outrun; avoid it before Soul Core rooms."),
+  mod("Chaotic / Toxic Monsters", "free", "Free with Chaos Inoculation; otherwise raise Chaos Resistance, or bring Antidote and Staunching Charms."),
+  mod("Time Paradox", "free", "Buffs expire 50 to 200% faster. Harmless if you don't rely on buffs."),
+  mod("Damaged Defences", "avoid", "20 to 80% less Armour, Evasion and Energy Shield."),
+  mod("Reduced Resistances", "avoid", "-15 to -55% Elemental Resistances, and -5 to -15% maximum from tier 3."),
+  mod("Reduced Recovery", "avoid", "20 to 80% less recovery rate."),
 ];
 
-export const trialOfChaosWagers: string[] = [
-  "Wager of the Future early: doubles the stack size of every currency reward offered from then on.",
-  "Wager of the Present late: doubles all pending currency rewards once Divines are pending.",
-  "Never take Wager of Rarity or Wager of Rerolling while you hold valuable pending currency.",
+const WAGER_SOURCE = gameData10Source("Wager effects from https://poe2db.tw/us/Ultimatum, read 2026-12-23.");
+
+export const trialOfChaosWagers: SourcedLine[] = [
+  { text: "Wager of the Future: currency rewards offered from then on have double stacks, and offered modifiers come one tier higher.", source: WAGER_SOURCE },
+  { text: "Wager of the Present: doubles all pending currency and raises every chosen modifier one tier. Take it with valuable currency pending.", source: WAGER_SOURCE },
+  { text: "Never take Wager of Rarity (destroys pending rewards) or Wager of Rerolling (rerolls them) while you hold valuable pending currency.", source: WAGER_SOURCE },
 ];
 
-export const essenceRules: string[] = [
-  "Lesser, normal and greater Essences turn a Magic (2-mod) item into a Rare with one guaranteed mod.",
-  "Perfect and Corrupted Essences (Hysteria, Delirium, Horror, Insanity, Abyss) replace an existing random modifier on a Rare item.",
-  "A Rare holds at most 3 prefixes and 3 suffixes, and a Perfect Essence cannot be used if the item already has a modifier from the same family.",
-  "A prefix Perfect Essence on a Rare with 3 full prefixes always removes one of those prefixes, so your suffixes are safe. The same holds for a suffix Perfect Essence and 3 full suffixes.",
-  "If the side you are slamming is not full, add Omen of Sinistral Crystallisation (forces a prefix to be removed) or Omen of Dextral Crystallisation (forces a suffix).",
-  "Vaal Orb Essence crystals that hold cheap Perfect Essences: they can upgrade to the expensive Corrupted ones (Horror, Hysteria).",
-];
+const ESSENCE_PAGE = "https://poe2db.tw/us/Essence";
+const ESSENCE_SOURCE = gameData10Source(
+  `Values from ${ESSENCE_PAGE} and Path of Building's Essence data (PoB2 fe64d19), read 2026-12-23.`,
+);
+const AFFIX_SOURCE = guides10Source("ConquestCapped (Dec 13) and AllThings.How (Dec 23) 1.0 crafting guides.");
 
-const ESSENCE_SOURCE = digestSource(SPEC_ONLY);
+export const essenceRules: SourcedLine[] = [
+  { text: "Lesser, normal and Greater Essences turn a Magic item into a Rare with one guaranteed mod.", source: ESSENCE_SOURCE },
+  { text: "Perfect and Corrupted Essences (Hysteria, Delirium, Horror, Insanity, Abyss) replace a random modifier on a Rare item.", source: ESSENCE_SOURCE },
+  { text: "A Rare holds at most 3 prefixes and 3 suffixes, and one modifier from an Essence or Alloy (the Astrid's Creativity rune allows a second).", source: AFFIX_SOURCE },
+  {
+    text: "A prefix Perfect Essence on a Rare with 3 full prefixes always removes one of those prefixes, so your suffixes are safe. The same holds for a suffix Perfect Essence and 3 full suffixes.",
+    source: digestSource(SPEC_ONLY),
+  },
+  { text: "Omen of Sinistral Crystallisation makes your next Perfect or Corrupted Essence remove only a prefix; Omen of Dextral Crystallisation, only a suffix.", source: ESSENCE_SOURCE },
+  { text: "Vaal Orb Essence crystals that hold cheap Perfect Essences: they can upgrade to the expensive Corrupted ones (Horror, Hysteria).", source: digestSource(SPEC_ONLY) },
+];
 
 export const essences: EssenceEntry[] = [
-  { id: "ess-horror", name: "Essence of Horror", slot: "Gloves, Boots", modType: "Suffix", effect: "60 to 100% increased effect of socketed items, which doubles the effect of socketed Runes and Soul Cores.", source: ESSENCE_SOURCE },
-  { id: "ess-hysteria", name: "Essence of Hysteria", slot: "Boots, Quiver, Gloves", modType: "Prefix on Boots and Quiver, suffix on Gloves", effect: "30% Movement Speed on Boots, 43 to 50% Bow Skill Damage on Quivers, 25 to 29% Critical Damage Bonus on Gloves.", source: ESSENCE_SOURCE },
-  { id: "ess-abyss", name: "Essence of the Abyss", slot: "Any equipment", modType: "Prefix or suffix", effect: "Replaces a modifier with Mark of the Abyssal Lord; the next Desecrated currency removes the mark and reveals higher-tier modifiers than the one replaced.", source: ESSENCE_SOURCE },
-  { id: "ess-battle", name: "Essence of Battle", slot: "Martial weapons, Bows", modType: "Suffix (Perfect)", effect: "+4 Attack Skill Levels on 1H weapons and Bows, +6 on 2H weapons and Crossbows. The regular essence is a weak Accuracy prefix.", source: ESSENCE_SOURCE },
+  { id: "ess-horror", name: "Essence of Horror", slot: "Gloves, Boots", modType: "Suffix", effect: "60% increased effect of socketed Augment items, such as Runes and Soul Cores.", source: ESSENCE_SOURCE },
+  { id: "ess-hysteria", name: "Essence of Hysteria", slot: "Boots, Quiver, Gloves and more", modType: "Prefix on Boots and Quiver, suffix on Gloves", effect: "30% Movement Speed on Boots, 36 to 40% Bow Skill Damage on Quivers, 25 to 29% Critical Damage Bonus on Gloves.", source: ESSENCE_SOURCE },
+  { id: "ess-abyss", name: "Essence of the Abyss", slot: "Any equipment", modType: "Prefix or suffix", effect: "Replaces a modifier with Mark of the Abyssal Lord; Desecrating the item then swaps the mark for an unrevealed Desecrated modifier of a higher tier.", source: ESSENCE_SOURCE },
+  { id: "ess-battle", name: "Essence of Battle", slot: "Martial weapons, Bows", modType: "Suffix (Perfect)", effect: "+2 Attack Skill Levels on 1H weapons and Bows, +3 on 2H weapons and Crossbows. The regular essence adds Accuracy as a prefix.", source: ESSENCE_SOURCE },
   { id: "ess-enhancement", name: "Essence of Enhancement", slot: "Amulet", modType: "Prefix (Perfect)", effect: "20 to 30% increased Global Defences, which scales Armour, Evasion and Energy Shield together.", source: ESSENCE_SOURCE },
-  { id: "ess-body", name: "Essence of the Body", slot: "Body Armour", modType: "Prefix (Perfect)", effect: "8 to 10% increased maximum Life. Slam it on a Body Armour with 3 prefixes and finished suffixes.", source: ESSENCE_SOURCE },
-  { id: "ess-ruin", name: "Essence of Ruin", slot: "Body Armour", modType: "Prefix (Perfect)", effect: "10 to 15% of Physical Damage taken as Chaos, useful for Chaos Inoculation builds.", source: ESSENCE_SOURCE },
-  { id: "ess-sorcery", name: "Essence of Sorcery", slot: "Wand, Staff", modType: "Prefix (Perfect)", effect: "+3 to all Spell Skill Levels on a Wand, +5 on a Staff. Cannot be used on Foci.", source: ESSENCE_SOURCE },
+  { id: "ess-body", name: "Essence of the Body", slot: "Body Armour", modType: "Prefix (Perfect)", effect: "8 to 10% increased maximum Life.", source: ESSENCE_SOURCE },
+  { id: "ess-ruin", name: "Essence of Ruin", slot: "Body Armour", modType: "Prefix (Perfect)", effect: "10 to 15% of Physical Damage from Hits taken as Chaos, useful for Chaos Inoculation builds.", source: ESSENCE_SOURCE },
+  { id: "ess-sorcery", name: "Essence of Sorcery", slot: "Wand, Staff", modType: "Prefix (Perfect)", effect: "+2 to all Spell Skill Levels on a Wand, +3 on a Staff. Cannot be used on Foci.", source: ESSENCE_SOURCE },
 ];
 
 const REGEX_SOURCE = digestSource(
   "Strings and groupings from the 0.5.5 endgame update spec, citing a Reddit soft-brick thread and the Lolcohol regex guide. Every Atlas term is checked against the tree data in tests."
 );
 
-/** In-game search bars take at most 50 characters, quotes included. */
-export const REGEX_MAX_LENGTH = 50;
+/** In-game search bars take at most 250 characters, quotes included (ConquestCapped, loottier and 177shop, 1.0). */
+export const REGEX_MAX_LENGTH = 250;
+
+/** Strings whose terms were checked against 1.0 game data. No 1.0 guide prints these exact strings. */
+const CHECKED_STRING = (against: string) =>
+  gameData10Source(`Terms checked against ${against} (PoB2 fe64d19), 2026-12-23; search syntax as in ConquestCapped's 1.0 regex guide.`);
 
 export const regexStrings: RegexEntry[] = [
   { id: "rx-brick-1", label: "Soft bricks, group 1 (hard avoid)", where: "atlas", regex: '"Hiveseeding|Lost Architect|Uncommon Alliances"', source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Survival of the Fittest and Escalating Rivalry were removed, with the exile-flee mod moved to Uncommon Alliances." } },
@@ -306,8 +335,8 @@ export const regexStrings: RegexEntry[] = [
     source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Man Trap and Mysterious Transference were removed, Living Metal was replaced by Symbiotic Strongboxes." },
   },
   { id: "rx-brick-3", label: "Soft bricks, group 3 (rippy boss scaling)", where: "atlas", regex: '"Draíocht|Bring Forth"', source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Hunt the Apex → Light of the Draíocht, Bring Me Your Leader → Bring Forth the Unseen, Worthy Hunter removed." } },
-  { id: "rx-sustain", label: "Early sustain and tablet rush", where: "atlas", regex: '"waystone|tablet|effective"', source: REGEX_SOURCE },
+  { id: "rx-sustain", label: "Early sustain and tablet rush", where: "atlas", regex: '"waystone|tablet|effective"', source: CHECKED_STRING("the Atlas tree\'s node text") },
   { id: "rx-multipliers", label: "Generic loot multipliers", where: "atlas", regex: '"rare monster|pack size|rarity|ex"', source: REGEX_SOURCE },
-  { id: "rx-crossbow", label: "Crossbow, boots and flat attack filter", where: "stash", regex: '"!quiver" "sbo|ent sp|to att"', source: REGEX_SOURCE },
-  { id: "rx-boots", label: "Early mapping boots, life and resistance gear", where: "stash", regex: '"ent sp|resist|maximum life"', source: REGEX_SOURCE },
+  { id: "rx-crossbow", label: "Crossbow, boots and flat attack filter", where: "stash", regex: '"!quiver" "sbo|ent sp|to att"', source: CHECKED_STRING("item modifier text") },
+  { id: "rx-boots", label: "Early mapping boots, life and resistance gear", where: "stash", regex: '"ent sp|resist|maximum life"', source: CHECKED_STRING("item modifier text") },
 ];

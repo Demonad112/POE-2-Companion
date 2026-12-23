@@ -123,14 +123,12 @@ describe("0.5.5 content", () => {
     const bonuses = patchDeltas.find((d) => d.id === "delta-trials-bonuses")!;
     expect(facts.source).toMatchObject({ verified: "confirmed", asOfPatch: "1.0" });
     expect(facts.now).not.toMatch(/chest|area-level/);
-    expect(bonuses.source).toMatchObject({ verified: "unverified", asOfPatch: "0.5.5" });
-    expect(bonuses.now).toMatch(/reward chest after every Trial of Chaos room/);
+    expect(bonuses.source).toMatchObject({ verified: "confirmed", asOfPatch: "1.0" });
+    expect(bonuses.now).toMatch(/reward chest spawns after every Trial of Chaos room/);
 
-    // Plain rules first, then every rule that only the 0.5.5 spec states, marked as such.
-    const marked = trialOfChaosRules.map((r) => r.endsWith("(0.5.5 spec, unverified)."));
-    expect(marked).toEqual([...marked].sort());
-    expect(marked.filter((m) => !m)).toHaveLength(3);
-    for (const r of trialOfChaosRules) if (/chest|17 new|40%|Fates/.test(r)) expect(r).toMatch(/unverified/);
+    // Only a rule that the 0.5.5 spec alone states stays marked, and so hidden.
+    const hidden = trialOfChaosRules.filter((r) => r.source.verified !== "confirmed").map((r) => r.text);
+    expect(hidden).toEqual([expect.stringContaining("17 new Soul Cores")]);
   });
 
   it("keeps the two build-strength tracks in the roadmap", () => {

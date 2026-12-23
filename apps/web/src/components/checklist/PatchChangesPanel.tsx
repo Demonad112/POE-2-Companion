@@ -93,7 +93,7 @@ export function PatchChangesPanel() {
     <DeltaPanel
       id="patch-0-5-5-changes"
       title="0.5.0 → 0.5.5 — what changed in the endgame"
-      summary="If an older guide disagrees with this app, check here first: the Fortress unlock, boss resistances, Expedition and Trial of Chaos."
+      summary="If an older guide disagrees with this app, check here first: the Fortress unlock, boss resistances, Expedition, Delirium and Trial of Chaos."
       nowLabel="0.5.5"
       deltas={patchDeltas.filter(isShown)}
       lazy

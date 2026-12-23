@@ -41,9 +41,10 @@ describe("new 1.0 classes", () => {
 });
 
 describe("Charm glossary entry", () => {
-  it("states the 1.0 slot limit and drops the single-source slot sources", () => {
+  it("states the 1.0 slot limit and the three extra-slot sources the 1.0 data shows", () => {
     const charm = glossary.find((g) => g.id === "g-charm")!;
     expect(charm.definition).toMatch(/3 to 6/);
-    expect(charm.definition).not.toMatch(/unverified|Idol of Maxarius/);
+    expect(charm.definition).toMatch(/Hunter.s Talisman, Rune of Liberation and Idol of Maxarius add 1 each/);
+    expect(charm.definition).not.toMatch(/unverified/);
   });
 });

@@ -523,7 +523,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Delirium — Grand Mirror → Simulacrum → Tangmazu",
     why: "Part 2 of Delirium is the hardest mechanic, so it goes last.",
     description:
-      "Part 2 of Delirium, saved for last because it's the hardest. Since 0.5.5 Grand Mirror fog spreads to exactly 10 maps and pack count stops scaling past 100% Deliriousness (Monster Effectiveness and Rarity still scale to 200%).",
+      "Part 2 of Delirium, saved for last because it's the hardest. Since 0.5.5 Grand Mirror fog spreads to exactly 10 maps and pack count stops scaling past 100% Deliriousness (Monster Effectiveness and Rarity still scale to 200%). Recurring Nightmares adds +30% Deliriousness and 4 more maps.",
     actionItems: [
       "Part 1 done (Withered Willow, 5 fogged bosses → anoints)",
       "Find a Grand Mirror: kill the map boss and its mirrored copy to spread the fog",

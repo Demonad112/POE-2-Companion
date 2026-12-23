@@ -2,15 +2,26 @@
 
 What the [master plan](master-plan.md) leaves out on purpose. Nothing here blocks finishing the site. A number such as "STATE 8" is the item in [STATE.md](../../STATE.md). Batches add to this list when they find something out of scope.
 
-## Needs a 1.0 source (batch 6, a separate chat)
+## Needs a 1.0 source (left after batch 6)
 
-1. **The 8 traps and 7 search strings that stay visible without a label.** First, because players can no longer see that they rest on one source. Includes whether a Breach Hive still wastes Breach Tablet charges (STATE 8).
-2. **Every row hidden in batch 1.** The list is in [section 2 of the plan](master-plan.md#2-everything-batch-1-hides).
-3. **Guide rows still sourced from 0.5.x** (STATE 9), and the four Blood Basin league quests (STATE 10).
-4. **Farm values** (STATE 4), and bringing Farm back (STATE 5).
-5. Expedition Atlas points per boss: only the Aberration's 6 are sourced.
-6. Soul Core text in `apps/web/src/components/AuditPanel.tsx`: which cores changed in 1.0.
-7. Trial of the Sekhemas and Conquerors Castle: strategy details.
+Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked in: poe2db.tw, Path of Building at `fe64d19`, conquestcapped.com, maxroll.gg, ninthskygames.com, outputlag.com and the guides a web search returned. poe2wiki.net and mobalytics.gg answer 403 from cloud sessions.
+
+1. **Atlas traps.** The effects match the tree data; no 1.0 page was found that says to avoid The Lost Architect, Uncommon Alliances, Light of the Draíocht, Armaments of Evil or Symbiotic Strongboxes. ConquestCapped says to take Bring Forth the Unseen and I know your childhood fears; both rows now say so. Addy decides whether they stay in the trap list. Brick search strings and `rx-multipliers` stay unverified.
+2. **Breach Hive and Breach Tablet charges** after 1.0.0c (STATE 8).
+3. **Still hidden:**
+   - `step-build-strength-fork` (T11 or T15 split).
+   - `m-ritual-tablets-during-bodach-parts`: ConquestCapped's Rite page says to save the best tablets for the last maps.
+   - `delta-hall-spawns`, `delta-corrupted-nexus`, `delta-azmeri` (no Pandora's Box or Deadliest Hunt node in the 1.0 tree), `delta-rakiata` (1.0.0 limits the gem to empowered skills; the Arbiter advice is unsourced).
+   - Trial of Chaos: 17 new Soul Cores and the 40% conversion. Trials' area-level bonuses.
+   - Essence rules: a full side always loses a mod on that side; Vaal Orb on essence crystals.
+   - Juiced-loop waystone omen tip: ConquestCapped says the Chaotic Ritual omens can't be obtained.
+   - "About 2 points per Precursor Tower": ConquestCapped says wall towers give core points and the tooltip shows how many.
+4. **The four Blood Basin quests** (STATE 10): guides still only guess the zone.
+5. **Guide rows written for 0.5.x** (STATE 9): not re-read row by row.
+6. **Farm values** (STATE 4): `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress` are not on poe2db's 1.0 tablet pages. 1.0 Waystone modifiers are different mods (hybrids with more Rarity or Pack size), so the planner needs a rebuild, not new values.
+7. **Expedition Atlas points** for bosses other than The Aberration. Its 6 rests on the two guides in `bosses.ts`; ConquestCapped's pinnacle page gives no number.
+8. **Trial of the Sekhemas and Conquerors Castle** strategy details (Farm is hidden).
+9. **Console realm** on a trade link (needs Addy's Xbox).
 
 ## Needs Addy
 
@@ -54,6 +65,8 @@ What the [master plan](master-plan.md) leaves out on purpose. Nothing here block
 
 ## Found during the batches
 
+- (Batch 6) `SOUL_CORE_VALUE_CHANGES` in core is keyed "Jiquani's Thesis Soul Core", but PoB calls the item "Jiquani's Thesis", so that row may never match. Every other listed value still holds in PoB 0.27.0.
+- (Batch 6) The 1.0 tree has a Royal Lenience node and a Temple biome node that guides say to skip; neither is in the trap list.
 - (Batch 4) Saved data that parses but has one part in the wrong shape still loses that part with no copy (`salvage` in `lib/storage.ts`). Only data that can't be read at all is copied to `<key>:unreadable`.
 - (Batch 2) Not checked on a real phone: the stuck Link card on `/trade` with the on-screen keyboard up, and the safe area on iPhone.
 - (Batch 3) A pre-0.27.0 code is only judged when two checked stats match one way and none the other. With a single such stat, or only charm, flask or threshold choices picked, the engine isn't run on it.

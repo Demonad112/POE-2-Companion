@@ -233,7 +233,7 @@ const coreGlossary: GlossaryTerm[] = [
     term: "Charm",
     short: "A belt item that fires a short effect when its condition is met. Up to 6 slots in 1.0.",
     definition:
-      "Charms slot into your belt and fire a defensive or utility effect when a condition triggers, then recharge. 1.0 raised the limit from 3 to 6 slots. Your belt gives some and the Act 2 Ancient Vows reward adds 1.",
+      "Charms slot into your belt and fire a defensive or utility effect when a condition triggers, then recharge. 1.0 raised the limit from 3 to 6 slots. Your belt gives some and the Act 2 Ancient Vows reward adds 1. Hunter's Talisman, Rune of Liberation and Idol of Maxarius add 1 each.",
   },
 ];
 

@@ -105,6 +105,11 @@ export function guides10Source(note: string, overrides: Partial<SourceRef> = {})
   };
 }
 
+/** A fact read from 1.0 game data (PoE2DB, or Path of Building at the pinned commit). The note says where and when. */
+export function gameData10Source(note: string, overrides: Partial<SourceRef> = {}): SourceRef {
+  return { sourceDoc: "game-data-1.0", asOfPatch: "1.0", verified: "confirmed", note, ...overrides };
+}
+
 /** GGG's 1.0.0c patch notes (posted Dec 17, 2026). */
 export const PATCH_1_0_0C_URL = "https://pathofexile2.com/community/post/12865";
 
