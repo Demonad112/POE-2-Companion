@@ -1,7 +1,7 @@
 {
   "name": "PoE2 Endgame Companion",
   "lang": "en",
-  "short_name": "Endgame",
+  "short_name": "PoE2 Guide",
   "description": "Path of Exile 2 character analysis from a Path of Building code, plus an endgame checklist and Atlas planner.",
   "id": "./",
   "start_url": ".",

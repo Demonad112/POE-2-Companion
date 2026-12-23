@@ -192,6 +192,17 @@
     .topnav-links, .topnav-search { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .module-card, .module-icon { transition: none; } }
+  /* Phones: the tools are already in the tab bar, so each card is a short row. */
+  @media (width < 560px) {
+    .module-grid { --cols: 1; gap: 12px; }
+    .thread-rail { display: none; }
+    .module-card { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-content: start; min-height: 0; padding: 16px; }
+    .module-icon { grid-row: 1 / span 2; }
+    .module-title { margin: 0; }
+    .module-desc { margin-top: 4px; }
+    .module-foot { grid-column: 1 / -1; margin-top: 12px; padding-top: 10px; }
+    .module-deco { display: none; }
+  }
 
   /* -- Site additions (not in the bundle) -- */
   /* HomeHero's star map: the preview's absolute layer (center/cover, .9), kept behind the hero's text. */
@@ -249,10 +260,19 @@
     /* The links row is gone, so the brand's divider would stand alone. */
     .topnav-brand { margin-right: auto; padding-right: 0; border-right: 0; }
   }
-  /* Phones: the logo alone (the brand link keeps its name), leaving the middle of the bar for the docked companion. */
+  /* Phones: a short "PoE2 / Endgame" beside the logo, leaving the middle of the bar for the docked companion. Under
+     360px there is no room for both, so the logo stands alone (the brand link keeps its name). */
   @media (width < 480px) {
+    .topnav-brand .wm-mid { display: block; }
+    .topnav-brand .wm-end { display: none; }
+    .topnav-brand .wordmark { font-size: var(--fs-12); line-height: 1.15; }
+    .topnav-brand { min-width: var(--tap-min); min-height: var(--tap-min); gap: 8px; }
+    /* Compact mode keeps the link icons in the bar, which leaves no room for the name. */
+    :root[data-compact] .topnav-brand .wordmark { display: none; }
+  }
+  @media (width < 360px) {
     .topnav-brand .wordmark { display: none; }
-    .topnav-brand { min-width: var(--tap-min); min-height: var(--tap-min); justify-content: center; }
+    .topnav-brand { justify-content: center; }
   }
   /* Compact mode hides the tab bar, so the links stay in the bar as icons (globals.css hides the labels). */
   :root[data-compact] .topnav-links { display: flex; gap: 0; }

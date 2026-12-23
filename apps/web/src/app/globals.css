@@ -574,8 +574,6 @@ main [id] {
   font-family: var(--font-heading);
   font-size: var(--fs-22);
   font-weight: 700;
-  letter-spacing: var(--heading-tracking);
-  text-transform: uppercase;
   line-height: 1.1;
   margin-bottom: 20px;
   background: var(--gold-text);
@@ -674,6 +672,12 @@ main [id] {
 }
 :root[data-theme='light'] .sky-canvas {
   display: none;
+}
+/* Phones: nearly all text is loose over the sky, so it sits further back. */
+@media (width < 981px) {
+  .sky-canvas {
+    opacity: 0.45;
+  }
 }
 
 /* --- Threads (home tool cards) ----------------------------------------------

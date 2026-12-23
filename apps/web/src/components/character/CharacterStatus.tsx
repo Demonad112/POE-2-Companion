@@ -9,10 +9,9 @@ import { DataFailures } from '@/components/shared/DataFailures'
 import { fmt } from '@/components/ui'
 
 /**
- * Web audit C2/C3, under the character banner: which engine and data the result was read with, everything switched
- * off for this character and why (one list from core's `disabledChecks`: a newer league line, a tree the data does
- * not cover, the engine not running a pasted code), and the engine's own progress line. One quiet row when nothing
- * is off; the reasons open from it.
+ * Web audit C2/C3, under the character banner: which engine and data the result was read with, and what is switched
+ * off for this character (core's `disabledChecks`: a newer league line, a tree the data does not cover, the engine
+ * not running a pasted code). One row; the reasons, the engine's own line and the line-check note open from it.
  */
 export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
   const status = usePobEngineStatus()
@@ -33,28 +32,40 @@ export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
     </span>
   )
   const off = [...new Set(groups.flatMap((g) => g.checks))]
+  const loading = pasted && status.status === 'loading'
+  // An engine that failed says so without a tap.
+  const failed = pasted && (status.status === 'error' || (status.status === 'ready' && !!a.engine?.loadError))
+  const hasNotes =
+    groups.length > 0 ||
+    (pasted && (loading || failed || (status.status === 'ready' && !!a.engine) || !!a.reconciliation?.major))
   return (
     <section aria-label="What this check covers" data-testid="character-status" className="char-status">
-      {groups.length ? (
-        <details data-testid="disabled-checks">
+      {hasNotes ? (
+        <details data-testid={groups.length ? 'disabled-checks' : 'character-notes'} open={failed || undefined}>
           <summary>
             {line}
-            <span className="cs-off"> · Not checked: {off.join(', ')}</span>
+            {off.length ? <span className="cs-off"> · Not checked: {off.join(', ')}</span> : null}
+            {loading ? <span> · Calculating…</span> : null}
+            <span className="cs-more">Details</span>
           </summary>
-          <ul>
-            {groups.map((g) => (
-              <li key={g.key} data-group={g.key}>
-                <strong>{g.checks.join(', ')}:</strong> {g.reason}
-              </li>
-            ))}
-          </ul>
+          <div className="cs-body">
+            {groups.length ? (
+              <ul>
+                {groups.map((g) => (
+                  <li key={g.key} data-group={g.key}>
+                    <strong>{g.checks.join(', ')}:</strong> {g.reason}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <EngineStatus analysis={a} />
+            <LineCheckNote analysis={a} />
+          </div>
         </details>
       ) : (
         <p>{line}</p>
       )}
       <DataFailures />
-      <EngineStatus analysis={a} />
-      <LineCheckNote analysis={a} />
     </section>
   )
 }

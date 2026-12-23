@@ -13,7 +13,7 @@
 
 import type { PassiveTree, TreeNode } from '@poe2/core'
 import { NODE_KIND } from '@poe2/core'
-import { placeBadges, type BadgeInput } from './atlasBadges'
+import { placeBadges, placeLabels, type BadgeInput, type LabelInput } from './atlasBadges'
 import { treeToScreen, visibleBounds, type Viewport } from '../tree/geometry'
 
 export interface AtlasPalette {
@@ -224,19 +224,22 @@ export function renderAtlas(ctx: CanvasRenderingContext2D, o: AtlasRenderOptions
   }
   ctx.font = `600 11px ${p.font}`
   ctx.textBaseline = 'middle'
+  const names = new Map<number, string>()
+  const boxes: LabelInput[] = []
   for (const id of labelled) {
     const node = tree.node(id)
     if (!node || !node.name || !inView(node)) continue
     const pt = at(node)
-    const text = node.name
-    const w = ctx.measureText(text).width
-    const x = pt.x + nodeRadius(node, vp.scale) + 8
+    names.set(id, node.name)
+    boxes.push({ id, x: pt.x, y: pt.y, r: nodeRadius(node, vp.scale), w: ctx.measureText(node.name).width, keep: o.focused.has(id) })
+  }
+  for (const r of placeLabels(boxes)) {
     ctx.globalAlpha = 0.88
     ctx.fillStyle = p.surface
-    ctx.fillRect(x - 3, pt.y - 8, w + 6, 16)
+    ctx.fillRect(r.x, r.y, r.w, r.h)
     ctx.globalAlpha = 1
-    ctx.fillStyle = o.focused.has(id) ? p.focus : o.trap.has(id) ? p.trap : p.text
-    ctx.fillText(text, x, pt.y)
+    ctx.fillStyle = o.focused.has(r.id) ? p.focus : o.trap.has(r.id) ? p.trap : p.text
+    ctx.fillText(names.get(r.id)!, r.x + 3, r.y + r.h / 2)
   }
 }
 

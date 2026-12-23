@@ -28,3 +28,11 @@ describe("phone Filters button (batch 2)", () => {
     expect(html).toContain("Filters (1 active)");
   });
 });
+
+describe("build cards (UI batch)", () => {
+  it("says the import and Reference Build notes once, not on every card", () => {
+    const html = render(NO_FILTERS);
+    expect(html.match(/copy it to import it/g)).toHaveLength(1);
+    expect(html.match(/leaves your saved character alone/g)).toHaveLength(1);
+  });
+});

@@ -55,3 +55,10 @@
     color: var(--ink-mute);
   }
 }
+
+/* Wide screens have the room: the phases wrap instead of being cut off at the edge. */
+@media (width >= 981px) {
+  .phase-rail-scroll {
+    flex-wrap: wrap;
+  }
+}

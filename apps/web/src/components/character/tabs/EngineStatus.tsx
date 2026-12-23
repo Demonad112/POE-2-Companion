@@ -13,15 +13,22 @@ export function StartEngineButton() {
   )
 }
 
+/** The Damage tab's way to start the calculator on a phone; nothing once it has started or for a non-PoB code. */
+export function EngineStart({ analysis: a }: { analysis: Analysis }) {
+  const status = usePobEngineStatus()
+  return a.source === 'pob-export' && status.status === 'tap' ? <StartEngineButton /> : null
+}
+
 /**
- * One line at banner level (C3) on what Path of Building's engine is doing or added for a pasted code, or why it
+ * One line inside the banner notice (C3) on what Path of Building's engine is doing or added for a pasted code, or why it
  * failed. Why it did not run at all (a mismatched release, an unsupported tree) is in the disabled-checks list beside it
  * (`CharacterStatus`), so those states render nothing here.
  */
 export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
   const status = usePobEngineStatus()
   if (a.source !== 'pob-export' || status.status === 'off') return null
-  if (status.status === 'tap') return <StartEngineButton />
+  // Phones: the button that starts the calculator sits on the Damage tab (`EngineStart`).
+  if (status.status === 'tap') return null
   const note = a.engine
   let text: string
   let warn = false

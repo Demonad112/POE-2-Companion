@@ -190,13 +190,12 @@ test('the calculator asks for nothing before the tap, and starts after it', asyn
     if (r.url().includes('/pob-calc/')) asked.push(r.url())
   })
   await openExample(page)
+  // Every pass has run and the other tabs' code is warm by now; still nothing.
+  await openTab(page, 'damage')
   const start = page.getByRole('button', { name: /^Calculate every skill/ })
   await expect(start).toBeVisible()
   await expect(start).toContainText('4 MB')
   expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  // Every pass has run and the other tabs' code is warm by now; still nothing.
-  await openTab(page, 'damage')
-  await expect(start).toBeVisible()
   expect(asked).toEqual([])
   await start.click()
   await expect.poll(() => asked.length).toBeGreaterThan(0)
@@ -205,12 +204,14 @@ test('the calculator asks for nothing before the tap, and starts after it', asyn
 
 test('an empty reference slot leaves the button on your own character', async ({ page }) => {
   await openExample(page)
+  await openTab(page, 'damage')
   const start = page.getByRole('button', { name: /^Calculate every skill/ })
   await expect(start).toBeVisible()
   const slots = page.getByRole('group', { name: 'Character slot' })
   await slots.getByRole('button', { name: 'Reference Build' }).click()
   await expect(page.getByTestId('reference-slot')).toBeVisible()
   await slots.getByRole('button', { name: 'My Character' }).click()
+  await openTab(page, 'damage')
   await expect(start).toBeVisible()
 })
 
@@ -220,6 +221,7 @@ test('one tap covers the reference build too', async ({ page }) => {
     if (r.url().includes('/pob-calc/')) asked.push(r.url())
   })
   await openExample(page)
+  await openTab(page, 'damage')
   await page.getByRole('button', { name: /^Calculate every skill/ }).click()
   await expect.poll(() => asked.length).toBeGreaterThan(0)
   await page.getByRole('group', { name: 'Character slot' }).getByRole('button', { name: 'Reference Build' }).click()
@@ -227,7 +229,13 @@ test('one tap covers the reference build too', async ({ page }) => {
   await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill(mainCode)
   await slot.getByRole('button', { name: 'Inspect as reference' }).click()
   await expect(slot.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
-  await expect(slot.getByTestId('engine-status')).toBeVisible()
+  // The engine's line is in the notice, which opens itself when the engine fails: tap only while it is closed.
+  await expect(async () => {
+    const line = slot.getByTestId('engine-status')
+    if (!(await line.isVisible())) await slot.getByTestId('character-status').locator('summary').click({ timeout: 2000 })
+    await expect(line).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  await slot.getByRole('tab', { name: 'Damage' }).click()
   await expect(page.getByRole('button', { name: /^Calculate every skill/ })).toHaveCount(0)
 })
 

@@ -52,3 +52,49 @@ export function placeBadges(inputs: BadgeInput[], width: number, height: number)
   }
   return placed
 }
+
+export interface LabelInput {
+  id: number
+  /** Node centre on screen. */
+  x: number
+  y: number
+  /** Node radius on screen. */
+  r: number
+  /** Text width on screen. */
+  w: number
+  /** Always drawn (the current step), even over another name. */
+  keep?: boolean
+}
+
+export interface LabelRect {
+  id: number
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export const LABEL_H = 16
+
+/**
+ * Where each node's name goes: right of the node, else left, below or above it, whichever first overlaps no name
+ * already placed. A name that fits nowhere is left to the tooltip. Pass the ones that matter most first.
+ */
+export function placeLabels(inputs: LabelInput[]): LabelRect[] {
+  const placed: LabelRect[] = []
+  const free = (a: LabelRect) => !placed.some((p) => a.x < p.x + p.w && p.x < a.x + a.w && a.y < p.y + p.h && p.y < a.y + a.h)
+  for (const i of inputs) {
+    const w = i.w + 6
+    const mid = i.y - LABEL_H / 2
+    const spots: [number, number][] = [
+      [i.x + i.r + 5, mid],
+      [i.x - i.r - 5 - w, mid],
+      [i.x - w / 2, i.y + i.r + 3],
+      [i.x - w / 2, i.y - i.r - 3 - LABEL_H],
+    ]
+    const rects = spots.map(([x, y]) => ({ id: i.id, x, y, w, h: LABEL_H }))
+    const spot = rects.find(free) ?? (i.keep ? rects[0] : undefined)
+    if (spot) placed.push(spot)
+  }
+  return placed
+}

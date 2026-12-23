@@ -33,7 +33,8 @@ export function PageHeader({
       </h1>
       <Triad />
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-dim">{description}</p>
-      <p className="label-metric mt-3">
+      {/* Phones drop it: the banner and header badge already name the patch. */}
+      <p className="label-metric mt-3 max-[981px]:hidden">
         Data {CURRENT_PATCH} · checked {CHECKED_GAME.patch} · {LEAGUE_LABEL}
         {source ? ` · ${source}` : ""}
       </p>

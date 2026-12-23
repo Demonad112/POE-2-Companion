@@ -15,7 +15,7 @@ import { strategyNames } from "@/lib/homeStats";
 import { progressTotals, stepSummaries } from "@/lib/stepSummary";
 import { SITE_DESCRIPTION, jsonLdScript, webApplicationJsonLd } from "@/lib/structuredData";
 
-type Module = Pick<ModuleCardProps, "icon" | "title" | "desc" | "href"> & { status: ToolStatusProps };
+type Module = Pick<ModuleCardProps, "icon" | "title" | "desc" | "href" | "action"> & { status: ToolStatusProps };
 
 /** The tools in the mockup's order (Farm drops out while it is on hold). Descriptions stay under ~60 characters and only name what each tool does. */
 function modules(): Module[] {
@@ -26,13 +26,15 @@ function modules(): Module[] {
       title: "Campaign & Checklist",
       desc: "What to do next, from campaign end to a juiced farm.",
       href: "/checklist",
+      action: "Open checklist",
       status: { tool: "checklist", stepIds },
     },
     {
-      icon: "cog",
+      icon: "defence",
       title: "Character Analysis",
       desc: "Your character's top fixes, from its Path of Building code.",
       href: "/character",
+      action: "Check character",
       status: { tool: "character" },
     },
     {
@@ -40,6 +42,7 @@ function modules(): Module[] {
       title: "Atlas Tree Planner",
       desc: "Which Atlas nodes to take next, and which to skip.",
       href: "/atlas",
+      action: "Plan Atlas",
       status: { tool: "atlas", atlasIds },
     },
     {
@@ -47,6 +50,7 @@ function modules(): Module[] {
       title: "Farming Dashboard",
       desc: farmCardDesc(TIER_LIST_PATCH, LIVE_PATCH),
       href: "/dashboard",
+      action: "Open farming",
       status: { tool: "dashboard", strategyNames: strategyNames() },
     },
   ]);

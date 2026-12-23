@@ -52,7 +52,7 @@ describe('verdict (B1)', () => {
 
   it('reads damage as the slowest kill', () => {
     const v = verdict({ defence: def(0.84, 'A'), defense, gear: null, damage: damage(30, 'D', 3.2) })
-    expect(v).toMatchObject({ axis: 'damage', text: 'A tier 16 rare takes you 3.2 s to kill.' })
+    expect(v).toMatchObject({ axis: 'damage', text: 'A tier 16 rare takes you 3.2 s to kill.', detail: null })
   })
 
   it('breaks a grade tie on the lower score, then defence before damage before gear', () => {

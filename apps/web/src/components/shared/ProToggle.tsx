@@ -12,15 +12,11 @@ export function ProToggle({ className = "" }: { className?: string }) {
       aria-pressed={proDetail}
       title="Basic shows the short version; Pro adds the detail"
       onClick={() => setProDetail(!proDetail)}
-      className={`hit-area inline-flex items-center gap-2 border px-2.5 py-1 text-xs ${
-        proDetail ? "border-accent bg-accent-soft text-accent" : "border-line text-ink-dim hover:border-line-strong"
-      } ${className}`}
+      className={`hit-area inline-flex items-stretch overflow-hidden rounded-md border border-line-strong text-xs ${className}`}
     >
-      <span
-        aria-hidden
-        className={`inline-block size-2.5 border ${proDetail ? "border-accent bg-accent" : "border-ink-mute"}`}
-      />
-      Basic / Pro
+      <span className={`px-3 py-1.5 ${proDetail ? "text-ink-dim" : "bg-accent-soft text-accent"}`}>Basic</span>
+      <span className="sr-only"> / </span>
+      <span className={`border-l border-line-strong px-3 py-1.5 ${proDetail ? "bg-accent-soft text-accent" : "text-ink-dim"}`}>Pro</span>
     </button>
   );
 }

@@ -95,7 +95,7 @@ function gearVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
 function damageVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
   const d = i.damage!
   const hardest = d.rows.reduce((a, b) => (b.score < a.score ? b : a))
-  return { text: `A tier ${hardest.tier} rare takes you ${killSecs(hardest.ttk)} s to kill.`, detail: d.sentence }
+  return { text: `A tier ${hardest.tier} rare takes you ${killSecs(hardest.ttk)} s to kill.`, detail: null }
 }
 
 /** The verdict: the weakest graded axis's top finding, as one short sentence. */

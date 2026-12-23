@@ -69,9 +69,11 @@ export function TopNav({
           {/* eslint-disable-next-line @next/next/no-img-element -- the static site logo (public/images/logo.svg: `/icon.svg` is the favicon route, src/app/icon.svg) */}
           <img src={`${BASE_PATH}/images/logo.svg`} alt="" width={36} height={36} />
           <span className="wordmark text-gradient-gold">
-            PoE2 Endgame
-            <br />
-            Companion
+            PoE2 <span className="wm-mid">Endgame</span>
+            <span className="wm-end">
+              <br />
+              Companion
+            </span>
           </span>
         </Link>
         <div className="topnav-links">

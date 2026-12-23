@@ -7,6 +7,7 @@ import { DpsMatrix } from '@/components/DpsMatrix'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { DamageEstimates, useSkillEstimates } from './DamageEstimates'
 import { Panel } from './Panel'
+import { EngineStart } from './EngineStatus'
 import type { PanelProps } from './types'
 
 export default function DamageTab({ analysis: a, tiersState, catalogState, outlineInput }: PanelProps) {
@@ -20,6 +21,7 @@ export default function DamageTab({ analysis: a, tiersState, catalogState, outli
   const mixBelow = !calcListed && estimates.status === 'ready' && mainMixOf(estimates.report) !== null
   return (
     <Panel id="damage" title="Damage">
+      <EngineStart analysis={a} />
       <DpsMatrix
         dps={a.dps}
         damage={damage}

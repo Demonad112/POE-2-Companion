@@ -53,7 +53,7 @@ test('the modules launch their tools, in the mockup order, on the gold thread', 
   await expect(cards).toHaveCount(tools.length)
   const hrefs = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')!.replace(/\/$/, '')))
   expect(hrefs.map((h) => h.split('/').pop())).toEqual(tools)
-  await expect(cards.first()).toContainText('Launch module')
+  await expect(cards.first()).toContainText('Open checklist')
   for (const card of await cards.all()) {
     const box = (await card.boundingBox())!
     expect(box.height).toBeGreaterThanOrEqual(44)

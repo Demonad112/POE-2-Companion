@@ -143,3 +143,21 @@
 :root[data-compact] .topnav-links a[href*='/start'] {
   display: none;
 }
+
+@media (width < 981px) {
+  /* Enlarged text: the labels stop growing before they touch (vw does not scale with the text setting). */
+  .tab-bar a,
+  .tab-bar button {
+    font-size: clamp(11px, 3.1vw, 12px);
+  }
+}
+/* Phone on its side: give the page back the height the banner and tall bars take. */
+@media (width < 981px) and (height < 500px) {
+  :root {
+    --nav-h: 3rem;
+    --tabbar-h: 3rem;
+  }
+  .patch-banner {
+    display: none;
+  }
+}

@@ -126,6 +126,27 @@
 .char-status > p {
   margin: 0;
 }
+.char-status details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 0 12px;
+}
+.char-status .cs-more {
+  margin-left: auto;
+  color: var(--accent);
+}
+.char-status details[open] .cs-more {
+  text-decoration: underline;
+}
+.char-status .cs-body {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.char-status .cs-body p {
+  margin: 0;
+}
 .char-status summary {
   cursor: pointer;
   display: flex;
@@ -148,4 +169,20 @@
 .char-status li strong {
   font-weight: 500;
   color: var(--ink);
+}
+
+/* Phones: the wrapped tabs sit in even columns, and the banner's bottom brackets would cross them. */
+@media (width < 560px) {
+  .ct-bar.subtabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4.9rem, 1fr));
+  }
+  .ct-bar.subtabs [role='tab'] {
+    padding-inline: 4px;
+  }
+}
+@media (width < 981px) {
+  .char-banner .cb-corner-b {
+    display: none;
+  }
 }

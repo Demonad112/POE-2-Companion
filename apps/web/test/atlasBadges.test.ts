@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeBadges, type BadgeInput } from "../src/components/atlas/atlasBadges";
+import { placeBadges, placeLabels, type BadgeInput, type LabelInput, type LabelRect } from "../src/components/atlas/atlasBadges";
 
 const W = 390;
 const H = 360;
@@ -45,3 +45,25 @@ describe("placeBadges", () => {
     expect(placeBadges(Array.from({ length: 6 }, (_, k) => ({ id: k, x: 100, y: 100, r: 4, label: "1" })), W, H).length).toBe(4);
   });
 });
+
+describe('placeLabels', () => {
+  const node = (id: number, x: number, y: number, extra: Partial<LabelInput> = {}): LabelInput => ({ id, x, y, r: 10, w: 100, ...extra })
+  const apart = (rects: LabelRect[]) =>
+    rects.every((a, i) => rects.slice(i + 1).every((b) => a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h))
+
+  it('puts a lone name to the right of its node', () => {
+    expect(placeLabels([node(1, 200, 100)])).toEqual([{ id: 1, x: 215, y: 92, w: 106, h: 16 }])
+  })
+
+  it('moves a second name off the first', () => {
+    const rects = placeLabels([node(1, 200, 100), node(2, 240, 100)])
+    expect(rects).toHaveLength(2)
+    expect(apart(rects)).toBe(true)
+  })
+
+  it('leaves out a name with nowhere to go, unless it must be kept', () => {
+    const crowd = [1, 2, 3, 4, 5].map((id) => node(id, 200, 100))
+    expect(placeLabels(crowd).map((r) => r.id)).toEqual([1, 2, 3, 4])
+    expect(placeLabels([...crowd.slice(0, 4), node(5, 200, 100, { keep: true })]).map((r) => r.id)).toEqual([1, 2, 3, 4, 5])
+  })
+})

@@ -9,6 +9,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  /* Without it the centred toast wraps at half the screen. */
+  width: max-content;
   max-width: calc(100vw - 2rem);
   padding: 0.5rem 0.5rem 0.5rem 1rem;
   background: var(--overlay);
@@ -24,9 +26,7 @@
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-h) + 1rem);
   }
 }
-/* A full sentence: without max-content the centred toast wraps at half the screen. */
 .save-warning {
-  width: max-content;
   font-family: var(--font-body);
   font-size: var(--fs-13);
 }
