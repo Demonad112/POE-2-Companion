@@ -114,7 +114,7 @@ Labels in brackets are the ones code comments and tests use.
 | True logic [C2] | #140 | Damage grade edges match the rubric, "not graded" with Retry when data fails to load, data and checked patch labels, one named Atlas count, freshness can't pass on an old source |
 | Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
 | Finish plan | #146 | Master plan replaced by batches 1 to 5, `review-later.md` added, two decisions recorded |
-| Batch 6: 1.0 sources | #NNN | Essence crafting and Trial of Chaos back on the Checklist with 1.0 figures, search limit 250, Ritual notables, Delirium and Trial reward rows, tier table and five tablet values confirmed; the rest listed in review-later |
+| Batch 6: 1.0 sources | #154 | Essence crafting and Trial of Chaos back on the Checklist with 1.0 figures, search limit 250, Ritual notables, Delirium and Trial reward rows, tier table and five tablet values confirmed; the rest listed in review-later |
 | Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
 | Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
 | Batch 3: old PoB codes | #150 | Quest rewards of pre-0.27.0 codes restored for the engine, decided by exact fit with the code's totals; choice effect ids exported from PoB; `Buffer` fallbacks removed |
