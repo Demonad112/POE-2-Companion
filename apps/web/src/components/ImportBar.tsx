@@ -5,13 +5,13 @@ import Link from 'next/link'
 import { NinjaClient, NinjaError, looksLikePobCode, parseBuildSiteLink, parseProfileUrl, pobSiteLink, type BuildSiteLink, type OutlineBox, type OutlineConfigMode, type OutlineNinjaFill } from '@poe2/core'
 import { NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { useLocalStore } from '@/lib/localStore'
+import { fetchExampleCode } from '@/lib/exampleCharacter'
 import { recentCharacters, type RecentCharacter } from '@/lib/recentCharacters'
 import { isOffline } from '@/lib/online'
 import { BASE_PATH } from '@/lib/basePath'
 import { Button, Input, Segmented, Textarea, tabPanelProps } from './shared/controls'
 
 const EXAMPLE = 'https://poe.ninja/poe2/profile/Demonad112-2589/forbiddenrites/character/Yykiuy'
-const EXAMPLE_CODE_URL = `${BASE_PATH}/examples/smith-of-kitava-shield-wall-99.code.txt`
 const CONFIG_OPTIONS = [
   { value: 'ninja', label: 'poe.ninja config' },
   { value: 'own', label: 'My own config' },
@@ -429,21 +429,11 @@ export function ImportBar({
   async function tryExample() {
     setError(null)
     setBusy(true)
-    try {
-      const res = await fetch(EXAMPLE_CODE_URL)
-      if (!res.ok) {
-        setBusy(false)
-        setError('Could not load the example character.')
-        return
-      }
-      const code = (await res.text()).trim()
-      setBusy(false)
-      setPaste(code)
-      await submitPasteText(code)
-    } catch {
-      setBusy(false)
-      setError('Could not load the example character.')
-    }
+    const code = await fetchExampleCode()
+    setBusy(false)
+    if (!code) return setError('Could not load the example character.')
+    setPaste(code)
+    await submitPasteText(code)
   }
 
   return (
