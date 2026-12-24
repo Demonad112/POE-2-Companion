@@ -17,7 +17,7 @@ test('a missing chunk reloads the page once instead of showing the error page', 
   await expect.poll(() => documents, { timeout: 15_000 }).toBe(1)
   await expect(page).toHaveURL(/\/checklist\/$/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByText(FELL_OVER)).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: FELL_OVER })).toHaveCount(0)
   expect(documents).toBe(1)
   expect(errors.filter((e) => !/ChunkLoadError|Failed to load chunk/.test(e))).toEqual([])
   errors.length = 0
@@ -39,7 +39,7 @@ test('chunks that stay missing show the error page, with no second reload', asyn
   await page.route(/\/_next\/static\/chunks\//, (route) => route.fulfill({ status: 404, body: '' }))
 
   await page.locator('main a[href$="/checklist/"]').first().click()
-  await expect(page.getByText(FELL_OVER)).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: FELL_OVER })).toBeVisible({ timeout: 15_000 })
   expect(documents).toBe(0)
   expect(errors.filter((e) => !/ChunkLoadError|Failed to load chunk/.test(e))).toEqual([])
   errors.length = 0
