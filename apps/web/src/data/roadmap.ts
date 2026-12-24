@@ -78,7 +78,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Path through Powerful Map Boss nodes and put your best Waystone in them",
       "Run Magic Waystones on normal nodes and Rare ones on Powerful Map Boss nodes",
       "After Eons of Domination, slot a Transmuted Overseer Tablet to make a normal node powerful",
-      "After clearing T7 and T12, buy a few spare T6 and T11 Waystones; quest gates need them",
+      "After clearing T6 and T11, buy a few spare T5 and T10 Waystones; the Gateways and Enigma Chambers need them",
     ],
     tips: [
       "Example: holding 2× T9 and 1× T10, run the T9s to reach a Powerful node, then spend the T10 there for a guaranteed-ish T11.",
@@ -111,6 +111,7 @@ export const roadmapSteps: RoadmapStep[] = [
     tips: [
       "Since 0.5.5 the Trial of Sekhemas has inherent monster and reward bonuses from area level 65, because Atlas passives don't apply inside it.",
       "Early Atlas points go down the Essence path (fast currency, shortest route) toward the Waystone-quantity nodes on the right.",
+      "Save one guaranteed Barya node until you can run it with a T11+ Waystone (area level 75): the 4th Ascendancy needs a level 75+ Barya.",
     ],
     benchmarkGateIds: ["b-ascendancy-3-at-70", "b-honour-75"],
     source: videoSource([
@@ -226,9 +227,9 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 11,
     phase: "t11-checkpoint",
     title: "Grind T11 as the key gearing checkpoint",
-    why: "T11 drops already cover most good gear, and T15 is rarely better. Don't climb past what you clear fast.",
+    why: "T11 drops already cover most good gear. Don't climb past what you clear fast.",
     description:
-      "T11 Waystones are area level 75 — enough for tier-1 flat damage on rings/gloves, tier-1/2 life, tier-2 resistances and defences, +3 amulets, tier-2 physical on weapons and level-18 gems. T15 rarely does better. If T14–T15 is slow for your build, stop climbing and farm T11 until your gear is right.",
+      "T11 Waystones are area level 75 — enough for tier-1 flat damage on rings/gloves, tier-1/2 life, tier-2 resistances and defences, +3 amulets, tier-2 physical on weapons and level-18 gems. Higher tiers drop better loot, but if T14–T15 is slow for your build, stop climbing and farm T11 until your gear is right.",
     tips: [
       "Fubgun's nuance: run the highest tier you clear at a decent pace — don't spend 50–80% longer per map for slightly better drops.",
       "Look up your weapon base's item-level breakpoint (poe2db / wiki) and rush to the tier that drops it — weapons are usually the biggest upgrade.",
@@ -291,7 +292,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Quest Halls: Matriarch Hall + Patriarch Hall",
     why: "Both Halls must be cleared to build the Origin Core you need for the Arbiter of Divinity.",
     description:
-      "At the Origin Tower, Doryani sends you to the Patriarch Hall (Origin Spark) and Matriarch Hall (Origin Cradle) either side of the tower. Both bosses are hard — you should be comfortable in red maps. Look for the smooth orange beam; the pair usually spawns together, and since 0.5.5 they spawn much closer to the Ziggurat Refuge.",
+      "At the Origin Tower, Doryani sends you to the Patriarch Hall (Origin Spark) and Matriarch Hall (Origin Cradle) either side of the tower. Both need a T15+ Waystone, and both bosses are hard. Look for the smooth orange beam; the pair usually spawns together, and since 0.5.5 they spawn much closer to the Ziggurat Refuge.",
     tips: [
       "1.0: both Halls fail if you die in them, and you can't run that Hall again. Go in prepared.",
     ],
@@ -478,9 +479,9 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 26,
     phase: "masters-and-mechanics",
     title: "Ritual — King in the Mists → The Bodach",
-    why: "Quest Ritual without Ritual tablets to finish its chain and earn its points.",
+    why: "Its quest chain ends in The Bodach and earns the Ritual tree its Atlas points.",
     description:
-      "Ritual's hub sits next to the Fortress. Quest it without Ritual tablets.",
+      "Ritual's hub sits next to the Fortress. On the 5 body-part maps, save your best Ritual tablets and Waystones for the last ones, because each map you finish raises the Tribute. Tablets don't block the body-part drop.",
     actionItems: [
       "Path to the Ritual hub and run its point maps",
       "Spend Tribute on 'An Audience with the King'",
@@ -490,8 +491,9 @@ export const roadmapSteps: RoadmapStep[] = [
       "Complete the effigy and kill The Bodach",
       "Finish the remaining nearby Ritual point maps",
     ],
-    relatedMistakeIds: ["m-golden-rule-tablets-while-questing"],
-    source: video05Source(["VSeDfybR3Cc@25:21", "5Vp_3gUFbwI@09:57"]),
+    source: video05Source(["VSeDfybR3Cc@25:21", "5Vp_3gUFbwI@09:57"], {
+      note: "Tablet advice from ConquestCapped's 1.0 Rite of the Nameless guide (Dec 12), via research done 2026-12-24; the page wasn't opened.",
+    }),
   },
   {
     id: "step-chain-vaal-temple",
@@ -574,11 +576,11 @@ export const roadmapSteps: RoadmapStep[] = [
       "Kill Medved",
       "Kill Vorana",
       "Kill Uhtred",
-      "Kill Olroth and take Tiscalion's Flame",
+      "Kill Olroth and take the Shattered Triskelion",
       "Bring it back to Kingsmarch, sail to the crater and kill its boss",
     ],
     source: video05Source(["VSeDfybR3Cc@30:23", "5Vp_3gUFbwI@10:44"], {
-      note: "Boss and item names are from auto-captions.",
+      note: "Boss names are from auto-captions. Shattered Triskelion from Maxroll and ConquestCapped (1.0), via research done 2026-12-24; the pages weren't opened.",
     }),
   },
 

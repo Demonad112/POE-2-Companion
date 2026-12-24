@@ -35,10 +35,10 @@ export const pinnacleBosses: PinnacleBoss[] = [
       "Arbiter of Ash killed first",
       "Combine an Origin Cradle and Spark into an Origin Core and take it up the Origin Tower",
       "For each repeat kill, run a Matriarch and a Patriarch Hall outside the Fortress, or buy the Core",
-      "Bring 5,000+ life and 80%+ resistances; clear T15 comfortably first",
+      "Cap elemental resistances at 75%; clear T15 comfortably first",
     ],
     notes:
-      "0.5.5: kill it twice — the second, non-quest kill completes the entire Precursor Fortress and unlocks every Atlas point, replacing the old repeat-5-times Cardinal Device loop. 1.0 removed that Fortress auto-completion: every kill now grants Atlas points (fixed in 1.0.0b Hotfix 2), the rest of the core points come from Fortress icon maps and quest rewards, and both Halls fail if you die in them. 45% Lightning Resistance and Fire Vulnerability (0% Cold), so lightning builds bring exposure and a curse. Rakiata's Flow warning: unequip it on Fire or Tri-Elemental (Trinity) builds, because inverting Fire Vulnerability turns it into positive Fire Resistance. Two phases, unlimited attempts on the quest version. Phase 2 (web digest, unverified): around 40% it resets, spawns Aspect clones, and Divine Power orbs on the outer platforms grant the immunity you need to kill them. 0.5.4 added a Spear of Kitava drop.",
+      "0.5.5: kill it twice — the second, non-quest kill completes the entire Precursor Fortress and unlocks every Atlas point, replacing the old repeat-5-times Cardinal Device loop. 1.0 removed that Fortress auto-completion: every kill now grants Atlas points (fixed in 1.0.0b Hotfix 2), the rest of the core points come from Fortress icon maps and quest rewards, and both Halls fail if you die in them. 45% Lightning Resistance and Fire Vulnerability (0% Cold), so lightning builds bring exposure and a curse. Two phases, unlimited attempts on the quest version. Phase 2 (web digest, unverified): around 40% it resets, spawns Aspect clones, and Divine Power orbs on the outer platforms grant the immunity you need to kill them. 0.5.4 added a Spear of Kitava drop.",
     source: videoSource(["uMHfOL8sT6I@05:20", "5Vp_3gUFbwI@07:39", "5Vp_3gUFbwI@08:26"], {
       note: "Two-kill rule confirmed by the 0.5.5 patch notes and two 0.5.5 creator videos. Exchange availability: Scorpius (jOU2zNgLxJ0@05:18).",
     }),
@@ -75,12 +75,12 @@ export const pinnacleBosses: PinnacleBoss[] = [
     fragmentCost: [],
     gatingRequirements: [
       "Logbook quest line from the Ruins of Kingsmarch: Medved → Vorana → Uhtred → Olroth",
-      "Olroth drops Tiscalion's Flame — bring it to Kingsmarch and sail to the crater boss",
+      "Olroth drops the Shattered Triskelion — bring it to Kingsmarch and sail to the crater boss",
     ],
     notes:
       "Grand Expeditions awarded Atlas points in 0.5.5 (Lazy Exile), and 1.0 guides say Expedition keeps that award. Older guides also list Runic Splinters as a fragment currency without a count. The Aberration gives 6 Expedition Atlas points per kill (Maxroll and ConquestCapped, 1.0). Guides don't give a number for the other Expedition bosses.",
     source: video05Source(["VSeDfybR3Cc@30:23", "5Vp_3gUFbwI@10:44"], {
-      note: "Boss and item names are from auto-captions; 'Tiscalion's Flame' is unverified.",
+      note: "Boss names are from auto-captions. Shattered Triskelion from Maxroll and ConquestCapped (1.0), via research done 2026-12-24.",
     }),
   },
   {
@@ -94,7 +94,7 @@ export const pinnacleBosses: PinnacleBoss[] = [
       "Complete the effigy to summon The Bodach",
     ],
     notes:
-      "Bodach grants extra Ritual Atlas points; the rest come from nearby point maps. Web digests advise not running Ritual tablets during the 5 body-part maps (unverified).",
+      "Bodach grants extra Ritual Atlas points; the rest come from nearby point maps. Save your best tablets for the last of the 5 body-part maps.",
     source: video05Source(["VSeDfybR3Cc@25:21"]),
   },
   {

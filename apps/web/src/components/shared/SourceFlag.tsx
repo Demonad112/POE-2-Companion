@@ -1,5 +1,5 @@
 import type { SourceRef } from "@/lib/types";
-import { citationUrl } from "@/data/sourceMeta";
+import { citationUrl } from "@/lib/citationUrl";
 import { LIVE_PATCH } from "@/lib/constants";
 import { lineLabel, predatesLine } from "@/lib/patch";
 

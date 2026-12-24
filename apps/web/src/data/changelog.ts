@@ -17,6 +17,31 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    patch: '1.0.1',
+    date: '2026-12-24',
+    items: [
+      {
+        kind: 'game',
+        text: 'Checklist: a new panel lists what patch 1.0.1 changed in the endgame. Armaments of Evil is off the Atlas trap list.',
+      },
+      {
+        kind: 'game',
+        text: {
+          basic: 'Checklist: quest Waystone tiers, resistance targets and Ritual tablet advice are corrected for 1.0.',
+          pro: 'Checklist: quests need T5, T10 and T15 Waystones (not T6, T11 and T14), the pinnacle target is 75% elemental resistances with no life figure, and your best Ritual tablets go on the last body-part maps. The default targets on Character follow.',
+        },
+      },
+      {
+        kind: 'game',
+        text: 'Campaign: the Act 2 and Act 3 Blood Basin quests are listed, with their zones.',
+      },
+      {
+        kind: 'caveat',
+        text: 'The 1.0.1 list comes from summaries, not GGG’s own notes. The passive tree, gems, items, Atlas map and damage figures are still from 1.0.0.',
+      },
+    ],
+  },
+  {
     patch: '1.0.0c',
     date: '2026-12-23',
     items: [

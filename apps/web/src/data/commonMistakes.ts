@@ -34,9 +34,9 @@ export const commonMistakes: CommonMistake[] = [
   },
   {
     id: "m-rush-t15",
-    title: "Rushing T15 when T11 already gives ~95% of loot value",
+    title: "Rushing T15 before your gear is ready",
     description:
-      "T15 rarely beats T11 loot. Run the highest tier you clear quickly, and drop down if maps slow you.",
+      "Gear up at T11 first. Higher tiers drop better loot, but only pay off if you still clear quickly.",
     appliesToStage: ["roadmap"],
     source: video05Source(["VSeDfybR3Cc@09:07", "uMHfOL8sT6I@03:03"]),
   },
@@ -94,7 +94,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Tablets add more of a mechanic and slow its quest. Finish the quest first, then juice.",
     appliesToStage: ["atlas", "roadmap"],
-    relatedMechanics: ["abyss", "breach", "ritual"],
+    relatedMechanics: ["abyss", "breach"],
     source: atlasSource(),
   },
   {
@@ -161,6 +161,6 @@ export const commonMistakes: CommonMistake[] = [
       "While collecting the 5 body parts for The Bodach, run the chosen maps without Ritual tablets — they can get in the way of the quest drop.",
     appliesToStage: ["roadmap"],
     relatedMechanics: ["ritual"],
-    source: digestSource("Only the web digest says this; no creator video covers it."),
+    source: digestSource("Only the web digest says this. The 2026-12-24 research found the opposite: tablets don't block the drop."),
   },
 ];

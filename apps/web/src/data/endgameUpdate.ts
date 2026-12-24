@@ -1,6 +1,6 @@
 import type { EssenceEntry, PatchDelta, RegexEntry, SourcedLine, TrialModifier } from "@/lib/types";
 import type { DetailText } from "@/lib/detailMode";
-import { digestSource, gameData10Source, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL } from "./sourceMeta";
+import { digestSource, gameData10Source, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL, research10Source } from "./sourceMeta";
 
 /**
  * 0.5.5 endgame reference: what changed from 0.5.0, the Trial of Chaos rules,
@@ -48,9 +48,9 @@ export const patchDeltas: PatchDelta[] = [
   {
     id: "delta-corrupted-nexus",
     system: "Corrupted Nexus failures",
-    before: "Failing a Nexus, or dying and respawning on its map boss, could stop the Corrupted Boss spawning.",
-    now: "A failed Corrupted Nexus can be retried, and dying on the map boss no longer stops the Corrupted Boss spawning.",
-    source: digestSource(SPEC_ONLY),
+    before: "Failing a Nexus could stop the Corrupted Boss spawning.",
+    now: "You can retry it. Each death uses one revive; when they run out, open it again with a new Waystone that has at least 4 modifiers.",
+    source: research10Source("ConquestCapped and Dving 1.0 Corrupted Nexus guides (Dec 13)."),
   },
   {
     id: "delta-expedition",
@@ -237,6 +237,66 @@ export const oneZeroZeroCDeltas: PatchDeltaDetail[] = [
   },
 ];
 
+const RESEARCH_1_0_1 = research10Source("Patch 1.0.1 (Dec 23), from PoE2DB's copy of the notes.", { asOfPatch: "1.0.1" });
+
+/** What 1.0.1 (Dec 23) changed in the endgame. From research, not GGG's notes: CHECKED_GAME stays put until they are read. */
+export const oneZeroOneDeltas: PatchDeltaDetail[] = [
+  {
+    id: "delta-1-0-1-sevira",
+    system: "Sevira, Sovereign of Silas",
+    before: "Not a full pinnacle boss.",
+    now: {
+      basic: "Now a full pinnacle boss: 50% more life, unlimited revives and pinnacle loot.",
+      pro: "Now a full pinnacle boss: 50% more life, Corrupted Blood on several skills, unlimited revives and pinnacle loot. You can't pause during the fight.",
+    },
+    source: RESEARCH_1_0_1,
+  },
+  {
+    id: "delta-1-0-1-armaments",
+    system: "Armaments of Evil (Atlas, Abyss)",
+    before: "Always added a Desecrated modifier to Tier 5 rares from Abyssal monsters, so this site listed it as a trap.",
+    now: {
+      basic: "Now lets you choose one of three effects for those rares, so it's off the trap list.",
+      pro: "Now a Multi-Choice node with three effects for those rares, so it's off the trap list. The Atlas map here still shows its 1.0 text.",
+    },
+    source: RESEARCH_1_0_1,
+  },
+  {
+    id: "delta-1-0-1-on-the-wind",
+    system: "On the Wind (Atlas, Azmeri Spirits)",
+    before: "Had no option to hold Azmeri Spirits in place.",
+    now: {
+      basic: "Can now trap Azmeri Spirits in brambles until you release them.",
+      pro: "Has a new option that traps Azmeri Spirits in brambles until you release them. The Atlas map here still shows its 1.0 text.",
+    },
+    source: RESEARCH_1_0_1,
+  },
+  {
+    id: "delta-1-0-1-mausoleum",
+    system: "Mausoleum map boss",
+    before: "A long Blighted Core phase came before the boss.",
+    now: { basic: "That phase is gone, so you fight the Ravaging Blightfiend straight away." },
+    source: RESEARCH_1_0_1,
+  },
+  {
+    id: "delta-1-0-1-conquerors",
+    system: "Conquerors battles and Commanders",
+    before: "After an army wipe you respawned at a checkpoint, and Commanders cost more to send to queued maps.",
+    now: {
+      basic: "A Reattempt Battle button restarts a lost battle with all your troops. Commanders cost less, and Beckoning Warlords needs T15+ maps.",
+      pro: "A Reattempt Battle button restarts a lost battle with all your troops. Sending Commanders to queued maps costs less power, and they resume queued maps once you meet the requirements. Beckoning Warlords needs T15+ maps.",
+    },
+    source: RESEARCH_1_0_1,
+  },
+  {
+    id: "delta-1-0-1-tablets",
+    system: "Tablets with reduced effect",
+    before: "\"Reduced Effect of Tablet Explicit Modifiers\" wasn't rounded up.",
+    now: { basic: "Those reduced stats now round up, which helps most when you stack 4 tablets on a city map." },
+    source: RESEARCH_1_0_1,
+  },
+];
+
 const TRIAL_RULES_SOURCE = guides10Source(
   "TimeSaver's Trial of Chaos guide (Dec 18, 2026) and ConquestCapped's (Dec 12).",
 );
@@ -331,7 +391,7 @@ export const regexStrings: RegexEntry[] = [
     id: "rx-brick-2",
     label: "Soft bricks, group 2 (situational)",
     where: "atlas",
-    regex: '"Armaments of Evil|Symbiotic|Childhood"',
+    regex: '"Symbiotic|Childhood"',
     source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Man Trap and Mysterious Transference were removed, Living Metal was replaced by Symbiotic Strongboxes." },
   },
   { id: "rx-brick-3", label: "Soft bricks, group 3 (rippy boss scaling)", where: "atlas", regex: '"Draíocht|Bring Forth"', source: { ...REGEX_SOURCE, asOfPatch: "1.0", note: "Updated for 1.0 Atlas tree (poe2db 1.0 data_us.json, fetched 2026-12-18); Hunt the Apex → Light of the Draíocht, Bring Me Your Leader → Bring Forth the Unseen, Worthy Hunter removed." } },

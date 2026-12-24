@@ -12,13 +12,12 @@ import {
 describe('default targets', () => {
   it('take only the numbers the pinnacle benchmark states', () => {
     const label = benchmarkGates.find((g) => g.id === DEFAULT_TARGETS_SOURCE)!.label
-    expect(label).toMatch(/5,000\+ life/)
-    expect(label).toMatch(/80%\+ resistances/)
+    expect(label).toMatch(/elemental resistances at 75%/)
+    expect(label).not.toMatch(/life/)
     expect(DEFAULT_TARGETS.map((t) => [t.stat, t.want])).toEqual([
-      ['life', 5000],
-      ['fireRes', 80],
-      ['coldRes', 80],
-      ['lightningRes', 80],
+      ['fireRes', 75],
+      ['coldRes', 75],
+      ['lightningRes', 75],
     ])
   })
 

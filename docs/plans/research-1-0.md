@@ -1,5 +1,28 @@
 # PoE2 1.0 facts to verify
 
+## Results (2026-12-24)
+
+Answers came from another chat and were used as given, without opening the pages.
+
+| Question | Result on the site |
+|---|---|
+| A1 | 1.0.1 panel added. Atlas node text, `CHECKED_GAME` and the freshness feed not updated |
+| A2 | Not answered. Text unchanged; needs D4 |
+| A3 | Armaments of Evil off the trap list; the rest unchanged |
+| A4 | Claim wrong: removed from the boss notes, stays off the Checklist |
+| A5 | Still the #1 farm. Olroth drops the Shattered Triskelion. No points per boss besides 6 for The Aberration |
+| A6 | Claim wrong: the Ritual step says to save the best tablets for the last maps |
+| A7 | T11+, not T9+. Tip back |
+| A8 | Not found. Stays hidden |
+| A9 | a, e and g corrected (T11 loot, 75% resistances, T5/T10/T15). b, c, f and h stand. d: no guide sets level 85; text unchanged |
+| A10 | Stands. b: whether the boss heals was not answered |
+| B1 | Acts 2 and 3 shown. Act 4 conflicts, Act 5 is a guess: hidden |
+| B2, B3, B5 | Stay hidden, see [review-later](review-later.md) |
+| B4 | Retry shown; the map boss question is open |
+| B6, B7 | Not found. Stay hidden |
+| B8, B9 | Agree with what was already known. No change |
+| C1 to C4 | Farm stays hidden. C1 and C2 have no values; C3 confirmed |
+
 ## Prompt
 
 You are fact-checking a Path of Exile 2 guide site for game version 1.0 (released December 2026; the site was last

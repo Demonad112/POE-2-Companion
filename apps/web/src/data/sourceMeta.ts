@@ -79,18 +79,6 @@ export function digestSource(note: string): SourceRef {
   };
 }
 
-/** Parses `"<youtubeId>@mm:ss"` (or `h:mm:ss`) into a timestamped link. */
-export function citationUrl(citation: string): { href: string; label: string } | null {
-  const at = citation.lastIndexOf("@");
-  if (at <= 0) return null;
-  const id = citation.slice(0, at);
-  const stamp = citation.slice(at + 1).split(/[–-]/)[0];
-  const parts = stamp.split(":").map(Number);
-  if (parts.length < 2 || parts.some((n) => !Number.isFinite(n))) return null;
-  const seconds = parts.reduce((acc, n) => acc * 60 + n, 0);
-  return { href: `https://youtu.be/${id}?t=${seconds}`, label: stamp };
-}
-
 /**
  * A 1.0 endgame fact that dated 1.0 pages agree on (Dec 2026). The note names
  * them. Pass `verified: "unverified"` when only one page backs the claim.
@@ -103,6 +91,14 @@ export function guides10Source(note: string, overrides: Partial<SourceRef> = {})
     note,
     ...overrides,
   };
+}
+
+/**
+ * A fact from the owner's 1.0 research (docs/plans/research-1-0.md, 2026-12-24). Shown at the owner's request without
+ * opening the pages the note names, so the note says so.
+ */
+export function research10Source(note: string, overrides: Partial<SourceRef> = {}): SourceRef {
+  return guides10Source(`${note} From research done 2026-12-24; the pages weren't opened to check the quotes.`, overrides);
 }
 
 /** A fact read from 1.0 game data (PoE2DB, or Path of Building at the pinned commit). The note says where and when. */

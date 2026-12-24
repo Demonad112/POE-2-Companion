@@ -12,12 +12,11 @@ export const TARGETS_KEY = 'poe2-targets'
 /** The benchmark the defaults come from; only the numbers its label states are used. */
 export const DEFAULT_TARGETS_SOURCE = 'b-pinnacle-readiness'
 
-/** "Have 5,000+ life and 80%+ resistances before pinnacle bosses." */
+/** "Cap your elemental resistances at 75% before pinnacle bosses." */
 export const DEFAULT_TARGETS: readonly Target[] = Object.freeze([
-  { id: 'd-life', stat: 'life', op: '>=', want: 5000 },
-  { id: 'd-fire', stat: 'fireRes', op: '>=', want: 80 },
-  { id: 'd-cold', stat: 'coldRes', op: '>=', want: 80 },
-  { id: 'd-lightning', stat: 'lightningRes', op: '>=', want: 80 },
+  { id: 'd-fire', stat: 'fireRes', op: '>=', want: 75 },
+  { id: 'd-cold', stat: 'coldRes', op: '>=', want: 75 },
+  { id: 'd-lightning', stat: 'lightningRes', op: '>=', want: 75 },
 ])
 
 export const acceptTargets = (v: unknown): boolean => Array.isArray(v) && v.length <= 50 && v.every(isTarget)

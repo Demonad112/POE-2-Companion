@@ -1,11 +1,11 @@
 import type { BenchmarkGate } from "@/lib/types";
-import { atlasSource, strategySource, video05Source, videoSource } from "./sourceMeta";
+import { atlasSource, research10Source, strategySource, video05Source, videoSource } from "./sourceMeta";
 
 export const benchmarkGates: BenchmarkGate[] = [
   {
     id: "b-t11-gear-floor",
     label:
-      "Stop at T11 to gear up and cap resistances. It gives nearly all the loot of T15 for far less risk.",
+      "Stop at T11 to gear up and cap resistances. Higher tiers drop better loot but are riskier.",
     severity: "hard-gate",
     appliesBeforeStepId: "step-t11-park",
     source: strategySource(),
@@ -20,9 +20,9 @@ export const benchmarkGates: BenchmarkGate[] = [
   {
     id: "b-pinnacle-readiness",
     label:
-      "Have 5,000+ life and 80%+ resistances before pinnacle bosses.",
+      "Cap your elemental resistances at 75% before pinnacle bosses.",
     severity: "hard-gate",
-    source: strategySource(),
+    source: research10Source("75% is the default cap in 1.0. No 1.0 guide gives a life figure."),
   },
   {
     id: "b-level85-ascendancy",
@@ -40,9 +40,9 @@ export const benchmarkGates: BenchmarkGate[] = [
   {
     id: "b-waystone-breakpoints",
     label:
-      "Quests need T6, T11 and T14 Waystones. Buy a spare from Doryani after each one.",
+      "Quest Waystones: T5+ for Gateways, T10+ for Enigma Chambers, T15+ for Halls. Keep a spare.",
     severity: "soft-guideline",
-    source: atlasSource(),
+    source: research10Source("Overgear's endgame progression guide (Dec 18)."),
   },
   {
     id: "b-gateway-t5",

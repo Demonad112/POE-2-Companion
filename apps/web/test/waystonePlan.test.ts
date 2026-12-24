@@ -17,8 +17,8 @@ describe("planWaystones", () => {
     expect(p.doryaniSells).toBe(6);
     expect(p.reforge).toBe("3× T7 → 1× T8 at the Forgemaster's Bench");
     expect(p.nextGate?.tier).toBe(10);
-    expect(p.gatesPassed.map((g) => g.tier)).toEqual([5, 6]);
-    expect(p.backups).toEqual(["a few T6 (buy from Doryani)"]);
+    expect(p.gatesPassed.map((g) => g.tier)).toEqual([5]);
+    expect(p.backups).toEqual(["a few T5 (buy from Doryani)"]);
   });
 
   it("never plans past T15 and never reforges out of it", () => {
