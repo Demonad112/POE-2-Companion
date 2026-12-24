@@ -28,6 +28,17 @@
 .home-modules {
   margin-top: 0.5rem;
 }
+/* Four cards in a row need 1240px: below it the counts wrap and push into the description. Two columns get two rail
+   nodes, not four in two rows. */
+@media (width < 1240px) {
+  .home-modules .module-grid,
+  .home-modules .thread-rail {
+    --cols: 2;
+  }
+  .home-modules .thread-node:nth-child(n + 3) {
+    display: none;
+  }
+}
 /* A rail of four nodes over one column of cards would point at nothing: phones drop it. */
 @media (width < 560px) {
   .home-modules .module-grid {
