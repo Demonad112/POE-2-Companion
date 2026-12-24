@@ -50,7 +50,7 @@ export function Accordion({
     <details
       id={id}
       open={defaultOpen}
-      data-surface="data" className="card group overflow-clip transition-[border-color,box-shadow,transform]"
+      data-surface="data" className="card group min-w-0 overflow-clip transition-[border-color,box-shadow,transform]"
     >
       <summary className="relative flex cursor-pointer list-none items-center gap-3 transition-colors hover:bg-white/[0.03] [--focus-offset:-2px] [&::-webkit-details-marker]:hidden">
         <svg

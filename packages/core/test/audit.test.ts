@@ -177,6 +177,11 @@ describe('spirit reservation', () => {
     expect(audit.spirit!.unreservedPercent).toBeCloseTo(6.8, 1)
   })
 
+  it('names an over-reservation and keeps the meter at full', () => {
+    expect(auditSpirit({ Spirit: 100, SpiritUnreserved: -30 })).toMatchObject({ reserved: 130, overReserved: 30, reservedPercent: 100 })
+    expect(auditSpirit({ Spirit: 100, SpiritUnreserved: 40 })).toMatchObject({ overReserved: 0, reservedPercent: 60 })
+  })
+
   it('needs the export, and says so rather than reporting zero', () => {
     expect(auditSpirit(null)).toBeNull()
     const withoutPob = auditCharacter(model, tiers, null)

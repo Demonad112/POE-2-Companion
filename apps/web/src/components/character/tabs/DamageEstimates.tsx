@@ -96,7 +96,7 @@ export function DamageEstimates({ estimates: est, listSkills = true }: { estimat
     // PoB's engine has listed every skill above; only the gem-link findings are this section's own.
     if (est.status !== 'ready' || !est.links.length) return null
     return (
-      <section className="card p-4 sm:p-5" data-estimates="superseded" aria-labelledby="gem-links-title">
+      <section data-surface="data" className="card p-4 sm:p-5" data-estimates="superseded" aria-labelledby="gem-links-title">
         <h3 id="gem-links-title" className="h3">Gem links to fix</h3>
         <LinkFindings links={est.links} />
       </section>
@@ -107,7 +107,7 @@ export function DamageEstimates({ estimates: est, listSkills = true }: { estimat
   if (est.status === 'error') return <Empty>Skill estimates could not be read from this code.</Empty>
   const { report, links } = est
   return (
-    <section className="card p-4 sm:p-5" data-estimates={report.state} aria-labelledby="skill-estimates-title">
+    <section data-surface="data" className="card p-4 sm:p-5" data-estimates={report.state} aria-labelledby="skill-estimates-title">
       <h3 id="skill-estimates-title" className="h3">Damage per skill</h3>
       <ul className="mt-2">
         {report.skills.map((s) => (

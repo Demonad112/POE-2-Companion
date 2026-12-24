@@ -3,6 +3,7 @@
 import Link from "@/components/shared/Link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { returnFocus } from "@/lib/focus";
 import { ENDGAME_LINKS, isActive } from "./navLinks";
 
 /**
@@ -13,6 +14,7 @@ export function EndgameMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const current = ENDGAME_LINKS.some((l) => isActive(l, pathname));
 
   useEffect(() => {
@@ -20,7 +22,11 @@ export function EndgameMenu() {
     const away = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      returnFocus(ref.current, trigger.current);
+      setOpen(false);
+    };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
     return () => {
@@ -32,6 +38,7 @@ export function EndgameMenu() {
   return (
     <div ref={ref} className="relative">
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls="endgame-menu"

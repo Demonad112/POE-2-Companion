@@ -2,9 +2,10 @@
 
 import Link from "@/components/shared/Link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCloseOnBack } from "@/lib/closeOnBack";
 import { keyboardOpen } from "@/lib/keyboardOpen";
+import { returnFocus } from "@/lib/focus";
 import { OPEN_SEARCH_EVENT, preloadSearch } from "./CommandPalette";
 import { ProToggle } from "@/components/shared/ProToggle";
 import { MORE_ICON, MORE_SECTIONS, PHONE_TABS, isActive } from "./navLinks";
@@ -22,9 +23,15 @@ export function MobileTabBar() {
   const typing = useKeyboardOpen();
   const [more, setMore] = useState(false);
   useCloseOnBack(more, useCallback(() => setMore(false), []));
+  const sheet = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!more) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      returnFocus(sheet.current, moreButton.current);
+      setMore(false);
+    };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [more]);
@@ -35,7 +42,7 @@ export function MobileTabBar() {
   return (
     <>
       {more && !typing ? (
-        <div id="more-sheet" role="region" aria-label="More" className="more-sheet card p-2" data-no-lift>
+        <div ref={sheet} id="more-sheet" role="region" aria-label="More" className="more-sheet card p-2" data-no-lift>
           {MORE_SECTIONS.map((section) => (
             <div key={section.title}>
               <p className="eyebrow px-3 pt-2">{section.title}</p>
@@ -60,6 +67,8 @@ export function MobileTabBar() {
               type="button"
               className="hit-area border border-line px-2.5 py-1 text-xs text-ink-dim"
               onClick={() => {
+                // This button closes with the sheet: search returns focus to More instead.
+                moreButton.current?.focus();
                 setMore(false);
                 window.dispatchEvent(new Event(OPEN_SEARCH_EVENT));
               }}
@@ -85,6 +94,7 @@ export function MobileTabBar() {
           ))}
           <li>
             <button
+              ref={moreButton}
               type="button"
               aria-expanded={more}
               aria-controls="more-sheet"

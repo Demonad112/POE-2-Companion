@@ -2,7 +2,8 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useCloseOnBack } from "@/lib/closeOnBack";
-import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER } from "./searchStyles";
+import { focusIfLost } from "@/lib/focus";
+import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER, SEARCH_SCRIM } from "./searchStyles";
 
 /** Loaded on first open — see SearchDialog. */
 const loadSearchDialog = () => import("./SearchDialog");
@@ -18,12 +19,25 @@ export function CommandPalette() {
   // What was typed into the shell while the dialog's chunk loaded; the dialog starts from it.
   const [draft, setDraft] = useState("");
   useCloseOnBack(open, useCallback(() => setOpen(false), []));
+  // What had focus before the dialog took it. Cleared when a result is chosen: focus then follows the destination.
+  const opener = useRef<HTMLElement | null>(null);
+  const rememberOpener = () => {
+    const el = document.activeElement;
+    // Ctrl+K also closes: keep the first opener rather than the dialog's own input.
+    if (el instanceof HTMLElement && !el.closest('[role="dialog"]')) opener.current = el;
+  };
+  useEffect(() => {
+    if (!open) return;
+    // Runs after the dialog is gone, however it closed.
+    return () => focusIfLost(opener.current);
+  }, [open]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         preloadSearch();
+        rememberOpener();
         setDraft("");
         setOpen((o) => !o);
       } else if (e.key === "Escape") {
@@ -32,6 +46,7 @@ export function CommandPalette() {
     };
     const onOpenEvent = () => {
       preloadSearch();
+      rememberOpener();
       setDraft("");
       setOpen(true);
     };
@@ -46,7 +61,13 @@ export function CommandPalette() {
   if (!open) return null;
   return (
     <Suspense fallback={<SearchShell value={draft} onChange={setDraft} onClose={() => setOpen(false)} />}>
-      <SearchDialog initialQuery={draft} onClose={() => setOpen(false)} />
+      <SearchDialog
+        initialQuery={draft}
+        onClose={() => setOpen(false)}
+        onChoose={() => {
+          opener.current = null;
+        }}
+      />
     </Suspense>
   );
 }
@@ -61,8 +82,10 @@ function SearchShell({ value, onChange, onClose }: { value: string; onChange: (v
     inputRef.current?.focus();
   }, []);
   return (
-    <div className={SEARCH_BACKDROP} onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Search" aria-busy="true" className={SEARCH_FRAME} onClick={(e) => e.stopPropagation()}>
+    <div className={SEARCH_BACKDROP}>
+      {/* Click outside to close. A pointer shortcut only: Esc and the footer button do it by keyboard. */}
+      <button type="button" tabIndex={-1} aria-hidden="true" className={SEARCH_SCRIM} onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label="Search" aria-busy="true" className={SEARCH_FRAME}>
         <input
           ref={inputRef}
           aria-label="Search the guide"

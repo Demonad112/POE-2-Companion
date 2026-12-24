@@ -100,11 +100,15 @@
 
 /* --- Progress: imports as stars -------------------------------------------------------------------------- */
 .starchart {
+  position: relative;
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
-  height: auto;
+}
+.starchart > svg {
   display: block;
+  width: 100%;
+  height: auto;
   overflow: visible;
 }
 .starchart-line {
@@ -118,25 +122,28 @@
 .starchart-halo {
   fill: color-mix(in srgb, var(--accent) 22%, transparent);
 }
+/* A real button centred on each star. 32px wide: ten stars on a phone sit about that far apart. */
 .starchart-pick {
+  position: absolute;
+  width: 32px;
+  height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
   cursor: pointer;
 }
 .starchart-pick:focus-visible {
-  outline: none;
-}
-.starchart-pick:focus-visible .starchart-ring,
-.starchart-pick[aria-pressed='true'] .starchart-ring {
-  stroke: var(--accent);
-}
-/* Keyboard focus matches the site's 2px focus ring, so it reads apart from the 1px picked ring. */
-.starchart-pick:focus-visible .starchart-ring {
-  stroke-width: 2;
+  outline: var(--focus-ring);
 }
 .starchart-ring {
   fill: transparent;
   stroke: transparent;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
+}
+[data-picked] > .starchart-ring {
+  stroke: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .starchart-latest .starchart-halo {

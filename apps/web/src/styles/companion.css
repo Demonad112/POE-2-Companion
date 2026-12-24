@@ -226,6 +226,21 @@
 @keyframes wraith-bubble-in {
   from { opacity: 0; }
 }
+.wraith-say {
+  position: relative;
+}
+.wraith-skip {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+.wraith-skip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
 .wraith-line {
   font-size: var(--fs-16);
   line-height: 1.45;

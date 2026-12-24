@@ -35,6 +35,7 @@ import { slotForHash, useCharacterTab } from '@/lib/characterTab'
 import { ReferenceSlot, SlotSwitcher } from '@/components/character/ReferenceSlot'
 import type { CharacterMode } from '@/lib/referenceBuild'
 import { characterName } from '@/lib/characterName'
+import { cancelImportFocus, requestImportFocus } from '@/lib/focus'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 
 // Everything below the import box only renders once a character is loaded, so it is its own chunk. Overview (build card,
@@ -88,6 +89,8 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
   const setImportBusy = useCallback((b: boolean) => {
     setBusy(b)
     if (b) {
+      // Started from the import box, which is about to close: the results take focus when they land.
+      if (document.getElementById('import-box')?.contains(document.activeElement)) requestImportFocus()
       setBoxOpen(false)
       void loadResults()
     }
@@ -245,6 +248,7 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
   const handleResult = useCallback(async (r: ImportResult) => {
     if (!r.ok) {
       // The bar shows the error next to the URL that failed; repeating it here showed it twice.
+      cancelImportFocus()
       setError(null)
       setBoxOpen(true)
       return

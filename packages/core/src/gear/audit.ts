@@ -225,8 +225,13 @@ export function auditAttributes(pobStats: Record<string, number> | null): Attrib
 export interface SpiritReport {
   total: number
   reserved: number
+  /** Negative when more is reserved than there is; `overReserved` carries that case. */
   unreserved: number
   unreservedPercent: number
+  /** How far the reservations exceed the total, 0 when they fit. */
+  overReserved: number
+  /** Share of the total in use, held to 0-100 for a meter. */
+  reservedPercent: number
 }
 
 /**
@@ -251,6 +256,8 @@ export function auditSpirit(pobStats: Record<string, number> | null): SpiritRepo
     reserved: total - unreserved,
     unreserved,
     unreservedPercent: Number(((unreserved / total) * 100).toFixed(1)),
+    overReserved: Math.max(0, -unreserved),
+    reservedPercent: Math.min(100, Math.max(0, Number((((total - unreserved) / total) * 100).toFixed(1)))),
   }
 }
 

@@ -44,8 +44,8 @@ export function TargetsCard({ analysis }: { analysis: Analysis }) {
       </p>
       {targets.length ? (
         <div className="overflow-x-auto border border-line">
-          <table className="tabular w-full text-sm">
-            <thead className="border-b border-line bg-surface-sunken">
+          <table className="tabular w-full text-sm max-sm:block">
+            <thead className="border-b border-line bg-surface-sunken max-sm:sr-only">
               <tr className="text-left text-xs text-ink-mute">
                 <th scope="col" className="px-3 py-2 font-normal">Stat</th>
                 <th scope="col" className="px-3 py-2 font-normal">Target</th>
@@ -54,12 +54,13 @@ export function TargetsCard({ analysis }: { analysis: Analysis }) {
                 <th scope="col" className="px-3 py-2 font-normal"><span className="sr-only">Remove</span></th>
               </tr>
             </thead>
-            <tbody>
+            {/* Phones: each target wraps onto its own lines, so Remove is on screen without swiping sideways. */}
+            <tbody className="max-sm:block">
               {targets.map((t, i) => {
                 const r = results[i]!
                 return (
-                  <tr key={t.id} className="border-t border-line first:border-t-0" data-target={t.stat}>
-                    <td className="px-3 py-1.5">
+                  <tr key={t.id} className="border-t border-line first:border-t-0 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:py-1" data-target={t.stat}>
+                    <td className="px-3 py-1.5 max-sm:w-full">
                       <Select
                         aria-label="Stat"
                         value={t.stat}
@@ -104,11 +105,14 @@ export function TargetsCard({ analysis }: { analysis: Analysis }) {
                         )}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 text-right">{show(r.have, r.unit)}</td>
+                    <td className="px-3 py-1.5 text-right">
+                      <span className="mr-1 text-xs text-ink-mute sm:hidden">Now</span>
+                      {show(r.have, r.unit)}
+                    </td>
                     <td className="px-3 py-1.5">
                       <Verdict r={r} />
                     </td>
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="px-3 py-1.5 text-right max-sm:ml-auto">
                       <Button
                         variant="ghost"
                         size="sm"

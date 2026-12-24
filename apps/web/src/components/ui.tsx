@@ -95,7 +95,7 @@ export function Tag({ children, tone = 'default' }: { children: ReactNode; tone?
     default: 'border-line-strong text-ink-dim',
     danger: 'border-danger/50 bg-danger/10 text-danger',
     warn: 'border-warn/50 bg-warn/10 text-warn',
-    good: 'border-good/45 bg-good/10 text-good',
+    good: 'border-good-line bg-good-soft text-good-ink',
     accent: 'border-accent/45 bg-accent/10 text-accent',
   } as const
   return <span className={`chip ${map[tone]}`}>{children}</span>

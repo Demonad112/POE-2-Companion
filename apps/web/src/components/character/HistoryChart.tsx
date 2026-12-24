@@ -83,7 +83,7 @@ function Row({ metric, snapshots }: { metric: Metric; snapshots: CharacterSnapsh
         ) : null}
       </div>
       {/* The line stretches to the box; the dot is HTML over it so it stays round. */}
-      <div className="relative mr-1.5 h-11 w-28 sm:w-full" aria-hidden="true">
+      <div className="relative mr-1.5 h-11 w-28 sm:w-full" aria-hidden="true" data-no-swipe="">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
