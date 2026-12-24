@@ -16,7 +16,7 @@ import { biomes } from "@/data/biomes";
 import { essences, oneZeroDeltas, patchDeltas, regexStrings } from "@/data/endgameUpdate";
 import { oneZeroChanges, primerFacts, tierBreakpoints } from "@/data/mechanicsPrimer";
 import { glossary } from "@/data/glossary";
-import { citationUrl } from "@/data/sourceMeta";
+import { citationUrl } from "@/lib/citationUrl";
 import { PHASE_ORDER } from "@/lib/roadmapOrder";
 import { WAYSTONE_GATES } from "@/lib/waystonePlan";
 import type { SourceRef } from "@/lib/types";
