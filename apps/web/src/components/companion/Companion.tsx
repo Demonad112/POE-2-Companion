@@ -234,7 +234,8 @@ export default function Companion() {
     <aside ref={root} aria-label="Companion guide" className="wraith">
       {current && (
         <div id="wraith-bubble" role="dialog" aria-modal="false" aria-labelledby="wraith-line" className="wraith-bubble">
-          <p className="wraith-line" aria-live="polite" onClick={() => setSkip(true)}>
+          <div className="wraith-say">
+          <p className="wraith-line" aria-live="polite">
             <span id="wraith-line" className="sr-only">
               {current.text}
             </span>
@@ -246,6 +247,19 @@ export default function Companion() {
               ))}
             </span>
           </p>
+          {/* Over the line while it types: a click shows all of it. */}
+          {talking && !skip ? (
+            <button
+              type="button"
+              className="wraith-skip"
+              aria-label="Show the whole line"
+              onClick={() => {
+                setSkip(true)
+                firstChoice.current?.focus()
+              }}
+            />
+          ) : null}
+          </div>
           <ul className="wraith-choices">
             {current.choices.map((c, i) => {
               const ref = i === 0 ? (el: HTMLElement | null) => void (firstChoice.current = el) : undefined

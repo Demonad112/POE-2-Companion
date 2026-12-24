@@ -43,42 +43,45 @@ export function StarChart({ snapshots }: { snapshots: CharacterSnapshot[] }) {
   const rs = shown.map((s) => 2.5 + rOf(s.dps) * 4)
   const sel = shown[picked]!
 
-  const onKey = (i: number) => (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      setPicked(i)
-    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+  const onKey = (i: number) => (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
       const next = Math.max(0, Math.min(latest, i + (e.key === 'ArrowRight' ? 1 : -1)))
       setPicked(next)
-      ;(e.currentTarget.parentElement?.children[next] as SVGGElement | undefined)?.focus()
+      ;e.currentTarget.parentElement?.querySelectorAll('button')[next]?.focus()
     }
   }
 
   return (
     <div>
-      <svg className="starchart" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${shown.length} imports as stars: higher is more life, bigger is more DPS`}>
+      <div className="starchart" role="group" aria-label={`${shown.length} imports as stars: higher is more life, bigger is more DPS`}>
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
         <polyline className="starchart-line" fill="none" points={xs.map((x, i) => `${x},${ys[i]}`).join(' ')} />
         <g>
           {shown.map((s, i) => (
-            <g
-              key={s.at}
-              role="button"
-              tabIndex={i === picked ? 0 : -1}
-              aria-pressed={i === picked}
-              aria-label={`Import of ${day(s.at)}`}
-              className={`starchart-pick ${i === latest ? 'starchart-latest' : ''}`}
-              onClick={() => setPicked(i)}
-              onKeyDown={onKey(i)}
-            >
+            <g key={s.at} className={i === latest ? 'starchart-latest' : undefined} data-picked={i === picked || undefined}>
               <circle className="starchart-halo" cx={xs[i]} cy={ys[i]} r={rs[i]! * 2} />
               <circle className="starchart-star" cx={xs[i]} cy={ys[i]} r={rs[i]} />
               <circle className="starchart-ring" cx={xs[i]} cy={ys[i]} r={rs[i]! + 7} />
-              <circle cx={xs[i]} cy={ys[i]} r={18} fill="transparent" />
             </g>
           ))}
         </g>
       </svg>
+      {/* The stars are drawn; the buttons over them are what is clicked and focused. */}
+      {shown.map((s, i) => (
+        <button
+          key={s.at}
+          type="button"
+          tabIndex={i === picked ? 0 : -1}
+          aria-pressed={i === picked}
+          aria-label={`Import of ${day(s.at)}`}
+          className="starchart-pick"
+          style={{ left: `${(xs[i]! / W) * 100}%`, top: `${(ys[i]! / H) * 100}%` }}
+          onClick={() => setPicked(i)}
+          onKeyDown={onKey(i)}
+        />
+      ))}
+      </div>
       <p className="mt-2 text-xs text-ink-mute">
         {day(sel.at)}
         {picked === latest ? ', latest import' : ''}. Higher is more life; bigger is more DPS.

@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useCloseOnBack } from "@/lib/closeOnBack";
-import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER } from "./searchStyles";
+import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER, SEARCH_SCRIM } from "./searchStyles";
 
 /** Loaded on first open — see SearchDialog. */
 const loadSearchDialog = () => import("./SearchDialog");
@@ -61,8 +61,10 @@ function SearchShell({ value, onChange, onClose }: { value: string; onChange: (v
     inputRef.current?.focus();
   }, []);
   return (
-    <div className={SEARCH_BACKDROP} onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Search" aria-busy="true" className={SEARCH_FRAME} onClick={(e) => e.stopPropagation()}>
+    <div className={SEARCH_BACKDROP}>
+      {/* Click outside to close. A pointer shortcut only: Esc and the footer button do it by keyboard. */}
+      <button type="button" tabIndex={-1} aria-hidden="true" className={SEARCH_SCRIM} onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label="Search" aria-busy="true" className={SEARCH_FRAME}>
         <input
           ref={inputRef}
           aria-label="Search the guide"

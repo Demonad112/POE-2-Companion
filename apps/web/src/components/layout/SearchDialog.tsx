@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchIndex, type SearchCategory, type SearchEntry } from "@/lib/searchIndex";
-import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER } from "./searchStyles";
+import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER, SEARCH_SCRIM } from "./searchStyles";
 
 const LISTBOX_ID = "search-results";
 const optionId = (i: number) => `search-result-${i}`;
@@ -88,8 +88,10 @@ export default function SearchDialog({ onClose, initialQuery = "" }: { onClose: 
   };
 
   return (
-    <div className={SEARCH_BACKDROP} onClick={() => onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Search" className={SEARCH_FRAME} onClick={(e) => e.stopPropagation()}>
+    <div className={SEARCH_BACKDROP}>
+      {/* Click outside to close. A pointer shortcut only: Esc and the footer button do it by keyboard. */}
+      <button type="button" tabIndex={-1} aria-hidden="true" className={SEARCH_SCRIM} onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label="Search" className={SEARCH_FRAME}>
         <input
           ref={inputRef}
           role="combobox"
@@ -159,7 +161,9 @@ export default function SearchDialog({ onClose, initialQuery = "" }: { onClose: 
         </ul>
         <div className={SEARCH_FOOTER}>
           <span>↑↓ to navigate · Enter to select</span>
-          <span>Esc to close</span>
+          <button type="button" className="hit-area hover:text-ink" onClick={onClose}>
+            Esc to close
+          </button>
         </div>
       </div>
     </div>
