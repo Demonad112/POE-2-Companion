@@ -40,8 +40,8 @@ export type CharacterMode = 'personal' | 'reference' | 'compare'
 
 /** What each failure tells the reader, in plain words. */
 export const REFERENCE_ERROR_TEXT: Record<ReferenceError, string> = {
-  'storage-unavailable': 'This browser is blocking session storage, so a reference build cannot be kept here. Your own character is unchanged.',
-  'invalid-schema': 'The saved reference build could not be read. Clear it and paste the code again.',
+  'storage-unavailable': 'This browser is blocking session storage, so a build cannot be kept here. Your own character is unchanged.',
+  'invalid-schema': 'The saved build could not be read. Close it and paste the code again.',
   'invalid-code': 'That does not look like a PoB2 code. Copy the whole code from Path of Building or the build page and paste it again.',
   'too-large': 'That code is larger than any real build, so it was not loaded.',
   'unsupported-format': 'That is not a raw PoB2 code. Open the link, copy its PoB code, and paste the code instead.',
@@ -130,6 +130,11 @@ export function clearReference(store: Store | null = sessionStore()): SlotResult
     return { ok: false, error: 'storage-unavailable' }
   }
   return { ok: true, reference: null }
+}
+
+/** What a loaded build is called: a listed build keeps its name from the list, a pasted one uses the name in its code. */
+export function referenceName(ref: Pick<ReferenceBuild, 'source' | 'title'>, decodedName?: string | null): string {
+  return ref.source === 'catalog' ? ref.title : decodedName || ref.title
 }
 
 /** A manual paste as a reference record. The title is a placeholder until the decoded build names itself. */

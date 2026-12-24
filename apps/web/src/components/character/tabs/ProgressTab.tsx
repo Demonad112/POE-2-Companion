@@ -1,11 +1,9 @@
 'use client'
 
-import { characterName } from '@/lib/characterName'
-import { checkTargets, snapshotKey } from '@poe2/core'
+import { checkTargets } from '@poe2/core'
 import { Accordion } from '@/components/shared/Accordion'
 import { StatusChip } from '@/components/shared/Instruments'
 import { Progress } from '@/components/Progress'
-import { CompareCharacters } from '../CompareCharacters'
 import { Panel } from './Panel'
 import type { PanelProps } from './types'
 import type { CharacterHistory } from '@/lib/useCharacterHistory'
@@ -73,13 +71,6 @@ export default function ProgressTab({ analysis: a, history }: PanelProps) {
         }
       >
         <Progress history={history} bare />
-      </Accordion>
-      <Accordion
-        id="compare"
-        title="Compare with another character"
-        summary="Side by side with a character you imported before, from saved snapshots"
-      >
-        <CompareCharacters currentKey={snapshotKey(a.identity)} currentName={characterName(a)} bare />
       </Accordion>
     </Panel>
   )

@@ -208,7 +208,7 @@ test('an empty reference slot leaves the button on your own character', async ({
   const start = page.getByRole('button', { name: /^Calculate every skill/ })
   await expect(start).toBeVisible()
   const slots = page.getByRole('group', { name: 'Character slot' })
-  await slots.getByRole('button', { name: 'Reference Build' }).click()
+  await slots.getByRole('button', { name: 'Builds' }).click()
   await expect(page.getByTestId('reference-slot')).toBeVisible()
   await slots.getByRole('button', { name: 'My Character' }).click()
   await openTab(page, 'damage')
@@ -224,10 +224,10 @@ test('one tap covers the reference build too', async ({ page }) => {
   await openTab(page, 'damage')
   await page.getByRole('button', { name: /^Calculate every skill/ }).click()
   await expect.poll(() => asked.length).toBeGreaterThan(0)
-  await page.getByRole('group', { name: 'Character slot' }).getByRole('button', { name: 'Reference Build' }).click()
+  await page.getByRole('group', { name: 'Character slot' }).getByRole('button', { name: 'Builds' }).click()
   const slot = page.getByTestId('reference-slot')
-  await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill(mainCode)
-  await slot.getByRole('button', { name: 'Inspect as reference' }).click()
+  await slot.getByLabel('Or paste your own build code').fill(mainCode)
+  await slot.getByRole('button', { name: 'Analyse this code' }).click()
   await expect(slot.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
   // The engine's line is in the notice, which opens itself when the engine fails: tap only while it is closed.
   await expect(async () => {
@@ -242,7 +242,7 @@ test('one tap covers the reference build too', async ({ page }) => {
 test('the yellow note names stats, not ids', async ({ page }) => {
   await openExample(page)
   const note = page.getByTestId('line-check-note')
-  await expect(note).toContainText('Life')
+  await expect(note).toContainText('Lightning Resistance')
   await expect(note).not.toContainText('breakdown:')
 })
 

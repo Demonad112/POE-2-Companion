@@ -1,4 +1,3 @@
-import { characterName } from './characterName'
 import { baseClassOf, mainSkillDps, type Analysis, type BaseClass, type HealthCheck, type HealthCheckId, type HealthStatus, type ProvenImmunity, type SkillDamage, type SnapshotDiff } from '@poe2/core'
 
 /** Damage types in the order the ring and the split bar draw them. */
@@ -106,7 +105,8 @@ export function shareCardData(
   const { identity, defense, dps } = a
   const weakest = [...defense.maxHits].sort((x, y) => x.value - y.value)[0]
   return {
-    name: characterName(a),
+    // Someone else reads the card, so an unnamed character is never "your" anything here.
+    name: a.identity.name || (a.source === 'pob-export' ? 'Path of Building build' : 'Unnamed character'),
     subtitle: [
       identity.level !== null && identity.level !== undefined ? `Level ${identity.level}` : null,
       identity.className || null,

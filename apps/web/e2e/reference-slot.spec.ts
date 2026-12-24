@@ -21,13 +21,14 @@ test('a pasted reference build analyses on its own and leaves the saved characte
   }, PERSONAL)
   await page.goto('character/#slot=reference')
   const slot = page.getByTestId('reference-slot')
-  await expect(slot.getByRole('heading', { name: 'No reference build loaded' })).toBeVisible()
+  await expect(slot.getByRole('heading', { name: 'Builds', exact: true })).toBeVisible()
+  await expect(slot.getByTestId('build-row')).toHaveCount(5)
   const switcher = page.getByRole('group', { name: 'Character slot' })
-  await expect(switcher.getByRole('button', { name: 'Reference Build' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(switcher.getByRole('button', { name: 'Compare Both' })).toBeDisabled()
+  await expect(switcher.getByRole('button', { name: 'Builds' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(switcher.getByRole('button', { name: 'Compare' })).toBeEnabled()
 
-  await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill(`  ${mainCode}\n`)
-  await slot.getByRole('button', { name: 'Inspect as reference' }).click()
+  await slot.getByLabel('Or paste your own build code').fill(`  ${mainCode}\n`)
+  await slot.getByRole('button', { name: 'Analyse this code' }).click()
   await expect(slot.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
   await expect(slot.getByText('Health checks')).toBeVisible()
   // A reference keeps no history, so it has no Progress tab and offers no share link.
@@ -38,17 +39,18 @@ test('a pasted reference build analyses on its own and leaves the saved characte
   expect(await page.evaluate(dump, Object.keys(PERSONAL))).toEqual(PERSONAL)
 
   // A bad paste keeps the current reference.
-  await slot.getByText('Load a different reference').click()
-  await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill('not a build code')
-  await slot.getByRole('button', { name: 'Inspect as reference' }).click()
+  await slot.getByText('Choose another build').click()
+  await slot.getByLabel('Or paste your own build code').fill('not a build code')
+  await slot.getByRole('button', { name: 'Analyse this code' }).click()
   await expect(slot.getByRole('alert').filter({ hasText: 'does not look like a PoB2 code' })).toBeVisible()
   await expect(slot.locator('#verdict-title')).toBeVisible()
 
-  // A refresh keeps it (same tab), then Clear returns to your own character.
+  // A refresh keeps it (same tab), then Close build goes back to the list, still on Builds.
   await page.reload()
   await expect(page.getByTestId('reference-slot').locator('#verdict-title')).toBeVisible({ timeout: 30_000 })
-  await page.getByTestId('reference-slot').getByRole('button', { name: 'Clear reference' }).click()
-  await expect(switcher.getByRole('button', { name: 'My Character' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('reference-slot').getByRole('button', { name: 'Close build' }).click()
+  await expect(switcher.getByRole('button', { name: 'Builds' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('build-row').first()).toBeVisible()
   expect(await page.evaluate(() => window.sessionStorage.getItem('poe2c.character.reference.v1'))).toBeNull()
   expect(await page.evaluate(dump, Object.keys(PERSONAL))).toEqual(PERSONAL)
 })
@@ -61,25 +63,23 @@ test('the switcher fits a 360px phone and the paste box is reachable', async ({ 
   const box = (await switcher.boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(360)
-  await expect(page.getByLabel('Paste a PoB2 code to inspect as reference')).toBeVisible()
+  await expect(page.getByLabel('Or paste your own build code')).toBeVisible()
 })
 
-// B6 (A11, A12, A15): Compare Both opens once both slots have an analysis, lines the two up with text differences,
+// B6 (A11, A12, A15): Compare is always open; once both sides have an analysis it lines the two up with text differences,
 // and fits a phone without sideways scrolling.
-test('Compare Both lines up your character and the reference once both are analysed', async ({ page, isMobile }) => {
+test('Compare lines up your character and a pasted build once both are analysed', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 360, height: 740 })
   await page.goto(`character/#pob=${mainCode}`)
   await expect(page.locator('#verdict-title').first()).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
   const switcher = page.getByRole('group', { name: 'Character slot' })
-  const compare = switcher.getByRole('button', { name: 'Compare Both' })
-  await expect(compare).toBeDisabled()
+  const compare = switcher.getByRole('button', { name: 'Compare' })
 
-  await switcher.getByRole('button', { name: 'Reference Build' }).click()
+  await switcher.getByRole('button', { name: 'Builds' }).click()
   const slot = page.getByTestId('reference-slot')
-  await slot.getByLabel('Paste a PoB2 code to inspect as reference').fill(mainCode)
-  await slot.getByRole('button', { name: 'Inspect as reference' }).click()
+  await slot.getByLabel('Or paste your own build code').fill(mainCode)
+  await slot.getByRole('button', { name: 'Analyse this code' }).click()
   await expect(slot.locator('#verdict-title')).toBeVisible({ timeout: 30_000 })
-  await expect(compare).toBeEnabled()
   await compare.click()
 
   const view = page.getByTestId('compare-both')
@@ -90,7 +90,7 @@ test('Compare Both lines up your character and the reference once both are analy
   await expect(shown.getByText(/levels? \(context\)/)).toBeVisible()
   await expect(shown.getByText('Fire resistance')).toBeVisible()
   // The same build on both sides: every comparable figure is even, never a fabricated gap.
-  await expect(view.getByText(/reference higher|yours higher/)).toHaveCount(0)
+  await expect(view.getByText(/build higher|yours higher/)).toHaveCount(0)
   expect(page.url()).not.toContain(mainCode.slice(0, 40))
 
   if (isMobile) {
@@ -100,9 +100,53 @@ test('Compare Both lines up your character and the reference once both are analy
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   }
 
-  // Clearing the reference leaves nothing to compare, so the page falls back to your character.
-  await switcher.getByRole('button', { name: 'Reference Build' }).click()
-  await slot.getByRole('button', { name: 'Clear reference' }).click()
-  await expect(switcher.getByRole('button', { name: 'My Character' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(compare).toBeDisabled()
+  // With the build closed there is nothing to compare: the tab stays open and asks for a pick.
+  await switcher.getByRole('button', { name: 'Builds' }).click()
+  await slot.getByRole('button', { name: 'Close build' }).click()
+  await compare.click()
+  await expect(view).toHaveCount(0)
+  await expect(page.getByLabel('Compare with')).toHaveValue('')
+})
+
+// The simpler site, batch 1: the five listed builds open and compare without leaving Character.
+test('a listed build opens under its own name, compares, and leaves localStorage byte-for-byte unchanged', async ({ page }) => {
+  await page.goto(`character/#pob=${mainCode}`)
+  await expect(page.locator('[data-next-steps]:not([data-pending])')).toBeVisible({ timeout: 30_000 })
+  const saved = () => page.evaluate(() => JSON.stringify(Object.entries(window.localStorage).sort()))
+  const before = await saved()
+
+  const switcher = page.getByRole('group', { name: 'Character slot' })
+  await switcher.getByRole('button', { name: 'Builds' }).click()
+  const slot = page.getByTestId('reference-slot')
+  // The switcher was tapped below the results: the tab still opens at its top.
+  await expect(slot.getByRole('heading', { level: 1, name: 'Builds' })).toBeInViewport()
+  await slot.getByRole('button', { name: 'Analyse Fire Trap' }).click()
+  await expect(slot.getByRole('heading', { level: 1, name: 'Fire Trap' })).toBeVisible()
+  await expect(slot.locator('[data-verdict-plate] .vp-who', { hasText: 'Fire Trap' }).first()).toBeVisible({ timeout: 30_000 })
+
+  // Compare from the list replaces the open build and names the new one, never the old.
+  await slot.getByText('Choose another build').click()
+  await slot.getByRole('button', { name: 'Compare Detonate Dead' }).click()
+  await expect(switcher.getByRole('button', { name: 'Compare' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/#slot=compare$/)
+  const view = page.getByTestId('compare-both')
+  await expect(view.getByRole('heading', { name: /and Detonate Dead$/ })).toBeVisible({ timeout: 30_000 })
+  await expect(view).not.toContainText('Fire Trap')
+
+  // And from the picker.
+  await page.getByLabel('Compare with').selectOption({ value: 'build:catalog-shadow-fire-trap-22' })
+  await expect(view.getByRole('heading', { name: /and Fire Trap$/ })).toBeVisible({ timeout: 30_000 })
+  expect(await saved()).toBe(before)
+})
+
+test('Compare with no character loaded says so and can load the example', async ({ page }) => {
+  await page.goto('character/#slot=compare')
+  const panel = page.getByTestId('compare-panel')
+  await expect(panel.getByRole('button', { name: 'Load your character' })).toBeVisible()
+  await panel.getByRole('button', { name: 'Try an example character' }).click()
+  const picker = page.getByLabel('Compare with')
+  await expect(picker).toBeVisible({ timeout: 30_000 })
+  // Nothing is picked for the player, and the example's own build comes last.
+  await expect(picker).toHaveValue('')
+  await expect(picker.locator('option').last()).toContainText('Detonate Dead')
 })
