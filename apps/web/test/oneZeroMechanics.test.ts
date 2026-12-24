@@ -1,6 +1,8 @@
 /** Section F of the second 1.0 change report: 1.0 rule changes in the primer and the two new classes on /start. */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { oneZeroChanges } from "@/data/mechanicsPrimer";
+import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
 import { START_CLASSES } from "@/data/startClasses";
 import { glossary } from "@/data/glossary";
 
@@ -26,6 +28,18 @@ describe("1.0 rule changes", () => {
     expect(text("one-zero-critical-weakness")).toMatch(/10 times.*8 seconds/);
     expect(text("one-zero-spell-levels")).toMatch(/staff \+4.*wand \+3.*focus \+1/);
     expect(text("one-zero-charm-slots")).toMatch(/3 to 6/);
+  });
+});
+
+describe("tablet modifier cap", () => {
+  it("names the 1.0 Atlas node that adds a modifier, not the one 1.0 removed", () => {
+    const tree = JSON.parse(
+      readFileSync(fileURLToPath(new URL("../../../packages/data/generated/atlas-tree.json", import.meta.url)), "utf8")
+    ) as { nodes: Record<string, { n: string; s?: string[] }> };
+    const node = Object.values(tree.nodes).find((n) => n.s?.some((l) => /Tablets.*\+1 Maximum Modifier/.test(l)))!;
+    const { detail } = primerFacts.find((f) => f.id === "primer-tablet-mods")!;
+    expect(detail).toContain(node.n);
+    expect(detail).not.toContain("Partial Translation");
   });
 });
 

@@ -11,7 +11,7 @@ import { commonMistakes } from "@/data/commonMistakes";
 import { essences, patchDeltas, regexStrings } from "@/data/endgameUpdate";
 import { glossary } from "@/data/glossary";
 import { leagueQuestRows } from "@/data/leagueQuests";
-import { tierBreakpoints } from "@/data/mechanicsPrimer";
+import { oneZeroChanges, primerFacts, tierBreakpoints } from "@/data/mechanicsPrimer";
 import { roadmapSteps } from "@/data/roadmap";
 import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
 import { STEP_TITLES } from "@/data/stepTitles";
@@ -123,25 +123,37 @@ describe("Atlas traps and search strings (the one exception)", () => {
 });
 
 describe("single unverified sentences", () => {
+  const step = (id: string) => orderedSteps.find((s) => s.id === id)!;
+
   it("are gone while their rows stay", () => {
-    const step = (id: string) => orderedSteps.find((s) => s.id === id)!;
     expect(step("step-doryani-revival").tips ?? []).toEqual([]);
     expect(step("step-juiced-loop").tips ?? []).toEqual([]);
     expect(ATLAS_POINT_SOURCES.pro).not.toContain("Precursor Tower");
+    expect(step("step-chain-ritual").tips ?? []).toEqual([]);
+    expect(JSON.stringify(step("step-precursor-tower").tips)).not.toContain("Barya");
+    expect(JSON.stringify(step("step-enigma-chambers").tips)).not.toContain("portal out");
+    expect(JSON.stringify(step("step-kill-divinity").tips)).not.toContain("Rakiata");
   });
 
-  it("leave no 'unverified' in the text of any shown row", () => {
+  it("leave Basic showing only the tip it showed before on the Divinity and Ritual steps", () => {
+    const core = (id: string) => (step(id).coreTips ?? []).map((i) => step(id).tips?.[i]);
+    expect(core("step-kill-divinity")).toEqual([expect.stringMatching(/^This kill will NOT unlock your full Atlas/)]);
+    expect(core("step-chain-ritual")).toEqual([]);
+  });
+
+  it("leave no 'unverified' or 'web-digest' in the text of any shown row", () => {
     const text = JSON.stringify([
       orderedSteps.map((s) => [s.title, s.why, s.description, s.tips, s.actionItems]),
       atlasClusters.filter(isShown).map((c) => [c.name, c.description, c.descriptionPro]),
       commonMistakes.filter(isShown).map((m) => [m.title, m.description]),
       patchDeltas.filter(isShown).map((d) => [d.system, d.before, d.now]),
       glossary.map((g) => [g.short, g.definition]),
+      [...primerFacts, ...oneZeroChanges].filter(isShown).map((f) => [f.topic, f.short, f.detail]),
       ATLAS_POINT_SOURCES,
       searchIndex.map((e) => [e.title, e.subtitle]),
       atlasTrapNodes.map((t) => t.problem),
       regexStrings.map((r) => r.label),
     ]);
-    expect(text).not.toMatch(/unverified|conflicting sources|on hold|paused/i);
+    expect(text).not.toMatch(/unverified|web[- ]digest|conflicting sources|on hold|paused/i);
   });
 });

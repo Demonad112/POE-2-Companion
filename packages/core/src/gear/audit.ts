@@ -299,7 +299,7 @@ export const SOUL_CORE_VALUE_CHANGES: Readonly<Record<string, readonly SoulCoreV
     { where: 'Boots', now: '15% increased speed of Recoup Effects', before: '12%' },
     { where: 'Helmet', now: '10% of Damage taken Recouped as Life', before: '8%' },
   ],
-  "Jiquani's Thesis Soul Core": [
+  "Jiquani's Thesis": [
     { where: 'Helmet', now: '+1 to maximum Mana per 3 Item Armour on Equipped Helmet', before: '+1 per 2 Item Energy Shield' },
   ],
   "Uromoti's Soul Core of Attenuation": [

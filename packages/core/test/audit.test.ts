@@ -301,6 +301,18 @@ describe('soul core value changes', () => {
     expect(r?.changes).toContainEqual({ where: 'Helmet', now: '+2% to Maximum Cold Resistance', before: '+1%' })
   })
 
+  it("matches Jiquani's Thesis by its in-game name", () => {
+    const [r] = auditSoulCoreChanges([gear('Helmet', ["Jiquani's Thesis"])])
+    expect(r?.changes).toEqual([
+      { where: 'Helmet', now: '+1 to maximum Mana per 3 Item Armour on Equipped Helmet', before: '+1 per 2 Item Energy Shield' },
+    ])
+  })
+
+  it('names every listed core as the game data does, or it could never match', () => {
+    const itemClasses = readFileSync(new URL('../../data/generated/mod-tiers.json', import.meta.url), 'utf8')
+    for (const name of Object.keys(SOUL_CORE_VALUE_CHANGES)) expect(itemClasses.includes(`${JSON.stringify(name)}:"SoulCore"`), name).toBe(true)
+  })
+
   it('ignores unlisted cores and the inactive weapon set', () => {
     expect(auditSoulCoreChanges([gear('Helmet', ['Soul Core of Nobody']), gear('Weapon 2', ['Soul Core of Tzamoto'], false)])).toEqual([])
   })

@@ -15,6 +15,12 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
    - Trial of Chaos: 17 new Soul Cores and the 40% conversion. Trials' area-level bonuses.
    - Essence rules: a full side always loses a mod on that side; Vaal Orb on essence crystals.
    - Juiced-loop waystone omen tip: ConquestCapped says the Chaotic Ritual omens can't be obtained.
+   - Four Checklist tips, taken off on 2026-12-24 because only the web digest says them. Put each back as a tip on its step in `roadmap.ts` if a 1.0 source agrees:
+     - `step-precursor-tower`: save the guaranteed Barya node until you can run it with a T9+ Waystone, so its key is high enough for the 4th Ascendancy.
+     - `step-enigma-chambers`: claim the fragment in the chamber before you portal out.
+     - `step-kill-divinity`: unequip Rakiata's Flow on Fire or Tri-Elemental (Trinity) builds, because it turns the boss's Fire Vulnerability into Fire Resistance (same claim as `delta-rakiata`). It showed in Basic too (`coreTips`).
+     - `step-chain-ritual`: no Ritual tablets during the 5 body-part maps, because they may interfere with the quest drop (same claim as `m-ritual-tablets-during-bodach-parts`). It showed in Basic too.
+   - The Rakiata and Ritual tablet claims are also in the boss notes in `bosses.ts`, which only show with Farm. Source or remove them before Farm returns.
    - "About 2 points per Precursor Tower": ConquestCapped says wall towers give core points and the tooltip shows how many.
 4. **The four Blood Basin quests** (STATE 10): guides still only guess the zone.
 5. **Guide rows written for 0.5.x** (STATE 9): not re-read row by row.
@@ -39,7 +45,7 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 - Flaky browser tests (STATE 18).
 - The Qimah quest reward, which has no tree node in PoB 0.27.0.
 - Usage tracking. Addy decided against it for now.
-- The full phone audit, plus keyboard focus order, the calculator's timeout and out-of-memory handling, and an old tab left open across a deploy. None of these were tested.
+- The full phone audit, plus keyboard focus order, and the calculator's timeout and out-of-memory handling. None of these were tested.
 
 **Cut from the earlier plan.** Details: `git show f80d860:docs/plans/master-plan.md`.
 
@@ -55,7 +61,7 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 
 The batch did audit items 9–17, the Android name, landscape and large-text fixes, Atlas name overlap and a desktop pass. Left:
 
-- **First visit right after a deploy can show "This page fell over"** (seen once on 2026-12-23: a stylesheet chunk failed to load; loading the page again fixed it). A returning visitor hits it, so it is worth fixing before wider sharing.
+- **"This page fell over" right after a deploy** (seen once on 2026-12-23): a page whose script or stylesheet chunk fails to load now reloads itself once (`lib/chunkReload.ts`). The cause, an open page asking for files the new deploy replaced, is likely but was never reproduced on the live site.
 - **Checklist and Atlas block on a slow CPU** (audit, about 780 and 540 ms). Rendering closed phases only when opened would break step links, search and find-in-page without more work.
 - **Manifest screenshots** for Android's richer install prompt.
 - **Settings live in two places** (the header menu and the footer). Moving them removes the footer's Settings column, so it needs Addy's yes.
@@ -70,7 +76,6 @@ The batch did audit items 9–17, the Android name, landscape and large-text fix
 
 ## Found during the batches
 
-- (Batch 6) `SOUL_CORE_VALUE_CHANGES` in core is keyed "Jiquani's Thesis Soul Core", but PoB calls the item "Jiquani's Thesis", so that row may never match. Every other listed value still holds in PoB 0.27.0.
 - (Batch 6) The 1.0 tree has a Royal Lenience node and a Temple biome node that guides say to skip; neither is in the trap list.
 - (Batch 4) Saved data that parses but has one part in the wrong shape still loses that part with no copy (`salvage` in `lib/storage.ts`). Only data that can't be read at all is copied to `<key>:unreadable`.
 - (Batch 2) Not checked on a real phone: the stuck Link card on `/trade` with the on-screen keyboard up, and the safe area on iPhone.

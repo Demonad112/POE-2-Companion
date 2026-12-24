@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import Link from 'next/link'
+import { reloadForMissingChunk } from '@/lib/chunkReload'
 import { CURRENT_PATCH } from '@/lib/constants'
 import { reportError } from '@/lib/errBeacon'
 
@@ -12,6 +13,12 @@ import { reportError } from '@/lib/errBeacon'
  * small: this chunk loads on every route (H1-1).
  */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const card = useRef<HTMLDivElement>(null)
+  // Before paint, so a page that is about to reload doesn't flash the error card.
+  useLayoutEffect(() => {
+    if (reloadForMissingChunk(error) && card.current) card.current.hidden = true
+  }, [error])
+
   useEffect(() => {
     console.error(error)
     reportError('render')
@@ -28,7 +35,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       )
 
   return (
-    <div data-surface="data" className="card mt-8">
+    <div ref={card} data-surface="data" className="card mt-8">
       <p className="eyebrow">Something broke</p>
       <h1 className="h3 mt-1">This page fell over</h1>
       <p className="mt-2 text-sm text-ink-dim">
