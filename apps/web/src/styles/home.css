@@ -12,7 +12,7 @@
 .home-v2 .hero-lede {
   text-wrap: balance;
 }
-/* The counts here are words ("No character imported yet"), longer than the mockup's figures: they wrap, the launch
+/* The counts here are words ("No character yet"), longer than the mockup's figures: they wrap, the launch
    label never does. */
 .home-modules .module-foot {
   gap: 12px;

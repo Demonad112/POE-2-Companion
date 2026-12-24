@@ -10,7 +10,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`). **Patch 1.0.1 came out on 2026-12-23** and changed skills, supports and ascendancies, so damage figures can be off until PoB releases a 1.0.1 build (0.27.0 was still the newest on 2026-12-23). `CHECKED_GAME` stays at 1.0.0c until someone reads GGG's 1.0.1 notes.
 - **Browser calculator:** on. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
-- **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
+- **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`), and the Start here and Builds pages (`START_PUBLIC` / `BUILDS_PUBLIC` = false in `lib/pageAvailability.ts`; `public/_redirects` sends `/start` to Campaign and `/builds` to Character's builds). To bring a page back, flip its flag and delete its redirect rows.
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
 - **Character page audit (2026-12-24):** fixes for its 8 major issues are merged (#157) and were looked at on the live site; the over-reserved spirit message wasn't seen there, a core test covers it. The 13 minor and 5 polish findings are untouched.
@@ -79,6 +79,8 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
 
+- Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on What's new only.
+
 **Dropped**
 - Web audit: preloading Cinzel, raising 11px text to 12px, retuning `--dmg-*` colours, moving the CSP into the header, more rate limits on `/api/pob-link` (it has them), removing `'wasm-unsafe-eval'` (the calculator needs it).
 - Unspecced ideas: progress QR sync, snapshot diff, boss matrix, compact toggle, `share_target` callout.
@@ -129,5 +131,6 @@ Labels in brackets are the ones code comments and tests use.
 | Character page audit | #157, #158 | The 8 major issues fixed, real buttons |
 | 1.0 research | `claude/apply-1-0-research` | 1.0.1 panel, corrected quest tiers, readiness target, Ritual tablet and T11 advice, Armaments of Evil off the trap list, Act 2 and 3 Blood Basins, Nexus retry and Barya tip back |
 | Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
+| Simpler site 2: hide pages | `claude/simpler-site-2-hide-pages` | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.
