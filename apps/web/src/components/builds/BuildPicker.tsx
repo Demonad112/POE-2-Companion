@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
 import { usePrefs } from "@/hooks/usePrefs";
-import { BASE_PATH } from "@/lib/basePath";
 import {
   NO_FILTERS,
   activeFilterCount,

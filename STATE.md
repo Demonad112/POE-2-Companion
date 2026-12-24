@@ -15,6 +15,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Character page audit (2026-12-24):** fixes for its 8 major issues are merged (#157) and were looked at on the live site; the over-reserved spirit message wasn't seen there, a core test covers it. The 13 minor and 5 polish findings are untouched.
 
+- **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds.
+
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
@@ -50,7 +52,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 1. **Hosts:** nothing to do for the planned batches. `poe2db.tw`, `pathofexile2.com`, `maxroll.gg` and `pobb.in` are open. On 2026-12-22 `www.poe2wiki.net` and `mobalytics.gg` answered a plain fetch with 403.
 2. **Workers Builds variables:** make sure `NEXT_PUBLIC_LIVE_PATCH` and `NEXT_PUBLIC_LEAGUES` are unset for Production and Previews. Set `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1` for Production and retry the build, so the site says some data may be outdated; unset it once the data is on 1.0.1. Leave `NEXT_PUBLIC_NINJA_PROXY_BASE` alone. Production looks right from outside (patch 1.0.0, current leagues, no outdated banner); Previews were not checked.
 3. **Daily caps (item 14):** say whether launch traffic has settled.
-4. **In game or on the Xbox:** the loot filter menu path on `/start`, and whether a trade link opens the console realm.
+4. **In game:** the loot filter menu path on `/start`. The site covers phone and desktop browsers only, so the Xbox check is dropped (2026-12-24).
 5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104), `claude/tonight-card` (closed as #136), `claude/exciting-cray-yz1gq1` (#145, replaced by the master plan).
 6. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (the example character) into Discord once and check that the card shows. This is the one step of batch 5 left.
 
@@ -75,7 +77,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Saved IDs stay stable for progress, quests, Atlas and Character, including `RETIRED_ATLAS_CLUSTER_IDS`.
 - Campaign level targets stay empty. Guide copy has Basic and Pro; Character analysis results do not.
 - Share previews show the character name, class, ascendancy, level and main skill, never the account (#94).
-- `/builds` keeps the owner's five 1.0 snapshots; Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
+- The owner's five 1.0 snapshots (`data/starterBuilds.ts`) open in Character's Builds and Compare tabs. The hidden `/builds` page still uses them too. The example character is one of them, Detonate Dead. Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
 - Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on What's new only.
@@ -130,6 +132,7 @@ Labels in brackets are the ones code comments and tests use.
 | Character page audit | #157, #158 | The 8 major issues fixed, real buttons |
 | 1.0 research | `claude/apply-1-0-research` | 1.0.1 panel, corrected quest tiers, readiness target, Ritual tablet and T11 advice, Armaments of Evil off the trap list, Act 2 and 3 Blood Basins, Nexus retry and Barya tip back |
 | Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
-| Simpler site 2: hide pages | `claude/simpler-site-2-hide-pages` | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
+| Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
+| Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

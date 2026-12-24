@@ -8,7 +8,6 @@ import { useLocalStore } from '@/lib/localStore'
 import { fetchExampleCode } from '@/lib/exampleCharacter'
 import { recentCharacters, type RecentCharacter } from '@/lib/recentCharacters'
 import { isOffline } from '@/lib/online'
-import { BASE_PATH } from '@/lib/basePath'
 import { Button, Input, Segmented, Textarea, tabPanelProps } from './shared/controls'
 
 const EXAMPLE = 'https://poe.ninja/poe2/profile/Demonad112-2589/forbiddenrites/character/Yykiuy'

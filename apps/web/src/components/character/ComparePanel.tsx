@@ -27,6 +27,7 @@ const latest = (all: CharacterSnapshot[], key: string) => historyFor(all, key).a
 
 /** Opens a saved character as your own, back on this tab. A full load on purpose: the page reads its query once. */
 function reopen(r: RecentCharacter) {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`${BASE_PATH}${recentPath(r)}#slot=compare`)
 }
 
@@ -109,8 +110,9 @@ export function ComparePanel({
     )
   }
 
-  const pick: Pick = savedKey ? `saved:${savedKey}` : !reference ? '' : reference.source === 'manual' ? 'pasted' : `build:${reference.id}`
   const other = savedKey ? (others.find((r) => r.key === savedKey) ?? null) : null
+  // A saved pick that has since been loaded as your own character is no longer one of the others: fall back to the open build.
+  const pick: Pick = other ? `saved:${other.key}` : !reference ? '' : reference.source === 'manual' ? 'pasted' : `build:${reference.id}`
   const theirs = other ? latest(snapshots, other.key) : null
   const choose = (value: Pick) => {
     if (value.startsWith('saved:')) return onSaved(value.slice(6))
@@ -179,7 +181,7 @@ export function ComparePanel({
           <Skeleton />
         ) : other && theirs ? (
           <CompareCharacters mine={mine} theirs={theirs} mineName={characterName(personal)} theirName={other.name} />
-        ) : !reference || savedKey ? null : result.error ? (
+        ) : !reference ? null : result.error ? (
           <p role="alert" data-surface="data" className="card text-sm text-danger">
             {result.error}
           </p>

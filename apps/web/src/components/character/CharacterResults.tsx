@@ -219,7 +219,7 @@ export function CharacterResults({
     return () => (ric ? window.cancelIdleCallback(h) : window.clearTimeout(h))
   }, [])
 
-  // A link to something inside a panel (`#headroom`, `#compare`): the panel mounts after the hash changes, so wait for
+  // A link to something inside a panel (`#headroom`): the panel mounts after the hash changes, so wait for
   // the element, open any <details> around it, and scroll to it.
   useEffect(() => {
     if (!target || target === 'findings') return

@@ -56,7 +56,7 @@ test('catalog and filter controls fit narrow and desktop viewports', async ({ pa
   }
 })
 
-test('Analyze in Character opens a verified snapshot in the reference slot', async ({ page }) => {
+test('Analyze in Character opens a verified snapshot in the Builds tab', async ({ page }) => {
   await page.goto('builds/')
   await expect(page.getByTestId('analyze-build')).toHaveCount(5)
   await page.getByTestId('build-card').filter({ hasText: 'Fire Trap' }).getByTestId('analyze-build').click()
@@ -64,5 +64,5 @@ test('Analyze in Character opens a verified snapshot in the reference slot', asy
   const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem('poe2c.character.reference.v1') ?? 'null'))
   expect(stored).toMatchObject({ source: 'catalog', id: 'catalog-shadow-fire-trap-22', guideUrl: 'https://poe2db.tw/pob/QAHbeipJUr' })
   expect(page.url()).not.toContain(stored.pobCode.slice(0, 20))
-  await expect(page.getByTestId('reference-slot')).toBeVisible()
+  await expect(page.getByTestId('reference-slot').getByRole('heading', { level: 1, name: 'Fire Trap' })).toBeVisible()
 })
