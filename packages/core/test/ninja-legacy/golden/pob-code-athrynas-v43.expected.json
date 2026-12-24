@@ -151,7 +151,9 @@
       "total": 159,
       "reserved": 80,
       "unreserved": 79,
-      "unreservedPercent": 49.7
+      "unreservedPercent": 49.7,
+      "overReserved": 0,
+      "reservedPercent": 50.3
     },
     "attributes": [
       {

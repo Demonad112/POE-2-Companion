@@ -257,7 +257,7 @@ describe('Shells', () => {
 
   it('renders the banner with the defence avatar and the star map', () => {
     const out = html(<CharBanner name="Martial Artist · Level 90" meta="Overview · S2 league" tabs={<nav className="subtabs" />} />)
-    expect(out).toContain('<h1 class="cb-title">Martial Artist · Level 90</h1>')
+    expect(out).toContain('<h1 class="cb-title" tabindex="-1">Martial Artist · Level 90</h1>')
     expect(out).toContain('/icons/v2/defence.svg')
     expect(out).toContain('url(/images/starmap.svg)')
     expect(out).toContain('<nav class="subtabs"></nav>')
