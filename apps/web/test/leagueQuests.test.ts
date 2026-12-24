@@ -52,10 +52,10 @@ describe("league quest rows (Conquerors of Wraeclast)", () => {
     expect(CAMPAIGN_REWARD_TOTALS.spirit).toBe(100);
   });
 
-  it("mark a row confirmed only with two sources, and keep the Blood Basin quests unverified", () => {
+  it("mark a row confirmed only with two sources, and keep the Act 4 and 5 Blood Basin quests unverified", () => {
     for (const s of allRows) {
       expect(s.sources?.length ?? 0).toBeGreaterThanOrEqual(2);
-      if (s.title.includes("Blood Basin")) expect(s.verified).toBe("unverified");
+      if (/^campaign-league-a[45]-blood-/.test(s.id)) expect(s.verified).toBe("unverified");
       else expect(s.verified).toBe("confirmed");
     }
   });

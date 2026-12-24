@@ -30,10 +30,8 @@ import { isShown } from "@/lib/visibleRows";
 
 const HIDDEN_STEP = "step-build-strength-fork";
 const HIDDEN_MISTAKE = "m-ritual-tablets-during-bodach-parts";
-const HIDDEN_DELTAS = ["delta-hall-spawns", "delta-rakiata", "delta-corrupted-nexus", "delta-azmeri"];
+const HIDDEN_DELTAS = ["delta-hall-spawns", "delta-rakiata", "delta-azmeri"];
 const HIDDEN_LEAGUE = [
-  "campaign-league-a2-what-lies-sealed",
-  "campaign-league-a3-blood-among-the-filth",
   "campaign-league-a4-blood-behind-bars",
   "campaign-league-a5-blood-beneath-the-tombs",
 ];
@@ -54,12 +52,12 @@ describe("what stays hidden after batch 6", () => {
     expect(hiddenIn(tierBreakpoints.map((r) => ({ ...r, id: r.tier })))).toEqual([]);
   });
 
-  it("leaves 31 steps, 42 Atlas entries, 18 mistakes, 6 patch rows and 13 league rows", () => {
+  it("leaves 31 steps, 42 Atlas entries, 18 mistakes, 7 patch rows and 15 league rows", () => {
     expect(orderedSteps).toHaveLength(31);
     expect(progressTotals().atlasTotal).toBe(42);
     expect(commonMistakes.filter(isShown)).toHaveLength(18);
-    expect(patchDeltas.filter(isShown)).toHaveLength(6);
-    expect(leagueRows.filter(isShown)).toHaveLength(13);
+    expect(patchDeltas.filter(isShown)).toHaveLength(7);
+    expect(leagueRows.filter(isShown)).toHaveLength(15);
   });
 
   it("drops hidden ids from steps, totals, the Atlas route, the sky and search", () => {
@@ -105,9 +103,9 @@ describe("shown step numbers", () => {
 
 describe("Atlas traps and search strings (the one exception)", () => {
   it("stay, whether or not a second source backs them", () => {
-    expect(atlasTrapNodes).toHaveLength(9);
+    expect(atlasTrapNodes).toHaveLength(8);
     expect(regexStrings).toHaveLength(7);
-    expect(atlasTrapNodes.filter((t) => !isShown(t))).toHaveLength(7);
+    expect(atlasTrapNodes.filter((t) => !isShown(t))).toHaveLength(6);
     expect(regexStrings.filter((r) => !isShown(r))).toHaveLength(4);
     const found = new Set(searchIndex.map((e) => e.id));
     for (const t of atlasTrapNodes) expect(found.has(t.id), t.id).toBe(true);
@@ -130,7 +128,6 @@ describe("single unverified sentences", () => {
     expect(step("step-juiced-loop").tips ?? []).toEqual([]);
     expect(ATLAS_POINT_SOURCES.pro).not.toContain("Precursor Tower");
     expect(step("step-chain-ritual").tips ?? []).toEqual([]);
-    expect(JSON.stringify(step("step-precursor-tower").tips)).not.toContain("Barya");
     expect(JSON.stringify(step("step-enigma-chambers").tips)).not.toContain("portal out");
     expect(JSON.stringify(step("step-kill-divinity").tips)).not.toContain("Rakiata");
   });

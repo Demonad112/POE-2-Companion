@@ -105,6 +105,14 @@ export function guides10Source(note: string, overrides: Partial<SourceRef> = {})
   };
 }
 
+/**
+ * A fact from the owner's 1.0 research (docs/plans/research-1-0.md, 2026-12-24). Shown at the owner's request without
+ * opening the pages the note names, so the note says so.
+ */
+export function research10Source(note: string, overrides: Partial<SourceRef> = {}): SourceRef {
+  return guides10Source(`${note} From research done 2026-12-24; the pages weren't opened to check the quotes.`, overrides);
+}
+
 /** A fact read from 1.0 game data (PoE2DB, or Path of Building at the pinned commit). The note says where and when. */
 export function gameData10Source(note: string, overrides: Partial<SourceRef> = {}): SourceRef {
   return { sourceDoc: "game-data-1.0", asOfPatch: "1.0", verified: "confirmed", note, ...overrides };

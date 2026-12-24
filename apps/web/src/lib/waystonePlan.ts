@@ -17,11 +17,10 @@ interface WaystoneGate {
 }
 
 export const WAYSTONE_GATES: WaystoneGate[] = [
-  { tier: 5, label: "East Gateway needs a T5+ Waystone", stepId: "step-gateways" },
-  { tier: 6, label: "First quest gate — keep a few T6 backups", stepId: "step-waystone-engine" },
+  { tier: 5, label: "The Gateways need T5+", stepId: "step-gateways" },
   { tier: 10, label: "Enigma Chambers need T10+", stepId: "step-enigma-chambers" },
   { tier: 11, label: "T11 gearing checkpoint (area level 75)", stepId: "step-t11-park" },
-  { tier: 14, label: "Last quest gate — red-map territory for the Halls", stepId: "step-find-halls" },
+  { tier: 15, label: "Patriarch and Matriarch Halls need T15+", stepId: "step-find-halls" },
   { tier: 15, label: "Comfortable in T15 → ready for repeat Divinity kills", stepId: "step-cardinal-device" },
 ];
 
@@ -62,9 +61,9 @@ export function planWaystones(highestRaw: number): WaystonePlan {
   const band = tierBand(nextTier);
 
   const backups: string[] = [];
-  if (highest >= 7) backups.push("a few T6 (buy from Doryani)");
-  if (highest >= 12) backups.push("a few T11");
-  if (highest >= MAX_NATURAL_TIER) backups.push("a stock of T14s");
+  if (highest >= 6) backups.push("a few T5 (buy from Doryani)");
+  if (highest >= 11) backups.push("a few T10");
+  if (highest >= MAX_NATURAL_TIER) backups.push("a stock of T15s");
 
   const rolling =
     band === "white"

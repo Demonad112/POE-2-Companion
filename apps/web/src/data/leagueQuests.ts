@@ -50,6 +50,17 @@ type LeagueStep = Omit<CampaignStep, "verified" | "sources" | "tier">;
 
 const quest = (step: LeagueStep): CampaignStep => ({ ...step, verified: "confirmed", sources: QUEST_SOURCES });
 
+/** A Blood Basin quest whose zone players have found (owner's research, 2026-12-24; pages not opened). */
+const foundBasin = (id: string, act: number, name: string, zone: string, where: string): CampaignStep => ({
+  id,
+  title: `${name}: use a Blood Basin`,
+  zone,
+  description: `Summon Varric, use the Blood Basin in ${where} and defeat the Sanguar Acolyte it calls.`,
+  why: `Finishes Varric's Act ${act} quests. The Acolyte drops loot.`,
+  verified: "confirmed",
+  sources: ["ShowGamer (Dec 14)", "YouTube walkthroughs"],
+});
+
 /** A Blood Basin quest: the quest data names no zone, so the row says so and stays unverified. */
 const bloodBasin = (id: string, act: number, name: string, guess: string): CampaignStep => ({
   id,
@@ -107,7 +118,7 @@ export const leagueQuestRows: Partial<Record<CampaignAct["act"], CampaignStep[]>
         "Win the battle at the Serpent Clan Stronghold, the first siege battle. On the battle setup screen, drag the Trebuchet into the siege slot before you start.",
       why: "Opens the Serpent Key treasury.",
     }),
-    bloodBasin("campaign-league-a2-what-lies-sealed", 2, "What Lies Sealed", "the Mawdun Mine"),
+    foundBasin("campaign-league-a2-what-lies-sealed", 2, "What Lies Sealed", "Mawdun Mine", "the Mawdun Mine"),
   ],
   3: [
     quest({
@@ -123,7 +134,7 @@ export const leagueQuestRows: Partial<Record<CampaignAct["act"], CampaignStep[]>
       why: "Opens the Ritual Key and Cultist's Key treasuries.",
       tips: ["One guide reports a launch bug where Varric stops responding after both battles."],
     }),
-    bloodBasin("campaign-league-a3-blood-among-the-filth", 3, "Blood Among the Filth", "the Gnawing Alcove"),
+    foundBasin("campaign-league-a3-blood-among-the-filth", 3, "Blood Among the Filth", "Gnawing Alcove", "the Gnawing Alcove, down the stone stairs in the Apex of Filth,"),
   ],
   4: [
     quest({
@@ -144,7 +155,7 @@ export const leagueQuestRows: Partial<Record<CampaignAct["act"], CampaignStep[]>
       description: "Win Varric's battles at the Embattled Tribe and the Raider Village.",
       why: "Gives Reward Chests and opens the Karui Key treasury.",
     }),
-    bloodBasin("campaign-league-a4-blood-behind-bars", 4, "Blood Behind Bars", "the Ichor of Isolation"),
+    bloodBasin("campaign-league-a4-blood-behind-bars", 4, "Blood Behind Bars", "the Ichor of Isolation or Solitary Confinement"),
   ],
   5: [
     quest({

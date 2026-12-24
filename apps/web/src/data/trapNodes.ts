@@ -11,7 +11,8 @@ const TREE_1_0_NOTE =
  *
  * Removed in 1.0 Atlas tree overhaul (no longer in atlas-tree.json):
  * Man Trap, Survival of the Fittest, Escalating Rivalry (flee effect moved to
- * Uncommon Alliances), Mysterious Transference, Worthy Hunter.
+ * Uncommon Alliances), Mysterious Transference, Worthy Hunter. Armaments of Evil left the list on 2026-12-24: 1.0.1
+ * made it a choice of three effects.
  */
 export const atlasTrapNodes: AtlasTrapNode[] = [
   {
@@ -104,23 +105,6 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     source: {
       ...digestSource(
         `Only the web digest lists this; no creator video covers it. ${TREE_1_0_NOTE} Replaces Bring Me Your Leader in 1.0; calling it a trap is the digest's judgement.`
-      ),
-      asOfPatch: "1.0",
-    },
-  },
-  {
-    id: "trap-armaments-of-evil",
-    treeNodes: ["Armaments of Evil"],
-    node: "Armaments of Evil",
-    affects: "Abyss",
-    problem:
-      "Forces a random Desecrated modifier onto Tier 5 Rare drops from Abyssal monsters, overwriting a natural high-tier affix on 6-mod items.",
-    avoidIf: "You sell or craft Abyss gear drops",
-    severity: "situational",
-    group: 2,
-    source: {
-      ...digestSource(
-        `Only the web digest lists this; no creator video covers it. ${TREE_1_0_NOTE} Calling it a trap is the digest's judgement.`
       ),
       asOfPatch: "1.0",
     },
