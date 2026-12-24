@@ -35,9 +35,13 @@ export function useReference() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [])
 
-  /** Claims the next load. The returned check is false once a later load or a close has started. */
+  /**
+   * Claims the next load. The returned check is false once a later load or a close has started. A listed build still
+   * loading loses its turn, so it stops counting as busy here: it returns early and never clears that itself.
+   */
   const claim = useCallback(() => {
     const mine = ++turn.current
+    setBusyId(null)
     return () => mine === turn.current
   }, [])
 

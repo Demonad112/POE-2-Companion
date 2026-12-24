@@ -606,6 +606,8 @@ export default function CharacterPage() {
     } catch {
       // Cosmetic only.
     }
+    // The switcher sits under a loaded character's results, so without this the new tab opened scrolled to its end.
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [])
 
   const { className = null, level = null } = personal.analysis?.identity ?? {}

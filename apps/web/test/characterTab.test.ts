@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TAB_IDS, hashId, tabForHash, targetForHash, withHash } from '@/lib/characterTab'
+import { TAB_IDS, hashId, slotForHash, tabForHash, targetForHash, withHash } from '@/lib/characterTab'
 
 describe('character tab hash', () => {
   it('opens Overview with no hash or an unknown one', () => {
@@ -14,10 +14,18 @@ describe('character tab hash', () => {
     expect(tabForHash('#headroom')).toBe('defences')
     expect(tabForHash('#damage-review')).toBe('damage')
     expect(tabForHash('#progress-history')).toBe('progress')
-    expect(tabForHash('#compare')).toBe('progress')
     expect(tabForHash('#advanced-fold')).toBe('advanced')
     for (const id of ['detail-checks', 'checks-list', 'character-notes', 'passive-tree', 'reconciliation', 'attribution'])
       expect(tabForHash(`#${id}`)).toBe('advanced')
+  })
+  it('opens the Compare tab from its own hash and from the old #compare', () => {
+    for (const hash of ['#slot=compare', '#compare']) {
+      expect(slotForHash(hash)).toBe('compare')
+      // It names a slot, not an element, and leaves your own character's tab on its default.
+      expect(targetForHash(hash)).toBeNull()
+      expect(tabForHash(hash)).toBe('overview')
+    }
+    expect(slotForHash('#progress')).toBeNull()
   })
   it('scrolls to an alias but not to a tab id', () => {
     expect(targetForHash('#headroom')).toBe('headroom')

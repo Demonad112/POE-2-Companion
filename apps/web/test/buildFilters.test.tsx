@@ -30,7 +30,7 @@ describe("phone Filters button (batch 2)", () => {
 });
 
 describe("build cards (UI batch)", () => {
-  it("says the import and Reference Build notes once, not on every card", () => {
+  it("says the import and Builds tab notes once, not on every card", () => {
     const html = render(NO_FILTERS);
     expect(html.match(/copy it to import it/g)).toHaveLength(1);
     expect(html.match(/leaves your saved character alone/g)).toHaveLength(1);
