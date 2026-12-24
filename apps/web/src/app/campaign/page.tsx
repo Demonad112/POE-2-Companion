@@ -16,6 +16,7 @@ export default function CampaignPage() {
         title="Campaign"
         accent="checklist"
         description="Tick off each act as you go. Your progress is saved in this browser."
+        tool="campaign"
       />
       <CampaignChecklist />
       {leagueQuestsActive() ? (

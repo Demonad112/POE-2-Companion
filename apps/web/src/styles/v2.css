@@ -267,12 +267,19 @@
   :root[data-compact] .topnav-links a > svg { display: block; }
   :root[data-compact] .topnav-links a[aria-current="page"]::before { display: none; }
   :root[data-compact] .topnav-in > .badge { margin-left: auto; }
-  /* Very narrow compact windows (280px): the old nav's squeeze, so logo, five links, badge and menu fit one row
+  /* Small compact windows: five links leave no room for the wordmark, nor on phones for the patch badge. The menu
+     button beside it names the patch too. */
+  @media (width < 480px) {
+    :root[data-compact] .topnav-in > .badge { display: none; }
+  }
+  @media (width < 621px) {
+    :root[data-compact] .topnav-brand .wordmark { display: none; }
+  }
+  /* Very narrow compact windows (280px): the old nav's squeeze, so logo, five links and menu fit one row
      (compact mode trades the 44px minimum for no sideways scroll, as before). */
   @media (width < 361px) {
     :root[data-compact] .topnav-in { gap: 0; padding-inline: 12px; }
     :root[data-compact] .topnav-links a, :root[data-compact] .topnav-account { min-width: 34px; width: auto; padding-inline: 4px; }
-    :root[data-compact] .topnav-in > .badge { padding-inline: 6px; }
   }
 
   /* -- Grow once on first view (useFirstView sets data-io / data-seen); reduced motion: simply there -- */

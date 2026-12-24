@@ -338,9 +338,9 @@ test('dashboard and atlas do not scroll sideways at 280, 320 and 390px', async (
 })
 
 // Compact mode narrows main's padding; the full-bleed tab rows must follow it.
-test('compact dashboard and atlas do not scroll sideways at 280 and 390px', async ({ page }) => {
+test('compact dashboard and atlas do not scroll sideways at 280, 390 and 480px', async ({ page }) => {
   await page.goto('dashboard/?compact=1')
-  for (const width of [280, 390]) {
+  for (const width of [280, 390, 480]) {
     await page.setViewportSize({ width, height: 700 })
     for (const path of ['dashboard/', 'atlas/']) {
       await page.goto(path)
