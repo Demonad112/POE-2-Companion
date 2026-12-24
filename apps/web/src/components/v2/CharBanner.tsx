@@ -1,3 +1,4 @@
+import { claimImportFocus } from '@/lib/focus'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { BASE_PATH } from '@/lib/basePath'
 import { Icon, type IconName } from './Icon'
@@ -32,7 +33,7 @@ export function CharBanner({
           <Icon name={avatar} />
         </div>
         <div>
-          <h1 className="cb-title">{name}</h1>
+          <h1 className="cb-title" tabIndex={-1} ref={claimImportFocus}>{name}</h1>
           {meta != null ? <p className="cb-meta">{meta}</p> : null}
         </div>
         {actions != null ? <div className="cb-actions">{actions}</div> : null}

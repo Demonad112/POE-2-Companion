@@ -7,6 +7,7 @@ import { CURRENT_PATCH, LEAGUE_LABEL } from '@/lib/constants'
 import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 import { applyCompact, compactMode } from '@/lib/compactMode'
 import { useLocalStore } from '@/lib/localStore'
+import { returnFocus } from '@/lib/focus'
 import { Icon } from '@/components/v2/Icon'
 import { Detail, DetailToggle } from '@/components/shared/Detail'
 
@@ -21,6 +22,7 @@ export const OPEN_PATCH_MENU_EVENT = 'poe2:open-patch-menu'
 export function NavMenu() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const { on } = useLocalStore(compactMode)
   useCloseOnBack(open, useCallback(() => setOpen(false), []))
 
@@ -38,7 +40,11 @@ export function NavMenu() {
     const away = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      returnFocus(ref.current, trigger.current)
+      setOpen(false)
+    }
     document.addEventListener('pointerdown', away)
     document.addEventListener('keydown', esc)
     return () => {
@@ -50,6 +56,7 @@ export function NavMenu() {
   return (
     <div ref={ref} className="relative shrink-0" data-patch-badge>
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls="changelog-panel"

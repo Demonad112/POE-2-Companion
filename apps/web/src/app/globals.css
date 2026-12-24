@@ -48,6 +48,9 @@
   --color-danger: var(--danger);
   --color-warn: var(--warn);
   --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-good-soft: var(--good-soft);
+  --color-good-line: var(--good-line);
 
   --color-physical: var(--dmg-physical);
   --color-fire: var(--dmg-fire);

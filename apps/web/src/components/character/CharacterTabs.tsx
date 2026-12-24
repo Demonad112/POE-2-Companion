@@ -9,6 +9,7 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type TouchEvent } from 'react'
 import type { TabId } from '@/lib/characterTab'
 import { useScrollFade } from '@/components/shared/ScrollFade'
+import { focusIfLost } from '@/lib/focus'
 import '@/styles/character-tabs.css'
 
 export interface TabDef {
@@ -60,6 +61,16 @@ export function CharacterTabs({
     if (!list || !current) return
     list.scrollTo?.({ left: current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2, behavior: 'auto' })
     if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start' })
+  }, [active])
+
+  // A link inside a panel that opens another tab unmounts itself: the new panel takes the focus it dropped. Only on a
+  // change after mount, so a page load never moves focus.
+  const panelRef = useRef<HTMLDivElement>(null)
+  const shown = useRef(active)
+  useEffect(() => {
+    if (shown.current === active) return
+    shown.current = active
+    focusIfLost(panelRef.current)
   }, [active])
 
   const go = (to: number, focus: boolean) => {
@@ -124,6 +135,7 @@ export function CharacterTabs({
       {frame ? frame(tablist) : tablist}
       <div
         key={active}
+        ref={panelRef}
         id={`panel-${active}`}
         role="tabpanel"
         aria-labelledby={`tab-${active}`}

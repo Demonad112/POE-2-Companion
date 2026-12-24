@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/Skeleton'
 import { CharacterSlotContext } from '@/lib/characterSlot'
 import { TAB_IDS, type TabId } from '@/lib/characterTab'
 import { characterName } from '@/lib/characterName'
+import { requestImportFocus } from '@/lib/focus'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 import { analysisNeedsDisplay, useModTiers } from '@/lib/useModTiers'
 import { usePassiveTree } from '@/lib/usePassiveTree'
@@ -209,6 +210,8 @@ export function ReferenceSlot({ onLeave, onAnalysis }: { onLeave: () => void; on
       if (shape) return setPasteError(REFERENCE_ERROR_TEXT[shape])
       if (reference && !replace) return setConfirmReplace(true)
       setConfirmReplace(false)
+      // Read before the button disables: the results take focus if the paste came from this form.
+      const fromForm = document.getElementById('reference-paste')?.closest('form')?.contains(document.activeElement)
       const run = ++pasteRun.current
       setChecking(true)
       // Checked in full before anything is stored, so a bad paste keeps the current reference.
@@ -229,6 +232,7 @@ export function ReferenceSlot({ onLeave, onAnalysis }: { onLeave: () => void; on
       setReadError(null)
       setPaste('')
       setTab('overview')
+      if (fromForm) requestImportFocus()
       setReference(written.reference)
     },
     [paste, reference],
@@ -346,7 +350,7 @@ export function ReferenceSlot({ onLeave, onAnalysis }: { onLeave: () => void; on
 
         <div className="mt-2">
           {decodeError ? (
-            <p role="alert" className="card text-sm text-danger">
+            <p role="alert" data-surface="data" className="card text-sm text-danger">
               {decodeError}
             </p>
           ) : reference && !analysis ? (

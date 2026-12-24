@@ -102,7 +102,7 @@ function Field({ f, label }: { f: OutlineField<unknown>; label?: string }) {
 
 function Group({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <details open id={id} aria-labelledby={`${id}-title`} className="card p-4 sm:p-5">
+    <details open id={id} aria-labelledby={`${id}-title`} data-surface="data" className="card p-4 sm:p-5">
       <summary className="cursor-pointer list-none">
         <h3 id={`${id}-title`} className="inline text-sm font-semibold text-ink">
           {title}
@@ -338,7 +338,7 @@ export function CharacterSheet({
         ] as const
       ).map(([id, title, list]) =>
         list.length ? (
-          <section key={id} id={`sheet-${id}`} aria-labelledby={`sheet-${id}-title`} className="card p-4 sm:p-5">
+          <section key={id} id={`sheet-${id}`} aria-labelledby={`sheet-${id}-title`} data-surface="data" className="card p-4 sm:p-5">
             <h3 id={`sheet-${id}-title`} className="text-sm font-semibold text-ink">
               {title}
             </h3>
@@ -358,7 +358,7 @@ export function CharacterSheet({
         <Fields fields={o.config.questRewards} />
       </Group>
 
-      <section id="sheet-missing" aria-labelledby="sheet-missing-title" className="card p-4 sm:p-5" data-testid="sheet-missing">
+      <section id="sheet-missing" aria-labelledby="sheet-missing-title" data-surface="data" className="card p-4 sm:p-5" data-testid="sheet-missing">
         <h3 id="sheet-missing-title" className="text-sm font-semibold text-ink">
           What&apos;s missing
         </h3>
@@ -375,7 +375,7 @@ export function CharacterSheet({
       <Compare base={o} input={input} tree={tree} items={items} />
 
       {proDetail ? (
-        <section id="sheet-raw" aria-labelledby="sheet-raw-title" className="card p-4 sm:p-5">
+        <section id="sheet-raw" aria-labelledby="sheet-raw-title" data-surface="data" className="card p-4 sm:p-5">
           <h3 id="sheet-raw-title" className="text-sm font-semibold text-ink">
             Every PlayerStat in the code
           </h3>
@@ -412,7 +412,7 @@ function Compare({ base, input, tree, items }: { base: CharacterOutline; input: 
   const diff = other ? diffOutlines(base, other) : null
   const cell = (n: number | null) => (n === null ? '—' : fmt(n))
   return (
-    <details id="sheet-compare" className="card p-4 sm:p-5" data-testid="sheet-compare">
+    <details id="sheet-compare" data-surface="data" className="card p-4 sm:p-5" data-testid="sheet-compare">
       <summary className="cursor-pointer list-none">
         <h3 className="inline text-sm font-semibold text-ink">Compare with another build</h3>
       </summary>
@@ -432,10 +432,19 @@ function Compare({ base, input, tree, items }: { base: CharacterOutline; input: 
         <div className="mt-3 text-sm">
           {diff.stats.length === 0 && diff.gear.length === 0 ? <p className="text-ink-dim">No number or item differs.</p> : null}
           <table className="w-full">
+            <caption className="sr-only">This build compared with the pasted build</caption>
+            <thead>
+              <tr className="border-b border-line text-xs text-ink-mute">
+                <th scope="col" className="py-1 text-left font-normal">Stat</th>
+                <th scope="col" className="py-1 text-right font-normal">This build</th>
+                <th scope="col" className="py-1 text-right font-normal">Pasted</th>
+                <th scope="col" className="py-1 text-right font-normal">Change</th>
+              </tr>
+            </thead>
             <tbody>
               {diff.stats.map((r) => (
                 <tr key={`${r.section}:${r.label}`} className="border-b border-line/60">
-                  <td className="py-1 text-ink-dim">{r.label}</td>
+                  <th scope="row" className="py-1 text-left font-normal text-ink-dim">{r.label}</th>
                   <td className="tabular text-right">{cell(r.a)}</td>
                   <td className="tabular text-right">{cell(r.b)}</td>
                   <td className={`tabular text-right ${r.delta === null ? 'text-ink-mute' : r.delta > 0 ? 'text-good' : 'text-danger'}`}>

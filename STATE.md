@@ -13,6 +13,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
+- **Character page audit (2026-12-24):** fixes for its 8 major issues are committed on `claude/fix-audit-majors-280d33`, not pushed and **not verified**: no full `npm run check`, web build, JS budget or browser look. The 13 minor and 5 polish findings are untouched.
+
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).

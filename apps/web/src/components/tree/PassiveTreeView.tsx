@@ -150,6 +150,7 @@ export function PassiveTreeView({ tree, allocation, className = '' }: PassiveTre
 
       <div
         ref={wrapRef}
+        data-no-swipe=""
         className="relative h-[26rem] w-full touch-none overflow-hidden border border-line bg-surface-sunken select-none sm:h-[34rem]"
       >
         <canvas
@@ -159,7 +160,8 @@ export function PassiveTreeView({ tree, allocation, className = '' }: PassiveTre
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          onPointerLeave={() => setHovered(null)}
+          // A finger lifting also "leaves", which would drop the tooltip the tap just opened.
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(null)}
           role="img"
           aria-label={`Passive tree: ${stats.allocated} allocated nodes including ${stats.notables} notables. Drag to pan, scroll or pinch to zoom.`}
         />

@@ -252,16 +252,20 @@ export function AuditPanel({
                   <span className="tabular font-semibold">{fmt(report.spirit.reserved)}</span> reserved of{' '}
                   <span className="tabular">{fmt(report.spirit.total)}</span>
                 </span>
-                <span className="tabular text-ink-dim">{report.spirit.unreservedPercent}% idle</span>
+                <span className="tabular text-ink-dim">
+                  {report.spirit.overReserved > 0 ? `over by ${fmt(report.spirit.overReserved)}` : `${report.spirit.unreservedPercent}% idle`}
+                </span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden bg-surface">
                 <div
                   className="h-full bg-accent/70"
-                  style={{ width: `${100 - report.spirit.unreservedPercent}%` }}
+                  style={{ width: `${report.spirit.reservedPercent}%` }}
                 />
               </div>
               <p className="mt-1.5 text-[length:var(--fs-11)] leading-relaxed text-ink-mute">
-                {fmt(report.spirit.unreserved)} spirit is unused. It&apos;s only worth spending if a buff you want fits.
+                {report.spirit.overReserved > 0
+                  ? `Over-reserved by ${fmt(report.spirit.overReserved)} spirit: this code reserves more than you have.`
+                  : `${fmt(report.spirit.unreserved)} spirit is unused. It's only worth spending if a buff you want fits.`}
               </p>
             </div>
           </section>

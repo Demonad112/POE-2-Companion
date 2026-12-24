@@ -62,7 +62,7 @@ function SwapItem({ swap }: { swap: StatSwap }) {
 export function GearReviewCard({ review, ready, failed }: { review: GearReview | null; ready: boolean; failed: 'item data' | 'gem data' | null }) {
   if (failed) {
     return (
-      <section className="card flex flex-wrap items-center gap-3 p-4 sm:p-5" data-gear-review="failed">
+      <section data-surface="data" className="card flex flex-wrap items-center gap-3 p-4 sm:p-5" data-gear-review="failed">
         <p className="text-sm text-ink">Not graded, couldn&apos;t load {failed}.</p>
         <RetryButton />
       </section>
@@ -70,14 +70,14 @@ export function GearReviewCard({ review, ready, failed }: { review: GearReview |
   }
   if (!review || !ready) {
     return (
-      <section className="card p-4 sm:p-5" aria-busy="true" data-gear-review="loading">
+      <section data-surface="data" className="card p-4 sm:p-5" aria-busy="true" data-gear-review="loading">
         <p className="text-sm text-ink-dim">Grading your items…</p>
       </section>
     )
   }
   const { axis, report, swaps } = review
   return (
-    <section id="gear-review" aria-labelledby="gear-review-title" className="card p-4 sm:p-5" data-gear-review="ready">
+    <section id="gear-review" aria-labelledby="gear-review-title" data-surface="data" className="card p-4 sm:p-5" data-gear-review="ready">
       <div className="flex items-center gap-3">
         <Letter letter={axis.grade ?? '—'} label="Gear grade" />
         <h3 id="gear-review-title" className="h3">
@@ -125,7 +125,7 @@ export function GearReviewCard({ review, ready, failed }: { review: GearReview |
 export function OverCapShares({ review }: { review: GearReview | null }) {
   if (!review || !review.overCap.length) return null
   return (
-    <section id="sheet-over-cap" aria-labelledby="sheet-over-cap-title" className="card p-4 sm:p-5">
+    <section id="sheet-over-cap" aria-labelledby="sheet-over-cap-title" data-surface="data" className="card p-4 sm:p-5">
       <h3 id="sheet-over-cap-title" className="text-sm font-semibold text-ink">
         Resistance over the cap
       </h3>

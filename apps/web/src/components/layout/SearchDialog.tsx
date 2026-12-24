@@ -25,7 +25,15 @@ const CATEGORY_COLORS: Record<SearchCategory, string> = {
   Page: "text-ink-dim",
 };
 
-export default function SearchDialog({ onClose, initialQuery = "" }: { onClose: () => void; initialQuery?: string }) {
+export default function SearchDialog({
+  onClose,
+  onChoose,
+  initialQuery = "",
+}: {
+  onClose: () => void;
+  onChoose?: () => void;
+  initialQuery?: string;
+}) {
   const [query, setQuery] = useState(initialQuery);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,6 +77,7 @@ export default function SearchDialog({ onClose, initialQuery = "" }: { onClose: 
   }, [activeIndex]);
 
   const goTo = (entry: SearchEntry) => {
+    onChoose?.();
     onClose();
     const samePage = window.location.pathname.replace(/\/$/, "").endsWith(entry.href);
     if (!samePage) {
