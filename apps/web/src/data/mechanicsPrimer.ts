@@ -40,8 +40,10 @@ export const primerFacts: PrimerFact[] = [
     topic: "Tablet modifier cap",
     short: "Tablets get more mods as you beat the Arbiters. Every tablet mod is pure upside.",
     detail:
-      "Tablets start with 2 mods, rise to 3 after Arbiter of Ash and to 4 with Partial Translation after Arbiter of Divinity. Every tablet mod is a pure bonus, unlike Waystone mods.",
-    source: video05Source(["lsu7-ITJe_M@12:07", "lsu7-ITJe_M@13:08"]),
+      "Tablets start with 2 mods, rise to 3 after Arbiter of Ash and to 4 with Divine Power, an Atlas passive you can reach after Arbiter of Divinity. Every tablet mod is a pure bonus, unlike Waystone mods.",
+    source: video05Source(["lsu7-ITJe_M@12:07", "lsu7-ITJe_M@13:08"], {
+      note: "Divine Power (+1 Maximum Modifier) is from the 1.0 Atlas tree data; it replaced 0.5.5's node.",
+    }),
   },
   {
     id: "primer-powerful-boss",

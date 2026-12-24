@@ -111,7 +111,6 @@ export const roadmapSteps: RoadmapStep[] = [
     tips: [
       "Since 0.5.5 the Trial of Sekhemas has inherent monster and reward bonuses from area level 65, because Atlas passives don't apply inside it.",
       "Early Atlas points go down the Essence path (fast currency, shortest route) toward the Waystone-quantity nodes on the right.",
-      "Some guides suggest saving the guaranteed Barya node until you can run it with a T9+ Waystone so its key rolls high enough for the 4th Ascendancy (web-digest tip, not in the videos).",
     ],
     benchmarkGateIds: ["b-ascendancy-3-at-70", "b-honour-75"],
     source: videoSource([
@@ -143,7 +142,6 @@ export const roadmapSteps: RoadmapStep[] = [
     tips: [
       "Want the chamber bosses easier? Clear your first T11 and buy T10s from Doryani to run them with.",
       "Don't clear Fortress nodes for their own sake — path to objectives and icon maps only. In 1.0 the Fortress is no longer completed for you, and only icon maps give core points.",
-      "Claim the fragment in the chamber before you portal out (web-digest tip, not in the videos).",
     ],
     benchmarkGateIds: ["b-enigma-t10"],
     relatedMistakeIds: ["m-clearing-fortress-nodes"],
@@ -306,12 +304,11 @@ export const roadmapSteps: RoadmapStep[] = [
     phase: "arbiter-of-divinity-loop",
     title: "Kill the quest Arbiter of Divinity",
     why: "This kill opens the top of the Atlas tree. It does not unlock the full Atlas.",
-    coreTips: [0, 1],
+    coreTips: [0],
     description:
       "Combine the Cradle and Spark into the Origin Core (Doryani / Engine Room), carry it to the top of the Origin Tower and kill the Arbiter. Two phases, unlimited attempts, no XP loss. It has 45% Lightning Resistance and Fire Vulnerability (0.5.5) — lightning builds should bring exposure and a curse.",
     tips: [
       "This kill will NOT unlock your full Atlas. In 1.0 no kill does: it gives Atlas points, and the rest of the 75 core points come from Fortress icon maps and quest rewards.",
-      "Rakiata's Flow warning: on Fire or Tri-Elemental (Trinity) builds, unequip it for this fight. It inverts Fire Vulnerability into positive Fire Resistance. Lightning builds should bring Lightning Exposure or a curse instead.",
       "Reach the top of the Atlas tree for Divine Power (+1 max Tablet modifier, Rare Tablets) and Patriarch's/Matriarch's Power.",
     ],
     benchmarkGateIds: ["b-pinnacle-readiness"],
@@ -482,7 +479,6 @@ export const roadmapSteps: RoadmapStep[] = [
     phase: "masters-and-mechanics",
     title: "Ritual — King in the Mists → The Bodach",
     why: "Quest Ritual without Ritual tablets to finish its chain and earn its points.",
-    coreTips: [0],
     description:
       "Ritual's hub sits next to the Fortress. Quest it without Ritual tablets.",
     actionItems: [
@@ -493,9 +489,6 @@ export const roadmapSteps: RoadmapStep[] = [
       "Run the 5 maps; the last Ritual in each drops a body part",
       "Complete the effigy and kill The Bodach",
       "Finish the remaining nearby Ritual point maps",
-    ],
-    tips: [
-      "Don't run Ritual tablets during the 5 body-part maps (web-digest tip; tablets may interfere with the quest drop).",
     ],
     relatedMistakeIds: ["m-golden-rule-tablets-while-questing"],
     source: video05Source(["VSeDfybR3Cc@25:21", "5Vp_3gUFbwI@09:57"]),

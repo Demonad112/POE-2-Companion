@@ -13,13 +13,13 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
-- **Character page audit (2026-12-24):** fixes for its 8 major issues are in PR #157. The browser look at them is still to do. The 13 minor and 5 polish findings are untouched.
+- **Character page audit (2026-12-24):** fixes for its 8 major issues are merged (#157). The browser look at them is still to do. The 13 minor and 5 polish findings are untouched.
 
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
 
-"Goes to" names the master plan batch that covers the item, or **Later**, which means [review-later.md](docs/plans/review-later.md). Numbers stay the same when an item closes, so 2, 3, 6, 7, 11 and 12 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
+"Goes to" names the master plan batch that covers the item, **Later**, which means [review-later.md](docs/plans/review-later.md), or **Here**, when this table is the only record. Numbers stay the same when an item closes, so 2, 3, 6, 7, 11 and 12 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 11 and 12 are under Dropped.
 
 | # | Priority | Goes to | Item | Where | Done when |
 |---|---|---|---|---|---|
@@ -35,6 +35,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 | 16 | Later | Later, no research needed | **Spell, trap and shield damage in core.** No 1.0 reference build meets the 25% bar: spells and granted skills get no estimate, Fire Trap and Shield Wall read 96% low. 292 of 628 supports have a stat core can't read. The calculator covers this; core is the fallback. | `packages/core/src/offence`, gaps listed in `test/offence-accuracy.test.ts` | Main skill within 25% of PoB, bar not loosened |
 | 17 | Low | Later | **Saved farm plans keep old rolls.** A plan that uses one of the 12 modifiers whose values changed in #133 is called out of range until the player edits it. Hidden with the planner. | `apps/web/src/lib/farm/` | A plan saved before #133 loads without a false error |
 | 18 | Low | Later | **One e2e test can fail by timing.** "the Atlas guide drops Lightless Legions…" failed once on mobile (#133, run 50953318923) and passed on the next two runs. Likely cause, not reproduced: the test changes only the URL hash while Next.js is still starting, and Next writes the old URL back. | `apps/web/e2e/dash-atlas.spec.ts` | It waits for the page to be interactive, or opens the deep link in a fresh page |
+| 19 | Low | Here | **The full share path was never checked on the live site** (left over from #151). | Live site | Open a build, analyse it, copy the link, and it opens in a fresh profile |
+| 20 | Low | Here | **Old saves with ticks on hidden steps were never checked on the live site** (left over from #151). Unit tests cover it (`visibleRows.test.ts`). | Live site | An old save with ticks on steps that are now hidden loads, and the totals are right |
 
 Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to Farm (sources in [f13-proposal](docs/plans/f13-proposal.md)).
 
@@ -123,5 +125,7 @@ Labels in brackets are the ones code comments and tests use.
 | Batch 5: final phone review | #152 | Phone faults fixed: ×0 crit damage, developer text moved to Advanced, "Partial" only where something is missing, checklist toggle and bar, trade list cover, config choices, Home motto, Android Back closes menus, magic and Exceptional bases open in the item builder, a gear line that denied wasted lines. Discord card check is still Addy's |
 | Batch 4: saving and speed | #149 | One warning when a save is refused, unreadable data copied to `<key>:unreadable` before it is replaced, "Copy link" says when a short link fails, nav, menu, footer and Home links don't prefetch, star map preloaded on Home, Trade intro and labels in the static HTML. On a slowed phone, deployed preview against the live site: Home largest paint went from 2.3 to 1.3 s (about 400 kB downloaded) and Trade from 4.4 to 1.2 s |
 | UI batch | #155, follow-up | Phone audit items 9–17 and a desktop pass: one expandable engine notice on Character, compact page headers, short site name on phones, even character tabs, short Home cards, build notes said once, essence table stacks, Atlas names no longer overlap, checklist phases wrap on desktop. Left: [review-later](docs/plans/review-later.md) "UI batch" |
+| Character page audit | #157, #158 | The 8 major issues fixed, real buttons |
+| Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
 
-Closed without merging: #48, #82, #103 and #145 (each replaced), #136 (dropped). See My steps 5.
+Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.
