@@ -242,7 +242,6 @@ describe('Shells', () => {
       <TopNav
         label="Primary"
         links={[{ href: '/builds', label: 'Builds', icon: <svg /> }]}
-        menu={<button type="button">Endgame</button>}
         status={<span>Offline</span>}
         account={<button type="button" aria-label="Menu" />}
       />
@@ -251,7 +250,7 @@ describe('Shells', () => {
     expect(count(out, /<nav/)).toBe(1)
     expect(out).toContain('aria-label="PoE2 Endgame Companion"')
     expect(out).toContain('<a aria-label="Builds" href="/builds"><svg></svg><span class="nav-label">Builds</span></a>')
-    expect(out.indexOf('Endgame')).toBeLessThan(out.indexOf('Offline'))
+    expect(out.indexOf('nav-label')).toBeLessThan(out.indexOf('Offline'))
     expect(out.indexOf('Offline')).toBeLessThan(out.indexOf('aria-label="Menu"'))
   })
 

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { campaignActs } from '../src/data/campaign'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /** E1, E2 (v2): the hero holds both actions over the star map; the progress line under it names the next step. */
@@ -49,11 +50,13 @@ test('phone first screen: the title, the lede and both actions sit above the fol
 test('the modules launch their tools, in the mockup order, on the gold thread', async ({ page, isMobile }) => {
   await page.goto('')
   const cards = page.locator('a.module-card')
-  const tools = ['checklist', 'character', 'atlas', ...(FARM_PUBLIC ? ['dashboard'] : [])]
+  const tools = ['campaign', 'checklist', 'character', 'atlas', ...(FARM_PUBLIC ? ['dashboard'] : [])]
   await expect(cards).toHaveCount(tools.length)
   const hrefs = await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')!.replace(/\/$/, '')))
   expect(hrefs.map((h) => h.split('/').pop())).toEqual(tools)
-  await expect(cards.first()).toContainText('Open checklist')
+  await expect(cards.nth(0)).toContainText('Open campaign')
+  await expect(cards.nth(0)).toContainText(/0 \/ \d+ steps/)
+  await expect(cards.nth(1)).toContainText('Open checklist')
   for (const card of await cards.all()) {
     const box = (await card.boundingBox())!
     expect(box.height).toBeGreaterThanOrEqual(44)
@@ -64,12 +67,16 @@ test('the modules launch their tools, in the mockup order, on the gold thread', 
   else await expect(nodes).toHaveCount(tools.length)
 })
 
-test('the readiness list is quiet: state words without chip frames (polish)', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'phones show the count line, not the list')
+test('a Campaign tick makes the Next line follow Campaign, and its link opens the step in its act', async ({ page }) => {
+  await page.addInitScript((ids) => {
+    localStorage.setItem('poe2-endgame-companion:v1', JSON.stringify({ version: 1, campaign: { doneStepIds: ids } }))
+  }, campaignActs[0].steps.map((s) => s.id))
   await page.goto('')
-  // The shipped data is 1.0.0 and LIVE_PATCH defaults to it, so the list reads "What works right now".
-  const list = page.getByRole('region', { name: 'What works right now' })
-  await expect(list.locator('.ds-state[data-state]').first()).toBeVisible()
-  await expect(list.locator('.chip')).toHaveCount(0)
-  expect(await list.locator('.ds-state[data-state]').first().evaluate((el) => getComputedStyle(el).textTransform)).toBe('none')
+  const next = page.getByTestId('home-next')
+  const step = campaignActs[1].steps[0]
+  await expect(next.getByRole('link')).toHaveText(step.title)
+  await expect(next).toContainText(`${campaignActs[0].steps.length}/${campaignActs.flatMap((a) => a.steps).length}`)
+  await next.getByRole('link').click()
+  await expect(page).toHaveURL(new RegExp(`/campaign/?#${step.id}$`))
+  await expect(page.locator(`#${step.id}`)).toBeInViewport()
 })

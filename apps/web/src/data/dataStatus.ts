@@ -2,6 +2,7 @@ import dataVersion from "../../../../packages/data/generated/version.json";
 import engineLock from "../../pob-calc.lock.json";
 import type { DetailText } from "@/lib/detailMode";
 import { FARM_PUBLIC } from "@/lib/farmAvailability";
+import { isHiddenHref } from "@/lib/pageAvailability";
 import { comparePatch, patchLine } from "@/lib/patch";
 import { BUILDS } from "./starterBuilds";
 import { REWARD_COUNT_LABEL } from "./campaign";
@@ -153,4 +154,4 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
 export const stateWord = (row: DataStatusRow): string | null => (row.state === "partial" && !row.gap ? null : STATE_LABEL[row.state]);
 
 /** The parts the site lists: a hidden one isn't named at all. */
-export const SHOWN_STATUS = DATA_STATUS.filter((row) => row.state !== "archived");
+export const SHOWN_STATUS = DATA_STATUS.filter((row) => row.state !== "archived" && !isHiddenHref(row.href ?? ""));

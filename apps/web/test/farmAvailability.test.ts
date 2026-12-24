@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FARM_PUBLIC, isFarmHref, withoutHiddenFarm } from '@/lib/farmAvailability'
-import { ENDGAME_LINKS, PRIMARY_LINKS } from '@/components/layout/navLinks'
+import { MORE_SECTIONS, PRIMARY_LINKS } from '@/components/layout/navLinks'
 import { searchIndex } from '@/lib/searchIndex'
 import { TREE } from '@/lib/companionTree'
 import { SITE_DESCRIPTION } from '@/lib/structuredData'
@@ -16,7 +16,7 @@ describe('Farm hold', () => {
   })
 
   it.runIf(!FARM_PUBLIC)('keeps Farm out of nav, search, sitemap, the companion and the install shortcuts', () => {
-    expect([...PRIMARY_LINKS, ...ENDGAME_LINKS].filter((l) => isFarmHref(l.href))).toEqual([])
+    expect([...PRIMARY_LINKS, ...MORE_SECTIONS.flatMap((s) => s.links)].filter((l) => isFarmHref(l.href))).toEqual([])
     expect(searchIndex.filter((e) => isFarmHref(e.href)).map((e) => e.id)).toEqual([])
     expect(sitemap().filter((e) => /\/dashboard\/$/.test(e.url))).toEqual([])
     for (const [id, node] of Object.entries(TREE)) for (const c of node.choices) expect(c.href ?? '', id).not.toMatch(/dashboard/)
@@ -27,7 +27,7 @@ describe('Farm hold', () => {
   })
 
   it.runIf(!FARM_PUBLIC)('still finds the visible guides', () => {
-    expect(ENDGAME_LINKS.map((l) => l.href)).toEqual(['/checklist', '/atlas', '/trade'])
+    expect(PRIMARY_LINKS.map((l) => l.href)).toEqual(expect.arrayContaining(['/checklist', '/atlas', '/trade']))
     expect(searchIndex.some((e) => e.href === '/checklist')).toBe(true)
     expect(searchIndex.some((e) => e.href.startsWith('/atlas'))).toBe(true)
   })

@@ -51,19 +51,19 @@ export function newestPatch(rows: readonly { source: { asOfPatch: string } }[]):
   return best
 }
 
-/** The league line the readiness list is written against. */
+/** The league line the status list is written against. */
 const NEXT_LINE = '1.0'
 
 /**
- * Home's one patch story (A3): the hero names the live patch, and the readiness list says how the shipped data relates
- * to it, so no screen calls two patches current at once.
+ * One patch story (A3): Home's hero names the live patch, and the status words say how the shipped data relates to it,
+ * so no screen calls two patches current at once.
  *   before 1.0 is live    → "Getting ready for 1.0", running the live patch's data until the switch;
  *   live ahead of the data → "What works on 1.0 so far", the data still from the older patch;
  *   live and data agree   → "What works right now", no note.
  */
 export interface PatchStory {
   heroPatch: string
-  /** The Home hero's one line. It claims no more than the readiness list below it. */
+  /** The Home hero's one line. It claims no more than the status list on What's new. */
   lede: string
   statusHeading: string
   statusNote: string | null
@@ -73,7 +73,7 @@ const LEDE_TAIL = 'what to do next and why, in a line or two.'
 
 /**
  * `guidesPatch` is the patch the hand-written guides were last sourced on (the farm rows' newest `asOfPatch`). When it
- * predates the live line, the readiness list shows those guides as references, so the lede says so too (B1).
+ * predates the live line, the status list shows those guides as references, so the lede says so too (B1).
  */
 export function patchStory(live: string, data: string, guidesPatch: string | null = null): PatchStory {
   if (predatesLine(live, NEXT_LINE)) {

@@ -11,8 +11,8 @@ import { ProToggle } from "@/components/shared/ProToggle";
 import { MORE_ICON, MORE_SECTIONS, PHONE_TABS, isActive } from "./navLinks";
 
 /**
- * Phone navigation: Home, Progress, Character, Builds and More in a bar fixed to the bottom of the screen.
- * More holds every other route (Campaign and the Atlas first) plus Search and the Basic/Pro switch.
+ * Phone navigation: Home, Campaign, Checklist, Character and More in a bar fixed to the bottom of the screen.
+ * More holds every other route (the Atlas first) plus Search and the Basic/Pro switch.
  * Shown at 980px and below only (styles/nav.css); compact mode hides it. It
  * sits after <main> in the DOM, so the focus order is header, main, tab bar.
  * It also hides while the on-screen keyboard is up, so it never covers the
@@ -35,7 +35,7 @@ export function MobileTabBar() {
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [more]);
-  // More is current only on a page no tab covers (Start, Trade, What's new, Methodology).
+  // More is current only on a page no tab covers (Atlas, Trade, What's new, Methodology).
   const tabActive = PHONE_TABS.some((l) => isActive(l, pathname));
   const moreActive = !tabActive && MORE_SECTIONS.some((s) => s.links.some((l) => isActive(l, pathname)));
 

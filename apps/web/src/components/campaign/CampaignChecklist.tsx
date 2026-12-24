@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { campaignActs, type CampaignAct, type CampaignStep } from "@/data/campaign";
 import { useCampaignProgress } from "@/hooks/useCampaignProgress";
 import { usePrefs } from "@/hooks/usePrefs";
@@ -189,6 +189,17 @@ export function CampaignChecklist() {
   const { done, toggle } = useCampaignProgress();
   const { currentAct, setCurrentAct } = usePrefs();
   const [picked, setPicked] = useState<number | null>(null);
+  // A link to a step (Home's Next line) opens its act first; HashHighlight then finds the step and scrolls to it.
+  useEffect(() => {
+    const openAct = () => {
+      const id = window.location.hash.slice(1);
+      const linked = campaignActs.find((a) => a.steps.some((s) => s.id === id));
+      if (linked) setPicked(linked.act);
+    };
+    openAct();
+    window.addEventListener("hashchange", openAct);
+    return () => window.removeEventListener("hashchange", openAct);
+  }, []);
   const selected = picked ?? currentAct ?? 1;
   const act = campaignActs.find((a) => a.act === selected) ?? campaignActs[0];
 

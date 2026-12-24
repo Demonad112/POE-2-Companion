@@ -5,7 +5,7 @@ test('the five phone tab bar labels fit at 280px', async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 640 })
   await page.goto('checklist/')
   const links = page.getByRole('navigation', { name: 'Tools' }).locator('a, button')
-  await expect(links).toHaveText(['Home', 'Progress', 'Character', 'Builds', 'More'])
+  await expect(links).toHaveText(['Home', 'Campaign', 'Checklist', 'Character', 'More'])
   // Nothing is cut with an ellipsis: each label's text is fully inside its tab.
   const clipped = await links.evaluateAll((els) =>
     els.map((a) => {

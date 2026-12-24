@@ -3,7 +3,7 @@
 import Link from "@/components/shared/Link";
 import { useRef } from "react";
 import { CURRENT_PATCH, LEAGUES } from "@/lib/constants";
-import { withoutHiddenFarm } from "@/lib/farmAvailability";
+import { withoutHidden } from "@/lib/pageAvailability";
 import { compactMode } from "@/lib/compactMode";
 import { ROADMAP_STEP_IDS } from "@/data/roadmapIndex";
 import { countIn } from "@/lib/progressCount";
@@ -16,7 +16,7 @@ import { CompanionToggle } from "@/components/companion/CompanionToggle";
 import { FxTierControl } from "@/components/fx/FxTierControl";
 import { Button } from "@/components/shared/controls";
 
-const TOOLS = withoutHiddenFarm([
+const TOOLS = withoutHidden([
   { href: "/start", label: "Start here" },
   { href: "/campaign", label: "Campaign" },
   { href: "/builds", label: "Builds" },

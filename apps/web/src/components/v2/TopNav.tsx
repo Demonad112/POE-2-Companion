@@ -12,7 +12,7 @@ export type TopNavLink = {
 }
 
 /** One section link: `aria-current="page"` when current, the icon (if any) before the label. */
-export function TopNavItem({ href, label, current, icon }: TopNavLink) {
+function TopNavItem({ href, label, current, icon }: TopNavLink) {
   return (
     <Link
       href={href}
@@ -33,23 +33,19 @@ export function TopNavItem({ href, label, current, icon }: TopNavLink) {
 
 /**
  * Top bar: logo and two-line wordmark, the section links (one `current`), then the search, patch and account slots.
- * Behaviour (search dialog, NavMenu, endgame menu, view transitions) is supplied by the caller in the slots. The whole
+ * Behaviour (search dialog, NavMenu, view transitions) is supplied by the caller in the slots. The whole
  * bar is one navigation landmark named `label`. Below 980px the links and search hide; phones keep the bottom tab bar.
  */
 export function TopNav({
   links,
-  menu,
   search,
   status,
   patch,
   account,
   label = 'Main',
-  dense = false,
   brandHref = '/',
 }: {
   links: readonly TopNavLink[]
-  /** After the links, inside the links row (the Endgame disclosure). */
-  menu?: ReactNode
   search?: ReactNode
   /** After the search (the offline chip). */
   status?: ReactNode
@@ -58,12 +54,10 @@ export function TopNav({
   /** The account slot (hosts the existing NavMenu). */
   account?: ReactNode
   label?: string
-  /** Many links (wide screens only): the wordmark and the search text give way, the logo keeps the brand's name. */
-  dense?: boolean
   brandHref?: string
 }) {
   return (
-    <nav className="topnav v2" aria-label={label} data-dense={dense ? '' : undefined}>
+    <nav className="topnav v2" aria-label={label}>
       <div className="topnav-in">
         <Link className="topnav-brand" href={brandHref} aria-label="PoE2 Endgame Companion">
           {/* eslint-disable-next-line @next/next/no-img-element -- the static site logo (public/images/logo.svg: `/icon.svg` is the favicon route, src/app/icon.svg) */}
@@ -80,7 +74,6 @@ export function TopNav({
           {links.map((l) => (
             <TopNavItem key={l.href} {...l} />
           ))}
-          {menu ?? null}
         </div>
         {search ?? null}
         {status ?? null}
