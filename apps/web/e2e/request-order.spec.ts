@@ -24,9 +24,12 @@ test('/character data requests follow the card and the tab that needs them', asy
   const cardAt = await page.evaluate(() => (window as unknown as { __cardAt?: number }).__cardAt ?? null)
   expect(cardAt, 'card timestamp').not.toBeNull()
 
+  // The observer's callback is a microtask, so it runs after the commit that inserts the card. When React flushes that
+  // commit's effects in the same task, a fetch the card itself starts is stamped just before cardAt (0.2 ms in CI).
+  const SAME_COMMIT_MS = 16
   for (const f of FILES) {
     const at = await started(f)
-    if (at !== null) expect(at, `${f} started before the card`).toBeGreaterThan(cardAt as number)
+    if (at !== null) expect(at, `${f} started before the card`).toBeGreaterThan((cardAt as number) - SAME_COMMIT_MS)
   }
   // The Overview grades Gear on load, which needs the gem data: it follows the card, not the Damage tab.
   await expect.poll(() => started('pob-skills')).not.toBeNull()

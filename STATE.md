@@ -13,7 +13,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
 
-- **Character page audit (2026-12-24):** fixes for its 8 major issues are committed on `claude/fix-audit-majors-280d33`, not pushed and **not verified**: no full `npm run check`, web build, JS budget or browser look. The 13 minor and 5 polish findings are untouched.
+- **Character page audit (2026-12-24):** fixes for its 8 major issues are in PR #157 (`claude/fix-audit-majors-280d33`). The browser look at them is still to do. The 13 minor and 5 polish findings are untouched.
 
 ## Open work, in priority order
 
