@@ -1,9 +1,8 @@
 import type { Analysis } from '@poe2/core'
 
 /** What to call a character. A Path of Building code carries no name, so it gets a label instead of a blank heading. */
-export function characterName(a: Pick<Analysis, 'identity' | 'source'>): string {
-  if (a.identity.name) return a.identity.name
-  return a.source === 'pob-export' ? 'Path of Building build' : 'Unnamed character'
+export function characterName(a: Pick<Analysis, 'identity'>): string {
+  return a.identity.name || 'Your character'
 }
 
 /** Where the figures came from, for the build card's top line when there is no league to show. */

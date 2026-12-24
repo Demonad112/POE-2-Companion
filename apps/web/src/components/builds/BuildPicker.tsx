@@ -43,32 +43,16 @@ function AnalyzeButton({ build }: { build: BuildRecord }) {
   const open = async () => {
     setBusy(true);
     setError(null);
-    try {
-      const res = await fetch(`${BASE_PATH}${build.pob.codePath}`);
-      if (!res.ok) throw new Error(String(res.status));
-      // Loaded on tap: the slot module pulls in the core PoB helpers, which the Builds page otherwise never needs.
-      const { REFERENCE_ERROR_TEXT, writeReference } = await import("@/lib/referenceBuild");
-      const result = writeReference({
-        schemaVersion: 1,
-        id: `catalog-${build.id}`,
-        title: `${build.name} (${[build.className, build.ascendancy].filter(Boolean).join(" · ")})`,
-        creator: null,
-        guideUrl: build.pob.sourceUrl,
-        source: "catalog",
-        patch: build.patch,
-        pobCode: await res.text(),
-        createdAt: new Date().toISOString(),
-      });
-      if (!result.ok) {
-        setError(REFERENCE_ERROR_TEXT[result.error]);
-        setBusy(false);
-        return;
-      }
-      router.push("/character/#slot=reference");
-    } catch {
-      setError("Could not load this build's PoB code. Check your connection and try again.");
+    // Loaded on tap: the slot module pulls in the core PoB helpers, which the Builds page otherwise never needs.
+    const [{ fetchCatalogReference }, { REFERENCE_ERROR_TEXT, writeReference }] = await Promise.all([import("@/lib/catalogBuilds"), import("@/lib/referenceBuild")]);
+    const got = await fetchCatalogReference(build);
+    const result = got.ok ? writeReference(got.reference) : null;
+    if (!got.ok || !result?.ok) {
+      setError(!got.ok ? got.error : result && !result.ok ? REFERENCE_ERROR_TEXT[result.error] : null);
       setBusy(false);
+      return;
     }
+    router.push("/character/#slot=reference");
   };
   return (
     <>
@@ -120,7 +104,7 @@ function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; o
         {build.kind === "snapshot" && !canAnalyzeBuild(build) ? (
           <p className="col-span-2 text-sm text-ink-dim">
             To inspect it beside your own character, copy its PoB code and paste it under{" "}
-            <Link href="/character/#slot=reference" className="text-accent underline underline-offset-2">Reference Build</Link>.
+            <Link href="/character/#slot=reference" className="text-accent underline underline-offset-2">Builds</Link>.
           </p>
         ) : null}
       </div>
@@ -176,8 +160,8 @@ export function BuildPickerView({
         </p>
         {/* Said here once, not on every card. */}
         <p className="mt-1 text-ink-dim">
-          Web guides: if the creator shares a PoB2 export, copy it to import it. Analyze in Character opens a snapshot as a
-          Reference Build and leaves your saved character alone.
+          Web guides: if the creator shares a PoB2 export, copy it to import it. Analyze in Character opens a snapshot in
+          the Builds tab and leaves your saved character alone.
         </p>
         <ProOnly>
           <p className="mt-1 text-ink-dim" data-testid="build-evidence-note">

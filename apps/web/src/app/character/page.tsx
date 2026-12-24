@@ -32,7 +32,11 @@ import { useGemLevelRequirements } from '@/lib/useGemLevelRequirements'
 import { useSupportCatalog } from '@/lib/useSupportCatalog'
 import { usePassiveTree } from '@/lib/usePassiveTree'
 import { slotForHash, useCharacterTab } from '@/lib/characterTab'
-import { ReferenceSlot, SlotSwitcher } from '@/components/character/ReferenceSlot'
+import { ReferenceSlot, SlotSwitcher, type ReferenceResult } from '@/components/character/ReferenceSlot'
+import { orderedBuilds } from '@/components/character/BuildList'
+import type { AnalyzableBuild } from '@/lib/catalogBuilds'
+import { EXAMPLE_BUILD_ID, fetchExampleCode, isExampleCode } from '@/lib/exampleCharacter'
+import { useReference } from '@/lib/useReference'
 import type { CharacterMode } from '@/lib/referenceBuild'
 import { characterName } from '@/lib/characterName'
 import { cancelImportFocus, requestImportFocus } from '@/lib/focus'
@@ -47,8 +51,8 @@ const CharacterResults = dynamic(() => loadResults().then((m) => m.CharacterResu
   loading: () => <Skeleton />,
 })
 
-// Only shown once both slots have an analysis and Compare Both is chosen.
-const CompareBoth = dynamic(() => import('@/components/character/CompareBoth').then((m) => m.CompareBoth), {
+// Shown once Compare is chosen.
+const ComparePanel = dynamic(() => import('@/components/character/ComparePanel').then((m) => m.ComparePanel), {
   ssr: false,
   loading: () => <Skeleton />,
 })
@@ -61,7 +65,16 @@ const SHARE_NOT_FOUND = 'This short link has expired or could not be opened. Ask
 const SHARED_IMPORT_BLOCKED = 'This link asks poe.ninja for the character, and poe.ninja blocks those requests now. Ask the sender for a new link (Copy link now carries the build itself) or their PoB code, and paste it below.'
 
 /** Your own character: the import box and its analysis, exactly as before the reference slot existed. */
-function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) => void; onAnalysis: (a: Analysis | null) => void }) {
+function PersonalCharacter({
+  onShown,
+  onAnalysis,
+  incoming,
+}: {
+  onShown: (shown: boolean) => void
+  onAnalysis: (a: Analysis | null, code: string | null) => void
+  /** A code the Compare tab asked to load as your character (the example). A new object loads again. */
+  incoming: { code: string } | null
+}) {
   // The proxy origin is known at build time, so the connection can be opened while the page is still parsing.
   if (PROXY_ENABLED) preconnect(PROXY_BASE)
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
@@ -441,8 +454,12 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
   // With a character shown, its banner carries "Load another character" and the box's own row steps aside.
   const shown = Boolean(a && !busy)
   useEffect(() => onShown(shown), [onShown, shown])
-  // Read-only hand-off to Compare Both (B6): the page only reads it, never writes back.
-  useEffect(() => onAnalysis(analysis), [onAnalysis, analysis])
+  // Read-only hand-off to Compare (B6): the page only reads it, never writes back.
+  useEffect(() => onAnalysis(analysis, pobCode), [onAnalysis, analysis, pobCode])
+  useEffect(() => {
+    // After this effect: handleResult sets state.
+    if (incoming) void Promise.resolve().then(() => handleResult({ ok: true, kind: 'pob', code: incoming.code }))
+  }, [incoming, handleResult])
   // The import bar shows the page's errors (ImportBar's `error`), so an error opens the box even over a shown character.
   const boxShown = boxOpen || Boolean(error)
   const loadAnother = useCallback(() => {
@@ -554,10 +571,12 @@ function PersonalCharacter({ onShown, onAnalysis }: { onShown: (shown: boolean) 
   )
 }
 
+const NO_RESULT: ReferenceResult = { analysis: null, error: null }
+
 /**
- * The Character page: your own character, and a reference build beside it (B5). Both stay mounted once opened, so
- * switching never re-imports or re-analyses either one, and neither can write into the other's state. The reference
- * code never goes into the URL: the hash only names the slot.
+ * The Character page: your own character, a build to inspect beside it (B5), and the two compared. All stay mounted once
+ * opened, so switching never re-imports or re-analyses either one, and neither can write into the other's state. The
+ * build's code never goes into the URL: the hash only names the tab.
  */
 export default function CharacterPage() {
   const [mode, setMode] = useState<CharacterMode>('personal')
@@ -567,54 +586,85 @@ export default function CharacterPage() {
       const next = slotForHash(window.location.hash)
       if (!next) return
       setMode(next)
-      if (next === 'reference') setReferenceOpened(true)
+      if (next !== 'personal') setReferenceOpened(true)
     }
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
-  const [personalAnalysis, setPersonalAnalysis] = useState<Analysis | null>(null)
-  const [referenceAnalysis, setReferenceAnalysis] = useState<Analysis | null>(null)
-  const canCompare = personalAnalysis !== null && referenceAnalysis !== null
+  const [personal, setPersonal] = useState<{ analysis: Analysis | null; code: string | null }>({ analysis: null, code: null })
+  const onPersonal = useCallback((analysis: Analysis | null, code: string | null) => setPersonal({ analysis, code }), [])
+  const reference = useReference()
+  const [result, setResult] = useState<ReferenceResult>(NO_RESULT)
+  const [savedKey, setSavedKey] = useState<string | null>(null)
   const choose = useCallback((next: CharacterMode) => {
     setMode(next)
     if (next !== 'personal') setReferenceOpened(true)
     try {
-      // Compare keeps the reference's hash, so a refresh brings the reference back (on its own slot).
-      const hash = next === 'personal' ? '' : '#slot=reference'
+      const hash = next === 'personal' ? '' : `#slot=${next}`
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`)
     } catch {
       // Cosmetic only.
     }
   }, [])
-  const leaveReference = useCallback(() => choose('personal'), [choose])
-  // Clearing the reference (or losing either analysis) leaves Compare Both with nothing to show.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- falls back when a side disappears
-    if (mode === 'compare' && !canCompare) setMode(referenceAnalysis ? 'reference' : 'personal')
-  }, [mode, canCompare, referenceAnalysis])
+
+  const { className = null, level = null } = personal.analysis?.identity ?? {}
+  const loaded = personal.analysis !== null
+  const exampleId = isExampleCode(personal.code) ? EXAMPLE_BUILD_ID : null
+  const builds = useMemo(() => orderedBuilds(loaded ? { className, level } : null, exampleId), [loaded, className, level, exampleId])
+  const { openBuild } = reference
+  const onOpenBuild = useCallback(
+    async (build: AnalyzableBuild, then: 'reference' | 'compare') => {
+      if (!(await openBuild(build))) return
+      setSavedKey(null)
+      choose(then)
+    },
+    [openBuild, choose],
+  )
+
+  const [incoming, setIncoming] = useState<{ code: string } | null>(null)
+  const [example, setExample] = useState<'idle' | 'loading' | 'failed'>('idle')
+  const loadExample = useCallback(async () => {
+    setExample('loading')
+    const code = await fetchExampleCode()
+    setExample(code ? 'idle' : 'failed')
+    if (code) setIncoming({ code })
+  }, [])
+
   // With your own character on screen its verdict and grade cards keep the phone's first screen, so the switcher
   // moves under the results; everywhere else it leads the page.
   const [personalShown, setPersonalShown] = useState(false)
   const switcherBelow = mode === 'personal' && personalShown
   return (
     <>
-      {switcherBelow ? null : <SlotSwitcher mode={mode} onChange={choose} canCompare={canCompare} />}
+      {switcherBelow ? null : <SlotSwitcher mode={mode} onChange={choose} />}
       <div hidden={mode !== 'personal'}>
-        <PersonalCharacter onShown={setPersonalShown} onAnalysis={setPersonalAnalysis} />
+        <PersonalCharacter onShown={setPersonalShown} onAnalysis={onPersonal} incoming={incoming} />
       </div>
       {switcherBelow ? (
         <div className="mt-6">
-          <SlotSwitcher mode={mode} onChange={choose} canCompare={canCompare} />
+          <SlotSwitcher mode={mode} onChange={choose} />
         </div>
       ) : null}
       {referenceOpened ? (
         <div hidden={mode !== 'reference'}>
-          <ReferenceSlot onLeave={leaveReference} onAnalysis={setReferenceAnalysis} />
+          <ReferenceSlot state={reference} builds={builds} onOpenBuild={onOpenBuild} onResult={setResult} />
         </div>
       ) : null}
-      {mode === 'compare' && personalAnalysis && referenceAnalysis ? (
-        <CompareBoth personal={personalAnalysis} reference={referenceAnalysis} />
+      {mode === 'compare' ? (
+        <ComparePanel
+          personal={personal.analysis}
+          state={reference}
+          result={result}
+          builds={builds}
+          savedKey={savedKey}
+          onSaved={setSavedKey}
+          onOpenBuild={onOpenBuild}
+          onLoad={() => choose('personal')}
+          onExample={loadExample}
+          exampleBusy={example === 'loading'}
+          exampleError={example === 'failed'}
+        />
       ) : null}
     </>
   )
