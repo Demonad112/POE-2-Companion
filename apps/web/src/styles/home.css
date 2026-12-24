@@ -82,7 +82,7 @@
   min-height: 378px;
 }
 
-/* The readiness list (DataStatusList, on What's new and Methodology). No chip frames, no letter-spaced capitals, no
+/* The readiness list (DataStatusList, on What's new). No chip frames, no letter-spaced capitals, no
    middle-dot joins. Each part is a state word with a small diamond in its tone, the part's name, and its note on the
    line under it. Two columns where there is room, so the panel stays short. */
 .ds-list {

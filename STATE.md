@@ -78,7 +78,6 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - `/builds` keeps the owner's five 1.0 snapshots; Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
-
 - Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on What's new only.
 
 **Dropped**
