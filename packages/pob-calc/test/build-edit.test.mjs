@@ -162,7 +162,7 @@ test('unedited round-trip is lossless on the Yykiuy fixture', { skip: !existsSyn
 
 test('engine: edits change calc output as expected', { skip: !engineReady && 'native engine not built', timeout: 300_000 }, async () => {
   const base = calc(xml)
-  assert.equal(Math.round(base.stats.TotalDPS), 141203)
+  assert.equal(Math.round(base.stats.TotalDPS), 123122)
 
   // 1. unedited re-encode: identical numbers
   const reencoded = calc(await decodePobCode(await encodePobCode(xml)))
@@ -174,7 +174,7 @@ test('engine: edits change calc output as expected', { skip: !engineReady && 'na
   assert.deepEqual(exact.lightning, { value: 76, overCap: 39, cap: 76, capSource: 'engine' }) // 54 at PoB2 0.26.0, with its Config-tab quest rewards
   assert.deepEqual(exact.chaos, { value: 53, overCap: 0, cap: 75, capSource: 'engine' })
 
-  // 3. +10% fire res on the helmet: the uncapped total grows by exactly 10 (at PoB2 0.27.0 fire sits at 72, under its
+  // 3. +10% fire res on the helmet: the uncapped total grows by exactly 10 (since PoB2 0.27.0 fire sits at 72, under its
   // 75 cap, since the Config-tab quest rewards left; so 3 of the 10 fill the cap and 7 go over it)
   const withRes = calc(editBuild(xml, [{ op: 'addMod', itemId: helm.id, text: '+10% to Fire Resistance' }]))
   const uncapped = base.stats.FireResist + base.stats.FireResistOverCap + 10

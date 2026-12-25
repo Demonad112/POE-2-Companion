@@ -18,6 +18,24 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '1.0.1',
+    date: '2026-12-25',
+    items: [
+      {
+        kind: 'data',
+        text: {
+          basic: 'The passive tree, gems, items and damage figures now follow patch 1.0.1.',
+          pro: 'The snapshot was extracted on December 24 from PoB2 0.28.0. Shaper of Winter left Stormweaver, 25 item bases are new, and Pure Brutality’s 30% more Physical counts again.',
+        },
+        source: { label: 'Data version file', href: 'https://github.com/Demonad112/POE-2-Companion/blob/main/packages/data/generated/version.json' },
+      },
+      {
+        kind: 'caveat',
+        text: 'The browser calculator is off until its matching release is out. Until then Character shows our own estimates and the totals saved in your code.',
+      },
+    ],
+  },
+  {
+    patch: '1.0.1',
     date: '2026-12-24',
     items: [
       {
@@ -37,7 +55,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'caveat',
-        text: 'The 1.0.1 list comes from summaries, not GGG’s own notes. The passive tree, gems, items, Atlas map and damage figures are still from 1.0.0.',
+        text: 'The 1.0.1 list comes from summaries, not GGG’s own notes. The Atlas map is still from 1.0.0.',
       },
     ],
   },

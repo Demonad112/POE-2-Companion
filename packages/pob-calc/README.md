@@ -8,7 +8,7 @@ Path of Building 2's own calc engine, running fully in the browser: PoB2's Lua (
 
 - `vendor/pob2` is a symlink to the repo's `vendor/pob2` (written by `npm run pob2:sync -- --pinned`, pinned by `vendor/pob2/PIN.json`). There is no submodule; `pinCommit()` and `test/data-fresh.test.mjs` read `PIN.json`.
 - `scripts/checkout-pob2.sh --specs` no longer checks out PoB2. It writes `build/pob2-full/`: a copy of `vendor/pob2` plus PoB2's `spec/` and `src/Export/Scripts/` at the pinned commit (the root `pob2:verify` rejects extra files in `vendor/pob2`). `scripts/pob-specs.sh` points the runner at it with `POB2_VENDOR`.
-- `lua/spec_runner.lua` has an `upstreamFailures` list: specs that fail in PoB2 itself at the pin on LuaJIT and here too. At `fe64d19` (v0.27.0) it is empty: PoB2's three failing TestSkills stat-set fallback specs pass on this host. Listed specs run and are reported, but don't fail the file. The list is tied to `UPSTREAM_FAILURES_PIN`: a pin bump fails every spec file until the list is re-checked, and a listed spec that passes fails its file.
+- `lua/spec_runner.lua` has an `upstreamFailures` list: specs that fail in PoB2 itself at the pin on LuaJIT and here too. At `e149e23` (v0.28.0) it holds one: "Bases renamed in 1.0", since 0.28.0 dropped the base Runemastered Torment Jacket without a rename entry. Listed specs run and are reported, but don't fail the file. The list is tied to `UPSTREAM_FAILURES_PIN`: a pin bump fails every spec file until the list is re-checked, and a listed spec that passes fails its file.
 - CI is the `pob-calc` job in `.github/workflows/ci.yml`; releases come from `.github/workflows/pob-calc-release.yml` on a `pob-calc-v*` tag of this repo.
 
 ## Numbers
@@ -43,7 +43,7 @@ import { init, calc } from './pob-calc.js'   // from a copy of dist/ on the same
 
 await init({ onProgress: ({ phase, loaded, total }) => {} })  // once; ~3 s
 const r = await calc(code)                    // a PoB2 code or its decoded XML
-r.snapshot.stats.TotalDPS                     // 141202.76625009
+r.snapshot.stats.TotalDPS                     // 123122.16816916
 const all = await calc(code, { groups: true })  // + every skill group recalculated (slow)
 ```
 
@@ -77,7 +77,7 @@ The result has the same shape as `upgraded-disco-companion`'s `services/pob-engi
 
 | Piece | What |
 |---|---|
-| `vendor/pob2` | Symlink to the repo's `vendor/pob2`: `Demonad112/PathOfBuilding-PoE2` at `fe64d19` (tag v0.27.0). Never edited. |
+| `vendor/pob2` | Symlink to the repo's `vendor/pob2`: `Demonad112/PathOfBuilding-PoE2` at `e149e23` (tag v0.28.0). Never edited. |
 | `third_party/` | Pristine Lua 5.2.4, LuaBitOp 1.0.2, luautf8 0.1.6, zlib 1.3.1. |
 | `native/patches/` | Six small Lua patches so PoB runs as on its LuaJIT (below). |
 | `native/pobcalc.c` | The host: `bit` as a global, `lua-utf8`, `pobhost` (zlib inflate/deflate, chdir, clock). Builds natively (CLI) and with emcc (`pob_boot` / `pob_eval`). |

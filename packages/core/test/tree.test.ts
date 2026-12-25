@@ -26,9 +26,9 @@ const resolved = resolveAllocation(tree, allocation)
 
 describe('tree data', () => {
   it('loads every node and edge', () => {
-    // PoB's own tree (PoB2 v0.26.0, tree 1_0, `npm run data:build`) without its decorative OnlyImage nodes.
-    expect(tree.size).toBe(5009)
-    expect([...tree.edgePairs()]).toHaveLength(5701)
+    // PoB's own tree (PoB2 v0.28.0, tree 1_0, `npm run data:build`) without its decorative OnlyImage nodes.
+    expect(tree.size).toBe(5023)
+    expect([...tree.edgePairs()]).toHaveLength(5720)
   })
 
   it('treats connections as undirected', () => {
@@ -42,7 +42,7 @@ describe('tree data', () => {
 
   it('classifies node kinds', () => {
     const all = [...tree.allNodes()]
-    expect(all.filter((n) => n.kind === NODE_KIND.notable)).toHaveLength(1326)
+    expect(all.filter((n) => n.kind === NODE_KIND.notable)).toHaveLength(1328)
     expect(all.filter((n) => n.kind === NODE_KIND.keystone)).toHaveLength(38)
     // PoB's Socket nodes: the 60 plain sockets of the 1.0 tree, the 5 Sinister sockets and Zarokh's Gift.
     expect(all.filter((n) => n.kind === NODE_KIND.jewel)).toHaveLength(66)
@@ -53,7 +53,8 @@ describe('tree data', () => {
     // PoB names the ascendancy on every wheel node, and the graph is a single
     // connected component, so structure alone could not identify them.
     const ascendancyNodes = [...tree.allNodes()].filter((n) => n.ascendancy !== null)
-    expect(ascendancyNodes).toHaveLength(509)
+    // 509 until PoB2 0.28.0: patch 1.0.1 removed Stormweaver's Shaper of Winter (18849).
+    expect(ascendancyNodes).toHaveLength(508)
     expect(ascendancyNodes.filter((n) => n.isAscendancyClassNode)).toHaveLength(26)
     expect(tree.ascendancies).toHaveLength(26)
     expect(tree.ascendancies).toEqual(expect.arrayContaining(['Deadeye', 'Master at Arms', 'Knight', 'Assassin', 'Infiltrator']))

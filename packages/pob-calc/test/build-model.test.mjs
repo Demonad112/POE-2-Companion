@@ -70,7 +70,7 @@ test('config', () => {
 const mod = (slot, text) => model.items.slots[slot].item.mods.find((m) => m.text === text)
 
 test('affix data records the PoB2 pin it was built from', () => {
-  assert.equal(model.affixData.pob2Version, '0.27.0')
+  assert.equal(model.affixData.pob2Version, '0.28.0')
   assert.equal(model.affixData.schema, 3)
 })
 
@@ -250,8 +250,8 @@ test('structural summary, tree and item lookup counts', () => {
 })
 
 test('quarterstaff essence lines resolve through the Warstaff essence key', () => {
-  // Quarterstaves are `type = "Staff", subType = "Warstaff"` bases; Essence.lua keys their mods "Warstaff" (PoB's
-  // ItemsTab uses `subType` for staves). The extractor records that key as the base tuple's 4th element.
+  // Quarterstaves are `type = "Quarterstaff"` bases; Essence.lua keys their mods "Warstaff". The extractor
+  // records that key as the base tuple's 4th element.
   const l = mod('Weapon 1', '+3 to Level of all Attack Skills').lookup
   assert.equal(l.source, 'essence')
   assert.equal(l.status, 'off-base')
@@ -294,4 +294,16 @@ test('a recorded catalyst scales its mods (not inferred), and an unplaceable val
 
 test('the reference build stays within every item\'s affix budget', () => {
   assert.deepEqual(model.warnings.filter((w) => w.code === 'affix-budget-exceeded'), [])
+})
+
+test('every base type with essences finds them, whatever PoB calls the type', () => {
+  // PoB2 0.28.0 made each shield kind and the quarterstaff its own `type`; Essence.lua still uses the game's class keys.
+  const { bases, essences } = JSON.parse(readFileSync(new URL('../web/data/affixes.json', import.meta.url), 'utf8'))
+  const keys = new Set(Object.values(essences).flatMap((e) => Object.keys(e.mods)))
+  for (const [type, key] of [['Quarterstaff', 'Warstaff'], ['Tower Shield', 'TowerShield'], ['Crest Shield', 'CrestShield'], ['Targe', 'Targe'], ['Buckler', 'Buckler'], ['Staff', 'Staff']]) {
+    const own = Object.values(bases).filter((b) => b[0] === type)
+    assert.ok(own.length > 0, type)
+    assert.ok(keys.has(key), `essence key ${key}`)
+    for (const b of own) assert.equal(b[3] ?? b[0], key)
+  }
 })

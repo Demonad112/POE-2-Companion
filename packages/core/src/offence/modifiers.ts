@@ -13,7 +13,7 @@ export interface SkillContext {
   melee: boolean
   area: boolean
   projectile: boolean
-  /** The weapon class in the main hand (`Staff`, `Spear`, ...), when it is an attack. */
+  /** The weapon class in the main hand (`Quarterstaff`, `Spear`, ...), when it is an attack. */
   weapon?: string
   /** Conditions that hold (see `CONDITION_KEYS`). A mod that needs one not in the set is off. */
   conds: ReadonlySet<string>

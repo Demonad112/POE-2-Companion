@@ -13,7 +13,7 @@ Bindings and variables last verified on `main` @ `c6fe52c` (2026-12-18); engine 
 | Workers Builds (previews) | Non-production builds on (`previews_enabled: true`). Build: `npm run build -w @poe2/web`, deploy: `npx wrangler preview --config apps/web/wrangler.jsonc`. Preview URL: `https://<branch-slug>-poe2-companion.demonad.workers.dev` (`auto_delete: true`). |
 | Build-site link import (`/api/pob-link`) | **Live in production** (`NEXT_PUBLIC_NINJA_PROXY_BASE` set in Workers Builds). Unset in Previews so branches never call prod cross-origin. |
 | poe.ninja endpoints (`/api/character`, `/api/ladder`) | **Not routed.** `NINJA_IMPORT_BLOCKED = true` stays on in `apps/web/src/lib/proxy.ts`. |
-| Browser PoB engine | **Live.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.27.0-1` (`fe64d19`) from this repo (`packages/pob-calc`). |
+| Browser PoB engine | **Off until `pob-calc-v0.28.0-1` is released and pinned:** the data is on PoB2 0.28.0 (`e149e23`), `apps/web/pob-calc.lock.json` still on `pob-calc-v0.27.0-1` (`fe64d19`). Source: `packages/pob-calc`. |
 
 ## 1. Bump & Pin the Browser PoB Engine
 

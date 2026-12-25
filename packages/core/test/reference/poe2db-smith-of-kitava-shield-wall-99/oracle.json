@@ -123,8 +123,8 @@
   },
   "fullDpsSkills": [],
   "loadError": null,
-  "pinCommit": "fe64d19f40608af7595d4a737441c7651aa33e2f",
-  "pobVersion": "0.27.0",
+  "pinCommit": "e149e23ace8f0af29a50b385d0703c28b3b74701",
+  "pobVersion": "0.28.0",
   "stats": {
     "AreaOfEffectRadiusMetres": 5.4,
     "Armour": 40760,

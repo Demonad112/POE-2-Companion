@@ -14,7 +14,7 @@ const none = zeroTypes()
 
 function input(over: Partial<PassInput> = {}): PassInput {
   return {
-    weapon: { type: 'Staff', min: { ...none, physical: 100 }, max: { ...none, physical: 100 }, critChance: 5, attackRate: 1 },
+    weapon: { type: 'Quarterstaff', min: { ...none, physical: 100 }, max: { ...none, physical: 100 }, critChance: 5, attackRate: 1 },
     skill: { isAttack: true, isSpell: false, melee: true, area: false, projectile: false, baseMultiplier: 2, attackSpeedMultiplier: 0, castTime: 1, conversion: [] },
     mods: [],
     conds: new Set(),
@@ -186,7 +186,7 @@ describe('enemy mitigation from the config (PoB2 CalcOffence: armour, physical r
   })
 
   it('leaves elemental damage to resistance only', () => {
-    const out = calcPass(input({ weapon: { type: 'Staff', min: { ...none, fire: 100 }, max: { ...none, fire: 100 }, critChance: 5, attackRate: 1 }, enemy: { resist: { ...none, fire: 50 }, armour: 2000 } }))
+    const out = calcPass(input({ weapon: { type: 'Quarterstaff', min: { ...none, fire: 100 }, max: { ...none, fire: 100 }, critChance: 5, attackRate: 1 }, enemy: { resist: { ...none, fire: 50 }, armour: 2000 } }))
     expect(out.FireHitAverage).toBeCloseTo(100)
   })
 })

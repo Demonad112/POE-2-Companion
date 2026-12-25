@@ -15,7 +15,7 @@ import { emptyConversion, normaliseConversion, summedBase, zeroTypes, type GainT
 import { DAMAGE_TYPES, type DamageType, type Mod } from './parse.js'
 
 export interface Weapon {
-  /** Weapon class (`Staff`, `Spear`, ...). */
+  /** Weapon class (`Quarterstaff`, `Spear`, ...). */
   type: string
   /** Physical and added damage on the weapon, local mods already applied. */
   min: TypeMap

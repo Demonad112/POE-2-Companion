@@ -16,7 +16,7 @@ const oracle = JSON.parse(read('fixtures/oracle/ninja-default.oracle.json'))
 const groupsOracle = JSON.parse(read('fixtures/oracle/ninja-default.groups.oracle.json'))
 const withGroups = process.env.PARITY_GROUPS !== '0'
 const fromDist = process.env.PARITY_SOURCE === 'dist'
-const EXPECTED_TOTAL_DPS = 141203
+const EXPECTED_TOTAL_DPS = 123122
 
 test(`wasm engine reproduces PoB2 v${oracle.pobVersion} for the reference code (${fromDist ? 'dist packs' : 'repo files'})`, { timeout: 600_000 }, async (t) => {
   const timings = { source: fromDist ? 'dist' : 'repo' }

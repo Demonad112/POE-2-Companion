@@ -13,7 +13,7 @@ const mods = (...lines: string[]): Mod[] => lines.flatMap((l) => parseModLine(l)
 
 function input(over: Partial<PassInput> = {}): PassInput {
   return {
-    weapon: { type: 'Staff', min: { ...none, physical: 100 }, max: { ...none, physical: 100 }, critChance: 5, attackRate: 1 },
+    weapon: { type: 'Quarterstaff', min: { ...none, physical: 100 }, max: { ...none, physical: 100 }, critChance: 5, attackRate: 1 },
     skill: { isAttack: true, isSpell: false, melee: true, area: false, projectile: false, baseMultiplier: 1, attackSpeedMultiplier: 0, castTime: 1, conversion: [] } as never,
     mods: [],
     conds: new Set(),

@@ -15,7 +15,7 @@ import type { LadderEntry, ModTiers } from './tiers.js'
 import type { ReplacementPlan } from './replace.js'
 
 export interface BaseRaw {
-  /** PoB's item type: "Helmet", "Ring", "One Hand Mace". */
+  /** PoB's item type: "Helmet", "Ring", "One Hand Mace". Since PoB 0.28.0 each shield kind is its own type. */
   type: string
   /** Defence split for armour ("Armour/Energy Shield"); null for most others. */
   subType: string | null
@@ -42,6 +42,12 @@ export interface BaseData {
   renamed?: Record<string, string>
 }
 
+/** PoB 0.28.0 split `Shield` into these types. They share the off hand, so a new shield can be any of them. */
+const SHIELD_TYPES: ReadonlySet<string> = new Set(['Tower Shield', 'Crest Shield', 'Targe', 'Buckler'])
+
+/** True when an item of type `a` can take the place of one of type `b`. */
+const sameKind = (a: string, b: string) => a === b || (SHIELD_TYPES.has(a) && SHIELD_TYPES.has(b))
+
 export class BaseCatalog {
   private readonly data: BaseData
 
@@ -66,12 +72,12 @@ export class BaseCatalog {
     return Object.keys(this.data.bases)
   }
 
-  /** Obtainable bases of the same item type as `name`, `name` itself included when obtainable. */
+  /** Obtainable bases of the same item type as `name` (any shield for a shield), `name` itself included when obtainable. */
   sameSlot(name: string): { name: string; base: BaseRaw }[] {
     const own = this.get(name)
     if (!own) return []
     return Object.entries(this.data.bases)
-      .filter(([, b]) => b.type === own.type && b.obtainable)
+      .filter(([, b]) => sameKind(b.type, own.type) && b.obtainable)
       .map(([n, base]) => ({ name: n, base }))
   }
 }

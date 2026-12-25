@@ -1,6 +1,6 @@
 # Upgrading Path of Building
 
-How to move the site to a new PoB2 release, and the rules for accepting test results that change. A live runbook, last used for 0.27.0 (#127, #129). The 1.0 upgrade it was written for (Batches 0–4) is finished; its PRs are in [STATE.md](../../STATE.md).
+How to move the site to a new PoB2 release, and the rules for accepting test results that change. A live runbook, last used for 0.28.0. The 1.0 upgrade it was written for (Batches 0–4) is finished; its PRs are in [STATE.md](../../STATE.md).
 
 The data, the browser calculator and the test oracles move together. The calculator stays off while `pob-calc.lock.json` `pinCommit` differs from `version.json` `pobCommit`.
 
@@ -10,9 +10,10 @@ Pin a PoB2 **release tag** commit, not the head of `dev`.
 
 1. **Data and oracles:** `npm run pob2:sync -- --commit <sha>`, `npm run data:build`, `npm run pob2:oracle`. Sync takes 8–15 minutes: run it in the background, with `POB2_SYNC_TMP` set to a scratch folder. Needs LuaJIT (`scripts/pob2/install-luajit.sh`) or Docker.
 2. **Calculator source:** follow "Bump PoB2" in [`packages/pob-calc/README.md`](../../packages/pob-calc/README.md) (fixtures, specs, native patches, corpus).
-3. **Review every changed test result** with the rules below.
-4. **Merge, then release:** push a `pob-calc-vX.Y.Z-N` tag, pin it and check the live site with [Cloudflare runbook §1](cloudflare.md#1-bump--pin-the-browser-pob-engine).
-5. **Verify every PR:** `npm run check`, `npm run test:coverage -w @poe2/core` (floors 90/75), `npm run build -w @poe2/web`, and green CI e2e before merge.
+3. **Codes' own stat rows:** the 1.0 reference codes and the calculator's four real exports carry PoB's cached `PlayerStat` rows. Re-write only those rows from `snapshot().export` (`scripts/pob2/run.mjs`), never the build itself. `test/pob2/poe2db-1-0/` and the 0.5 codes stay as they came: they prove older codes still load.
+4. **Review every changed test result** with the rules below.
+5. **Merge, then release:** push a `pob-calc-vX.Y.Z-N` tag, pin it and check the live site with [Cloudflare runbook §1](cloudflare.md#1-bump--pin-the-browser-pob-engine).
+6. **Verify every PR:** `npm run check`, `npm run test:coverage -w @poe2/core` (floors 90/75), `npm run build -w @poe2/web`, and green CI e2e before merge.
 
 ## Accepting changed test results
 
@@ -37,10 +38,12 @@ Pin a PoB2 **release tag** commit, not the head of `dev`.
 
 - `packages/pob-calc/vendor/pob2` is a symlink to `../../../vendor/pob2`; Emscripten NODEFS must mount `realpathSync(...)`.
 - `pob2:verify` rejects extra files in `vendor/pob2`. PoB's own specs live in `packages/pob-calc/build/pob2-full/` (`scripts/checkout-pob2.sh --specs`).
-- `upstreamFailures` in `packages/pob-calc/lua/spec_runner.lua` is tied to `UPSTREAM_FAILURES_PIN`: re-check it on LuaJIT at every new pin. It is empty at 0.27.0.
+- `upstreamFailures` in `packages/pob-calc/lua/spec_runner.lua` is tied to `UPSTREAM_FAILURES_PIN`: re-check it on LuaJIT at every new pin. At 0.28.0 it holds one spec.
 - Item bases are keyed by metadata id and names repeat. Never key by base name.
 - PoB prints signed decimal ranges with `%d`; `mod_stats.lua` allows a same-shape render only for that truncation.
 - Life-regen mods with per-second text floors stay in `unresolvedStatIds` (owner's decision).
 - 0.27.0 moved quest rewards from Config to the tree. Codes saved earlier carry them as Config inputs (`packages/data/sources/quest-rewards-legacy.json`).
+- 0.28.0 renamed item types: `Shield` became Tower Shield, Crest Shield, Targe and Buckler, and quarterstaves became `Quarterstaff` (caster staves keep `Staff`). `baseClass` in `mod-tiers.json` and PoB's essence keys still use the game's classes (`Shield`, `Warstaff`). `packages/core/test/item-types-0-28.test.ts` checks every reader.
+- To trace a moved number, run the build on the new PoB source with one old file swapped in, or compare each modifier `Tabulate` returns under both pins.
 - `ONE_ZERO_CONFIRMED` (`packages/core/src/capabilities.ts`) is empty and only gates a newer tree line. Fill it at the next one.
 - `monster-map-levels.json` and the Atlas tree are not PoB data. Re-source them when the Atlas or Waystones change.

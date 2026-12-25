@@ -1,3 +1,4 @@
+import { engineMatchesData } from './engine-release'
 import { mainCode } from './main-payload'
 import { expect, openTab, test } from './fixtures'
 import type { Locator, Page } from '@playwright/test'
@@ -184,6 +185,16 @@ test('a link to a row lands under the header, not halfway down the screen', asyn
   }
 })
 
+/**
+ * Between a data bump and the engine re-pin (docs/runbooks/pob-upgrade.md) the calculator is off: the page says so and
+ * offers no button. The three tests below check that state instead of the tap until the two match again.
+ */
+async function expectCalculatorOff(page: Page, scope: Page | Locator = page) {
+  await expect(scope.locator('#panel-damage')).toBeVisible()
+  await expect(scope.getByTestId('engine-line')).toContainText(/^Calculator off · /)
+  await expect(page.getByRole('button', { name: /^Calculate every skill/ })).toHaveCount(0)
+}
+
 test('the calculator asks for nothing before the tap, and starts after it', async ({ page }) => {
   const asked: string[] = []
   page.on('request', (r) => {
@@ -192,6 +203,11 @@ test('the calculator asks for nothing before the tap, and starts after it', asyn
   await openExample(page)
   // Every pass has run and the other tabs' code is warm by now; still nothing.
   await openTab(page, 'damage')
+  if (!engineMatchesData) {
+    await expectCalculatorOff(page)
+    expect(asked).toEqual([])
+    return
+  }
   const start = page.getByRole('button', { name: /^Calculate every skill/ })
   await expect(start).toBeVisible()
   await expect(start).toContainText('4 MB')
@@ -206,13 +222,15 @@ test('an empty reference slot leaves the button on your own character', async ({
   await openExample(page)
   await openTab(page, 'damage')
   const start = page.getByRole('button', { name: /^Calculate every skill/ })
-  await expect(start).toBeVisible()
+  if (engineMatchesData) await expect(start).toBeVisible()
+  else await expectCalculatorOff(page)
   const slots = page.getByRole('group', { name: 'Character slot' })
   await slots.getByRole('button', { name: 'Builds' }).click()
   await expect(page.getByTestId('reference-slot')).toBeVisible()
   await slots.getByRole('button', { name: 'My Character' }).click()
   await openTab(page, 'damage')
-  await expect(start).toBeVisible()
+  if (engineMatchesData) await expect(start).toBeVisible()
+  else await expectCalculatorOff(page)
 })
 
 test('one tap covers the reference build too', async ({ page }) => {
@@ -222,13 +240,21 @@ test('one tap covers the reference build too', async ({ page }) => {
   })
   await openExample(page)
   await openTab(page, 'damage')
-  await page.getByRole('button', { name: /^Calculate every skill/ }).click()
-  await expect.poll(() => asked.length).toBeGreaterThan(0)
+  if (engineMatchesData) {
+    await page.getByRole('button', { name: /^Calculate every skill/ }).click()
+    await expect.poll(() => asked.length).toBeGreaterThan(0)
+  } else await expectCalculatorOff(page)
   await page.getByRole('group', { name: 'Character slot' }).getByRole('button', { name: 'Builds' }).click()
   const slot = page.getByTestId('reference-slot')
   await slot.getByLabel('Or paste your own build code').fill(mainCode)
   await slot.getByRole('button', { name: 'Analyse this code' }).click()
   await expect(slot.locator('#verdict-title')).toHaveText(/^[A-Z].+\.$/, { timeout: 30_000 })
+  if (!engineMatchesData) {
+    await slot.getByRole('tab', { name: 'Damage' }).click()
+    await expectCalculatorOff(page, slot)
+    expect(asked).toEqual([])
+    return
+  }
   // The engine's line is in the notice, which opens itself when the engine fails: tap only while it is closed.
   await expect(async () => {
     const line = slot.getByTestId('engine-status')
