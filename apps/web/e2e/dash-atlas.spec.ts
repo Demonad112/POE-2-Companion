@@ -369,7 +369,9 @@ test('the Atlas guide drops Lightless Legions, lists Desert Adept and explains c
   await page.goto('atlas/')
   await expect(page.locator('[data-atlas-points]')).toContainText('75 points')
   await expect(page.locator('main')).not.toContainText('Lightless Legions')
-  // The deep link opens the Late game tab that holds it.
+  // The deep link opens the Late game tab that holds it. From a blank page, so it loads as a visitor's link does: from
+  // this page only the hash would change, and Next.js, if still starting, writes back the URL it started with.
+  await page.goto('about:blank')
   await page.goto('atlas/#cluster-desert-adept')
   await expect(page.locator('#cluster-desert-adept')).toBeAttached()
 })
