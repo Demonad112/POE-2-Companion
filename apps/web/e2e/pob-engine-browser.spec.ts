@@ -1,14 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { engineMatchesData, engineShipped } from './engine-release'
 import { mainCode } from './main-payload'
 import { expect, openTab, test } from './fixtures'
 
-/** Same condition as POB_CALC_AVAILABLE in src/lib/pobEngineBrowser.ts: a pinned release (sha256) or a local engine. */
-const lock = JSON.parse(readFileSync(resolve('pob-calc.lock.json'), 'utf8')) as { sha256: string | null; pinCommit: string }
-const engineShipped = lock.sha256 !== null || process.env.NEXT_PUBLIC_POB_CALC_LOCAL === '1'
-/** Same condition as engineMatchesData in src/lib/pobEngineBrowser.ts: the engine runs the data's PoB2 commit. */
-const data = JSON.parse(readFileSync(resolve('../../packages/data/generated/version.json'), 'utf8')) as { pobCommit: string }
-const engineMatchesData = lock.pinCommit === data.pobCommit
 const currentReference = readFileSync(resolve('../../packages/core/test/reference/pob2-1-0/code.txt'), 'utf8').trim()
 
 /**

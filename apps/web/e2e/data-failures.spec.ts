@@ -1,5 +1,6 @@
 import { mainCode } from './main-payload'
 import { expect, openTab, test } from './fixtures'
+import dataVersion from '../../../packages/data/generated/version.json'
 
 /** C2: a data file that fails to load is said out loud, with a retry, and nothing is graded without it. */
 
@@ -78,7 +79,7 @@ test('Damage tab: blocked data is not blamed on the code, and Retry reads the sk
 
 test('the page header names the data patch and the checked patch', async ({ page }) => {
   await page.goto('character/')
-  await expect(page.locator('header.page-title')).toContainText(/Data 1\.0\.0 · checked 1\.0\.0c/)
+  await expect(page.locator('header.page-title')).toContainText(`Data ${dataVersion.gameVersion} · checked 1.0.0c`)
 })
 
 test('Home says what its Atlas count covers, and the Atlas tabs add up to it', async ({ page }) => {
