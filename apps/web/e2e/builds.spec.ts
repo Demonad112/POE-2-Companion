@@ -64,5 +64,5 @@ test('Analyze in Character opens a verified snapshot in the Builds tab', async (
   const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem('poe2c.character.reference.v1') ?? 'null'))
   expect(stored).toMatchObject({ source: 'catalog', id: 'catalog-shadow-fire-trap-22', guideUrl: 'https://poe2db.tw/pob/QAHbeipJUr' })
   expect(page.url()).not.toContain(stored.pobCode.slice(0, 20))
-  await expect(page.getByTestId('reference-slot').getByRole('heading', { level: 1, name: 'Fire Trap' })).toBeVisible()
+  await expect(page.getByTestId('reference-slot').getByRole('heading', { level: 1, name: 'Fire Trap', exact: true })).toBeVisible()
 })
