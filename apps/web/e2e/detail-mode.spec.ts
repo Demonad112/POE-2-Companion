@@ -38,8 +38,7 @@ test('Basic/Pro carries across Start and Builds', async ({ page }) => {
   await toggle.getByRole('button', { name: 'Pro' }).click()
   await expect(buildIntro).toContainText('creator guides with campaign progression')
 
-  await page.locator('footer').getByRole('link', { name: 'Builds' }).click()
-  await expect(page).toHaveURL(/\/builds\/?$/)
+  await page.goto('builds/')
   await expect(page.getByTestId('build-evidence-note').first()).toBeVisible()
 
   await page.reload()

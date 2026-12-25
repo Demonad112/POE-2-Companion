@@ -10,7 +10,7 @@ web
 
 1. **Fresh-to-mid endgame players (primary).** Just past the campaign, working through maps and the Atlas, unsure what to do next or why the character feels weak. They want a short answer and the reason behind it, not a wiki.
 2. **Experienced min-maxers (secondary).** Already live in Path of Building and poe.ninja; they want a fast, honest second opinion and ranked upgrades they can check against their own numbers.
-3. **Brand-new players (tertiary).** Still in or before the campaign; served by the start/campaign guides and starter builds, not the analysis.
+3. **Brand-new players (tertiary).** Still in or before the campaign; served by the Campaign guide (every permanent reward, act by act). Start here and the starter build guides are hidden, not deleted (`src/lib/pageAvailability.ts`).
 
 ## Product Purpose
 

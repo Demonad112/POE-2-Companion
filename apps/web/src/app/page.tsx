@@ -6,13 +6,12 @@ import { farmCardDesc, patchStory } from "@/lib/patch";
 import { TIER_LIST_PATCH } from "@/data/strategies";
 import { withoutHiddenFarm } from "@/lib/farmAvailability";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
-import { DataStatusList } from "@/components/home/DataStatusList";
 import { HomeProgress } from "@/components/home/HomeProgress";
 import { LastCharacterCard } from "@/components/home/LastCharacterCard";
 import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
 import { HomeHero, ModuleCard, ThreadRail, type ModuleCardProps } from "@/components/v2";
 import { strategyNames } from "@/lib/homeStats";
-import { progressTotals, stepSummaries } from "@/lib/stepSummary";
+import { campaignStepRefs, progressTotals, stepSummaries } from "@/lib/stepSummary";
 import { SITE_DESCRIPTION, jsonLdScript, webApplicationJsonLd } from "@/lib/structuredData";
 
 type Module = Pick<ModuleCardProps, "icon" | "title" | "desc" | "href" | "action"> & { status: ToolStatusProps };
@@ -23,7 +22,15 @@ function modules(): Module[] {
   return withoutHiddenFarm<Module>([
     {
       icon: "map",
-      title: "Campaign & Checklist",
+      title: "Campaign",
+      desc: "Every permanent reward, act by act.",
+      href: "/campaign",
+      action: "Open campaign",
+      status: { tool: "campaign", stepIds: campaignStepRefs().map((s) => s.id) },
+    },
+    {
+      icon: "holding-up",
+      title: "Checklist",
       desc: "What to do next, from campaign end to a juiced farm.",
       href: "/checklist",
       action: "Open checklist",
@@ -60,10 +67,10 @@ export default function Home() {
   // The hero's star map is a CSS background, found only after the styles: it is Home's largest paint.
   preload(`${BASE_PATH}/images/starmap.svg`, { as: "image", fetchPriority: "high" });
   const story = patchStory(LIVE_PATCH, CURRENT_PATCH, TIER_LIST_PATCH);
-  const steps = stepSummaries().map(({ id, title }) => ({ id, title }));
+  const checklist = stepSummaries().map(({ id, title }) => ({ id, title }));
   return (
-    // Gilded Atlas v2 Home: the hero over the star map, one progress line, the four modules on the gold thread, then
-    // the last character and the readiness list. Compact mode keeps the progress line and the alerts.
+    // Gilded Atlas v2 Home: the hero over the star map, one progress line, the modules on the gold thread, then
+    // the last character. Compact mode keeps the progress line and the alerts.
     <div className="home-v2 v2">
       <HomeHero
         data-draw-in
@@ -83,7 +90,7 @@ export default function Home() {
       />
 
       <div data-compact-keep>
-        <HomeProgress steps={steps} />
+        <HomeProgress campaign={campaignStepRefs()} checklist={checklist} />
       </div>
 
       <div className="home-modules" data-compact-hide>
@@ -96,9 +103,6 @@ export default function Home() {
 
       <div className="home-last" data-compact-hide>
         <LastCharacterCard />
-      </div>
-      <div data-compact-hide>
-        <DataStatusList heading={story.statusHeading} note={story.statusNote} />
       </div>
       <CompactAlerts />
       {/* schema.org WebApplication for search engines: a data block, not a script that runs. */}

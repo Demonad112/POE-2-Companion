@@ -1,0 +1,5 @@
+# Hidden pages (src/lib/pageAvailability.ts). Cloudflare applies these even though the page files exist. 302: they may return.
+/start    /campaign/                  302
+/start/   /campaign/                  302
+/builds   /character/#slot=reference  302
+/builds/  /character/#slot=reference  302

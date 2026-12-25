@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import sitemap from '../src/app/sitemap'
 import { siteLastModified } from '../src/lib/structuredData'
-import { FARM_PUBLIC } from '../src/lib/farmAvailability'
+import { withoutHidden } from '../src/lib/pageAvailability'
 
 const appDir = resolve(__dirname, '../src/app')
 
@@ -14,12 +14,12 @@ describe('sitemap', () => {
     for (const url of urls) expect(url).toMatch(/^https?:\/\/[^/]+(\/[^/]+)*\/$/)
   })
 
-  it('lists every page route in src/app', () => {
-    const routes = readdirSync(appDir, { withFileTypes: true })
+  it('lists every page route in src/app that is not hidden', () => {
+    const dirs = readdirSync(appDir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && existsSync(resolve(appDir, d.name, 'page.tsx')))
       .map((d) => d.name)
-      // Farm's route is left out while it is on hold (src/lib/farmAvailability.ts).
-      .filter((r) => FARM_PUBLIC || r !== 'dashboard')
+    // Hidden pages stay out: src/lib/pageAvailability.ts, and Farm while it is on hold.
+    const routes = withoutHidden(dirs.map((name) => ({ href: `/${name}`, name }))).map((r) => r.name)
     for (const route of routes) expect(urls.some((u) => u.endsWith(`/${route}/`))).toBe(true)
     expect(urls).toHaveLength(routes.length + 1)
   })

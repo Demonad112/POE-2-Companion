@@ -20,6 +20,9 @@
 :root:active-view-transition .astrolabe {
   view-transition-name: astrolabe;
 }
+:root:active-view-transition [data-vt='campaign'] {
+  view-transition-name: tool-campaign;
+}
 :root:active-view-transition [data-vt='checklist'] {
   view-transition-name: tool-checklist;
 }
