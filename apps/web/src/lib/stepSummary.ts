@@ -1,7 +1,9 @@
 import { benchmarkGates } from "@/data/benchmarks";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
+import { campaignActs } from "@/data/campaign";
 import { ROADMAP_PHASE_LABELS } from "@/lib/constants";
+import type { StepRef } from "@/lib/nextStep";
 import { orderedSteps } from "@/lib/roadmapOrder";
 import { isShown } from "@/lib/visibleRows";
 
@@ -36,6 +38,11 @@ export function stepSummaries(): StepSummary[] {
       .filter((m) => isShown(m) && step.relatedMistakeIds?.includes(m.id))
       .map((m) => ({ id: m.id, title: m.title })),
   }));
+}
+
+/** Every Campaign step in play order, as Home's Next line and Campaign card need it: ids and titles only. */
+export function campaignStepRefs(): StepRef[] {
+  return campaignActs.flatMap((a) => a.steps.map(({ id, title }) => ({ id, title })));
 }
 
 /** Totals the home progress card and tool cards divide by. */

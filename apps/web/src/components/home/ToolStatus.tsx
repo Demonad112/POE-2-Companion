@@ -11,6 +11,7 @@ import { countIn } from "@/lib/progressCount";
  * server page), so the guide data stays out of the home bundle.
  */
 export type ToolStatusProps =
+  | { tool: "campaign"; stepIds: string[] }
   | { tool: "checklist"; stepIds: string[] }
   | { tool: "atlas"; atlasIds: string[] }
   | { tool: "dashboard"; strategyNames: Record<string, string> }
@@ -21,8 +22,10 @@ function useStatus(props: ToolStatusProps): { text: string; active: boolean } {
   const recents = useLocalStore(recentCharacters);
 
   switch (props.tool) {
+    case "campaign":
     case "checklist": {
-      const done = countIn(props.stepIds, state.checklist.completedStepIds);
+      const saved = props.tool === "campaign" ? (state.campaign?.doneStepIds ?? []) : state.checklist.completedStepIds;
+      const done = countIn(props.stepIds, saved);
       return { text: `${done} / ${props.stepIds.length} steps`, active: done > 0 };
     }
     case "atlas": {
@@ -37,7 +40,7 @@ function useStatus(props: ToolStatusProps): { text: string; active: boolean } {
     }
     case "character": {
       const last = recents[0];
-      if (!last) return { text: "No character imported yet", active: false };
+      if (!last) return { text: "None yet", active: false };
       // The grade at import when it was kept; rows saved before that show the level.
       const detail = last.grade ? ` · ${last.grade}` : last.level === null ? "" : ` · Lv\u00a0${last.level}`;
       return { text: `Last import: ${last.name}${detail}`, active: true };

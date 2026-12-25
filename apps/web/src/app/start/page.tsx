@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/pageMeta";
+import { START_PUBLIC } from "@/lib/pageAvailability";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { GoToActButton } from "@/components/start/GoToActButton";
@@ -9,7 +10,10 @@ import { StagePicker } from "@/components/start/StagePicker";
 import { Detail, DetailToggle } from "@/components/shared/Detail";
 import type { DetailText } from "@/lib/detailMode";
 
-export const metadata: Metadata = pageMeta("Start here", "New to Path of Exile 2? Pick a class and a starter guide, set up a loot filter, then start Act 1.");
+export const metadata: Metadata = {
+  ...pageMeta("Start here", "New to Path of Exile 2? Pick a class and a starter guide, set up a loot filter, then start Act 1."),
+  ...(START_PUBLIC ? {} : { robots: { index: false } }),
+};
 
 /** Reference rows for Basic/Pro copy (DESIGN.md "Basic and Pro copy"). */
 const CLASS_INTRO: DetailText = {

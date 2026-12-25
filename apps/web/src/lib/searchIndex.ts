@@ -12,7 +12,8 @@ import { FORGEMARK_GUIDE_ID, leagueQuestsActive, UPGRADING_FORGEMARKS } from "@/
 import { glossary } from "@/data/glossary";
 import { METHODOLOGY_SECTIONS } from "@/data/methodology";
 import type { Stage } from "@/lib/types";
-import { FARM_PUBLIC, withoutHiddenFarm } from "@/lib/farmAvailability";
+import { FARM_PUBLIC } from "@/lib/farmAvailability";
+import { withoutHidden } from "@/lib/pageAvailability";
 
 export type SearchCategory =
   | "Checklist"
@@ -49,7 +50,7 @@ function hrefForMistake(stages: Stage[]): string {
 }
 
 // Farm entries (strategies, bosses, meta builds, Farm-only mistakes) drop out while Farm is on hold.
-export const searchIndex: SearchEntry[] = withoutHiddenFarm([
+export const searchIndex: SearchEntry[] = withoutHidden([
   {
     id: "character-import",
     title: "Character Import & Analysis",

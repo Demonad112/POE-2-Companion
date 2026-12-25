@@ -20,7 +20,7 @@ test.describe('motion allowed', () => {
   test('tool cards carry the pulse hook and v2 rounded corners (radius-lg)', async ({ page }) => {
     await page.goto('')
     const cards = page.locator('a[data-pulse]')
-    await expect(cards).toHaveCount(FARM_PUBLIC ? 4 : 3)
+    await expect(cards).toHaveCount(FARM_PUBLIC ? 5 : 4)
     const radiusLg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-lg').trim())
     expect(radiusLg).toBe('10px')
     expect(await cards.first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(radiusLg)
@@ -86,7 +86,7 @@ test.describe('MP1 motion polish', () => {
     await page.goto('')
     const supported = await page.evaluate(() => typeof document.startViewTransition === 'function')
     await expect(page.locator('a[data-pulse] h2[data-vt="atlas"]')).toHaveCount(1)
-    await page.locator('a[data-pulse]').nth(2).click()
+    await page.locator('a[data-pulse][href*="atlas"]').click()
     await expect(page).toHaveURL(/\/atlas\/?$/)
     await expect(page.locator('h1[data-vt="atlas"]')).toHaveCount(1)
     expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(supported ? 1 : 0)
@@ -160,7 +160,7 @@ test.describe('MP1 under reduced motion', () => {
         }) as typeof document.startViewTransition
     })
     await page.goto('')
-    await page.locator('a[data-pulse]').nth(2).click()
+    await page.locator('a[data-pulse][href*="atlas"]').click()
     await expect(page).toHaveURL(/\/atlas\/?$/)
     expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(0)
   })

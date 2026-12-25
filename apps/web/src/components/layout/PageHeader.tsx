@@ -23,7 +23,7 @@ export function PageHeader({
   /** Where the page's numbers come from, e.g. "poe.ninja". */
   source?: string;
   /** The home tool card this page opens from; its title morphs into this one (MP1, styles/motion.css). */
-  tool?: "checklist" | "atlas" | "dashboard" | "character";
+  tool?: "campaign" | "checklist" | "atlas" | "dashboard" | "character";
 }) {
   return (
     <header className="page-title">

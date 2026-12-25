@@ -1,19 +1,18 @@
 'use client'
 
 /**
- * Compare Both (B6): your character beside the reference build, from the two analyses already on the page. Rows come
- * from core's `buildComparison`; this only renders them. A difference shows only where both sides mean the same thing,
- * and reads as text as well as colour. Nothing here writes to either slot or to storage.
+ * Your character beside an open build (B6), from the two analyses already on the page. Rows come from core's
+ * `buildComparison`; this only renders them. A difference shows only where both sides mean the same thing, and reads as
+ * text as well as colour. Nothing here writes to either slot or to storage.
  */
 
 import { buildComparison, type Analysis, type ComparedSide, type ComparisonRow } from '@poe2/core'
 import { Detail } from '@/components/shared/Detail'
-import { characterName } from '@/lib/characterName'
 import type { DetailText } from '@/lib/detailMode'
 import { fmt, fmtCompact } from '../ui'
 
 const CAVEAT: DetailText = {
-  basic: 'The reference may have different gear, level, skill or settings. A difference shows only where both sides measure the same thing.',
+  basic: 'The build may have different gear, level, skill or settings. A difference shows only where both sides measure the same thing.',
   pro: 'Each side keeps its own analysis: nothing is recalculated to make the two match. Resistances compare the value that applies in game, in percentage points; points over the cap show as uncapped context. Main-skill DPS is compared only when both sides use the same skill, source, Path of Building version and calculation settings (enemy, buffs, conditions); otherwise both values show without a difference. Level is context, not an upgrade. "Not reported" means that side’s data lacks the figure; "Not in this source" means its source cannot carry it.',
 }
 
@@ -40,7 +39,7 @@ function deltaText(row: ComparisonRow): { text: string; tone: string } {
   const base = `${sign}${num}${unit}`
   if (row.status === 'context') return { text: `${base} (context)`, tone: 'text-ink-dim' }
   if (d === 0) return { text: `${base}, even`, tone: 'text-ink-dim' }
-  return d > 0 ? { text: `${base}, reference higher`, tone: 'text-warn' } : { text: `${base}, yours higher`, tone: 'text-good' }
+  return d > 0 ? { text: `${base}, build higher`, tone: 'text-warn' } : { text: `${base}, yours higher`, tone: 'text-good' }
 }
 
 function note(row: ComparisonRow): string | null {
@@ -56,14 +55,12 @@ function Cell({ row, s }: { row: ComparisonRow; s: ComparedSide }) {
   )
 }
 
-export function CompareBoth({ personal, reference }: { personal: Analysis; reference: Analysis }) {
+export function CompareBoth({ personal, reference, mine, theirs }: { personal: Analysis; reference: Analysis; mine: string; theirs: string }) {
   const rows = buildComparison(personal, reference)
-  const mine = characterName(personal) || 'Your character'
-  const theirs = characterName(reference) || 'Reference'
   return (
     <section data-testid="compare-both" aria-labelledby="compare-both-title" className="mt-2">
       <h2 id="compare-both-title" className="text-base font-semibold text-ink">
-        Compare Both
+        {mine} and {theirs}
       </h2>
       <p className="mt-1 max-w-prose text-[length:var(--fs-12)] leading-relaxed text-ink-mute">
         <Detail text={CAVEAT} />
@@ -83,11 +80,11 @@ export function CompareBoth({ personal, reference }: { personal: Analysis; refer
               </th>
               <th scope="col" className="px-3 py-2 text-right font-medium text-ink-dim">
                 {theirs}
-                <span className="block font-normal text-ink-mute">Reference Build</span>
+                <span className="block font-normal text-ink-mute">Build</span>
               </th>
               <th scope="col" className="px-3 py-2 text-right font-normal">
                 Difference
-                <span className="block">reference minus yours</span>
+                <span className="block">build minus yours</span>
               </th>
             </tr>
           </thead>
@@ -130,7 +127,7 @@ export function CompareBoth({ personal, reference }: { personal: Analysis; refer
                 <dd className="min-w-0 break-words">
                   <Cell row={row} s={row.personal} />
                 </dd>
-                <dt className="text-xs text-ink-mute">Reference</dt>
+                <dt className="text-xs text-ink-mute">Build</dt>
                 <dd className="min-w-0 break-words">
                   <Cell row={row} s={row.reference} />
                 </dd>

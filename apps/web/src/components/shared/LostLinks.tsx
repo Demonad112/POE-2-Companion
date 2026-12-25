@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { withoutHiddenFarm } from '@/lib/farmAvailability'
+import { withoutHidden } from '@/lib/pageAvailability'
 
-const TOOLS = withoutHiddenFarm([
+const TOOLS = withoutHidden([
   { href: '/checklist', label: 'Checklist', note: 'Campaign end to a full Atlas, step by step' },
   { href: '/atlas', label: 'Atlas Tree', note: 'Where the passive points go, and in what order' },
   { href: '/dashboard', label: 'Dashboard', note: 'Farming strategies, bosses and milestones' },

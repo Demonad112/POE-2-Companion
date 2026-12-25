@@ -6,12 +6,10 @@ import { BASE_PATH } from "@/lib/basePath";
 import { OfflineChip } from "@/components/OfflineChip";
 import { OPEN_SEARCH_EVENT, preloadSearch } from "./CommandPalette";
 import { NavMenu } from "./NavMenu";
-import { usePrefs } from "@/hooks/usePrefs";
-import { EndgameMenu } from "./EndgameMenu";
-import { ENDGAME_LINKS, PRIMARY_LINKS, isActive, type NavLink } from "./navLinks";
+import { PRIMARY_LINKS, isActive } from "./navLinks";
 import { CURRENT_PATCH } from "@/lib/constants";
 import { Icon } from "@/components/v2/Icon";
-import { TopNav, TopNavItem } from "@/components/v2/TopNav";
+import { TopNav } from "@/components/v2/TopNav";
 
 const noSubscribe = () => () => {};
 /** "⌘K" on Apple devices, "Ctrl K" elsewhere. The static HTML says "Ctrl K". */
@@ -79,35 +77,15 @@ function useRouteTransitions(pathname: string) {
 
 export function NavBar() {
   const pathname = usePathname();
-  const { playerStage } = usePrefs();
-  // Returning endgame players keep the one-click Endgame links on wide screens.
-  const inline = playerStage === "farming";
   const shortcut = useShortcutLabel();
   useRouteTransitions(pathname);
-
-  const item = (link: NavLink) => ({ href: link.href, label: link.label, icon: link.icon, current: isActive(link, pathname) });
 
   return (
     // Above 980px the links show as text; at 980px and below they move to the tab bar (MobileTabBar) and this row
     // hides in CSS, except in compact mode, which hides the tab bar and keeps these as icons.
     <TopNav
       label="Primary"
-      dense={inline}
-      links={PRIMARY_LINKS.map(item)}
-      menu={
-        <>
-          <div className={inline ? "contents min-[1100px]:hidden" : "contents"}>
-            <EndgameMenu />
-          </div>
-          {inline ? (
-            <div className="hidden min-[1100px]:contents">
-              {ENDGAME_LINKS.map((link) => (
-                <TopNavItem key={link.href} {...item(link)} />
-              ))}
-            </div>
-          ) : null}
-        </>
-      }
+      links={PRIMARY_LINKS.map((link) => ({ href: link.href, label: link.label, icon: link.icon, current: isActive(link, pathname) }))}
       search={
         <button
           type="button"

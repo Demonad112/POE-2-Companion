@@ -1,4 +1,4 @@
-import { PROFILE_URL, expect, openTab, test } from './fixtures'
+import { PROFILE_URL, expect, test } from './fixtures'
 import { currentCode, mainPayload } from './main-payload'
 
 const importUrl = `character/?import=${encodeURIComponent(PROFILE_URL)}`
@@ -83,9 +83,9 @@ test('two imported characters can be compared', async ({ page }) => {
   })
   await page.reload()
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })
-  await openTab(page, 'progress')
-  const panel = page.locator('details#compare')
-  await panel.locator('summary').click()
+  await page.getByRole('group', { name: 'Character slot' }).getByRole('button', { name: 'Compare' }).click()
+  await page.getByLabel('Compare with').selectOption({ value: 'saved:Other/Bob' })
+  const panel = page.getByTestId('compare-saved')
   await expect(panel.getByRole('columnheader', { name: /Bob/ })).toBeVisible()
   await expect(panel.getByRole('rowheader', { name: 'Life' })).toBeVisible()
 })

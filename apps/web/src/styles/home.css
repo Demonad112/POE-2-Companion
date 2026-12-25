@@ -1,4 +1,4 @@
-/* Home (app/page.tsx): the v2 hero, the progress line, the module grid, then the last character and the readiness list,
+/* Home (app/page.tsx): the v2 hero, the progress line, the module grid, then the last character,
    stacked. The pieces' own looks are in v2.css; this file is the page's spacing and its phone sizes. */
 .home-v2 {
   display: flex;
@@ -12,7 +12,7 @@
 .home-v2 .hero-lede {
   text-wrap: balance;
 }
-/* The counts here are words ("No character imported yet"), longer than the mockup's figures: they wrap, the launch
+/* The counts here are words, longer than the mockup's figures: they wrap, the launch
    label never does. */
 .home-modules .module-foot {
   gap: 12px;
@@ -27,6 +27,17 @@
 /* The rail's nodes sit straight above the cards: no gap between the progress line and the thread. */
 .home-modules {
   margin-top: 0.5rem;
+}
+/* Four cards in a row need 1240px: below it the counts wrap and push into the description. Two columns get two rail
+   nodes, not four in two rows. */
+@media (width < 1240px) {
+  .home-modules .module-grid,
+  .home-modules .thread-rail {
+    --cols: 2;
+  }
+  .home-modules .thread-node:nth-child(n + 3) {
+    display: none;
+  }
 }
 /* A rail of four nodes over one column of cards would point at nothing: phones drop it. */
 @media (width < 560px) {
@@ -82,7 +93,7 @@
   min-height: 378px;
 }
 
-/* The readiness list (DataStatusList, on Home and What's new). No chip frames, no letter-spaced capitals, no
+/* The readiness list (DataStatusList, on What's new). No chip frames, no letter-spaced capitals, no
    middle-dot joins. Each part is a state word with a small diamond in its tone, the part's name, and its note on the
    line under it. Two columns where there is room, so the panel stays short. */
 .ds-list {

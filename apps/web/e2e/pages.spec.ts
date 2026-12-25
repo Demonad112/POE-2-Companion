@@ -70,6 +70,7 @@ test('ticking the next step on the checklist survives a reload', async ({ page }
 test('home module cards show live progress', async ({ page }) => {
   await page.goto('')
   const steps = page.locator('[data-tool-status="checklist"]')
+  await expect(page.locator('[data-tool-status="campaign"]')).toHaveText(/^0 \/ \d+ steps$/)
   await expect(steps).toHaveText(/^0 \/ \d+ steps$/)
   await expect(page.locator('[data-tool-status="dashboard"]')).toHaveCount(FARM_PUBLIC ? 1 : 0)
   if (FARM_PUBLIC) await expect(page.locator('[data-tool-status="dashboard"]')).toHaveText('Pick a strategy')
@@ -133,7 +134,7 @@ test('Farm on hold: no Farm link in the header, More sheet, footer or 404', asyn
   if (isMobile) {
     await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'More' }).click()
     const more = page.getByRole('region', { name: 'More' })
-    await expect(more.getByRole('link', { name: 'Checklist' })).toBeVisible()
+    await expect(more.getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
     await expect(more.locator('a[href*="dashboard"]')).toHaveCount(0)
   }
   await page.goto('no-such-page/')

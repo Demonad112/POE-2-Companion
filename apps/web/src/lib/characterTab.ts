@@ -23,7 +23,6 @@ const ALIASES: Record<string, TabId> = {
   'what-if': 'defences',
   'damage-review': 'damage',
   'progress-history': 'progress',
-  compare: 'progress',
   'advanced-fold': 'advanced',
   'detail-checks': 'advanced',
   'checks-list': 'advanced',
@@ -50,9 +49,13 @@ export function tabForHash(hash: string): TabId {
   return ALIASES[id] ?? 'overview'
 }
 
-/** `#slot=reference` / `#slot=personal` pick a slot; any other hash (a tab id, `#pob=`) leaves the slot as it is. */
-export function slotForHash(hash: string): 'personal' | 'reference' | null {
+/**
+ * `#slot=personal`, `#slot=reference` (the Builds tab) and `#slot=compare` pick a slot; `#compare` is where the old
+ * saved-character comparison lived. Any other hash (a tab id, `#pob=`) leaves the slot as it is.
+ */
+export function slotForHash(hash: string): 'personal' | 'reference' | 'compare' | null {
   const id = hashId(hash)
+  if (id === 'compare' || id === 'slot=compare') return 'compare'
   return id === 'slot=reference' ? 'reference' : id === 'slot=personal' ? 'personal' : null
 }
 
@@ -60,7 +63,7 @@ export function slotForHash(hash: string): 'personal' | 'reference' | null {
 export function targetForHash(hash: string): string | null {
   const id = hashId(hash)
   // A `#pob=<code>` link (lib/pobLink.ts) carries a character, and `#slot=reference` picks a slot: neither is an element id.
-  if (!id || id.startsWith('pob=') || id.startsWith('slot=') || (TAB_IDS as readonly string[]).includes(id)) return null
+  if (!id || id === 'compare' || id.startsWith('pob=') || id.startsWith('slot=') || (TAB_IDS as readonly string[]).includes(id)) return null
   return id
 }
 

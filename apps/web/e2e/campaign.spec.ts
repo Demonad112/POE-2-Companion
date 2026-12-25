@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { campaignActs } from '../src/data/campaign'
 
 /** Phones fold the reward totals to one line (C1). */
 async function openTotals(tracker: Locator, isMobile: boolean) {
@@ -123,4 +124,20 @@ test('Campaign marks the Venom and Shark Fin swaps changeable and keeps external
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.getByRole('link', { name: 'Act 5 reward walkthrough' })).toBeVisible()
   await expect(page.locator('[data-campaign-step]:not([data-campaign-step^="campaign-league-"])')).toHaveCount(18)
+})
+
+test('a link to a step in another act opens that act, on load and on a later hash change', async ({ page }) => {
+  const act4 = campaignActs.find((a) => a.act === 4)!.steps[0]
+  const act2 = campaignActs.find((a) => a.act === 2)!.steps[0]
+  // The saved act is another one: the link wins.
+  await page.addInitScript(() => localStorage.setItem('poe2-endgame-companion:v1', JSON.stringify({ version: 1, prefs: { currentAct: 1 } })))
+  await page.goto(`campaign/#${act4.id}`)
+  const row = (id: string) => page.locator(`[data-campaign-step="${id}"]`)
+  await expect(row(act4.id)).toBeInViewport()
+  await page.evaluate((id) => { window.location.hash = id }, act2.id)
+  await expect(row(act2.id)).toBeInViewport()
+  await expect(row(act4.id)).toHaveCount(0)
+  // Picking an act by hand still works with the hash in the address.
+  await page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 3/ }).click()
+  await expect(row(act2.id)).toHaveCount(0)
 })

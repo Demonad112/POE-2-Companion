@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta } from "@/lib/pageMeta";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { ChosenBuild } from "@/components/campaign/ChosenBuild";
 import { CampaignChecklist } from "@/components/campaign/CampaignChecklist";
 import { FORGEMARK_GUIDE_ID, leagueQuestsActive, UPGRADING_FORGEMARKS } from "@/data/leagueQuests";
 import { Detail } from "@/components/shared/Detail";
@@ -17,8 +16,8 @@ export default function CampaignPage() {
         title="Campaign"
         accent="checklist"
         description="Tick off each act as you go. Your progress is saved in this browser."
+        tool="campaign"
       />
-      <ChosenBuild />
       <CampaignChecklist />
       {leagueQuestsActive() ? (
         <section id={FORGEMARK_GUIDE_ID} className="card scroll-mt-32" data-surface="data" aria-labelledby="forgemark-heading">

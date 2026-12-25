@@ -40,6 +40,12 @@ describe('share card data', () => {
     expect(d.vitals.find((v) => v.label === 'Main skill DPS')).toMatchObject({ value: 1_250_000, caption: 'Ice Strike' })
   })
 
+  it('never calls an unnamed code "your" character: someone else reads the card', () => {
+    const unnamed = { identity: { name: '', account: '', league: '', level: 90, className: 'Oracle', updatedUtc: null } }
+    expect(shareCardData(analysis({ ...unnamed, source: 'pob-export' }), null).name).toBe('Path of Building build')
+    expect(shareCardData(analysis({ ...unnamed, source: 'poe.ninja' }), null).name).toBe('Unnamed character')
+  })
+
   it('leaves out what the import did not have', () => {
     const d = shareCardData(
       analysis({

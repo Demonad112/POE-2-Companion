@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { withoutHiddenFarm } from "@/lib/farmAvailability";
+import { withoutHidden } from "@/lib/pageAvailability";
 
-/* The header (NavBar, above 980px) uses PRIMARY_LINKS and ENDGAME_LINKS. The
-   phone tab bar (MobileTabBar, 980px and below) uses PHONE_TABS and the
-   MORE_SECTIONS sheet, so endgame tools sit in the bar instead of under More. */
+/* The header (NavBar, above 980px) uses PRIMARY_LINKS. The phone tab bar
+   (MobileTabBar, 980px and below) uses PHONE_TABS and the MORE_SECTIONS sheet. */
 
 function ChecklistIcon() {
   return (
@@ -82,7 +81,7 @@ function CampaignIcon() {
 function BuildsIcon() {
   return (
     <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
-      <path d="M10 3 16 6v4.5c0 3-2.4 5.3-6 6.5-3.6-1.2-6-3.5-6-6.500V6z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M10 3 16 6v4.5c0 3-2.4 5.3-6 6.5-3.6-1.2-6-3.5-6-6.5V6z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -95,11 +94,10 @@ function HomeIcon() {
   );
 }
 
-function ProgressIcon() {
+function TradeIcon() {
   return (
     <svg viewBox="0 0 20 20" fill="none" className="size-6" aria-hidden>
-      <path d="M3 16.5h3.5V12H10V7.5h3.5V3.5H17" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="17" cy="3.5" r="1.3" fill="currentColor" />
+      <path d="M3 7h13M12.5 3.5 16 7l-3.5 3.5M17 13H4M7.5 9.5 4 13l3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -119,38 +117,28 @@ export interface NavLink {
   label: string;
   short: string;
   icon: ReactNode;
-  /** Extra paths that also mark this link as the current page. */
-  also?: string[];
 }
 
-/** Always visible: header (above 980px) and the phone tab bar's first four slots. */
-export const PRIMARY_LINKS: NavLink[] = [
+/** The header's plain links, above 980px. */
+export const PRIMARY_LINKS: NavLink[] = withoutHidden([
   { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
   { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+  { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
+  { href: "/atlas", label: "Atlas", short: "Atlas", icon: <AtlasIcon /> },
+  { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
   { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
   { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
-];
-
-/** The Endgame menu (header) and the More sheet (phone). The old routes are unchanged. */
-export const ENDGAME_LINKS: NavLink[] = withoutHiddenFarm([
-  { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
-  { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
-  { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
-  { href: "/trade", label: "Trade search", short: "Trade", icon: <ChecklistIcon /> },
+  { href: "/trade", label: "Trade", short: "Trade", icon: <TradeIcon /> },
 ]);
 
 export const MORE_ICON = <MoreIcon />;
 
-/**
- * The phone tab bar's four links (More is the fifth slot). Progress opens the
- * Checklist and stays current on Campaign and the Atlas, which sit at the top
- * of the More sheet.
- */
+/** The phone tab bar's four links (More is the fifth slot). */
 export const PHONE_TABS: NavLink[] = [
   { href: "/", label: "Home", short: "Home", icon: <HomeIcon /> },
-  { href: "/checklist", label: "Progress", short: "Progress", icon: <ProgressIcon />, also: ["/campaign", "/atlas"] },
+  { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+  { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
   { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
-  { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
 ];
 
 export interface NavSection {
@@ -158,32 +146,26 @@ export interface NavSection {
   links: NavLink[];
 }
 
-/** The phone More sheet: every route that is not a tab, plus the Progress pages one tap away. */
+/** The phone More sheet: every route that is not a tab. */
 export const MORE_SECTIONS: NavSection[] = [
   {
-    title: "Progression",
-    links: withoutHiddenFarm([
-      { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
-      { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+    title: "Guides & tools",
+    links: withoutHidden([
       { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
       { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
-    ]),
-  },
-  {
-    title: "Guides & tools",
-    links: [
       { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
-      { href: "/trade", label: "Trade search", short: "Trade", icon: <ChecklistIcon /> },
+      { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
+      { href: "/trade", label: "Trade search", short: "Trade", icon: <TradeIcon /> },
       { href: "/whats-new", label: "What's new", short: "New", icon: <ChecklistIcon /> },
       { href: "/methodology", label: "Methodology", short: "Method", icon: <ChecklistIcon /> },
-    ],
+    ]),
   },
 ];
 
-/** True when `pathname` is this link's page or a page under it (or one of its `also` pages, matched exactly). Only the phone Home tab marks Home. */
+/** True when `pathname` is this link's page or a page under it. Only the phone Home tab marks Home. */
 export function isActive(link: NavLink, pathname: string | null): boolean {
   if (!pathname) return false;
   const p = pathname.replace(/\/+$/, "") || "/";
   if (link.href === "/") return p === "/";
-  return p === link.href || p.startsWith(`${link.href}/`) || (link.also ?? []).includes(p);
+  return p === link.href || p.startsWith(`${link.href}/`);
 }

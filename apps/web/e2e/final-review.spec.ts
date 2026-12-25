@@ -51,11 +51,10 @@ test('the Home motto stays on one line', async ({ page }) => {
   }
 })
 
-test('the logo and the campaign build link take a 44 px tap', async ({ page }) => {
+test('the logo takes a 44 px tap', async ({ page }) => {
   await page.goto('campaign/')
   const logo = (await page.locator('.topnav-brand').boundingBox())!
   expect(Math.min(logo.width, logo.height)).toBeGreaterThanOrEqual(44)
-  expect((await page.getByRole('link', { name: 'Pick a starter build' }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
 })
 
 test('Checklist: the third phase is clear of the Hide completed toggle', async ({ page }) => {

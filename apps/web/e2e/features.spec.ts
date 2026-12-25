@@ -14,7 +14,7 @@ test('compact mode keeps the progress line, hides the rest, and persists', async
   await page.goto('?compact=1')
   await expect(page.locator('html')).toHaveAttribute('data-compact', '')
   await expect(page.getByTestId('home-next')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Campaign & Checklist' })).toBeHidden()
+  await expect(page.locator('a.module-card').first()).toBeHidden()
   await expect(page.getByRole('list', { name: 'Alerts' })).toBeVisible()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-compact', '')

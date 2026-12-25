@@ -218,11 +218,6 @@
      token and the tokens.css `.wordmark` tracking; the bundle sets only its case and gold. */
   .topnav { position: relative; z-index: 20; }
   .topnav-brand .wordmark { font: var(--text-wordmark); letter-spacing: .04em; }
-  /* The Endgame disclosure sits in the links row with the link values; `data-current` when one of its pages is open. */
-  .topnav-menu { position: relative; display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; border: 0; background: none; font: var(--text-nav-link); color: var(--ink); white-space: nowrap; cursor: pointer; }
-  .topnav-menu:hover { color: var(--accent); }
-  .topnav-menu[data-current] { color: var(--accent); background: linear-gradient(180deg, var(--accent-clear), var(--accent-soft)); }
-  .topnav-menu[data-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
   .topnav-links a > svg { display: none; }
   /* Search is a button that opens the search dialog, styled as the field. */
   .topnav-search { font: var(--text-body-sm); text-align: left; cursor: pointer; }
@@ -237,7 +232,7 @@
   @media (width < 1240px) {
     .topnav-in { gap: 12px; }
     .topnav-brand { padding-right: 16px; }
-    .topnav-links a, .topnav-menu { padding: 0 10px; }
+    .topnav-links a { padding: 0 10px; }
     .topnav-search kbd { display: none; }
     .topnav-search { flex: none; width: auto; }
   }
@@ -246,14 +241,6 @@
     .topnav-in > .badge .patch-word { display: none; }
     /* Visually hidden, not display:none: the word is the button's accessible name (no aria-label, WCAG 2.5.3). */
     .topnav-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  }
-  /* Dense (the farming player's eight inline links from 1100px): the logo alone and the search as its icon. */
-  @media (width >= 1100px) {
-    .topnav[data-dense] .topnav-brand { padding-right: 16px; }
-    .topnav[data-dense] .wordmark { display: none; }
-    .topnav[data-dense] .topnav-search { flex: none; width: var(--tap-min); padding: 0; justify-content: center; }
-    .topnav[data-dense] .topnav-search kbd { display: none; }
-    .topnav[data-dense] .topnav-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (width < 981px) {
     .topnav-in { gap: 12px; }
@@ -276,16 +263,23 @@
   }
   /* Compact mode hides the tab bar, so the links stay in the bar as icons (globals.css hides the labels). */
   :root[data-compact] .topnav-links { display: flex; gap: 0; }
-  :root[data-compact] .topnav-links a, :root[data-compact] .topnav-menu { padding: 0 10px; min-width: var(--tap-min); justify-content: center; }
+  :root[data-compact] .topnav-links a { padding: 0 10px; min-width: var(--tap-min); justify-content: center; }
   :root[data-compact] .topnav-links a > svg { display: block; }
   :root[data-compact] .topnav-links a[aria-current="page"]::before { display: none; }
   :root[data-compact] .topnav-in > .badge { margin-left: auto; }
-  /* Very narrow compact windows (280px): the old nav's squeeze, so logo, three links, Endgame, badge and menu fit one
-     row (compact mode trades the 44px minimum for no sideways scroll, as before). */
+  /* Small compact windows: five links leave no room for the wordmark, nor on phones for the patch badge. The menu
+     button beside it names the patch too. */
+  @media (width < 480px) {
+    :root[data-compact] .topnav-in > .badge { display: none; }
+  }
+  @media (width < 621px) {
+    :root[data-compact] .topnav-brand .wordmark { display: none; }
+  }
+  /* Very narrow compact windows (280px): the old nav's squeeze, so logo, five links and menu fit one row
+     (compact mode trades the 44px minimum for no sideways scroll, as before). */
   @media (width < 361px) {
     :root[data-compact] .topnav-in { gap: 0; padding-inline: 12px; }
-    :root[data-compact] .topnav-links a, :root[data-compact] .topnav-menu, :root[data-compact] .topnav-account { min-width: 34px; width: auto; padding-inline: 4px; }
-    :root[data-compact] .topnav-in > .badge { padding-inline: 6px; }
+    :root[data-compact] .topnav-links a, :root[data-compact] .topnav-account { min-width: 34px; width: auto; padding-inline: 4px; }
   }
 
   /* -- Grow once on first view (useFirstView sets data-io / data-seen); reduced motion: simply there -- */

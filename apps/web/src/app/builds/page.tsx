@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/pageMeta";
+import { BUILDS_PUBLIC } from "@/lib/pageAvailability";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BuildPicker } from "@/components/builds/BuildPicker";
 
-export const metadata: Metadata = pageMeta("Build guides and snapshots", "Find a starter guide or compare a leveling or endgame Path of Building snapshot.");
+export const metadata: Metadata = {
+  ...pageMeta("Build guides and snapshots", "Find a starter guide or compare a leveling or endgame Path of Building snapshot."),
+  ...(BUILDS_PUBLIC ? {} : { robots: { index: false } }),
+};
 
 export default function BuildsPage() {
   return (
