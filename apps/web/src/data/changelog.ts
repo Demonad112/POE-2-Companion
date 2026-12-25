@@ -29,8 +29,12 @@ export const CHANGELOG: ChangelogEntry[] = [
         source: { label: 'Data version file', href: 'https://github.com/Demonad112/POE-2-Companion/blob/main/packages/data/generated/version.json' },
       },
       {
+        kind: 'data',
+        text: 'The browser calculator now runs Path of Building 0.28.0, the same version as the game data.',
+      },
+      {
         kind: 'caveat',
-        text: 'The browser calculator is off until its matching release is out. Until then Character shows our own estimates and the totals saved in your code.',
+        text: 'Path of Building 0.28.0 has a bug: Charged Staff adds no damage to quarterstaff attacks, so the calculator reads low for Monks who use it.',
       },
     ],
   },
