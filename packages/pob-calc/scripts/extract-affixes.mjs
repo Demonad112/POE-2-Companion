@@ -132,15 +132,9 @@ function buffCountOf(block) {
   return 0
 }
 
-// Essence.lua keys its mods by item class, which is not always the base's `type`: PoB's own essence crafting uses
-// `subType` for staves (ItemsTab.lua: `(type == "Staff" and base.subType) or type`, so quarterstaves are "Warstaff"),
-// and bucklers are `type = "Shield"` bases tagged `buckler` that the game treats as their own "Buckler" class
-// (Essence.lua lists a separate "Buckler" key). Returns the essence key when it differs from `type`, else undefined.
-function essenceTypeOf(type, subType, tags) {
-  if (type === 'Staff' && subType) return subType
-  if (type === 'Shield' && tags.includes('buckler')) return 'Buckler'
-  return undefined
-}
+// Essence.lua keys its mods by the game's item class, which is not always the base's `type`: quarterstaves are "Warstaff",
+// and tower and crest shields are written without the space. Returns the essence key when it differs from `type`.
+const ESSENCE_TYPES = { Quarterstaff: 'Warstaff', 'Tower Shield': 'TowerShield', 'Crest Shield': 'CrestShield' }
 
 function loadBases(dataDir) {
   const bases = {}
@@ -151,11 +145,10 @@ function loadBases(dataDir) {
       const type = /^\ttype = "([^"]+)"/m.exec(m[2])?.[1]
       const tags = /^\ttags = \{([^}]*)\}/m.exec(m[2])?.[1]
       if (!type || tags === undefined) continue
-      const subType = /^\tsubType = "([^"]+)"/m.exec(m[2])?.[1]
       const tagList = [...tags.matchAll(/(\w+) = true/g)].map((x) => x[1]).sort()
       // PoB2 0.25 keys itemBases by metadata id and carries the display name in `name`; earlier tags keyed by name.
       const name = /^\tname = "([^"]+)"/m.exec(m[2])?.[1] ?? m[1]
-      bases[name] = { type, tags: tagList, buff: buffCountOf(m[2]), essenceType: essenceTypeOf(type, subType, tagList) }
+      bases[name] = { type, tags: tagList, buff: buffCountOf(m[2]), essenceType: ESSENCE_TYPES[type] }
     }
   }
   return bases

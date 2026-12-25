@@ -26,7 +26,7 @@
     ],
     "note": "a real export of the Monk with the Config set and Storm Wave selected",
     "mainSkill": "Storm Wave",
-    "TotalDPS": 313393.12444677,
+    "TotalDPS": 273605.43939535,
     "positive": [
       "PlayerStat.TotalDPS"
     ]
@@ -57,7 +57,7 @@
     ],
     "note": "the real export with its original Config",
     "mainSkill": "Storm Wave",
-    "TotalDPS": 141202.76625009,
+    "TotalDPS": 123122.16816916,
     "positive": [
       "PlayerStat.TotalDPS"
     ]

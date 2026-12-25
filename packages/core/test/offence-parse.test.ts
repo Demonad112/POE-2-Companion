@@ -32,7 +32,7 @@ describe('parseModLine', () => {
     expect(one('+3.19% to Critical Hit Chance')).toMatchObject({ kind: 'base', stat: 'critChance', value: 3.19 })
     expect(one('Attacks have +1% to Critical Hit Chance')).toMatchObject({ kind: 'base', stat: 'critChance', value: 1, scope: 'attack' })
     expect(one('15% increased Critical Damage Bonus')).toMatchObject({ kind: 'inc', stat: 'critBonus', value: 15 })
-    expect(one('3% increased Attack Speed with Quarterstaves')).toMatchObject({ stat: 'speed', scope: 'attack', weapon: 'Staff' })
+    expect(one('3% increased Attack Speed with Quarterstaves')).toMatchObject({ stat: 'speed', scope: 'attack', weapon: 'Quarterstaff' })
     expect(one('4% increased Skill Speed')).toMatchObject({ stat: 'speed', scope: 'skill' })
     expect(one('8% increased Attack and Cast Speed')).toMatchObject({ stat: 'speed', scope: 'skill' })
   })

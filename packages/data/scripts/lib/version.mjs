@@ -18,7 +18,7 @@ import { pin, pobCommit, pobCommitDate, pobCommitShort, pobSource } from './pob.
  * default. Set the default to the patch PoB's changelog or the game's patch notes name for the pinned data, never a
  * guess. `writeDataVersion` refuses a patch that does not extend PoB's tree version ("1.0.0" is tree "1_0").
  */
-export const DEFAULT_GAME_PATCH = '1.0.0'
+export const DEFAULT_GAME_PATCH = '1.0.1'
 
 const flagAt = process.argv.indexOf('--game-patch')
 export const GAME_PATCH = (flagAt > 0 ? process.argv[flagAt + 1] : undefined) ?? process.env.POB2_GAME_PATCH ?? DEFAULT_GAME_PATCH

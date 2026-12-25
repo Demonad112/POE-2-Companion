@@ -129,6 +129,12 @@ const removed = Object.keys(previous.mods).filter((id) => !pobMods[id])
 /** Item types that are not gear slots a replacement plan covers. */
 const NOT_GEAR = new Set(['Flask', 'Charm', 'Jewel', 'Fishing Rod', 'Transcendent Limb'])
 
+/**
+ * `baseClass` holds the game's item classes, which PoB's types matched until 0.28.0 renamed these. Without the map a
+ * base PoB adds later would get PoB's name and core would not know its slot.
+ */
+const CLASS_OF_TYPE = { 'Tower Shield': 'Shield', 'Crest Shield': 'Shield', Targe: 'Shield', Quarterstaff: 'Warstaff' }
+
 const baseTags = { ...previous.baseTags }
 const baseClass = { ...previous.baseClass }
 const bases = {}
@@ -142,7 +148,7 @@ for (const [name, b] of Object.entries(exportedBases.bases)) {
   if (!previous.baseTags[name]) addedBases.push(name)
   else if ([...previous.baseTags[name]].sort().join() !== [...tags].sort().join()) retagged.push(name)
   baseTags[name] = tags
-  baseClass[name] = previous.baseClass[name] ?? type
+  baseClass[name] = CLASS_OF_TYPE[type] ?? previous.baseClass[name] ?? type
 
   if (NOT_GEAR.has(type)) continue
   bases[name] = {

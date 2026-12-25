@@ -61,7 +61,8 @@ const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | unde
 const SKILL_BASELINE: Record<string, Record<string, number>> = {
   // PoB2 0.27.0 flags more 1.0 skills `attack` (traps, Blade of Night, Ethereal Knives, Shroud, Viper Strike), so core
   // now estimates them. Recorded as first baselines, not tuned: traps miss most (core has no trap damage modifiers).
-  'pob2-1-0': { 'Blade of Night': 44, 'Concussive Trap': -83, 'Ethereal Knives': 86, 'Freezing Trap': -89, Shroud: -17, 'Viper Strike': 33 },
+  // PoB2 0.28.0: Concussive Trap -83 to -85, since PoB's row rose 12.5% with patch 1.0.1's skill data.
+  'pob2-1-0': { 'Blade of Night': 44, 'Concussive Trap': -85, 'Ethereal Knives': 86, 'Freezing Trap': -89, Shroud: -17, 'Viper Strike': 33 },
   'poe2db-shadow-fire-trap-22': {
     'Blade of Night': 34,
     'Concussive Trap': -91,

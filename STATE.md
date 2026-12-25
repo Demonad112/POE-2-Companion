@@ -7,8 +7,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 ## Now
 
 - **Site:** https://poe2-companion.demonad.workers.dev, Cloudflare Workers Builds from `main`. Bindings, limits and gotchas: [Cloudflare runbook](docs/runbooks/cloudflare.md).
-- **Data:** PoB2 `0.27.0` (`fe64d19`), game `1.0.0`, tree `1_0`, extracted 2026-12-20. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19 (`CHECKED_GAME`). **Patch 1.0.1 came out on 2026-12-23** and changed skills, supports and ascendancies, so damage figures can be off until PoB releases a 1.0.1 build (0.27.0 was still the newest on 2026-12-23). `CHECKED_GAME` stays at 1.0.0c until someone reads GGG's 1.0.1 notes.
-- **Browser calculator:** on. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. `pob-calc-v0.27.0-1` is on the same PoB2 commit as the data. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
+- **Data:** PoB2 `0.28.0` (`e149e23`), game `1.0.1`, tree `1_0`, extracted 2026-12-24. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19; `CHECKED_GAME` stays there until someone reads GGG's 1.0.1 notes.
+- **Browser calculator:** **off until its 0.28.0 release is pinned.** The data moved to 0.28.0 and `apps/web/pob-calc.lock.json` still pins `pob-calc-v0.27.0-1`; the site then shows core's estimates and the code's own totals. Turning it back on is My steps 7. When on, phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`).
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
@@ -48,11 +48,12 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 ## My steps (Addy)
 
 1. **Hosts:** nothing to do for the planned batches. `poe2db.tw`, `pathofexile2.com`, `maxroll.gg` and `pobb.in` are open. On 2026-12-22 `www.poe2wiki.net` and `mobalytics.gg` answered a plain fetch with 403.
-2. **Workers Builds variables:** make sure `NEXT_PUBLIC_LIVE_PATCH` and `NEXT_PUBLIC_LEAGUES` are unset for Production and Previews. Set `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1` for Production and retry the build, so the site says some data may be outdated; unset it once the data is on 1.0.1. Leave `NEXT_PUBLIC_NINJA_PROXY_BASE` alone. Production looks right from outside (patch 1.0.0, current leagues, no outdated banner); Previews were not checked.
+2. **Workers Builds variables:** make sure `NEXT_PUBLIC_LIVE_PATCH` and `NEXT_PUBLIC_LEAGUES` are unset for Production and Previews. If `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` was set for Production, unset it once the 0.28.0 update is live: the data is on 1.0.1. Leave `NEXT_PUBLIC_NINJA_PROXY_BASE` alone. Production looked right from outside on 1.0.0 data (patch 1.0.0, current leagues, no outdated banner); Previews were not checked.
 3. **Daily caps (item 14):** say whether launch traffic has settled.
 4. **In game or on the Xbox:** the loot filter menu path on `/start`, and whether a trade link opens the console realm.
 5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104), `claude/tonight-card` (closed as #136), `claude/exciting-cray-yz1gq1` (#145, replaced by the master plan).
 6. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (the example character) into Discord once and check that the card shows. This is the one step of batch 5 left.
+7. **Turn the calculator back on:** right after the 0.28.0 PR merges, push the tag `pob-calc-v0.28.0-1` on `main` (cloud sessions were refused tag pushes before). Then ask for the pin PR, as #129 did for 0.27.0.
 
 ## Settled, don't reopen without new evidence
 
@@ -60,7 +61,11 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Halls of the Dead tattoos are permanent (in-game check, Dec 16; one guide disagrees). Venom Draught and Shark Fin picks can be changed (#119).
 - Doryani's Act 6 reward counts, for 24 weapon set points in total. Arbiter kills give 3 Atlas points each; two guides agree and GGG gives no number (#119).
 - Lumerius is the Act 5 boss and The Beast ends Act 6. poe2db puts Lumerius in Square of the Saviour, Act 5, area level 60 (#134).
-- Three PoB 0.27.0 changes are accepted as shipped: Pure Brutality loses its 30% more Physical, three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127).
+- Two PoB 0.27.0 changes are accepted as shipped: three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127). The third, Pure Brutality losing its 30% more Physical, was a PoB bug that 0.28.0 fixed.
+- PoB 0.28.0 has three bugs, accepted as shipped because `vendor/pob2` is never edited. Re-check them at the next pin:
+  - Charged Staff adds no damage to quarterstaff attacks (the reference Monk loses 13%): `Data/Skills/act_int.lua:3324,3327` ask for `ModFlag.Staff`, now caster staves only. Core still counts it, as the gem's text says.
+  - Thunderstorm's DPS reads 1000 times too low: `Data/SkillStatMap.lua:40` lacks `div = 1000`.
+  - Fortifying Cry shows no figures: its new `weaponTypes = { Targe }` is checked against the main-hand weapon (`Modules/CalcActiveSkill.lua:559`), which is never a shield. Shield Wall is unaffected; the other shield skills with such a list weren't checked.
 
 **Product**
 - Batch 6 bar for a hidden row: game data or GGG confirms the effect, and advice needs one 1.0 guide that agrees. A contradicted row takes the source's figure.
@@ -112,6 +117,7 @@ Labels in brackets are the ones code comments and tests use.
 | Phone layout | #121–#123 | New tab bar; Atlas opens on a list |
 | 1.0.0c and freshness | #124, #125 | Daily stale-data check; 1.0.0c endgame copy |
 | PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
+| PoB 0.28.0 | `claude/pob-0-28-0` | Data and oracles on 0.28.0 (patch 1.0.1), renamed shield and quarterstaff types handled and tested; the calculator release follows |
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added (removed later at the owner's request), UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |

@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "dataRevision": "1.0.0@fe64d19",
-  "gameVersion": "1.0.0",
-  "extractedAt": "2026-12-20",
-  "source": "PathOfBuilding-PoE2@fe64d19",
-  "pobCommit": "fe64d19f40608af7595d4a737441c7651aa33e2f",
-  "pobVersion": "0.27.0",
+  "dataRevision": "1.0.1@e149e23",
+  "gameVersion": "1.0.1",
+  "extractedAt": "2026-12-24",
+  "source": "PathOfBuilding-PoE2@e149e23",
+  "pobCommit": "e149e23ace8f0af29a50b385d0703c28b3b74701",
+  "pobVersion": "0.28.0",
   "treeVersion": "1_0",
   "artifacts": [
     "mod-tiers.json",

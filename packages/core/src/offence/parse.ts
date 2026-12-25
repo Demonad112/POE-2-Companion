@@ -59,7 +59,7 @@ export interface Mod {
   melee?: true
   area?: true
   projectile?: true
-  /** Needs this weapon class (`Staff`, `Spear`, ...). */
+  /** Needs this weapon class: PoB's base type (`Quarterstaff`, `Spear`, ...). */
   weapon?: string
   /** True for added damage that is not on a weapon. */
   global?: true
@@ -74,7 +74,7 @@ export interface Mod {
 }
 
 const WEAPONS: Record<string, string> = {
-  quarterstaves: 'Staff', quarterstaff: 'Staff', staves: 'Staff', spears: 'Spear', maces: 'Mace', bows: 'Bow',
+  quarterstaves: 'Quarterstaff', quarterstaff: 'Quarterstaff', staves: 'Staff', spears: 'Spear', maces: 'Mace', bows: 'Bow',
   crossbows: 'Crossbow', swords: 'Sword', axes: 'Axe', daggers: 'Dagger', claws: 'Claw', flails: 'Flail', sceptres: 'Sceptre',
 }
 
@@ -146,7 +146,7 @@ function statWords(words: string, text: string, kind: 'inc' | 'more', value: num
   if (w === 'critical hit chance') return [{ ...base, stat: 'critChance' }]
   if (w === 'critical hit chance for attacks') return [{ ...base, stat: 'critChance', scope: 'attack' }]
   if (w === 'critical damage bonus for attack damage') return [{ ...base, stat: 'critBonus', scope: 'attack' }]
-  if (w === 'critical damage bonus with quarterstaves') return [{ ...base, stat: 'critBonus', weapon: 'Staff' }]
+  if (w === 'critical damage bonus with quarterstaves') return [{ ...base, stat: 'critBonus', weapon: 'Quarterstaff' }]
   if (w === 'attack speed') return [{ ...base, stat: 'speed', scope: 'attack' }]
   if (w === 'skill speed' || w === 'attack and cast speed') return [{ ...base, stat: 'speed', scope: 'skill' }]
   if (w === 'cast speed') return [{ ...base, stat: 'speed', scope: 'spell' }]

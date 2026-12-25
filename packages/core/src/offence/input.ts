@@ -365,7 +365,7 @@ const ATTACK_BUFFS: Record<string, { dmg: DamageType; line: string; on: (inputs:
   'Charged Staff': {
     dmg: 'lightning',
     line: 'added Lightning damage per consumed Power Charge',
-    on: (inputs, weapon) => weapon === 'Staff' && inputs.usePowerCharges === true && inputs.overridePowerCharges !== 0,
+    on: (inputs, weapon) => weapon === 'Quarterstaff' && inputs.usePowerCharges === true && inputs.overridePowerCharges !== 0,
   },
 }
 

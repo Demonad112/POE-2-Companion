@@ -67,7 +67,7 @@ test('the modules launch their tools, in the mockup order, on the gold thread', 
 test('the readiness list is quiet: state words without chip frames (polish)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones show the count line, not the list')
   await page.goto('')
-  // The shipped data is 1.0.0 and LIVE_PATCH defaults to it, so the list reads "What works right now".
+  // The shipped data is 1.0.1 and LIVE_PATCH defaults to it, so the list reads "What works right now".
   const list = page.getByRole('region', { name: 'What works right now' })
   await expect(list.locator('.ds-state[data-state]').first()).toBeVisible()
   await expect(list.locator('.chip')).toHaveCount(0)

@@ -40,9 +40,9 @@ describe('splitMetaBuilds', () => {
 })
 
 describe('defaults without LIVE_PATCH', () => {
-  it('follows the shipped data\'s patch (1.0.0): every 0.5 build is demoted and left out of search', () => {
+  it('follows the shipped data\'s patch (1.0.1): every 0.5 build is demoted and left out of search', () => {
     // LIVE_PATCH defaults to the data's patch, so shipping the 1.0 data moves the live line to 1.0 on its own.
-    expect(LIVE_PATCH).toBe('1.0.0')
+    expect(LIVE_PATCH).toBe('1.0.1')
     const written05 = metaBuilds.filter((b) => b.source.asOfPatch.startsWith('0.5'))
     expect(META_BUILDS.older).toEqual(expect.arrayContaining(written05))
     expect(META_BUILDS.current.length + META_BUILDS.older.length).toBe(metaBuilds.length)

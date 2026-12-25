@@ -132,7 +132,7 @@ describe("phase names and league runes (LS1)", () => {
     const set = currentRunes();
     if (set) expect(set.league).toBe(LEAGUES[0]);
     else expect(RUNE_SETS.some((s) => s.league === LEAGUES[0])).toBe(false);
-    expect(CURRENT_PATCH).toBe("1.0.0");
+    expect(CURRENT_PATCH).toBe("1.0.1");
     expect(currentRunes("No Such League")).toBeNull();
   });
 
