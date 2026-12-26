@@ -27,9 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Claude settings parse
-        # Claude Code cannot apply a settings file that does not parse, and nothing else in CI reads it.
-        run: node -e "JSON.parse(require('fs').readFileSync('.claude/settings.json', 'utf8'))"
+      - name: Claude setup
+        # Mistakes made in .claude/settings.json before. Nothing else in CI reads that file.
+        run: node scripts/check-claude-setup.mjs
       - run: npm ci
       - name: Audit runtime deps
         # Runtime dependencies only; dev tooling advisories don't ship.
@@ -58,6 +58,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: No session links in commits or PR text
+        # Here because this job already has the full history. The checkout is the merge commit: ^1 is the base, ^2 the PR.
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TEXT: ${{ github.event.pull_request.title }} ${{ github.event.pull_request.body }}
+        run: '{ printf "%s\n" "$PR_TEXT"; git log --format=%B HEAD^1..HEAD^2; } | node scripts/check-claude-setup.mjs --messages'
       - id: filter
         env:
           EVENT: ${{ github.event_name }}

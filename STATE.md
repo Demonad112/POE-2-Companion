@@ -148,6 +148,7 @@ Labels in brackets are the ones code comments and tests use.
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 | Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
 | Campaign Reliquary binder | `claude/reliquary-binder` | Reliquary page rebuilt for phones: next card, act tabs, missed-card bar, card sheet with picks, act window; the filter deck and inspector are gone |
+| Fix at source | `claude/fix-at-source` | "Lessons" in `AGENTS.md`: a repeatable mistake becomes a check or a trial rule in the same PR. `scripts/check-claude-setup.mjs` covers three past ones: unparsable settings, plugins that cloud sessions skip, session links |
 | Claude Code helpers | `claude/modest-euler-rynrr6` | Four report-only agents (`.claude/agents/`), a Stop hook for typecheck and lint, and `scripts/preflight.sh`; when to use each is in `AGENTS.md` |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.
