@@ -7,3 +7,4 @@
   - Not required: leave auto-merge off, wait for every check to be green, then merge.
   - A check-in is only a backup. Before ending, tell the user which PRs are still waiting.
 - Plan first (plan mode) when a change touches both `packages/core` and `apps/web`.
+- Give the findings first, then ask: a question popup can appear before the owner has seen them.
