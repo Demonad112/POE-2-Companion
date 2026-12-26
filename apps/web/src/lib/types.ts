@@ -313,9 +313,20 @@ export interface PersistedState {
    */
   prefs?: Partial<Prefs>;
   /** Campaign checklist progress (step ids prefixed `campaign-`). Absent in older payloads. */
-  campaign?: { doneStepIds: string[] };
+  campaign?: {
+    /** In tick order, newest last. */
+    doneStepIds: string[];
+    /** Chosen reward bonuses. Absent in older payloads and while nothing is picked. */
+    picks?: Picks;
+  };
   updatedAt: string;
 }
+
+/**
+ * Campaign step id to the option picked in each of its groups, by index; `null` = not picked. One group for every
+ * choice reward except Three Tattoos, which has one per tattoo. Options are stored by index, so only append to them.
+ */
+export type Picks = Readonly<Record<string, readonly (number | null)[]>>;
 
 export type HomeStart = "dashboard" | "farming" | "character";
 

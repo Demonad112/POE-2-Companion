@@ -1,6 +1,6 @@
 import { migrateSnapshots } from "@poe2/core";
 import { keepUnreadable, reportSaveFailure } from "./saveGuard";
-import type { HomeStart, PersistedState, PlayerStage, Prefs } from "./types";
+import type { Picks, HomeStart, PersistedState, PlayerStage, Prefs } from "./types";
 
 const STORAGE_KEY = "poe2-endgame-companion:v1";
 export const STORAGE_VERSION = 1;
@@ -66,7 +66,7 @@ function salvage(parsed: Record<string, unknown>): PersistedState {
     character: { snapshots: migrateSnapshots(character.snapshots).snapshots },
     ...(isRecord(parsed.farm) && isRecord(parsed.farm.loadouts) ? { farm: parsed.farm as unknown as NonNullable<PersistedState["farm"]> } : {}),
     ...(isRecord(parsed.gems) ? { gems: parsed.gems as NonNullable<PersistedState["gems"]> } : {}),
-    ...(isRecord(parsed.campaign) ? { campaign: { doneStepIds: strings(parsed.campaign.doneStepIds) } } : {}),
+    ...(isRecord(parsed.campaign) ? { campaign: { doneStepIds: strings(parsed.campaign.doneStepIds), ...readPicks(parsed.campaign.picks) } } : {}),
     ...(isRecord(parsed.prefs) ? { prefs: readPrefs(parsed.prefs) } : {}),
     ...(typeof parsed.updatedAt === "string" ? { updatedAt: parsed.updatedAt } : {}),
   };
@@ -74,6 +74,15 @@ function salvage(parsed: Record<string, unknown>): PersistedState {
 
 const HOME_STARTS: readonly HomeStart[] = ["dashboard", "farming", "character"];
 export const PLAYER_STAGES: readonly PlayerStage[] = ["new", "campaign", "maps", "farming"];
+
+const isPick = (v: unknown): v is number | null => v === null || (Number.isInteger(v) && (v as number) >= 0);
+
+/** Keep the well-formed bonus picks; the key is left out when none are, as in saves from before picks existed. */
+function readPicks(raw: unknown): { picks?: Picks } {
+  if (!isRecord(raw)) return {};
+  const good = Object.entries(raw).filter((e): e is [string, (number | null)[]] => Array.isArray(e[1]) && e[1].every(isPick));
+  return good.length ? { picks: Object.fromEntries(good) } : {};
+}
 
 /** Keep only the preference fields that have the right shape. */
 function readPrefs(raw: Record<string, unknown>): Partial<Prefs> {

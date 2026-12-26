@@ -250,6 +250,21 @@
   --meter-physical-lo: #8f897f;
   --meter-warn-lo: #a86f12;
 
+  /* Campaign Reliquary cards (styles/reliquary.css): the stained-glass arch's own metal, brighter than --accent when
+     lit and bronze when missing. Text pairs are 4.5:1 or better on --rel-base. */
+  --rel-base: #070709;
+  --rel-gold-hi: #f8e19e;
+  --rel-gold: #d19f38;
+  --rel-gold-lo: #835c18;
+  --rel-bronze-hi: #6e5d3b;
+  --rel-bronze: #463a23;
+  --rel-title: #fbf6ea;
+  --rel-sub: #c7b99f;
+  --rel-title-off: #b4a995;
+  --rel-sub-off: #918671;
+  --rel-life: #f2b866;
+  --rel-mana: #7fa8f0;
+
   /* Layers (B7): one scale for everything that stacks over the page. Atlas full screen (the phone map view too) sits
      above the phone tab bar. */
   --z-sticky: 15; /* section tab strip, Atlas tools */

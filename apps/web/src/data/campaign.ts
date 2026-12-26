@@ -1,3 +1,4 @@
+import { sumRewards, type RewardTotals } from "@/lib/sumRewards";
 import type { SourceRef } from "@/lib/types";
 
 /**
@@ -21,6 +22,8 @@ import type { SourceRef } from "@/lib/types";
  * - `CampaignStep.zone` / `areaLevel` / `waypoint` / `town`: where the step happens (Act 5 route rows always set these).
  * - `CampaignStep.tier`: `required` for the main route, `detour` for an optional side area or side task.
  */
+
+export { sumRewards, type RewardTotals };
 
 export type CheckpointKind = "level" | "resistance" | "spirit";
 
@@ -728,66 +731,6 @@ const actsInput: ActInput[] = [
     source: guides("Rewards checked against three 1.0 guide sites. Zones, area levels and bosses checked against poe2db (Dec 22, 2026) and ConquestCapped (Dec 12, 2026)."),
   },
 ];
-
-export interface RewardTotals {
-  passivePoints: number;
-  spirit: number;
-  resistance: Record<Element, number>;
-  life: number;
-  lifePercent: number;
-  manaPercent: number;
-  charmSlots: number;
-  benches: number;
-  /** Steps that carry a choice reward. */
-  choices: number;
-}
-
-/** Adds up the permanent rewards of the given steps. Pass the ticked steps for a tracker, or every step for the run total. */
-export function sumRewards(steps: readonly CampaignStep[]): RewardTotals {
-  const t: RewardTotals = {
-    passivePoints: 0,
-    spirit: 0,
-    resistance: { cold: 0, lightning: 0, fire: 0 },
-    life: 0,
-    lifePercent: 0,
-    manaPercent: 0,
-    charmSlots: 0,
-    benches: 0,
-    choices: 0,
-  };
-  for (const s of steps) {
-    if (s.choice) t.choices += 1;
-    for (const r of s.rewards ?? []) {
-      switch (r.kind) {
-        case "passive-points":
-          t.passivePoints += r.amount;
-          break;
-        case "spirit":
-          t.spirit += r.amount;
-          break;
-        case "resistance":
-          t.resistance[r.element] += r.amount;
-          break;
-        case "life":
-          t.life += r.amount;
-          break;
-        case "life-percent":
-          t.lifePercent += r.amount;
-          break;
-        case "mana-percent":
-          t.manaPercent += r.amount;
-          break;
-        case "charm-slot":
-          t.charmSlots += r.amount;
-          break;
-        case "bench":
-          t.benches += 1;
-          break;
-      }
-    }
-  }
-  return t;
-}
 
 /** A step that grants a permanent stat or choice (not a bench unlock or a plain route step). */
 export const isPermanentReward = (s: CampaignStep): boolean =>
