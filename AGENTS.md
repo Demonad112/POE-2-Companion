@@ -14,6 +14,7 @@ npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75%
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these. Coding agents run them only when the owner asks (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
+bash scripts/preflight.sh                # every CI check except e2e and the PoB2 jobs, side by side, in 1–2 min; prints only failures
 npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
 ```
@@ -68,6 +69,21 @@ Gotchas:
 ## Cloud sessions
 
 - `scripts/cloud/setup.sh` is the environment's setup script. Its result is cached for about two days, so if `node_modules` is missing or `package-lock.json` has changed since, run `npm ci`.
+
+## Claude Code helpers
+
+Agents in `.claude/agents/`. They report and never fix, push or merge.
+
+| When | Use |
+|---|---|
+| Before pushing code | `preflight-runner` (runs `scripts/preflight.sh`; keep that script in step with `ci.yml`) |
+| After a UI change | `phone-ui-checker` |
+| Before opening a PR | `site-rules-reviewer` |
+| A check is red | `ci-failure-finder` |
+
+Don't run `preflight-runner` and `phone-ui-checker` at the same time: both can rebuild `apps/web/out`.
+
+The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed code in `apps/` or `packages/` fails typecheck or lint. It takes about 25 seconds, and nothing when the code hasn't changed since the last pass.
 
 ## Handoff Docs
 
