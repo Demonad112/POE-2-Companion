@@ -23,6 +23,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Campaign Reliquary, Home (2026-12-26):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its JS budget. One test ticks on Campaign and on the Reliquary and checks all three pages (`e2e/reliquary-sync.spec.ts`).
 
+- **About the data (2026-12-26):** `/methodology/` shows data status, the 3 newest changelog entries, how the numbers work, then older changes in a closed fold. The old changelog page is gone; `public/_redirects` sends it here.
+
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
@@ -90,7 +92,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - The owner's five 1.0 snapshots (`data/starterBuilds.ts`) open in Character's Builds and Compare tabs. The hidden `/builds` page still uses them too. The example character is one of them, Detonate Dead. Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
-- Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on What's new only.
+- Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on About the data only.
 
 **Dropped**
 - Web audit: preloading Cinzel, raising 11px text to 12px, retuning `--dmg-*` colours, moving the CSP into the header, more rate limits on `/api/pob-link` (it has them), removing `'wasm-unsafe-eval'` (the calculator needs it).

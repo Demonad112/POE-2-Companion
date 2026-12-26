@@ -89,7 +89,8 @@ describe('client beacon', () => {
     expect(errRoute('/')).toBe('home')
     expect(errRoute('/character/')).toBe('character')
     expect(errRoute('/character/abc123XYZ09')).toBe('character')
-    expect(errRoute('/whats-new')).toBe('whats-new')
+    // Retired route: an old client's report still counts.
+    expect(errRoute('/whats' + '-new')).toBe('other')
     expect(errRoute('/some/where')).toBe('other')
     expect(errRoute('/base/atlas/', '/base')).toBe('atlas')
   })

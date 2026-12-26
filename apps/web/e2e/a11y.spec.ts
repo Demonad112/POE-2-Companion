@@ -31,7 +31,6 @@ const pages: Array<[string, string]> = [
   ['dashboard', 'dashboard/'],
   ['methodology', 'methodology/'],
   ['trade', 'trade/'],
-  ['whats-new', 'whats-new/'],
 ]
 
 for (const [name, path] of pages) {

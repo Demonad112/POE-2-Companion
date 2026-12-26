@@ -21,8 +21,7 @@ const ROUTES = [
   { path: 'atlas/', heading: /Atlas/ },
   { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /Start your endgame/ },
   { path: 'character/', heading: /Character/ },
-  { path: 'methodology/', heading: /How the analysis works/ },
-  { path: 'whats-new/', heading: /What’s new/ },
+  { path: 'methodology/', heading: /About the data/ },
 ]
 
 for (const scheme of ['dark', 'light'] as const) {

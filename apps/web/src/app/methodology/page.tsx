@@ -6,10 +6,13 @@ import { ScrollSpyNav } from '@/components/shared/ScrollSpyNav'
 import { AnchorLink } from '@/components/shared/AnchorLink'
 import { METHODOLOGY_SECTIONS } from '@/data/methodology'
 import { Detail, DetailToggle, ProOnly } from '@/components/shared/Detail'
-import { CHECKED_GAME, SHOWN_STATUS, SHIPPED_RELEASE, stateWord } from '@/data/dataStatus'
+import { CHECKED_GAME, SHIPPED_RELEASE } from '@/data/dataStatus'
+import { DataStatusList } from '@/components/home/DataStatusList'
+import { ChangeList } from '@/components/shared/ChangeList'
+import { CHANGELOG } from '@/data/changelog'
 import { REWARD_COUNT_LABEL } from '@/data/campaign'
 
-export const metadata: Metadata = pageMeta('Methodology', 'What data the site runs on, how the Character page reads a Path of Building code, how guide facts are sourced, and what is never guessed.')
+export const metadata: Metadata = pageMeta('About the data', 'What data the site runs on, what changed, how the Character page reads a Path of Building code, how guide facts are sourced, and what is never guessed.')
 
 /*
  * Every statement on this page restates code in packages/core/src, apps/web/src
@@ -20,6 +23,16 @@ export const metadata: Metadata = pageMeta('Methodology', 'What data the site ru
  */
 
 const TITLE = Object.fromEntries(METHODOLOGY_SECTIONS.map((s) => [s.id, s.title]))
+
+/** How many of the newest changelog entries show outside the fold. */
+const LATEST_COUNT = 3
+
+/** Newest first by date; entries on the same date keep their file order. */
+const ENTRIES = [...CHANGELOG].sort((a, b) => b.date.localeCompare(a.date))
+
+// Data status first, then the latest changes, then how the numbers work.
+const [STATUS_ITEM, ...NUMBER_ITEMS] = METHODOLOGY_SECTIONS
+const INDEX = [STATUS_ITEM!, { id: 'latest-changes', label: 'Changes' }, ...NUMBER_ITEMS]
 
 function Section({ id, children }: { id: string; children: ReactNode }) {
   const title = TITLE[id]!
@@ -49,14 +62,14 @@ function Rows({ rows }: { rows: [string, string][] }) {
   )
 }
 
-export default function MethodologyPage() {
+export default function AboutTheDataPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow="Methodology"
-        title="How the analysis"
-        accent="works"
-        description="What data the site runs on, what the Character page reads from your Path of Building code, what it works out itself, how guide facts are sourced and what is left unguessed."
+        eyebrow="Data and methods"
+        title="About the"
+        accent="data"
+        description="How current the site’s data is, what changed lately, how the numbers are worked out and what is left unguessed."
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,7 +80,7 @@ export default function MethodologyPage() {
       </div>
 
       <div>
-        <ScrollSpyNav label="On this page" items={METHODOLOGY_SECTIONS} />
+        <ScrollSpyNav label="On this page" items={INDEX} />
 
         <Section id="data-contract">
           {/* data/dataStatus.ts (CHECKED_GAME, SHIPPED_RELEASE, DATA_STATUS), packages/data/generated/version.json,
@@ -93,21 +106,9 @@ export default function MethodologyPage() {
               }
             />
           </p>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 border-t border-line pt-3 sm:grid-cols-[auto_1fr]">
-            {SHOWN_STATUS.map((row) => (
-              <div key={row.id} className="contents">
-                <dt className="text-ink">
-                  {row.label}
-                  <span className="block font-mono text-xs text-ink-dim">
-                    {[stateWord(row), row.contentPatch].filter(Boolean).join(' · ')}
-                  </span>
-                </dt>
-                <dd>
-                  <Detail text={row.note} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div className="border-t border-line pt-3">
+            <DataStatusList />
+          </div>
           <ProOnly>
             <p>
               Current means checked against the game patch above. Partial means something you would use there is still
@@ -115,6 +116,16 @@ export default function MethodologyPage() {
             </p>
           </ProOnly>
         </Section>
+
+        <section id="latest-changes" className="page-section scroll-mt-16" aria-labelledby="latest-changes-title">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <h2 id="latest-changes-title" className="section-title !mb-0">
+              Latest changes
+            </h2>
+            <AnchorLink id="latest-changes" label="Latest changes" />
+          </div>
+          <ChangeList entries={ENTRIES.slice(0, LATEST_COUNT)} all={ENTRIES} label="Latest changes, newest first" />
+        </section>
 
         <Section id="character">
           {/* lib/proxy.ts (NINJA_IMPORT_BLOCKED), packages/core/src/pob/to-model.ts, packages/core/src/pob/engine.ts
@@ -435,6 +446,13 @@ export default function MethodologyPage() {
             </p>
           </ProOnly>
         </Section>
+
+        <details id="older-changes" className="page-section scroll-mt-16">
+          <summary className="section-title !mb-0 cursor-pointer">Older changes</summary>
+          <div className="mt-5">
+            <ChangeList entries={ENTRIES.slice(LATEST_COUNT)} all={ENTRIES} label="Older changes, newest first" />
+          </div>
+        </details>
       </div>
     </div>
   )

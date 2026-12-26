@@ -12,7 +12,7 @@ export const CURRENT_PATCH: string = (dataVersion as { gameVersion?: string }).g
 export const LIVE_PATCH: string = process.env.NEXT_PUBLIC_LIVE_PATCH?.trim() || CURRENT_PATCH;
 /**
  * Patch-day switch. True when a new patch is live but the data has not been updated yet: the banner then says
- * "New patch: some data may be outdated" and links to What's new. Ships as false; set the build variable
+ * "New patch: some data may be outdated" and links to the latest changes. Ships as false; set the build variable
  * `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED=1` and rebuild to turn it on without a code change.
  */
 export const DATA_MAY_BE_OUTDATED: boolean = parseFlag(process.env.NEXT_PUBLIC_DATA_MAY_BE_OUTDATED);
