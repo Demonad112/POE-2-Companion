@@ -21,7 +21,7 @@ PRs stack and merge in the order 1, 2, 3, 4: hiding Builds before Character has 
 - Analysis and comparison logic goes in `packages/core`. Existing tokens and components only; touch targets at least 44 px.
 - Write the failing unit test first. Run `npm run check`, then `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid npm run build -w @poe2/web` and look at the changed pages at 390 and 1440 px. Update e2e specs but don't run `playwright test`; CI does.
 - Never loosen a test or budget to pass. A page that disappears from a list changes that list's test; nothing else does.
-- Update `STATE.md` (and `PRODUCT.md` / `DESIGN.md` where the batch makes them wrong) in the same PR. List small choices in the PR.
+- Add a `docs/state/` file (and update `PRODUCT.md` / `DESIGN.md` where the batch makes them wrong) in the same PR. List small choices in the PR.
 - Stop and ask Addy only if saved data could be lost, another branch is changing the same Home file, or a fact here is wrong in a way that changes what players get.
 
 ## Review focus

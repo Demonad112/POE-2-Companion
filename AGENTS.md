@@ -86,5 +86,7 @@ The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed co
 
 ## Handoff Docs
 
-- `STATE.md` is the one status file: current state, open work in priority order, settled decisions and finished batches. Update it in every PR, before merge. Delete a plan once it is finished and its open items are in `STATE.md`; git history is the archive.
+- `STATE.md` is the one status file: current state, open work in priority order, settled decisions and finished batches.
+- Don't edit `STATE.md` in a feature PR. Before merge, add one new file in `docs/state/` (format in its README). Read those files along with `STATE.md`.
+- Delete a plan once it is finished and its open items are in `STATE.md` or a fragment; git history is the archive.
 - Planned work is split into batches in `docs/plans/master-plan.md`, with its own rules for every batch. One batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.

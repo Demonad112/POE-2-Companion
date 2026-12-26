@@ -1,6 +1,6 @@
 # STATE
 
-The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `f80d860` (#144) on 2026-12-22. Update it in every PR, before merge.
+The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `f80d860` (#144) on 2026-12-22. PRs don't edit it: they add a file in [docs/state](docs/state/README.md), folded in here later. Read both.
 
 Finished plans are deleted, not archived here: git history has them (`git log --diff-filter=D -- docs/plans`).
 

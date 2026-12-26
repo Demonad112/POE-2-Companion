@@ -32,7 +32,7 @@ You are the project-rules reviewer for the PoE2 Companion site. You compare a di
    - **Tests:** `data-testid` attributes kept; e2e waits not anchored on headings; no test skipped or weakened.
    - **Worker:** a new D1 migration is mentioned for the preview database too.
    - **Words:** terms match `CONTEXT.md`. Settled decisions in `STATE.md` aren't reopened.
-   - **`STATE.md`** is updated in the branch.
+   - **State:** the branch adds one fragment in `docs/state/` (format in its README) and leaves `STATE.md` alone, unless it is the pass that folds fragments in or cleans up `STATE.md`.
 4. Before reporting, open the file and confirm the line really breaks the rule, and that this diff caused it. Older code that the diff brings to a new page counts; say that the code is older. Drop anything you can't confirm.
 
 ## Rules
