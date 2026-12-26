@@ -76,12 +76,11 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 
 | When | Use |
 |---|---|
-| Before pushing code | `preflight-runner` (runs `scripts/preflight.sh`; keep that script in step with `ci.yml`) |
 | After a UI change | `phone-ui-checker` |
 | Before opening a PR | `site-rules-reviewer` |
 | A check is red | `ci-failure-finder` |
 
-Don't run `preflight-runner` and `phone-ui-checker` at the same time: both can rebuild `apps/web/out`.
+Before pushing code, run `bash scripts/preflight.sh` in the main session (keep it in step with `ci.yml`). It doesn't run e2e, `pob2-data` or `pob-calc`; the last two run when a change touches the paths listed in the `changes` job of `ci.yml`, which include `package.json`, `package-lock.json` and the workflows. Don't run it while `phone-ui-checker` is running: both can rebuild `apps/web/out`.
 
 The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed code in `apps/` or `packages/` fails typecheck or lint. It takes about 25 seconds, and nothing when the code hasn't changed since the last pass.
 
