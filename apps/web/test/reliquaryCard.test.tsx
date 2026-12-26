@@ -11,7 +11,7 @@ describe("ReliquaryCard", () => {
   it("is a button named by its state and what a press does", () => {
     const html = renderToStaticMarkup(<ReliquaryCard card={crowbell} lit size="deck" onPress={() => {}} pressLabel="Mark missing" />);
     expect(html).toMatch(/^<button type="button"/);
-    expect(html).toContain('aria-label="The Crowbell: +2 weapon set points, claimed. Mark missing"');
+    expect(html).toContain('<span class="sr-only">The Crowbell: +2 weapon set points, claimed. Mark missing</span>');
     expect(html).toContain("-640.webp 640w");
   });
 

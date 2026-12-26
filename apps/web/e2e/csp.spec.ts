@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 // WQA1-1: each page's <meta> CSP (scripts/csp-hashes.mjs) lists the hashes of its own inline scripts. serve.mjs sends
 // no headers, so this checks that <meta> alone: none of the page's scripts is blocked, and any other inline script is.
-for (const path of ['/', '/atlas/', '/builds/', '/campaign/', '/character/', '/dashboard/', '/no-such-page/']) {
+for (const path of ['/', '/atlas/', '/builds/', '/campaign/', '/character/', '/dashboard/', '/reliquary/', '/no-such-page/']) {
   test(`${path} runs its own inline scripts and no others`, async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { blocked: string[] }
