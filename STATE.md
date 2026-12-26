@@ -147,5 +147,6 @@ Labels in brackets are the ones code comments and tests use.
 | Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 | Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
+| Claude Code helpers | `claude/modest-euler-rynrr6` | Four report-only agents (`.claude/agents/`), a Stop hook for typecheck and lint, and `scripts/preflight.sh`; when to use each is in `AGENTS.md` |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

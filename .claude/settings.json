@@ -33,5 +33,18 @@
       "PowerShell(npx eslint *)",
       "PowerShell(npx wrangler deploy --dry-run *)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/quick-check.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
   }
 }
