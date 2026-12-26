@@ -4,6 +4,7 @@
     "sessionUrl": false
   },
   "permissions": {
+    "deny": ["Edit(/vendor/pob2/**)"],
     "ask": [
       "Bash(npx playwright test *)",
       "Bash(npm run e2e *)",
