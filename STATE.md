@@ -121,6 +121,7 @@ Labels in brackets are the ones code comments and tests use.
 | PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
 | PoB 0.28.0 | #164, `claude/pin-pob-calc-0-28-0` | Data, oracles and calculator on 0.28.0 (patch 1.0.1), renamed shield and quarterstaff types handled and tested |
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added (removed later at the owner's request), UI skills moved to `.claude/skills/` |
+| No session links | `claude/no-session-links` | Claude Code no longer adds a session link to commits and PRs (`attribution.sessionUrl` in `.claude/settings.json`); the Co-Authored-By line stays |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
 | Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
