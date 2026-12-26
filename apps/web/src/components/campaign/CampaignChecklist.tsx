@@ -228,7 +228,7 @@ export function CampaignChecklist() {
   const act = campaignActs.find((a) => a.act === selected) ?? campaignActs[0];
 
   return (
-    <div className="flex flex-col gap-4 min-[981px]:gap-5">
+    <div className="flex flex-col gap-3 min-[981px]:gap-5">
       <ShareCard reliquary={reliquary} />
       <RewardTracker done={done} />
 
@@ -257,7 +257,11 @@ export function CampaignChecklist() {
                   {rw.claimed}/{rw.total} rewards
                 </div>
               ) : null}
-              {total > 0 ? <Gauge done={n} total={total} label={`${a.title} progress`} hideLabel size="sm" /> : null}
+              {total > 0 ? (
+                <div className="act-tab-extra">
+                  <Gauge done={n} total={total} label={`${a.title} progress`} hideLabel size="sm" />
+                </div>
+              ) : null}
             </button>
           );
         })}

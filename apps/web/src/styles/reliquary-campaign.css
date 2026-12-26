@@ -2,8 +2,8 @@
 
 .share-card {
   display: grid;
-  gap: 10px;
-  padding: 14px;
+  gap: 8px;
+  padding: 12px 14px;
   border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
   border-radius: 16px;
   background:
@@ -46,7 +46,7 @@
   align-items: center;
   min-height: 168px;
   /* The fan pads itself for tilted corners; this gives back what a short fan leaves empty. */
-  margin-block: -8px -14px;
+  margin-block: -14px -18px;
 }
 .share-card-empty {
   text-align: center;
@@ -79,10 +79,11 @@
 }
 .share-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .share-card-actions > * {
-  flex: 1 1 0;
+  flex: 1 1 auto;
 }
 .share-card-actions .btn {
   padding-inline: 8px;
@@ -94,6 +95,11 @@
 }
 .share-card-status:empty {
   display: none;
+}
+@media (width < 360px) {
+  .share-card-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (width >= 768px) {
   .share-card {

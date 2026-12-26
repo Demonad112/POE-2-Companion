@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import { CardFan } from "@/components/reliquary/CardFan";
 import type { useReliquary } from "@/hooks/useReliquary";
 import { LIVE_PATCH } from "@/lib/constants";

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/shared/Link";
 import type { CampaignStep } from "@/data/campaign";
 import type { ReliquaryCardData } from "@/data/reliquary";
 import { cardFace } from "@/lib/reliquary";
