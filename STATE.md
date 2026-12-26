@@ -17,6 +17,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds.
 
+- **Campaign Reliquary, Home panel (PR 4 of 4, merges last):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its script budget.
+
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
