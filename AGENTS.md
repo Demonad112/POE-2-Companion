@@ -21,7 +21,7 @@ npm run dev                              # builds core, syncs data, then next de
 npm run check                            # typecheck + lint + all unit tests (CI's `check` job also runs coverage, `npm audit --omit=dev --audit-level=high` and a parse of `.claude/settings.json`)
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
-npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these. Coding agents run them only when the owner asks (see PR Workflow)
+npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 bash scripts/preflight.sh                # every CI check except e2e and the PoB2 jobs, side by side, in 1–2 min; prints only failures
 npm run test:scripts                     # node --test for the extractor and setup-check scripts (no Lua needed; part of `check`)
@@ -33,7 +33,6 @@ Single tests:
 ```bash
 npx vitest run test/tree-version-check.test.ts          # from packages/core; apps/web works the same way with its own test files
 npx vitest run -t "name substring"
-npx playwright test e2e/layout.spec.ts --project desktop --trace off   # from apps/web
 ```
 
 Gotchas:
@@ -42,20 +41,13 @@ Gotchas:
 
 ## Architecture
 
-- **`packages/core`**: the analysis engine, pure TypeScript with no I/O. `src/analyze.ts` is the single entry point: it takes a character model (from a PoB code via `src/pob/`, or poe.ninja via `src/ninja/`) plus game data, and returns the whole report (defence, DPS, gear, gems, recommendations, reconciliation, warnings). **The web app must contain no analysis logic of its own**: put it in core and render the result.
+- **`packages/core`**: the analysis engine, pure TypeScript with no I/O. `src/analyze.ts` is the single entry point: it takes a character model (from a PoB code via `src/pob/`, or poe.ninja via `src/ninja/`) plus game data, and returns the whole report (defence, DPS, gear, gems, recommendations, reconciliation, warnings). **The web app must contain no analysis logic of its own**: put it in core and render the result. Read `packages/core/AGENTS.md` before changing the passive tree check or tree data.
 - **`packages/data/generated`**: pre-generated game data (passive tree, mods, bases, skills, atlas tree, …) with `version.json` naming the game patch and PoB2 commit it came from. `apps/web/scripts/sync-data.mjs` only copies it into the site. Never edit it by hand.
-- **PoB2 data extractor** (`scripts/pob2`, `tools/pob2`, `packages/data/scripts`): read `packages/data/AGENTS.md` before syncing PoB2, running `data:build` or changing an exporter. A mod stat id PoB2 doesn't determine is listed in `unresolvedStatIds`, never guessed.
-- **`apps/web`**: Next.js **static export**; all user state is in `localStorage`. Data JSON is fetched at runtime via hooks in `src/lib/use*.ts`. Hand-written guide content (bosses, atlas, roadmap, strategies, meta builds) lives in `src/data/*.ts`, each row carrying a `SourceRef` with `asOfPatch`.
+- **PoB2 data extractor** (`scripts/pob2`, `tools/pob2`, `packages/data/scripts`): read `packages/data/AGENTS.md` before syncing PoB2, running `data:build`, bumping the data or changing an exporter. A mod stat id PoB2 doesn't determine is listed in `unresolvedStatIds`, never guessed.
+- **`apps/web`**: Next.js **static export**; all user state is in `localStorage`. Data JSON is fetched at runtime via hooks in `src/lib/use*.ts`. Hand-written guide content (bosses, atlas, roadmap, strategies, meta builds) lives in `src/data/*.ts`, each row carrying a `SourceRef` with `asOfPatch`. Read `apps/web/AGENTS.md` before changing a `NEXT_PUBLIC_*` variable or a patch-day switch.
 - **Browser PoB engine** (`packages/pob-calc`, used through `apps/web/src/lib/usePobEngine.ts` and core's `pob/engine.ts`): read `packages/pob-calc/AGENTS.md` before changing, releasing or pinning it.
 - **Data freshness guard** (`.github/workflows/freshness.yml`): after reviewing a new game patch, bump `CHECKED_GAME` in `apps/web/src/data/checkedGame.ts`. Details: `packages/data/AGENTS.md`.
 - **Cloudflare Worker** (`apps/web/worker`): see `apps/web/AGENTS.md`.
-
-### Patch and data versioning
-
-- `NEXT_PUBLIC_*` variables are inlined at build time, so changing one needs a rebuild. `NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES` and `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` (in `apps/web/src/lib/constants.ts`; see README) are the patch-day switches.
-- The tree check in `packages/core/src/tree/index.ts` (`checkTreeVersion`) marks a character stale if node ids are missing **or** the character's declared tree version differs from the data's `treeName`. When it is stale, keystones aren't trusted from the tree. Keep that gate whenever the tree data is touched.
-- Bumping PoB2 or the data means regenerating `packages/data/generated`, `pob-calc.lock.json` and the reference fixtures together. The runbook, with the rules for accepting changed test results, is `docs/runbooks/pob-upgrade.md`; releasing and pinning the engine is `docs/runbooks/cloudflare.md` §1.
-- The browser engine runs only while `pob-calc.lock.json` `pinCommit` equals `version.json` `pobCommit` (`engineMatchesData` in `apps/web/src/lib/pobEngineBrowser.ts`): moving the data to a new PoB2 turns it off until the engine is re-pinned.
 
 ### Tests
 
@@ -65,12 +57,19 @@ Gotchas:
 
 ## Rules for every change
 
-- Read `STATE.md` (with `docs/state/`) first; for UI work also `apps/web/AGENTS.md`, `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
+- First read the "Now", "Open work" and "Blockers" sections of `STATE.md` and the files in `docs/state/`. Before changing behavior, also read its "Settled" section; for UI work also `apps/web/AGENTS.md`, `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
 - Write the failing test first for each fix.
 - Match the style of the file you edit; keep a comment only when it explains why.
 - Ask the owner first: a new dependency, a new engine release, a CI change, or removing anything a player can see that the task doesn't name.
 - Don't reopen a settled decision in `STATE.md` without new evidence.
 - After a merge that changes the site, check the live site at 390 px and desktop width.
+
+## Done
+
+- Code change: `bash scripts/preflight.sh` passes on the final code before you push, and `ci-gate` is green on the PR. A change to docs only (`*.md`, `docs/**`, `LICENSE`) needs no preflight.
+- Run preflight in the main session, not while `phone-ui-checker` is running (both can rebuild `apps/web/out`). Keep it in step with `ci.yml`.
+- It doesn't run e2e, `pob2-data` or `pob-calc`. CI runs the last two when a change touches the paths in the `changes` job of `ci.yml`, which include `package.json`, `package-lock.json` and the workflows.
+- Say what you didn't verify.
 
 ## Issues and vocabulary
 
@@ -78,7 +77,7 @@ Gotchas:
 
 ## PR Workflow
 
-- **Agents don't run e2e (`playwright test`, any spec or subset) unless the owner asks for it in that session.** GitHub checks run the suite on every PR that changes code; wait for them, and if one fails, debug from the CI logs and push the fix. If only a local run can settle a failure, ask first.
+- **Agents don't run e2e (`playwright test`, any spec or subset) unless the owner asks for it in that session.** GitHub checks run the suite on every PR that changes code; wait for them, and if one fails, debug from the CI logs and push the fix. If only a local run can settle a failure, ask first. Claude Code also prompts before an e2e command.
 - UI changes need a green e2e check on the PR before merging.
 
 - `ci-gate` is the one check to require. It reports on every PR and fails if any CI job failed, was cancelled or was skipped without reason. A docs-only PR (only `*.md`, `docs/**` or `LICENSE`) skips the other jobs and still gets `ci-gate`.
@@ -97,8 +96,6 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 | After a UI change | `phone-ui-checker` |
 | Before opening a PR | `site-rules-reviewer` |
 | A check is red | `ci-failure-finder` |
-
-Before pushing code, run `bash scripts/preflight.sh` in the main session (keep it in step with `ci.yml`). It doesn't run e2e, `pob2-data` or `pob-calc`; the last two run when a change touches the paths listed in the `changes` job of `ci.yml`, which include `package.json`, `package-lock.json` and the workflows. Don't run it while `phone-ui-checker` is running: both can rebuild `apps/web/out`.
 
 The SessionStart hook `.claude/hooks/session-summary.mjs` lists the open PRs, their files and overlaps with the current branch.
 
