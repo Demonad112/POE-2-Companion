@@ -25,6 +25,23 @@ export function limitedRoute(method: string, path: string): LimitedRoute | null 
 export const LIMIT_PERIOD_S = 60
 
 /**
+ * What one client is counted as: an IPv4 address, or the /64 an IPv6 address is in. A single connection holds a whole
+ * /64, so keying on the full address would let it start over with every request.
+ */
+function clientKey(ip: string): string {
+  if (!ip.includes(':')) return ip
+  if (ip.includes('.')) return ip.slice(ip.lastIndexOf(':') + 1)
+  const [head = '', tail] = ip.toLowerCase().split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+  return groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .join(':')
+}
+
+/**
  * A 429 when `ip` is over the route's limit, else null. A missing IP (local dev) or a limiter error lets the request
  * through: the global daily caps still apply, and a limiter outage must not take the API down.
  */
@@ -36,7 +53,7 @@ export async function checkLimit(
 ): Promise<Response | null> {
   if (!limiter || !ip) return null
   try {
-    const { success } = await limiter.limit({ key: `${route}:${ip}` })
+    const { success } = await limiter.limit({ key: `${route}:${clientKey(ip)}` })
     if (success) return null
   } catch (err) {
     console.error('rate limit check failed', err)

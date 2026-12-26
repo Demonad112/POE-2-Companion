@@ -57,9 +57,9 @@
       { "name": "ERR_LIMIT", "namespace_id": "3002", "simple": { "limit": 10, "period": 60 } },
       { "name": "LINK_LIMIT", "namespace_id": "3003", "simple": { "limit": 20, "period": 60 } }
     ],
-    // Worst case, all three maxed: 500 x 3 + 500 x 2 + 200 = 2700 rows a day.
+    // Worst case, all three maxed: 500 x 7 + 500 x 2 + 200 = 4700 rows a day.
     "vars": { "SHARE_DAILY_CAP": "500", "ERR_DAILY_CAP": "500", "POB_LINK_DAILY_CAP": "200" },
-    "observability": { "enabled": true }
+    "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } }
   },
   // Per-client burst limits (worker/rateLimit.ts), keyed on route + client IP, per 60 s. The daily caps below are
   // global, so these stop one client from spending a day's cap for everyone. namespace_id is any account-unique int.
@@ -68,11 +68,13 @@
     { "name": "ERR_LIMIT", "namespace_id": "2002", "simple": { "limit": 10, "period": 60 } },
     { "name": "LINK_LIMIT", "namespace_id": "2003", "simple": { "limit": 20, "period": 60 } }
   ],
-  // Daily caps, sized for 1.0 launch week (free-plan D1 allows 100k rows written a day). Worst case, all three maxed:
-  // shares 15000 x ~3 rows (count, row, index) + errors 10000 x 2 (total, pair) + pob-link 5000 x 1 = 70k rows.
-  // Lower SHARE_DAILY_CAP back to 5000 once launch traffic settles.
-  "vars": { "SHARE_DAILY_CAP": "15000", "ERR_DAILY_CAP": "10000", "POB_LINK_DAILY_CAP": "5000" },
+  // Daily caps, under the free plan's 100k D1 rows written a day with all three maxed (test/workerConfig.test.ts).
+  // D1 counts index entries too: shares 5000 x 7 (count 1, share row and two indexes 3, card preview 3) + errors
+  // 10000 x 2 (total, pair) + pob-link 5000 x 1 = 60k rows. Requests over a cap write nothing.
+  // The free plan's KV allows 1,000 writes a day, so past that a new pob-link code is served but not cached.
+  "vars": { "SHARE_DAILY_CAP": "5000", "ERR_DAILY_CAP": "10000", "POB_LINK_DAILY_CAP": "5000" },
   // Daily purge of expired shares (UTC).
   "triggers": { "crons": ["17 4 * * *"] },
-  "observability": { "enabled": true }
+  // Invocation logs hold the caller's IP, location and full URL, so only the Worker's own log lines are kept.
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

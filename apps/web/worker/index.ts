@@ -5,11 +5,11 @@
  * only adapts D1, KV and the asset binding to them.
  */
 import headersFile from '../out/_headers'
-import { handleErr, type CounterStore } from './errBeacon'
+import { BUMP_SQL, handleErr, type CounterStore } from './errBeacon'
 import { handlePobLink, type PobLinkCache } from './pobLink'
 import { checkLimit, limitedRoute, type LimitedRoute, type Limiter } from './rateLimit'
 import { rewriteTags } from './previewTags'
-import { handle, parseSecurityHeaders, purgeExpired, utcDay, type ShareStore } from './shares'
+import { COUNT_CREATE_SQL, handle, parseSecurityHeaders, purgeExpired, utcDay, type ShareStore } from './shares'
 
 interface Env {
   ASSETS: Fetcher
@@ -64,10 +64,10 @@ function d1Store(db: D1Database): ShareStore {
         .bind(`preview:${id}`, preview, now, expiresAt)
         .run()
     },
-    async countCreate(day) {
+    async countCreate(day, cap) {
       const row = await db
-        .prepare('INSERT INTO share_creates (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n')
-        .bind(day)
+        .prepare(COUNT_CREATE_SQL)
+        .bind(day, cap)
         .first<{ n: number }>()
       return row?.n ?? Number.MAX_SAFE_INTEGER
     },
@@ -82,10 +82,10 @@ function d1Store(db: D1Database): ShareStore {
 
 function d1Counters(db: D1Database): CounterStore {
   return {
-    async bump(day, name) {
+    async bump(day, name, cap = Number.MAX_SAFE_INTEGER) {
       const row = await db
-        .prepare('INSERT INTO daily_counts (day, name, n) VALUES (?1, ?2, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1 RETURNING n')
-        .bind(day, name)
+        .prepare(BUMP_SQL)
+        .bind(day, name, cap)
         .first<{ n: number }>()
       return row?.n ?? Number.MAX_SAFE_INTEGER
     },

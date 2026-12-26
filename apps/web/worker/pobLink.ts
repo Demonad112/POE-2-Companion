@@ -202,7 +202,7 @@ export async function handlePobLink(req: Request, deps: PobLinkDeps): Promise<Re
 
   let count: number
   try {
-    count = await deps.counters.bump(utcDay(deps.now()), POB_LINK_COUNTER)
+    count = await deps.counters.bump(utcDay(deps.now()), POB_LINK_COUNTER, deps.dailyCap)
   } catch (err) {
     // Fail closed: without the counter (0002 migration not applied) there is no cap on upstream reads.
     console.error('pob-link: count failed', err)

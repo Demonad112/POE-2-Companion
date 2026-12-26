@@ -38,10 +38,17 @@ export const ERR_MAX_BODY_BYTES = 512
 /** The counter for every accepted beacon of a day, checked against the daily cap before the per-pair count. */
 export const ERR_TOTAL = 'err:_total'
 
+/** `?1` day, `?2` name, `?3` cap. No row comes back once the count is past the cap. */
+export const BUMP_SQL =
+  'INSERT INTO daily_counts (day, name, n) VALUES (?1, ?2, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1 WHERE n <= ?3 RETURNING n'
+
 /** Per-day named counters (D1 table `daily_counts`). Shared with the pob-link proxy's fetch cap. */
 export interface CounterStore {
-  /** Adds one to `name` for `day` and returns the new count. */
-  bump(day: string, name: string): Promise<number>
+  /**
+   * Adds one to `name` for `day` and returns the new count. With a `cap` the count stops at `cap` + 1: from there
+   * nothing is written and any number above `cap` comes back.
+   */
+  bump(day: string, name: string, cap?: number): Promise<number>
 }
 
 export interface ErrDeps extends Pick<ShareDeps, 'securityHeaders'> {
@@ -78,7 +85,7 @@ export async function handleErr(req: Request, deps: ErrDeps): Promise<Response> 
   if (!name) return json(deps, 400, { error: 'unknown kind' })
   const day = utcDay(deps.now())
   try {
-    if ((await deps.counters.bump(day, ERR_TOTAL)) > deps.dailyCap) return noContent(deps)
+    if ((await deps.counters.bump(day, ERR_TOTAL, deps.dailyCap)) > deps.dailyCap) return noContent(deps)
     await deps.counters.bump(day, name)
   } catch (err) {
     // A beacon must never turn into an error the page sees (e.g. before the 0002 migration is applied).
@@ -92,9 +99,11 @@ export function memoryCounters(): CounterStore & { counts: Map<string, number> }
   const counts = new Map<string, number>()
   return {
     counts,
-    async bump(day, name) {
+    async bump(day, name, cap = Number.MAX_SAFE_INTEGER) {
       const key = `${day} ${name}`
-      const n = (counts.get(key) ?? 0) + 1
+      const prior = counts.get(key) ?? 0
+      if (prior > cap) return Number.MAX_SAFE_INTEGER
+      const n = prior + 1
       counts.set(key, n)
       return n
     },
