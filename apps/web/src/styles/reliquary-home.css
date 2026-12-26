@@ -50,6 +50,11 @@
   height: 200px;
   margin-inline: -16px;
 }
+/* Keeps "+N" beside the cards on a wide panel. */
+.rp-fan .rel-fan-wrap {
+  width: min(100%, 400px);
+  margin-inline: auto;
+}
 .rp-fan .rel-fan {
   padding-inline: 0;
 }
