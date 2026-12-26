@@ -2,9 +2,9 @@ import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { campaignActs } from '../src/data/campaign'
 
-/** Phones fold the reward totals to one line (C1). */
-async function openTotals(tracker: Locator, isMobile: boolean) {
-  if (isMobile) await tracker.getByRole('button', { name: /^Permanent rewards/ }).click()
+/** The full reward totals are folded to one line under the share card, on every width. */
+async function openTotals(tracker: Locator) {
+  await tracker.getByRole('button', { name: /^Permanent rewards/ }).click()
 }
 
 test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists', async ({ page }) => {
@@ -30,10 +30,10 @@ test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists'
   await expect(page.locator('[data-act-mistake]')).toBeVisible()
 })
 
-test('reward tracker sums ticked rewards, and steps show zone, reward and choice badges', async ({ page, isMobile }) => {
+test('reward tracker sums ticked rewards, and steps show zone, reward and choice badges', async ({ page }) => {
   await page.goto('campaign/')
   const tracker = page.locator('[data-reward-tracker]')
-  await openTotals(tracker, isMobile)
+  await openTotals(tracker)
   const points = tracker.getByRole('progressbar', { name: 'Weapon set points' })
   await expect(points).toHaveAttribute('aria-valuenow', '0')
   // Confirmed rows only; Doryani's +2 was confirmed by three 1.0 guides.
@@ -41,7 +41,7 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   await expect(tracker.getByRole('progressbar', { name: 'Spirit' })).toHaveAttribute('aria-valuemax', '100')
 
   const crowbell = page.locator('[data-campaign-step="campaign-a1-crowbell"]')
-  await expect(crowbell.locator('[data-reward-badge]')).toContainText('+2 points')
+  await expect(crowbell.locator('[data-reward-badge]')).toContainText('+2 weapon set points')
   await expect(crowbell.locator('[data-step-zone]')).toContainText('The Hunting Grounds')
   await crowbell.getByRole('button', { name: /^Done:/ }).click()
   await page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ }).click()
@@ -49,7 +49,7 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   await expect(tracker.locator('[data-reward-stat="cold"]')).toContainText('+10%')
 
   await page.reload()
-  await openTotals(tracker, isMobile)
+  await openTotals(tracker)
   await expect(points).toHaveAttribute('aria-valuenow', '2')
   await expect(page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 1/ }).locator('[data-act-rewards]')).toContainText('2/')
 
@@ -68,7 +68,7 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   await expect(page.locator('[data-step-zone]').filter({ hasText: 'Level' }).first()).toBeVisible()
 })
 
-test('league-only quest rows show under their own tag and leave the act progress alone', async ({ page, isMobile }) => {
+test('league-only quest rows show under their own tag and leave the act progress alone', async ({ page }) => {
   await page.goto('campaign/')
   const acts = page.getByRole('navigation', { name: 'Acts' })
   const act1 = acts.getByRole('button', { name: /Act 1/ })
@@ -85,7 +85,7 @@ test('league-only quest rows show under their own tag and leave the act progress
   await page.reload()
   await expect(forged.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(act1).toContainText('0/')
-  await openTotals(page.locator('[data-reward-tracker]'), isMobile)
+  await openTotals(page.locator('[data-reward-tracker]'))
   await expect(page.locator('[data-reward-tracker]').getByRole('progressbar', { name: 'Weapon set points' })).toHaveAttribute('aria-valuenow', '0')
 
   await acts.getByRole('button', { name: /Act 6/ }).click()
@@ -140,4 +140,44 @@ test('a link to a step in another act opens that act, on load and on a later has
   // Picking an act by hand still works with the hash in the address.
   await page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 3/ }).click()
   await expect(row(act2.id)).toHaveCount(0)
+})
+
+test('a tick lights its card, and the share card counts it and copies a plain summary', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied?: string }
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { w.copied = t } } })
+  })
+  await page.goto('campaign/')
+  const share = page.locator('[data-share-card]')
+  await expect(share.locator('[data-share-count]')).toContainText('0 / 26 lit')
+  await expect(share.locator('[data-share-total]')).toHaveCount(4)
+  await expect(share.getByRole('link', { name: 'Inspect fan' })).toHaveAttribute('href', /\/reliquary\/?$/)
+
+  // The whole top of the row is the tick, not only the circle.
+  const beira = page.locator('[data-campaign-step="campaign-a1-beira"]')
+  await beira.locator('.reward-row-main').click({ position: { x: 90, y: 20 } })
+  await expect(beira).toHaveAttribute('data-lit', '')
+  await expect(share.locator('[data-share-count]')).toContainText('1 / 26 lit')
+  await expect(share.locator('[data-share-percent]')).toHaveText('3%')
+  await expect(share.locator('[data-share-total="resistance"]')).toContainText('10%')
+
+  await share.getByRole('button', { name: 'Copy build summary' }).click()
+  await expect(share.getByRole('status')).toHaveText('Summary copied')
+  const text = await page.evaluate(() => (window as unknown as { copied?: string }).copied ?? '')
+  expect(text).toContain('Lit: 1/26 cards')
+  expect(text).toContain('Still to get:')
+  expect(text).not.toContain('Beira')
+})
+
+test('a bonus can be picked in its row, and the pick survives a reload', async ({ page }) => {
+  await page.goto('campaign/#campaign-a3-venom-crypts')
+  const venom = page.locator('[data-campaign-step="campaign-a3-venom-crypts"]')
+  // The link opens the details; opening or picking there never ticks the row.
+  const option = venom.locator('[data-step-choice] button').first()
+  await expect(option).toBeVisible()
+  await option.click()
+  await expect(option).toHaveAttribute('aria-pressed', 'true')
+  await expect(venom.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'false')
+  await page.reload()
+  await expect(option).toHaveAttribute('aria-pressed', 'true')
 })

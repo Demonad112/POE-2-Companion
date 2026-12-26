@@ -17,6 +17,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds.
 
+- **Campaign page cards (2026-12-26):** Campaign opens with the Reliquary share card (counts, four totals, Copy build summary), its 26 permanent rewards are card rows, and the full reward totals fold under the card. Glossary links in the guide text load after the page, to stay inside its JS budget.
+
 - **Campaign Reliquary, page (2026-12-26):** `/reliquary/` shows the 26 permanent rewards as cards: totals, the hand, an inspector with the five bonus picks, and a deck with Act and Status filters. It is in More, and Campaign is the current tab there. Lit cards are the same ticks as Campaign.
 
 ## Open work, in priority order

@@ -15,7 +15,7 @@ export default function CampaignPage() {
         eyebrow="Acts 1 to 6"
         title="Campaign"
         accent="checklist"
-        description="Tick off each act as you go. Your progress is saved in this browser."
+        description="Tick rewards as you go. Saved in this browser."
         tool="campaign"
       />
       <CampaignChecklist />

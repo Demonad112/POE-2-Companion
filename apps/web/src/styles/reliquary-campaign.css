@@ -1,0 +1,242 @@
+/* Campaign page of the Reliquary: the share card and the reward rows. Card and fan: reliquary.css. */
+
+.share-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--surface), var(--sunken));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-top) 25%, transparent);
+}
+.share-card > * {
+  min-width: 0;
+}
+.share-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.share-card-title {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: var(--fs-18);
+  font-weight: 700;
+  color: var(--accent);
+}
+.share-card-sub {
+  font-size: var(--fs-12);
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.share-card-percent {
+  padding: 2px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Same height with and without cards, so the first tick (and the saved ones loading in) moves nothing below it. */
+.share-card-fan {
+  display: grid;
+  align-items: center;
+  min-height: 168px;
+  /* The fan pads itself for tilted corners; this gives back what a short fan leaves empty. */
+  margin-block: -14px -18px;
+}
+.share-card-empty {
+  text-align: center;
+  font-size: var(--fs-14);
+  color: var(--ink-mute);
+}
+.share-card-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 0;
+  border-block: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  text-align: center;
+}
+.share-card-totals > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.share-card-totals dd {
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.share-card-totals dt {
+  color: var(--ink-mute);
+  font-size: var(--fs-11);
+}
+.share-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.share-card-actions > * {
+  flex: 1 1 auto;
+}
+.share-card-actions .btn {
+  padding-inline: 8px;
+}
+.share-card-status {
+  text-align: center;
+  font-size: var(--fs-12);
+  color: var(--ink-dim);
+}
+.share-card-status:empty {
+  display: none;
+}
+@media (width < 360px) {
+  .share-card-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 768px) {
+  .share-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    column-gap: 24px;
+    padding: 20px;
+  }
+  .share-card-fan {
+    grid-area: 1 / 2 / span 4;
+  }
+  .share-card > :not(.share-card-fan) {
+    grid-column: 1;
+  }
+}
+
+/* --- Reward rows ------------------------------------------------------------------------------------------- */
+.reward-row {
+  border: 1px solid var(--line-gold);
+  border-radius: 12px;
+  background: var(--card);
+}
+.reward-row[data-lit] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 8%, var(--card)), var(--card) 60%);
+}
+.reward-row-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px 0 10px;
+}
+.reward-row-thumb {
+  flex: none;
+}
+.reward-row-body {
+  flex: 1;
+  min-width: 0;
+}
+.reward-row-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.reward-row-stat {
+  flex: none;
+  color: var(--accent);
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+}
+.reward-row-sub {
+  margin-top: 2px;
+  color: var(--ink-mute);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+}
+.reward-row-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+}
+/* The tap area is the whole top of the row, not only the circle. */
+.reward-row-tick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px 12px 0 0;
+}
+.reward-row-main:hover .mark {
+  border-color: var(--accent);
+}
+.reward-row-tick .mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+.reward-row-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-dim);
+  font-size: var(--fs-12);
+}
+.reward-row-details > summary::-webkit-details-marker {
+  display: none;
+}
+.reward-row-details > summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentcolor;
+  border-bottom: 1.5px solid currentcolor;
+  transform: rotate(-45deg);
+}
+.reward-row-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.reward-row-details > summary:hover {
+  color: var(--accent);
+}
+.reward-row-detour {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+}
+.reward-pick {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  text-align: left;
+}
+.reward-pick:hover {
+  border-color: var(--accent-line);
+}
+.reward-pick[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Phones: the six acts fit on one line, so the first tick stays near the top under the share card. */
+@media (width < 640px) {
+  .act-tab {
+    text-align: center;
+  }
+  .act-tab-extra {
+    display: none;
+  }
+}
