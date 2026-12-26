@@ -117,12 +117,14 @@ export interface NavLink {
   label: string;
   short: string;
   icon: ReactNode;
+  /** Other pages this link is current on (the Reliquary belongs to Campaign). */
+  also?: readonly string[];
 }
 
 /** The header's plain links, above 980px. */
 export const PRIMARY_LINKS: NavLink[] = withoutHidden([
   { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
-  { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+  { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon />, also: ["/reliquary"] },
   { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
   { href: "/atlas", label: "Atlas", short: "Atlas", icon: <AtlasIcon /> },
   { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
@@ -136,7 +138,7 @@ export const MORE_ICON = <MoreIcon />;
 /** The phone tab bar's four links (More is the fifth slot). */
 export const PHONE_TABS: NavLink[] = [
   { href: "/", label: "Home", short: "Home", icon: <HomeIcon /> },
-  { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon /> },
+  { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon />, also: ["/reliquary"] },
   { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
   { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
 ];
@@ -151,6 +153,7 @@ export const MORE_SECTIONS: NavSection[] = [
   {
     title: "Guides & tools",
     links: withoutHidden([
+      { href: "/reliquary", label: "Campaign Reliquary", short: "Reliquary", icon: <CampaignIcon /> },
       { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
       { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
       { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
@@ -162,10 +165,10 @@ export const MORE_SECTIONS: NavSection[] = [
   },
 ];
 
-/** True when `pathname` is this link's page or a page under it. Only the phone Home tab marks Home. */
+/** True when `pathname` is this link's page, a page under it, or one of its `also` pages. Only the phone Home tab marks Home. */
 export function isActive(link: NavLink, pathname: string | null): boolean {
   if (!pathname) return false;
   const p = pathname.replace(/\/+$/, "") || "/";
   if (link.href === "/") return p === "/";
-  return p === link.href || p.startsWith(`${link.href}/`);
+  return [link.href, ...(link.also ?? [])].some((href) => p === href || p.startsWith(`${href}/`));
 }
