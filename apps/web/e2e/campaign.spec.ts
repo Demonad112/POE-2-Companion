@@ -153,7 +153,7 @@ test('a tick lights its card, and the share card counts it', async ({ page }) =>
   const share = page.locator('[data-share-card]')
   await expect(share.locator('[data-share-count]')).toContainText('0 / 26 lit')
   await expect(share.locator('[data-share-total]')).toHaveCount(4)
-  await expect(share.getByRole('link', { name: 'Campaign Reliquary: open the binder' })).toHaveAttribute('href', /\/reliquary\/?$/)
+  await expect(share.getByRole('link', { name: /^Open the binder: *Campaign Reliquary$/ })).toHaveAttribute('href', /\/reliquary\/?$/)
   await expect(share.getByRole('button', { name: 'Copy build summary' })).toHaveCount(0)
 
   const beira = page.locator('[data-campaign-step="campaign-a1-beira"]')

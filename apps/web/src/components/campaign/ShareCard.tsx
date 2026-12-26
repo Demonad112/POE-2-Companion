@@ -29,7 +29,7 @@ export function ShareCard({ reliquary, onOpen }: { reliquary: ReturnType<typeof 
         <div className="min-w-0">
           <h2 id="share-card-title" className="share-card-title">
             <Link href="/reliquary/">
-              Campaign Reliquary<span className="sr-only">: open the binder</span>
+              <span className="sr-only">Open the binder: </span>Campaign Reliquary
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </Link>
           </h2>
