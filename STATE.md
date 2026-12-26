@@ -8,7 +8,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Site:** https://poe2-companion.demonad.workers.dev, Cloudflare Workers Builds from `main`. Bindings, limits and gotchas: [Cloudflare runbook](docs/runbooks/cloudflare.md).
 - **Data:** PoB2 `0.28.0` (`e149e23`), game `1.0.1`, tree `1_0`, extracted 2026-12-24. Guide content checked against 1.0.0c hotfix 5 on 2026-12-19; `CHECKED_GAME` stays there until someone reads GGG's 1.0.1 notes.
-- **Browser calculator:** **off until its 0.28.0 release is pinned.** The data moved to 0.28.0 and `apps/web/pob-calc.lock.json` still pins `pob-calc-v0.27.0-1`; the site then shows core's estimates and the code's own totals. Turning it back on is My steps 7. When on, phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
+- **Browser calculator:** on, `pob-calc-v0.28.0-1` (`e149e23`), the same PoB2 commit as the data. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`), and the Start here and Builds pages (`START_PUBLIC` / `BUILDS_PUBLIC` = false in `lib/pageAvailability.ts`; `public/_redirects` sends `/start` to Campaign and `/builds` to Character's builds). To bring a page back, flip its flag and delete its redirect rows.
 - **GitHub:** no open issues. #136 (Tonight card on Home) was closed on 2026-12-22; its branch `claude/tonight-card` is still there. CI passed on #132 to #135 and #138 to #143. The last freshness run (2026-12-21, `65fe86c`) is green, but see item 1.
@@ -54,7 +54,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 4. **In game:** the loot filter menu path on `/start`. The site covers phone and desktop browsers only, so the Xbox check is dropped (2026-12-24).
 5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104), `claude/tonight-card` (closed as #136), `claude/exciting-cray-yz1gq1` (#145, replaced by the master plan).
 6. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (the example character) into Discord once and check that the card shows. This is the one step of batch 5 left.
-7. **Turn the calculator back on:** right after the 0.28.0 PR merges, push the tag `pob-calc-v0.28.0-1` on `main` (cloud sessions were refused tag pushes before). Then ask for the pin PR, as #129 did for 0.27.0.
+7. **Delete the empty release** `pob-calc-v0.28.0` and its tag when you like. Its name lacks the `-N` the release build needs, so it holds no files. The real one is `pob-calc-v0.28.0-1`.
 
 ## Settled, don't reopen without new evidence
 
@@ -119,7 +119,7 @@ Labels in brackets are the ones code comments and tests use.
 | Phone layout | #121–#123 | New tab bar; Atlas opens on a list |
 | 1.0.0c and freshness | #124, #125 | Daily stale-data check; 1.0.0c endgame copy |
 | PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
-| PoB 0.28.0 | `claude/pob-0-28-0` | Data and oracles on 0.28.0 (patch 1.0.1), renamed shield and quarterstaff types handled and tested; the calculator release follows |
+| PoB 0.28.0 | #164, `claude/pin-pob-calc-0-28-0` | Data, oracles and calculator on 0.28.0 (patch 1.0.1), renamed shield and quarterstaff types handled and tested |
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added (removed later at the owner's request), UI skills moved to `.claude/skills/` |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
