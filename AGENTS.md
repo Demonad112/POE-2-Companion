@@ -2,6 +2,15 @@
 
 Instructions for coding agents working in this repository.
 
+## Never break
+
+- Never change saved ids (progress, quests, Atlas, Character), the storage key `poe2-endgame-companion:v1` or its format: saves live only in players' browsers.
+- Never skip or loosen a test, budget or rule to make something pass.
+- Never edit `vendor/pob2`. Game mechanics come from pinned PoB2 alone: no RePoE, no GPL code.
+- Never mark a guide row `confirmed` without a source that says it; rows that aren't confirmed stay hidden.
+- Never turn on poe.ninja import, or add console import or trade wording.
+- This repo is public: no session links, private details or model names in commits, PRs or files.
+
 ## Commands
 
 Node 22+. npm workspaces: `@poe2/core` (packages/core), `@poe2/data` (packages/data, JSON only), `@poe2/pob-calc` (packages/pob-calc, the browser PoB engine), `@poe2/web` (apps/web).
