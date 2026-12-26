@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08080a"><title>Campaign cards: round 4</title><meta name="claude:search" content="Seven collectable campaign cards in a stained glass look, black obsidian and amber panes with gold lead lines. Hold them as a hand, mark a card as won and watch its glass light up, or turn cards over in the binder to see how to get them. Below, all seven sit side by side, won or not won, with the earlier line drawings beside them.">
+<style>/*FONTS*/
+:root{color-scheme:dark;--page:#08080a;--ink:#f3eee4;--dim:#b1aca3;--gold:#e3b341;--line:#36343c}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.sky{position:absolute;inset:0;width:100%;height:100%;opacity:.6}.field{position:relative}.field>.wrap{position:relative}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+header{padding-block:18px 12px}h1{font:700 26px/1.1 "EB Garamond",Georgia,serif;margin:0;text-wrap:balance}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;overflow:hidden}
+button{font:600 15px Inter,system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation}
+.seg button,.act{min-height:44px;border:0;background:#0d0d10;color:var(--dim)}.seg button[aria-pressed=true]{background:#312a1c;color:#f6dc92}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}button{-webkit-tap-highlight-color:#e3b34122}@media(hover:hover){.act:hover,.seg button:hover,.slot:hover{filter:brightness(1.18)}.grid .card:hover .face,.pairs .card:hover .face{box-shadow:0 0 0 2px #e3b34180,0 10px 24px #000c}}.card:focus-visible{outline-offset:4px;border-radius:12px}
+.cols{display:grid;gap:44px;padding-bottom:56px}.app{width:100%;max-width:430px;margin:auto}
+h2{font:700 34px/1.05 "EB Garamond",Georgia,serif;margin:0}.top-line{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:12px}.top-line span{font-size:14px;font-weight:600;color:var(--dim);padding-bottom:4px;white-space:nowrap}
+.how h3{font:700 26px/1.1 "EB Garamond",Georgia,serif;margin:0}.how p{margin:5px 0 0;font-size:15px;line-height:1.45;color:var(--dim);min-height:4.4em;text-wrap:pretty}.how b{font-weight:600;color:var(--gold)}
+.how,.status,.top-line,.note,h2{background:var(--page)}.note{margin:6px 0 0;color:var(--dim);font-size:15px;max-width:52ch}.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,328px),1fr));gap:22px 28px;margin-top:18px}.pairs>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pairs img.old{width:100%;height:auto;display:block;border-radius:5.4%/3.6%}.before{padding-bottom:64px}
+.acts-nav{display:flex;justify-content:center;gap:56px;margin-top:10px;position:relative}.acts-nav::before{content:"";position:absolute;left:calc(50% - 34px);width:68px;top:20px;height:1px;background:#4a4332}.acts-nav button{width:60px;height:60px;padding:0;border:0;background:none;font-size:12px;line-height:1.3;color:var(--dim)}.acts-nav svg{display:block;margin:0 auto 1px}
+.hand{position:relative;margin:0 -16px;touch-action:pan-y}.hand .card{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .34s cubic-bezier(.16,1,.3,1)}
+.row{display:flex;gap:10px;margin-top:12px}.act{flex:1}.gold{flex:1.7;background:linear-gradient(#f0c65a,#c9962c)!important;color:#1b1204!important;border:0!important;font-weight:700}
+.hero{position:relative;height:324px;margin:12px -16px 0;overflow:hidden;touch-action:pan-y}.hero>.side{position:absolute;top:36px;width:158px;opacity:.5}.side.l{right:calc(50% + 113px)}.side.r{left:calc(50% + 113px)}
+.turn{position:absolute;left:calc(50% - 103px);top:4px;width:206px;aspect-ratio:2/3;padding:0;border:0;background:none;perspective:1100px;text-align:left}.turn>span{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.16,1,.3,1)}.turn.back>span{transform:rotateY(180deg)}.turn>span>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rear{transform:rotateY(180deg);display:flex;flex-direction:column;padding:16px 14px 14px;border-radius:5.4%/3.6%;background:#0b0b0d;border:4.500px solid #5a5e6b;font-size:15px;line-height:1.42}.won .rear{border-color:#e3b341}.rear b{font:700 22px/1.1 "EB Garamond",Georgia,serif}.rear i{font-style:normal;font-size:13px;font-weight:600;color:var(--gold);margin:4px 0 10px}.rear u{text-decoration:none;margin-top:auto;padding-top:9px;border-top:1px solid #3d3526;font-size:14px;font-weight:600;color:var(--gold)}
+.status{margin:4px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--dim)}
+.set{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:7px;align-items:center;margin-top:12px;font-size:13px;font-weight:600}.set small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
+.slot{position:relative;aspect-ratio:2/3;padding:0;border:1px solid var(--line);border-radius:5px;background:#0d0d10;color:#9b958b;display:grid;place-items:center;overflow:hidden}.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.slot.won{border:1.500px solid var(--gold);color:#f6dc92}.slot.missed{border:1px dashed #c98500;color:#e0a63a}.slot[aria-pressed=true]{outline:2px solid #f6dc92;outline-offset:2px}.slot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.all .seg{max-width:300px;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 12px;margin-top:18px}.grid p{margin:6px 0 0;text-align:center;font-size:13px;color:var(--dim)}
+@media(min-width:960px){.cols{grid-template-columns:430px minmax(0,1fr);gap:64px;align-items:start}.app{margin:0;position:sticky;top:16px}.grid{gap:22px 18px}header{padding-block:28px 20px}h1{font-size:36px}}
+.card{display:block;width:100%;padding:0;border:0;background:none}
+/* the card */
+.face{position:relative;display:block;aspect-ratio:2/3;border-radius:5.4%/3.6%;background:#09090b;box-shadow:0 10px 24px #000c;user-select:none;-webkit-user-select:none}
+.win{position:absolute;left:5.2%;top:3.2%;width:89.6%;height:70.8%;border-radius:50% 50% 0 0/37.7% 37.7% 0 0;overflow:hidden;background:#060607}
+.win>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glow{filter:brightness(1.45) saturate(1.15);-webkit-mask-image:radial-gradient(ellipse 46% 40% at var(--x,50%) var(--y,40%),#000 0,#000a 35%,#0000 100%);mask-image:radial-gradient(ellipse 46% 40% at var(--x,50%) var(--y,40%),#000 0,#000a 35%,#0000 100%);opacity:0;transition:opacity .25s}
+.live .glow{opacity:1}.live .lit{filter:brightness(.55);transition:filter .25s}
+.chrome{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g{font-family:"EB Garamond",Georgia,serif;font-weight:700}.i{font-family:Inter,system-ui,sans-serif;font-weight:650}
+dialog{border:0;padding:0;background:none;color:inherit;width:min(380px,88vw,calc((100dvh - 190px)*.667));margin:auto;overflow:visible;overscroll-behavior:contain}dialog::backdrop{background:#050506}
+dialog .face{touch-action:none;cursor:grab}dialog p{margin:12px 0 10px;text-align:center;color:var(--dim);font-size:15px;min-height:3em}dialog p b{display:block;font:700 30px/1.1 "EB Garamond",Georgia,serif;color:var(--gold)}.arrive{animation:arrive .42s cubic-bezier(.16,1,.3,1)}@keyframes arrive{from{transform:translateY(12%) scale(.55)}}.wait .acts{visibility:hidden}
+.acts{display:flex;gap:10px;justify-content:center}.act{padding:0 20px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}.act.go{background:#312a1c;color:#f6dc92}
+.top{transition:opacity .4s}.pop{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.2,.7,.2,1)}@keyframes pop{from{opacity:0;transform:scale(.5)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><div class="field"><svg class="sky" aria-hidden="true"></svg><div class="wrap"><header><h1>Campaign cards: round 4</h1></header>
+<main class="cols"><section class="app" aria-label="Hand and binder"><div class="seg" id="views" role="group" aria-label="View"><button data-v="hand" aria-pressed="true">Hand</button><button data-v="binder" aria-pressed="false">Binder</button></div>
+<div id="hand"><nav class="acts-nav" id="acts" aria-label="Acts"></nav><div class="top-line"><h2 id="handT"></h2><span id="handC"></span></div><div class="hand" id="fan"></div><div class="how" id="how" aria-live="polite"></div><div class="row" id="do"></div></div>
+<div id="binder" hidden><div class="top-line"><h2>Your binder</h2><span id="total"></span></div><div class="hero" id="hero"></div><p class="status" id="status" aria-live="polite"></p><div class="row"><button class="act" id="flip"></button><button class="act" id="toHand">Show in hand</button></div><div id="sets"></div></div></section>
+<section class="all" aria-labelledby="allT"><h2 id="allT">All seven</h2><div class="seg" id="look" role="group" aria-label="Show all as"><button data-v="won" aria-pressed="true">Won</button><button data-v="not" aria-pressed="false">Not won</button></div><p class="note">Tap a card to see it large, then drag across it to move the light.</p><div class="grid" id="grid"></div></section></main><section class="before" aria-labelledby="oldT"><h2 id="oldT">Before and after</h2><p class="note">The earlier line drawing is on the left, the stained glass on the right.</p><div class="pairs" id="pairs"></div></section></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbedc0"/><stop offset=".3" stop-color="#e3b341"/><stop offset=".6" stop-color="#bd8b28"/><stop offset=".85" stop-color="#efd078"/><stop offset="1" stop-color="#c99a34"/></linearGradient>
+<linearGradient id="pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dd96"/><stop offset=".5" stop-color="#e3b341"/><stop offset="1" stop-color="#c4932c"/></linearGradient>
+<linearGradient id="fs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d9099"/><stop offset=".5" stop-color="#4b4d55"/><stop offset="1" stop-color="#6e7079"/></linearGradient>
+<clipPath id="ar"><path d="M10.4 221.8V89.6A89.8 80 0 0 1 100.2 9.6A89.8 80 0 0 1 190 89.6V221.8Z"/></clipPath></defs></svg>
+<dialog id="big" aria-label="Card, large"><div id="slot"></div><p id="hint" aria-live="polite"></p><div class="acts"><button class="act go" id="win">Watch it being won</button><button class="act" id="close">Close</button></div></dialog>
+<script>{
+const CARDS=/*CARDS*/,MAPS=/*MAPS*/;
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ICON={shield:['M12 2L20 5V12C20 17 16 20 12 22C8 20 4 17 4 12V5Z','#86ccf7'],star:['M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4Z'],spirit:['M12 2C7 9 5 11.500 5 15A7 7 0 0 0 19 15C19 11.500 17 9 12 2Z'],heart:['M12 21C5 15.500 2.500 12 2.500 8.500A4.800 4.800 0 0 1 12 6.500A4.800 4.800 0 0 1 21.500 8.500C21.500 12 19 15.500 12 21Z']};
+const ARCH='M10.4 221.8V89.6A89.8 80 0 0 1 100.2 9.6A89.8 80 0 0 1 190 89.6V221.8Z';
+const ruler=document.createElement('canvas').getContext('2d'),fit=t=>{ruler.font='700 100px "EB Garamond"';return +(164/ruler.measureText(t).width*100).toFixed(1)};
+// everything that isn't glass: frame, arch line, corner pane, nameplate, live text. parts: 'all' | 'base' (no bonus or tick) | 'top'
+const chrome=(c,won,small,side='l')=>{
+ const w=c.bonus.length>2?[80,74,42]:[50,46,36],edge=`M${w[0]} 0L${w[1]} 38L${w[2]} 65L0 75`,line=won?'url(#fr)':'url(#fs)',ink=won?'#ffefc4':'#f3eee4',ic=ICON[c.icon],flip=side==='r';
+ const X=flip?186:14,fs=small===2?20:small?26:23,nf=Math.min(small?26:24,fit(c.name));
+ return `<svg class="chrome" viewBox="0 0 200 300" aria-hidden="true"><rect x="2.2" y="2.2" width="195.600" height="295.600" rx="9" fill="none" stroke="${line}" stroke-width="4.400"/><path d="${ARCH}" fill="none" stroke="#060607" stroke-width="4.600"/><path d="${ARCH}" fill="none" stroke="${line}" stroke-width="2.400"/>
+ <g ${flip?'transform="matrix(-1 0 0 1 200 0)"':''}><path d="${edge}L4.400 75V4.400H${w[0]}Z" fill="#09090b"/><g clip-path="url(#ar)"><path d="${edge}" fill="none" stroke="#060607" stroke-width="5"/><path d="${edge}" fill="none" stroke="${line}" stroke-width="2.200" stroke-linejoin="round"/></g></g>
+ <rect x="2.2" y="2.2" width="195.600" height="295.600" rx="9" fill="none" stroke="${line}" stroke-width="4.400"/>
+ <path d="M14 227.500H186L190.500 256L186 284.500H14L9.500 256Z" fill="${won?'url(#pl)':'#131318'}" stroke="${won?'#fff0c2':'#6e7079'}" stroke-width=".9"/>
+ <text class="g" x="100" y="${small?265:253}" text-anchor="middle" font-size="${nf}" fill="${won?'#1b1204':'#f3eee4'}">${small===2?'':c.name}</text>${small?'':`<text class="i" x="100" y="273.500" text-anchor="middle" font-size="15.300" fill="${won?'#1b1204':'#c4bfb6'}">${c.reward}</text>`}
+ <g class="bonus"><text class="i" x="${X}" y="30.500" text-anchor="${flip?'end':'start'}" font-size="${fs-(small!==2&&c.bonus.length>3?(small?3.500:2):0)}" fill="${ink}">${c.bonus}</text><path d="${ic[0]}" transform="translate(${flip?163:13} 37) scale(.98)" fill="none" stroke="${ic[1]||(won?'#f0c65a':'#c4bfb6')}" stroke-width="2.200" stroke-linejoin="round"/></g>
+ ${won?`<g class="tick"><circle cx="${flip?183.500:16.500}" cy="88" r="10.500" fill="#09090b"/><circle cx="${flip?183.500:16.500}" cy="88" r="8.600" fill="#e3b341"/><path d="M-4 .4L-1.200 3.200L4 -2.600" transform="translate(${flip?183.500:16.500} 88)" fill="none" stroke="#1b1204" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}</svg>`};
+const pic=(c,k,cls='')=>!c.pic?'':`<img class="${cls}" src="img/${c.n}-${k}.webp" alt="" draggable="false">`;
+const face=(c,won,small,side)=>`<span class="face"><span class="win">${pic(c,won?'lit':'off')}</span>${chrome(c,won,small,side)}</span>`;
+const card=(c,won)=>`<button class="card" data-n="${c.n}" data-won="${+won}" aria-label="${c.name}, ${c.reward}, ${won?'won':'not won'}. See it large">${face(c,won)}</button>`;
+const S={view:'hand',act:1,sel:'1',won:new Set(['1']),back:false,look:'won'},ACTS=[1,6],by=n=>CARDS.find(c=>c.n===n),inAct=a=>CARDS.filter(c=>c.act===a),has=c=>S.won.has(c.n),count=a=>inAct(a).filter(has).length;
+const missed=c=>!has(c)&&CARDS.some(k=>k.act>c.act&&has(k)),press=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)),icon=(c,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[c.icon][0]}" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/></svg>`;
+// Hand: the buttons stay put when a card is raised, so keyboard focus and the slide both survive
+const drawHand=()=>{const f=$('fan'),L=inAct(S.act),n=L.length,at=L.findIndex(c=>c.n===S.sel),V=f.clientWidth,W=Math.min(n>2?196:210,V-4-49*(n-1)),w=W/1.2,h=w*1.5,H=W*1.5,strip=Math.min(112,Math.max(49,(V-24-W)/(n-1))),x0=(V-W-strip*(n-1))/2,top=16;
+ f.style.height=top+H+34+'px';
+ if(f.dataset.act!==String(S.act)){f.dataset.act=S.act;f.innerHTML=L.map(c=>`<button class="card" data-n="${c.n}"><span class="face"><span class="win"></span><span></span></span></button>`).join('')}
+ [...f.children].forEach((b,i)=>{const c=L[i],up=i===at,k=i-at,m=Math.abs(k),won=has(c),x=up?x0+at*strip+W/2:k<0?x0+i*strip:x0+W+i*strip,y=up?top+H:top+H-h-2+m*6,rot=up?0:k,[win,ch]=b.firstChild.children;
+  b.style.cssText=`width:${w}px;z-index:${20-m};transform:translate(${x}px,${y}px) rotate(${rot}deg) scale(${up?1.2:1}) translate(${up?-w/2:k>0?-w:0}px,${up?-h:0}px)`;
+  b.setAttribute('aria-label',`${c.name}, ${c.reward}, ${won?'won':'not won'}. ${up?'See it large':'Bring to the front'}`);b.setAttribute('aria-current',up);
+  if(win.dataset.k!==String(won)){win.dataset.k=won;win.innerHTML=pic(c,won?'lit':'off')}ch.innerHTML=chrome(c,won,up?0:2,k>0?'r':'l')})};
+const draw=()=>{const c=by(S.sel),won=has(c),L=inAct(S.act),next=L.find(k=>!has(k));press('views',S.view);$('hand').hidden=S.view!=='hand';$('binder').hidden=S.view!=='binder';
+ if(S.view==='hand'){
+  $('acts').innerHTML=ACTS.map(a=>{const on=a===S.act,full=count(a)===inAct(a).length;return `<button data-a="${a}" aria-pressed="${on}" aria-label="Act ${a}, ${count(a)} of ${inAct(a).length} won"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="${full?'#e3b341':on?'#312a1c':'#0d0d10'}" stroke="${on?'#f6dc92':'#8a6d22'}" stroke-width="${on?2:1.2}"/><text class="i" x="20" y="25" text-anchor="middle" font-size="14" fill="${full?'#1b1204':on?'#f6dc92':'#b1aca3'}">${a}</text></svg>${count(a)}/${inAct(a).length}</button>`}).join('');
+  $('handT').textContent=`Act ${S.act} hand`;$('handC').textContent=`${count(S.act)} of ${L.length} won`;
+  $('how').innerHTML=`<h3>${c.reward}</h3><p><b>${c.zone}.</b> ${c.how}</p>`;
+  $('do').innerHTML=won?`<button class="act" data-do="undo">Take it back</button><button class="act gold" data-do="next">${next?'Next card':S.act===1?'Go to Act 6':'Open binder'}</button>`:`<button class="act gold" data-do="win">I won this card</button>`;drawHand()}
+ else{const i=CARDS.indexOf(c),side=(k,s)=>k?`<button class="card side ${s}" data-n="${k.n}" aria-label="${s==='l'?'Previous':'Next'} card, ${k.name}">${face(k,has(k),1)}</button>`:'';
+  $('total').textContent=`${S.won.size} of ${CARDS.length} won`;
+  const t=$('hero').querySelector('.turn');if(t&&t.dataset.n===c.n)t.classList.toggle('back',S.back);
+  else $('hero').innerHTML=side(CARDS[i-1],'l')+side(CARDS[i+1],'r')+`<button class="turn ${won?'won':''} ${S.back?'back':''}" data-n="${c.n}"><span>${face(c,won)}<span class="rear" aria-hidden="true"><b>${c.name}</b><i>Act ${c.act}, ${c.zone}</i>${c.how}<u>${c.reward}</u></span></span></button>`;
+  $('hero').querySelector('.turn').setAttribute('aria-label',S.back?`${c.name}. ${c.how} Show the front`:`${c.name}, ${c.reward}, ${won?'won':'not won'}. Show how to get it`);
+  $('status').textContent=won?'Won':missed(c)?`Missed in Act ${c.act}`:'Not won yet';$('status').style.color=won?'#e3b341':missed(c)?'#e0a63a':'';$('flip').textContent=S.back?'Show the front':'How to get it';$('toHand').classList.toggle('gold',!won);
+  if(!$('sets').children.length)$('sets').innerHTML=ACTS.map(a=>`<div class="set" role="group" aria-label="Act ${a}"><span>Act ${a}<small></small></span>${inAct(a).map(k=>`<button class="slot" data-n="${k.n}"></button>`).join('')}</div>`).join('');
+  document.querySelectorAll('.set').forEach((r,j)=>r.querySelector('small').textContent=`${count(ACTS[j])}/${inAct(ACTS[j]).length}`);
+  document.querySelectorAll('.slot').forEach(b=>{const k=by(b.dataset.n),g=has(k);b.className='slot'+(g?' won':missed(k)?' missed':'');b.setAttribute('aria-pressed',k===c);b.setAttribute('aria-label',`${k.name}, ${g?'won':missed(k)?'missed':'not won yet'}`);b.innerHTML=g&&k.pic?pic(k,'lit'):icon(k,22)})}};
+const drawGrid=()=>{press('look',S.look);$('grid').innerHTML=CARDS.map(c=>`<div>${card(c,S.look==='won')}${c.pic?'':'<p>Picture still to come</p>'}</div>`).join('')};
+const go=o=>{Object.assign(S,{back:false},o);draw()},goAct=a=>go({view:'hand',act:a,sel:(inAct(a).find(c=>!has(c))||inAct(a)[0]).n});
+const step=d=>{const L=S.view==='hand'?inAct(S.act):CARDS,c=L[L.findIndex(c=>c.n===S.sel)+d];if(c)go({sel:c.n,act:c.act})};
+const nextCard=()=>{const c=inAct(S.act).find(k=>!has(k));c?go({view:'hand',sel:c.n}):S.act===1?goAct(6):go({view:'binder'})};
+const swipe=el=>{let x,y,s=false;el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;s=false});el.addEventListener('pointerup',e=>{const a=e.clientX-x,b=e.clientY-y;if(Math.abs(a)>36&&Math.abs(a)>Math.abs(b)*1.4){s=true;setTimeout(()=>s=false,60);step(a<0?1:-1)}});el.addEventListener('click',e=>{if(s){s=false;e.stopPropagation();e.preventDefault()}},true);
+ el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();step(d);(el.id==='fan'?el.querySelector('[aria-current=true]'):el.querySelector('.turn')).focus()})};
+swipe($('fan'));swipe($('hero'));
+$('views').onclick=e=>{const b=e.target.closest('button');if(b)go({view:b.dataset.v})};$('look').onclick=e=>{const b=e.target.closest('button');if(b){S.look=b.dataset.v;drawGrid()}};
+$('acts').onclick=e=>{const b=e.target.closest('button');if(b){goAct(+b.dataset.a);$('acts').querySelector(`[data-a="${S.act}"]`).focus()}};
+$('fan').onclick=e=>{const b=e.target.closest('.card');if(!b)return;b.dataset.n===S.sel?open(by(S.sel),has(by(S.sel))):go({sel:b.dataset.n})};
+$('hero').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('turn')){S.back=!S.back;draw()}else{go({sel:b.dataset.n,act:by(b.dataset.n).act});$('hero').querySelector('.turn').focus()}};
+$('flip').onclick=()=>{S.back=!S.back;draw()};$('toHand').onclick=()=>go({view:'hand'});$('sets').onclick=e=>{const b=e.target.closest('.slot');if(b)go({sel:b.dataset.n,act:by(b.dataset.n).act})};
+$('do').onclick=e=>{const d=e.target.dataset.do;if(d==='undo'){S.won.delete(S.sel);draw();$('do').firstChild.focus()}else if(d==='next')nextCard();else if(d==='win'){S.won.add(S.sel);open(by(S.sel),0,1);draw()}};
+new ResizeObserver(()=>S.view==='hand'&&drawHand()).observe($('fan'));
+// large view
+let cur,run=0,winning=0;const open=(c,won,win)=>{cur=c;winning=win;win?play():settle(won);$('big').showModal()};
+const light=()=>{const f=$('slot').firstElementChild,w=f.querySelector('.win');
+ const mv=e=>{const r=w.getBoundingClientRect();f.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%');f.style.setProperty('--y',(e.clientY-r.top)/r.height*100+'%');f.classList.add('live')};
+ f.onpointerdown=e=>{f.setPointerCapture(e.pointerId);mv(e)};f.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')mv(e)};f.onpointerup=f.onpointercancel=e=>{if(e.pointerType!=='mouse')f.classList.remove('live')};f.onpointerleave=()=>f.classList.remove('live')};
+const settle=won=>{run++;$('slot').innerHTML=won?`<span class="face"><span class="win">${pic(cur,'lit','lit')}${pic(cur,'lit','glow')}</span>${chrome(cur,1)}</span>`:face(cur,0);
+ $('big').classList.remove('wait');if(winning)$('hint').innerHTML=`<b>${cur.reward}</b>${cur.name} is in your binder. Act ${cur.act}: ${count(cur.act)} of ${inAct(cur.act).length} won`;else $('hint').textContent=!cur.pic?'Picture still to come':won?'Drag across the glass to move the light':'Not won yet';
+ $('win').textContent=winning?(inAct(cur.act).every(has)?(cur.act===1?'Go to Act 6':'Done'):'Next card'):won?'Play the win again':'Watch it being won';$('win').className=winning?'act gold':'act go';$('close').textContent=winning?'Open binder':'Close';if(won&&cur.pic)light()};
+const load=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
+const play=async()=>{if(calm)return settle(1);
+ const me=++run,c=cur;let lit,map;$('big').classList.add('wait');
+ if(!c.pic){$('slot').innerHTML=face(c,0);$('hint').textContent='Tap to skip';const f=$('slot').firstElementChild;if(winning)f.classList.add('arrive');f.onclick=()=>settle(1);setTimeout(()=>{if(me!==run)return;f.insertAdjacentHTML('beforeend',`<span class="top" style="opacity:0">${chrome(c,1)}</span>`);const n=f.lastElementChild;n.querySelectorAll('.bonus,.tick').forEach(e=>e.classList.add('pop'));n.offsetWidth;n.style.opacity=1;setTimeout(()=>me===run&&settle(1),750)},700);return}
+ try{[lit,map]=await Promise.all([load(`img/${c.n}-lit.webp`),load(MAPS[c.n])])}catch{return settle(1)}if(me!==run)return;
+ $('slot').innerHTML=`<span class="face"><span class="win">${pic(c,'off')}<canvas width="540" height="636"></canvas></span><span class="was">${chrome(c,0)}</span></span>`;$('hint').textContent='Tap to skip';
+ if(winning)$('slot').firstElementChild.classList.add('arrive');const f=$('slot').firstElementChild,x=f.querySelector('canvas').getContext('2d'),W=map.width,H=map.height,mk=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return k.getContext('2d',{willReadFrequently:true})},m=mk(),p=mk(),t2=document.createElement('canvas');t2.width=540;t2.height=636;const y=t2.getContext('2d');
+ m.drawImage(map,0,0);const d=m.getImageData(0,0,W,H).data,N=W*H,o=new Float32Array(N);for(let i=0;i<N;i++)o[i]=d[i*4];const A=m.createImageData(W,H),B=m.createImageData(W,H);
+ f.onclick=()=>settle(1);let top=0;const t0=performance.now()+350,cut=(g,k)=>{g.globalCompositeOperation='copy';g.drawImage(k.canvas,0,0,540,636);g.globalCompositeOperation='source-in';g.drawImage(lit,0,0,540,636)};
+ const step=t=>{if(me!==run)return;const T=t-t0;for(let i=0;i<N;i++){const q=(T-o[i]*7.200)/300,a=q<0?0:q>1?1:q;A.data[i*4+3]=a*255;B.data[i*4+3]=q<0||q>2?0:Math.sin(q*1.571)*190}
+  m.putImageData(A,0,0);p.putImageData(B,0,0);cut(x,m);cut(y,p);x.globalCompositeOperation='lighter';x.drawImage(t2,0,0);
+  if(T>1500&&!top){top=1;f.insertAdjacentHTML('beforeend',`<span class="top" style="opacity:0">${chrome(c,1)}</span>`);const n=f.lastElementChild;n.querySelectorAll('.bonus,.tick').forEach(e=>e.classList.add('pop'));n.offsetWidth;n.style.opacity=1}
+  if(T<2250)requestAnimationFrame(step);else settle(1)};requestAnimationFrame(step)};
+const pairs=()=>$('pairs').innerHTML=CARDS.map(c=>`<div><img class="old" src="img/${c.n}-old.webp" width="400" height="600" loading="lazy" alt="${c.name}, earlier line drawing">${card(c,1)}</div>`).join('');
+$('pairs').onclick=$('grid').onclick=e=>{const b=e.target.closest('.card');if(b)open(by(b.dataset.n),b.dataset.won==='1')};
+const shut=()=>$('big').close();$('win').onclick=()=>{if(!winning)return play();shut();inAct(cur.act).every(has)&&cur.act===6?0:nextCard()};$('close').onclick=()=>{const w=winning;shut();if(w)go({view:'binder'})};$('big').onclick=e=>{if(e.target===$('big'))shut()};$('big').onclose=()=>{run++;winning=0};
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;document.querySelector('.sky').innerHTML=Array.from({length:90},()=>`<circle cx="${(r()*100).toFixed(1)}%" cy="${(r()*100).toFixed(1)}%" r="${(.4+r()*.8).toFixed(1)}" fill="#cfd5e0"/>`).join('');
+document.fonts.load('700 24px "EB Garamond"').finally(()=>{draw();drawGrid();pairs()})}</script></body></html>

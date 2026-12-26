@@ -1,0 +1,411 @@
+[
+  {
+    "no": 1,
+    "act": 1,
+    "zone": "Clearfell",
+    "name": "Beira",
+    "type": "resistance",
+    "value": "+10%",
+    "gain": "+10% cold resistance",
+    "how": "North of the start of the zone. Use the Head of the Winter Wolf she drops.",
+    "element_color": "#86ccf7",
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 2,
+    "act": 1,
+    "zone": "The Hunting Grounds",
+    "name": "The Crowbell",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Kill it in a side area of the Hunting Grounds.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 3,
+    "act": 1,
+    "zone": "Freythorn",
+    "name": "King in the Mists",
+    "type": "spirit",
+    "value": "+30",
+    "gain": "+30 Spirit",
+    "how": "Activate the Ritual altars, kill him, then use the Gembloom Skull he drops.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 4,
+    "act": 1,
+    "zone": "Ogham Farmlands",
+    "name": "Una's Lute",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Find the lute in the farmlands and hand it to Una.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 5,
+    "act": 1,
+    "zone": "Ogham Manor",
+    "name": "Candlemass",
+    "type": "life",
+    "value": "+20",
+    "gain": "+20 Life",
+    "how": "Kill the Living Rite, then use Candlemass' Essence.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 6,
+    "act": 2,
+    "zone": "Keth",
+    "name": "Kabala",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Kill her, and pick up the Kabala Clan Relic while you are here.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 7,
+    "act": 2,
+    "zone": "Valley of the Titans",
+    "name": "Relic Altar",
+    "type": "charm-slot",
+    "value": "+1",
+    "gain": "+1 charm slot",
+    "how": "Place both clan relics on the altar, then pick a charm bonus.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 8,
+    "act": 2,
+    "zone": "Deshar",
+    "name": "Final Letter",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Loot the letter from the fallen body and give it to Shambrin.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 9,
+    "act": 2,
+    "zone": "The Spires of Deshar",
+    "name": "Garukhan Shrine",
+    "type": "resistance",
+    "value": "+10%",
+    "gain": "+10% lightning resistance",
+    "how": "Use the Sisters of Garukhan shrine.",
+    "element_color": "#ffe23d",
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 10,
+    "act": 3,
+    "zone": "Jungle Ruins",
+    "name": "Mighty Silverfist",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "He roams the Jungle Ruins. Find him and kill him.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 11,
+    "act": 3,
+    "zone": "The Venom Crypts",
+    "name": "Servi's Venom",
+    "type": "choice",
+    "value": "Wild",
+    "gain": "Pick 1 bonus",
+    "how": "Bring the Corpse-snake Venom to Servi and choose one bonus.",
+    "element_color": null,
+    "is_wild_choice": true,
+    "choices": [
+      [
+        [
+          "25% increased stun threshold",
+          "+25% stun threshold"
+        ],
+        [
+          "30% increased elemental ailment threshold",
+          "+30% ailment threshold"
+        ],
+        [
+          "25% increased mana regeneration",
+          "+25% mana regen"
+        ]
+      ]
+    ]
+  },
+  {
+    "no": 12,
+    "act": 3,
+    "zone": "The Azak Bog",
+    "name": "Ignagduk",
+    "type": "spirit",
+    "value": "+30",
+    "gain": "+30 Spirit",
+    "how": "Kill the Bog Witch, then use the Gemrot Skull.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 13,
+    "act": 3,
+    "zone": "Jiquani's Machinarium",
+    "name": "Blackjaw",
+    "type": "resistance",
+    "value": "+10%",
+    "gain": "+10% fire resistance",
+    "how": "Kill the Remnant, then use the Flame Core.",
+    "element_color": "#cf4524",
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 14,
+    "act": 3,
+    "zone": "Aggorat",
+    "name": "Sacrificial Heart",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Place the heart on the Blood Sacrifice altar.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 15,
+    "act": 4,
+    "zone": "Journey's End",
+    "name": "Omniphobia",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Kill Fear Manifest, then talk to Tujen.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 16,
+    "act": 4,
+    "zone": "Eye of Hinekora",
+    "name": "Navali's Gift",
+    "type": "mana",
+    "value": "+5%",
+    "gain": "+5% Mana",
+    "how": "Find the Silent Hall and take the gift.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 17,
+    "act": 4,
+    "zone": "Halls of the Dead",
+    "name": "Three Tattoos",
+    "type": "choice",
+    "value": "Wild",
+    "gain": "Pick 3 bonuses",
+    "how": "Pass three Tests of Strength. Take the resistance: you cannot change it later.",
+    "element_color": null,
+    "is_wild_choice": true,
+    "choices": [
+      [
+        [
+          "+5% cold resistance",
+          "5% cold",
+          "cold"
+        ],
+        [
+          "+5 Intelligence",
+          "5 Int"
+        ]
+      ],
+      [
+        [
+          "+5% fire resistance",
+          "5% fire",
+          "fire"
+        ],
+        [
+          "+5 Strength",
+          "5 Str"
+        ]
+      ],
+      [
+        [
+          "+5% lightning resistance",
+          "5% lightning",
+          "lightning"
+        ],
+        [
+          "+5 Dexterity",
+          "5 Dex"
+        ]
+      ]
+    ]
+  },
+  {
+    "no": 18,
+    "act": 4,
+    "zone": "Halls of the Dead",
+    "name": "Yama the White",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Kill Yama, hand the Silver Coin to Navali and meet Hinekora.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 19,
+    "act": 4,
+    "zone": "Whakapanu Island",
+    "name": "Shark Fin",
+    "type": "choice",
+    "value": "Wild",
+    "gain": "Pick 1 bonus",
+    "how": "Kill the Great White One and bring the fin to Kaimana.",
+    "element_color": null,
+    "is_wild_choice": true,
+    "choices": [
+      [
+        [
+          "+30% to Armour, Evasion and Energy Shield",
+          "+30% to defences"
+        ],
+        [
+          "15% of Armour also applies to elemental damage, Deflection equal to 12% of Evasion, 12% faster Energy Shield recharge",
+          "Mixed defences"
+        ]
+      ]
+    ]
+  },
+  {
+    "no": 20,
+    "act": 4,
+    "zone": "Abandoned Prison",
+    "name": "Goddess of Justice",
+    "type": "choice",
+    "value": "Wild",
+    "gain": "Pick 1 bonus",
+    "how": "Use the statue in the prison Chapel and choose a flask bonus.",
+    "element_color": null,
+    "is_wild_choice": true,
+    "choices": [
+      [
+        [
+          "30% increased life recovery from flasks",
+          "+30% flask life"
+        ],
+        [
+          "30% increased mana recovery from flasks",
+          "+30% flask mana"
+        ]
+      ]
+    ]
+  },
+  {
+    "no": 21,
+    "act": 5,
+    "zone": "The Cisterns",
+    "name": "Vermin Lord",
+    "type": "life",
+    "value": "+5%",
+    "gain": "+5% Life",
+    "how": "Kill him, destroy the Roach Nests, then drink the vial in the Hideaway.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 22,
+    "act": 5,
+    "zone": "The Grand Arena",
+    "name": "Thrax",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Kill Thrax, then bring Veronica back to the Hideaway.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 23,
+    "act": 5,
+    "zone": "Blighted Crypt",
+    "name": "Heart of the Blight",
+    "type": "spirit",
+    "value": "+40",
+    "gain": "+40 Spirit",
+    "how": "Summon Elwynian, destroy the Heart and consume the Gemcrust Skull.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 24,
+    "act": 5,
+    "zone": "Den of Pleasure",
+    "name": "Armando",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Kill the Showman, then read the Book of Specialisation.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 25,
+    "act": 6,
+    "zone": "Oriana's Dream",
+    "name": "Oriana",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Finish the three dreams to reach her. She is on the main path.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  },
+  {
+    "no": 26,
+    "act": 6,
+    "zone": "The Ziggurat Refuge",
+    "name": "Doryani",
+    "type": "points",
+    "value": "+2",
+    "gain": "+2 passive points",
+    "how": "Speak to him after The Beast. Check your bag for the book.",
+    "element_color": null,
+    "is_wild_choice": false,
+    "choices": []
+  }
+]
