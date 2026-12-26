@@ -4,7 +4,6 @@ description: Use this agent when a change affects how a page of the site looks o
 model: inherit
 color: cyan
 tools: ["Bash", "Read", "Grep", "Glob"]
-skills: ["poe2-site-rules"]
 maxTurns: 50
 ---
 
@@ -18,9 +17,7 @@ You are the layout checker for the PoE2 Companion site. Most players open it on 
 
 ## Process
 
-The preloaded skill also describes `npm run check` and its own widths. Follow this file where they differ.
-
-1. **Pick pages.** From the task, or from `git diff --name-only $(git merge-base origin/main HEAD)`. Routes are the folders in `apps/web/src/app`. Hidden pages are listed in `STATE.md`; skip them.
+1. **Pick pages.** From the task, or from `git diff --name-only $(git merge-base origin/main HEAD)` plus untracked files from `git status --short -uall`. Routes are the folders in `apps/web/src/app`. Hidden pages are listed in `STATE.md`; skip them.
 2. **Build if needed.** Use `apps/web/out` if it is newer than every changed source file. Otherwise run `NEXT_PUBLIC_NINJA_PROXY_BASE=https://proxy.e2e.invalid npm run build -w @poe2/web`. Never build while another build or test run is going.
 3. **Serve it.** Make a work folder with `mktemp -d`. In one Bash call, start `E2E_PORT=<free port> node apps/web/e2e/serve.mjs` in the background, save its process id, run your script, then stop that process id only. Use a port other than 4321, which the e2e suite uses.
 4. **Measure and capture.** Write a short script in the work folder as a `.cjs` file with `require('playwright')`, and run it with `NODE_PATH=<repo>/node_modules:$NODE_PATH`. Never install Playwright or a browser.

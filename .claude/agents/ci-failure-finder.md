@@ -1,6 +1,6 @@
 ---
 name: ci-failure-finder
-description: Use this agent when a GitHub check has failed on this repo and the cause isn't known yet. Typical triggers include a CI failure event on a watched PR, a user asking why a check is red, and a red run on main. It finds the job that really failed, reads its log and returns the cause with a suggested fix, so the long log stays out of the main session. Not for fixing, re-running or merging (ship-on-green does that). See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent when a GitHub check has failed on this repo and the cause isn't known yet. Typical triggers include a CI failure event on a watched PR, a user asking why a check is red, and a red run on main. It finds the job that really failed, reads its log and returns the cause with a suggested fix, so the long log stays out of the main session. Not for fixing, re-running or merging. See "When to invoke" in the agent body for worked scenarios.
 model: inherit
 color: red
 tools: ["Bash", "Read", "Grep", "Glob"]
