@@ -24,9 +24,10 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .rel-card[data-size='deck'] {
+  .rel-card[data-size='binder'] {
     --rel-w: 100%;
-    max-width: 224px;
+    --rel-inset: 5px;
+    border-radius: 9px;
   }
   .rel-card[data-size='peek'] {
     --rel-w: 96px;
@@ -56,9 +57,6 @@
   }
   .rel-card[data-lit='true']::after {
     background: linear-gradient(155deg, var(--rel-gold-hi) 0%, var(--rel-gold) 42%, var(--rel-gold-lo) 76%, var(--rel-gold-hi) 100%);
-  }
-  .rel-card[data-selected] {
-    box-shadow: 0 0 0 2px var(--rel-gold-hi), 0 18px 36px #000000d9;
   }
 
   .rel-arch {
@@ -95,7 +93,7 @@
     background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--rel-gold-hi) 14%, transparent) 0%, transparent 62%);
   }
   /* Cards with text fade into obsidian under it. */
-  .rel-card:is([data-size='hand'], [data-size='deck']) .rel-scrim::after {
+  .rel-card[data-size='binder'] .rel-scrim::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -240,9 +238,6 @@
     line-height: 1.15;
     text-wrap: balance;
   }
-  .rel-card[data-size='hand'] .rel-name {
-    font-size: var(--fs-12);
-  }
   .rel-reward {
     margin-top: 3px;
     color: var(--rel-sub-off);
@@ -251,9 +246,6 @@
     line-height: 1.25;
     text-wrap: balance;
   }
-  .rel-card[data-size='hand'] .rel-reward {
-    font-size: var(--fs-11);
-  }
   .rel-card[data-lit='true'] .rel-name {
     color: var(--rel-title);
   }
@@ -261,6 +253,59 @@
     color: var(--rel-sub);
   }
 
+  /* Binder cards are about 106 px wide on a phone: small stat plate, Garamond name (Cinzel is too wide here), text at 12 px or more. */
+  .rel-card[data-size='binder'] .rel-stat {
+    top: 6px;
+    left: 6px;
+    gap: 3px;
+    min-width: 26px;
+    padding: 4px;
+    border-radius: 6px;
+  }
+  .rel-card[data-size='binder'] :is(.rel-icon, .rel-check) {
+    width: 13px;
+    height: 13px;
+  }
+  .rel-card[data-size='binder'] .rel-foot {
+    inset-inline: 7px;
+    bottom: 10px;
+  }
+  .rel-card[data-size='binder'] .rel-rule {
+    margin-bottom: 5px;
+  }
+  .rel-card[data-size='binder'] .rel-name {
+    font-family: var(--font-heading);
+    line-height: 1.08;
+  }
+  .rel-card[data-size='binder'] .rel-reward {
+    line-height: 1.2;
+  }
+
+  /* Unclaimed, but worth seeing: the next card in full colour, one left behind in an earlier act in amber. */
+  .rel-card[data-mark='next']::after {
+    background: linear-gradient(155deg, var(--rel-title) 0%, var(--rel-gold-hi) 50%, var(--rel-gold) 100%);
+  }
+  .rel-card[data-mark='next'] > .rel-arch > .rel-art {
+    filter: brightness(1.06) saturate(1.08) contrast(1.04);
+  }
+  .rel-card[data-mark='next'] :is(.rel-name, .rel-stat-value) {
+    color: var(--rel-title);
+  }
+  .rel-card[data-mark='next'] .rel-reward {
+    color: var(--rel-sub);
+  }
+  .rel-card[data-mark='next'] .rel-icon {
+    opacity: 1;
+  }
+  .rel-card[data-mark='missed'] > .rel-arch > .rel-art {
+    filter: brightness(0.62) saturate(0.5);
+  }
+  .rel-card[data-mark='missed'] :is(.rel-name, .rel-reward, .rel-stat-value) {
+    color: var(--warn-ink);
+  }
+  .rel-card[data-mark='missed']::after {
+    background: linear-gradient(155deg, var(--warn-ink), var(--warn-line) 55%, var(--warn-ink));
+  }
   /* Checklist row picture: the glass alone. */
   .rel-card[data-size='thumb'] {
     --rel-w: 38px;
@@ -307,20 +352,9 @@
     list-style: none;
   }
   /* A picture of a few cards: it doesn't scroll, and the tilted corners may reach past the row. */
-  .rel-fan:not([data-scroll]) {
+  .rel-fan {
     justify-content: center;
     padding-inline: 12px;
-  }
-  .rel-fan[data-scroll] {
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .rel-fan[data-scroll]::-webkit-scrollbar {
-    display: none;
-  }
-  .rel-fan[data-spread='wide'] {
-    --fan-overlap: 38px;
   }
   .rel-fan[data-size='peek'] {
     --fan-w: 96px;
@@ -331,6 +365,17 @@
     --fan-w: 82px;
     --fan-overlap: 38px;
     --fan-lift: 8px;
+  }
+  /* The Reliquary's hand: the cards overlap as much as they must to fit the width. */
+  .rel-fan-wrap:has(> [data-size='binder']) {
+    container-type: inline-size;
+  }
+  .rel-fan[data-size='binder'] {
+    --fan-w: 108px;
+    --fan-lift: 14px;
+    --fan-overlap: calc(var(--fan-w) - min(var(--fan-w) * 0.5, (100cqw - var(--fan-w) - 12px) / max(var(--n) - 1, 1)));
+    padding: 24px 0 20px;
+    overflow: visible;
   }
   .rel-fan > li {
     position: relative;
@@ -343,28 +388,30 @@
   .rel-fan > li + li {
     margin-left: calc(var(--fan-overlap) * -1);
   }
-  .rel-fan > li[data-active] {
-    z-index: 40;
-    transform: translateY(calc(var(--fan-lift) * -1));
-  }
-  .rel-fan[data-scroll] > li:has(:focus-visible) {
+  .rel-fan[data-size='binder'] > li:has(:focus-visible) {
     z-index: 42;
     transform: translateY(calc(var(--fan-lift) * -1));
   }
   @media (hover: hover) {
-    .rel-fan[data-scroll] > li:hover {
+    .rel-fan[data-size='binder'] > li:hover {
       z-index: 41;
       transform: translateY(calc(var(--fan-lift) * -1));
     }
     /* Keeps the pointer on a card that has just lifted away from it. */
-    .rel-fan[data-scroll] > li:hover::after {
+    .rel-fan[data-size='binder'] > li:hover::after {
       content: '';
       position: absolute;
       inset: 100% 0 auto;
       height: calc(var(--fan-lift) * 2.5);
     }
-    button.rel-card[data-size='deck']:hover {
+    .rlq-cards button.rel-card[data-size='binder']:hover {
       transform: translateY(-4px);
+    }
+  }
+
+  @media (width >= 981px) {
+    .rel-fan[data-size='binder'] {
+      --fan-w: 146px;
     }
   }
 
@@ -374,9 +421,6 @@
     }
     .rel-art {
       transition: filter 320ms var(--motion-ease);
-    }
-    .rel-fan[data-scroll] {
-      scroll-behavior: smooth;
     }
     .rel-fan > li {
       transition: transform 240ms var(--motion-ease), margin-left 240ms var(--motion-ease), opacity 200ms, translate 240ms var(--motion-ease);
