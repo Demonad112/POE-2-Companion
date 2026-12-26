@@ -1,0 +1,4 @@
+// every card's win part-way through, in the hand, at 390
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined}),u='file://'+process.cwd()+'/page/index.html';
+await Promise.all([2,3,4,5,26].map(async n=>{const p=await b.newPage({viewport:{width:390,height:844}}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('requestfailed',r=>er.push(r.url()));await p.goto(u);await p.waitForTimeout(300);if(n===26)await p.click('[data-a="6"]');
+for(let i=0;i<(n===26?1:n-1);i++){await p.locator('#fan [aria-current=true]').focus();await p.keyboard.press('ArrowRight')}await p.click('[data-do=win]');await p.waitForTimeout(1050);await p.screenshot({path:`work/win-${n}.png`});await p.waitForTimeout(2200);console.log(n,await p.textContent('#hint'),er.join())}));await b.close()})()

@@ -17,6 +17,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds.
 
+- **Campaign cards (design only, 2026-12-26):** 7 of 26 stained glass cards are finished (Acts 1 and 6), with their art, build tools and the prompts for the other 19, in [docs/design/campaign-cards](docs/design/campaign-cards/README.md). The site doesn't use them. Next: Addy makes the four Act 2 pictures in Gemini.
+
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
@@ -84,6 +86,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - The owner's five 1.0 snapshots (`data/starterBuilds.ts`) open in Character's Builds and Compare tabs. The hidden `/builds` page still uses them too. The example character is one of them, Detonate Dead. Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
+- Campaign cards use the Obsidian Stained Glass look. Addy makes the pictures in Gemini; the art is never drawn in code (Addy, 2026-12-26).
 - Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on What's new only.
 
 **Dropped**

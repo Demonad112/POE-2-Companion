@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined}),p=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});await p.goto('file://'+process.cwd()+'/page/index.html');await p.waitForTimeout(500);
+await p.addStyleTag({content:'.cols{display:block!important}.app{display:none}.grid{grid-template-columns:repeat(7,160px)!important}'});await p.waitForTimeout(400);
+for(const v of['won','not']){await p.click(`#look [data-v=${v}]`);await p.waitForTimeout(400);await p.locator('#grid').screenshot({path:`work/row-${v}.png`})}await b.close()})()
