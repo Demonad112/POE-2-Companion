@@ -2,7 +2,7 @@
 
 An unofficial Path of Exile 2 endgame companion. Paste a Path of Building 2 code and get a ranked, evidence-backed read of the character (gear, skills, defences, damage), along with a campaign and endgame checklist, an Atlas planner, build guides and trade search. The farming dashboard is hidden until its 1.0 values are verified. Not affiliated with or endorsed by Grinding Gear Games.
 
-Static Next.js site; all state lives in the browser (`localStorage`). What is live, open and planned next is in [STATE.md](STATE.md).
+Static Next.js site; all state lives in the browser (`localStorage`). What is live, open and planned next is in [STATE.md](STATE.md), plus the newer notes in [docs/state](docs/state/README.md).
 
 ## Layout
 

@@ -3,11 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    # Docs-only PRs skip CI. If a ruleset ever makes these checks required, drop this: skipped checks would block merging.
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   workflow_dispatch:
 
 permissions:
@@ -19,6 +16,8 @@ concurrency:
 
 jobs:
   check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,10 +47,12 @@ jobs:
         # scripts/pob2/*.test.mjs: PIN.json, version.json stamping, oracle files. The Lua side needs npm run pob2:sync.
         run: npm run test:scripts
   changes:
-    # Decides whether pob2-data runs. Plain git, no third-party action: the filter is a handful of path prefixes.
+    # Decides which jobs run. Plain git, no third-party action: the filters are a handful of path prefixes.
+    # A docs-only change (scripts/ci-gate.mjs) runs none of the others, and ci-gate still reports.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      code: ${{ steps.filter.outputs.code }}
       pob2: ${{ steps.filter.outputs.pob2 }}
       pobcalc: ${{ steps.filter.outputs.pobcalc }}
     steps:
@@ -63,6 +64,19 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
+          # A failed diff must fail this job, not read as "nothing changed".
+          set -o pipefail
+          code=true
+          case "$EVENT" in
+            pull_request)
+              code=$(git diff --name-only --no-renames -z HEAD^1 HEAD | node scripts/ci-gate.mjs code) ;;
+            push)
+              if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                code=$(git diff --name-only --no-renames -z "$BEFORE" HEAD | node scripts/ci-gate.mjs code)
+              fi ;;
+          esac
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code jobs run: $code ($EVENT)"
           # Keep in step with the job's own inputs. ci.yml is in the list so an edit to the job exercises it.
           paths=(vendor/pob2/PIN.json tools/pob2 scripts/pob2 packages/data/scripts packages/data/generated package.json package-lock.json .github/workflows/ci.yml)
           run=true
@@ -73,6 +87,7 @@ jobs:
             push)
               if git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- "${paths[@]}"; then run=false; fi ;;
           esac
+          if [ "$code" = false ]; then run=false; fi
           echo "pob2=$run" >> "$GITHUB_OUTPUT"
           echo "pob2-data runs: $run ($EVENT)"
           # pob-calc: the engine package, its PoB2 pin and its build/release workflows.
@@ -84,11 +99,12 @@ jobs:
             push)
               if git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- "${paths[@]}"; then run=false; fi ;;
           esac
+          if [ "$code" = false ]; then run=false; fi
           echo "pobcalc=$run" >> "$GITHUB_OUTPUT"
           echo "pob-calc runs: $run ($EVENT)"
   pob2-data:
     # Reproducibility check: re-extracts the PoB2-derived data from the pinned PoB2 inside PoB's tests image, runs the
-    # Lua specs there, and fails if packages/data/generated differs from what is committed. Not a required check yet.
+    # Lua specs there, and fails if packages/data/generated differs from what is committed. ci-gate covers it.
     needs: changes
     if: needs.changes.outputs.pob2 == 'true'
     runs-on: ubuntu-latest
@@ -150,6 +166,8 @@ jobs:
     uses: ./.github/workflows/pob-calc-build.yml
   build-web:
     # The static export, built once per run and shared by the four e2e shards (F5): they used to build it each.
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -243,3 +261,16 @@ jobs:
           path: apps/web/e2e/visual.spec.ts-snapshots
           if-no-files-found: ignore
           retention-days: 14
+  ci-gate:
+    # The one check to require on main. It passes only when every job above passed, or was skipped because `changes`
+    # said so (scripts/ci-gate.mjs). always(), not !cancelled(): GitHub counts a skipped required check as passed.
+    if: always()
+    needs: [check, changes, pob2-data, pob-calc, build-web, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Every job passed or was skipped for a reason
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/ci-gate.mjs gate

@@ -2,6 +2,15 @@
 
 Instructions for coding agents working in this repository.
 
+## Never break
+
+- Never change saved ids (progress, quests, Atlas, Character), the storage key `poe2-endgame-companion:v1` or its format: saves live only in players' browsers.
+- Never skip or loosen a test, budget or rule to make something pass.
+- Never edit `vendor/pob2`. Game mechanics come from pinned PoB2 alone: no RePoE, no GPL code.
+- Never mark a guide row `confirmed` without a source that says it; rows that aren't confirmed stay hidden.
+- Never turn on poe.ninja import, or add console import or trade wording.
+- This repo is public: no session links, private details or model names in commits, PRs or files.
+
 ## Commands
 
 Node 22+. npm workspaces: `@poe2/core` (packages/core), `@poe2/data` (packages/data, JSON only), `@poe2/pob-calc` (packages/pob-calc, the browser PoB engine), `@poe2/web` (apps/web).
@@ -15,7 +24,7 @@ npm run build -w @poe2/web               # static export to apps/web/out (+ CSP 
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these. Coding agents run them only when the owner asks (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 bash scripts/preflight.sh                # every CI check except e2e and the PoB2 jobs, side by side, in 1–2 min; prints only failures
-npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
+npm run test:scripts                     # node --test for the extractor and setup-check scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
 ```
 
@@ -54,16 +63,25 @@ Gotchas:
 - Real PoB codes used as oracle inputs live under `packages/core/test/reference/<name>/`.
 - Test names and comments use internal tracking codes (e.g. HG1, NI1, DATA-1, PB-5); search for the code to find related tests.
 
+## Rules for every change
+
+- Read `STATE.md` (with `docs/state/`) first; for UI work also `apps/web/AGENTS.md`, `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
+- Write the failing test first for each fix.
+- Match the style of the file you edit; keep a comment only when it explains why.
+- Ask the owner first: a new dependency, a new engine release, a CI change, or removing anything a player can see that the task doesn't name.
+- Don't reopen a settled decision in `STATE.md` without new evidence.
+- After a merge that changes the site, check the live site at 390 px and desktop width.
+
 ## Issues and vocabulary
 
-- Issues live in GitHub Issues; labels and commands are in `docs/agents/`. Use the terms in `CONTEXT.md`.
+- Issues live in GitHub Issues; labels and commands are in `docs/agents/issue-tracker.md`. Use the terms in `CONTEXT.md`.
 
 ## PR Workflow
 
 - **Agents don't run e2e (`playwright test`, any spec or subset) unless the owner asks for it in that session.** GitHub checks run the suite on every PR that changes code; wait for them, and if one fails, debug from the CI logs and push the fix. If only a local run can settle a failure, ask first.
 - UI changes need a green e2e check on the PR before merging.
 
-- Docs-only PRs (only `*.md` or `docs/**`) start no checks. No checks there means nothing to wait for, not a failure.
+- `ci-gate` is the one check to require. It reports on every PR and fails if any CI job failed, was cancelled or was skipped without reason. A docs-only PR (only `*.md`, `docs/**` or `LICENSE`) skips the other jobs and still gets `ci-gate`.
 - In cloud sessions `gh pr` and `gh issue` get a 403 (GitHub's GraphQL API is blocked). Use `gh api repos/Demonad112/POE-2-Companion/...` or the GitHub tools; checks are at `commits/<sha>/check-runs`.
 
 ## Cloud sessions
@@ -82,9 +100,13 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 
 Before pushing code, run `bash scripts/preflight.sh` in the main session (keep it in step with `ci.yml`). It doesn't run e2e, `pob2-data` or `pob-calc`; the last two run when a change touches the paths listed in the `changes` job of `ci.yml`, which include `package.json`, `package-lock.json` and the workflows. Don't run it while `phone-ui-checker` is running: both can rebuild `apps/web/out`.
 
+The SessionStart hook `.claude/hooks/session-summary.mjs` lists the open PRs, their files and overlaps with the current branch.
+
 The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed code in `apps/` or `packages/` fails typecheck or lint. It takes about 25 seconds, and nothing when the code hasn't changed since the last pass.
 
 ## Handoff Docs
 
-- `STATE.md` is the one status file: current state, open work in priority order, settled decisions and finished batches. Update it in every PR, before merge. Delete a plan once it is finished and its open items are in `STATE.md`; git history is the archive.
-- Planned work is split into batches in `docs/plans/master-plan.md`, with its own rules for every batch. One batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.
+- `STATE.md` is the one status file: current state, open work in priority order, settled decisions and finished batches.
+- Don't edit `STATE.md` in a feature PR. Before merge, add one new file in `docs/state/` (format in its README). Read those files along with `STATE.md`.
+- Delete a plan once it is finished and its open items are in `STATE.md` or a fragment; git history is the archive.
+- Plans live in `docs/plans/`. Planned work is split into batches: one batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.

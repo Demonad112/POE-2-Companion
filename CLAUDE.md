@@ -2,4 +2,9 @@
 
 ## Claude Code
 
-- When asked to "merge when green", merge each PR as soon as its checks pass. Wait without polling: use PR auto-fix or a scheduled check-in. A docs-only PR has no checks, so merge it straight away. Do not end the session with green-pending PRs unmerged without telling the user what is left.
+- "Merge when green": first confirm `ci-gate` is a required check on `main` (`gh api repos/Demonad112/POE-2-Companion/rules/branches/main` or `.../branches/main --jq .protection`). Auto-merge only waits for required checks.
+  - Required: turn auto-merge on (cloud: `gh api -X PUT repos/Demonad112/POE-2-Companion/pulls/{n}/ccr/auto_merge -f merge_method=squash`), then confirm it (`.../pulls/{n} --jq .auto_merge` is not null). If GitHub refuses because nothing is left to wait for and `ci-gate` is green, merge it.
+  - Not required: leave auto-merge off, wait for every check to be green, then merge.
+  - A check-in is only a backup. Before ending, tell the user which PRs are still waiting.
+- Plan first (plan mode) when a change touches both `packages/core` and `apps/web`.
+- Give the findings first, then ask: a question popup can appear before the owner has seen them.
