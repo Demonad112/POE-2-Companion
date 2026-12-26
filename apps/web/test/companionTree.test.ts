@@ -44,8 +44,10 @@ describe('companion tree', () => {
     for (const id of ids) {
       for (const c of TREE[id].choices) {
         if (!c.href) continue
-        expect(c.href, id).toMatch(/^\/[a-z-/]*\/$/)
-        const page = c.href === '/' ? 'page.tsx' : `${c.href.slice(1)}page.tsx`
+        // A section link keeps its fragment; the page before it ends in a slash.
+        expect(c.href, id).toMatch(/^\/[a-z-/]*\/(#[a-z-]+)?$/)
+        const path = c.href.split('#')[0]!
+        const page = path === '/' ? 'page.tsx' : `${path.slice(1)}page.tsx`
         expect(existsSync(appDir + page), c.href).toBe(true)
       }
     }
@@ -78,7 +80,7 @@ describe('companion tree', () => {
     expect(startNode('/atlas/')).toBe('atlas')
     expect(startNode('/campaign')).toBe('campaign')
     expect(startNode('/dashboard/')).toBe('farm')
-    for (const p of ['/', '/trade/', '/methodology/', '/whats-new/']) expect(startNode(p), p).toBe('menu')
+    for (const p of ['/', '/trade/', '/methodology/']) expect(startNode(p), p).toBe('menu')
     expect(nodeFor('start', { path: '/atlas/' })).toBe(TREE.atlas)
     expect(nodeFor('start', {})).toBe(TREE.menu)
     expect(nodeFor('start', { path: '/character/', recent }).choices[0].label).toBe('Reopen Ash')

@@ -35,7 +35,7 @@ export function MobileTabBar() {
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [more]);
-  // More is current only on a page no tab covers (Atlas, Trade, What's new, Methodology).
+  // More is current only on a page no tab covers (Atlas, Trade, About the data).
   const tabActive = PHONE_TABS.some((l) => isActive(l, pathname));
   const moreActive = !tabActive && MORE_SECTIONS.some((s) => s.links.some((l) => isActive(l, pathname)));
 

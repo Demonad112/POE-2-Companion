@@ -13,7 +13,7 @@ export const SITE_DESCRIPTION = FARM_PUBLIC
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /**
- * The site's last significant update, as a `YYYY-MM-DD` day: the newer of the newest What's new entry (every app
+ * The site's last significant update, as a `YYYY-MM-DD` day: the newer of the newest changelog entry (every app
  * change and data regeneration) and the shipped data's `extractedAt`. Not the build time, which would mark every page
  * changed on every deploy. Null when neither holds a date.
  */

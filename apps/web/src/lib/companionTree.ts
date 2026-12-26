@@ -106,7 +106,7 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
     choices: [
       { label: 'Why is my grade a range?', to: 'range' },
       { label: 'How the numbers work', href: '/methodology/' },
-      { label: 'What changed this patch', href: '/whats-new/' },
+      { label: 'What changed this patch', href: '/methodology/#latest-changes' },
       BACK,
     ],
   },

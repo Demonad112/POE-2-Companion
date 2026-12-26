@@ -15,13 +15,15 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Character page audit (2026-12-24):** fixes for its 8 major issues are merged (#157) and were looked at on the live site; the over-reserved spirit message wasn't seen there, a core test covers it. The 13 minor and 5 polish findings are untouched.
 
-- **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds. Batch 4 (`claude/awesome-bohr-c0z4j7`): the companion follows Campaign and Checklist, the footer links to the backup box and the reset dialog offers it first. Batch 3 (About the data) has not started.
+- **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds. Batch 4 (`claude/awesome-bohr-c0z4j7`): the companion follows Campaign and Checklist, the footer links to the backup box and the reset dialog offers it first. Batch 3 is #175: Methodology and What's new are one About the data page.
 
 - **Campaign page cards (2026-12-26):** Campaign opens with the Reliquary share card (counts, four totals, Copy build summary), its 26 permanent rewards are card rows, and the full reward totals fold under the card. Glossary links in the guide text load after the page, to stay inside its JS budget.
 
 - **Campaign Reliquary, page (2026-12-26):** `/reliquary/` is built for a phone beside the game. The next card is on top with one Claim button; below it, act tabs open a binder page of that act's cards, a bar calls out a card left behind in an earlier act, and claimed cards land in a fan of the newest 10. Tapping any card opens it with how to get it, its bonus picks and its claim. Totals, claiming a whole act and Start over are in See totals (totals are on the page from 981 px). Finishing an act shows its window. The rules (current act, next, missed) are in `lib/reliquaryBinder.ts`. It is in More, and Campaign is the current tab there. Claimed cards are the same ticks as Campaign.
 
 - **Campaign Reliquary, Home (2026-12-26):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its JS budget. One test ticks on Campaign and on the Reliquary and checks all three pages (`e2e/reliquary-sync.spec.ts`).
+
+- **About the data (2026-12-26):** `/methodology/` shows data status, the 3 newest changelog entries, how the numbers work, then older changes in a closed fold. The old changelog page is gone; `public/_redirects` sends it here.
 
 ## Open work, in priority order
 
@@ -90,7 +92,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - The owner's five 1.0 snapshots (`data/starterBuilds.ts`) open in Character's Builds and Compare tabs. The hidden `/builds` page still uses them too. The example character is one of them, Detonate Dead. Best in slot stays empty until there is evidence. 21 life-regen mods stay in `unresolvedStatIds`.
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
-- Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on What's new only.
+- Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on About the data only.
 
 **Dropped**
 - Web audit: preloading Cinzel, raising 11px text to 12px, retuning `--dmg-*` colours, moving the CSP into the header, more rate limits on `/api/pob-link` (it has them), removing `'wasm-unsafe-eval'` (the calculator needs it).
@@ -148,7 +150,7 @@ Labels in brackets are the ones code comments and tests use.
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 | Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
 | Campaign Reliquary binder | `claude/reliquary-binder` | Reliquary page rebuilt for phones: next card, act tabs, missed-card bar, card sheet with picks, act window; the filter deck and inspector are gone |
-| Claude Code helpers | `claude/modest-euler-rynrr6` | Four report-only agents (`.claude/agents/`), a Stop hook for typecheck and lint, and `scripts/preflight.sh`; when to use each is in `AGENTS.md` |
+| Claude Code helpers | `claude/modest-euler-rynrr6` | Report-only agents (`.claude/agents/`; `preflight-runner` later dropped as it added little over the script), a Stop hook for typecheck and lint, and `scripts/preflight.sh`; when to use each is in `AGENTS.md` |
 | Simpler site 4: companion, backup, reset | `claude/awesome-bohr-c0z4j7` | The companion names the next Campaign or Checklist step and has a Campaign page line, "Back up progress" in the footer goes to the box on Checklist, the box says saved characters are not in the file, the reset dialog names what it deletes and offers "Back up first" |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

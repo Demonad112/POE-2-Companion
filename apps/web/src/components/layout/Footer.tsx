@@ -63,12 +63,7 @@ export function Footer() {
             <ul>
               <li>
                 <Link href="/methodology" className="footer-link">
-                  Methodology
-                </Link>
-              </li>
-              <li>
-                <Link href="/whats-new" className="footer-link">
-                  What&apos;s new
+                  About the data
                 </Link>
               </li>
             </ul>

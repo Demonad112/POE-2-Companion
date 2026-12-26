@@ -3,3 +3,6 @@
 /start/   /campaign/                  302
 /builds   /character/#slot=reference  302
 /builds/  /character/#slot=reference  302
+# Merged into About the data (/methodology/).
+/whats-new   /methodology/  302
+/whats-new/  /methodology/  302

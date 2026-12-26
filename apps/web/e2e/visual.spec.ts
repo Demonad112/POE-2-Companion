@@ -14,7 +14,6 @@ const ROUTES: Array<[string, string]> = [
   ['checklist', 'checklist/'],
   ['trade', 'trade/'],
   ['methodology', 'methodology/'],
-  ['whats-new', 'whats-new/'],
 ]
 const WIDTHS = [280, 390, 1440, 1920] as const
 

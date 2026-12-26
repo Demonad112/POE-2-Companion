@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures'
 import dataVersion from '../../../packages/data/generated/version.json'
 
-// Stage 1 launch hygiene: status list on What's new, no poe.ninja in the home copy, no strip without NEXT_PUBLIC_LAUNCH_AT.
+// Stage 1 launch hygiene: status list on About the data, no poe.ninja in the home copy, no strip without NEXT_PUBLIC_LAUNCH_AT.
 
-test('the status list on What’s new says what works, with a text label per state', async ({ page }) => {
-  await page.goto('whats-new/')
+test('the status list on About the data says what works, with a text label per state', async ({ page }) => {
+  await page.goto('methodology/')
   const list = page.getByRole('region', { name: 'What works right now' })
   await expect(list).toBeVisible()
   const versions = list.getByTestId('release-versions')

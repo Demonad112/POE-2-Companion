@@ -1,5 +1,5 @@
 /**
- * The Methodology page's sections, in index and DOM order. `summary` is the
+ * The About the data page's sections (route `/methodology`), in index and DOM order. `summary` is the
  * search-result subtitle; the page body carries the full text and its sources.
  */
 interface MethodologySection {
