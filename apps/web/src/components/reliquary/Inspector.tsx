@@ -1,7 +1,7 @@
 import Link from "@/components/shared/Link";
 import { cardHow, pickNote } from "@/data/reliquaryDetails";
 import type { ReliquaryCardData } from "@/data/reliquary";
-import { pickedOptions } from "@/lib/reliquary";
+import { cardFace, pickedOptions } from "@/lib/reliquary";
 
 const NTH = ["First", "Second", "Third"];
 
@@ -28,7 +28,7 @@ export function Inspector({
       <div className="rlq-inspector-text">
         <div className="rlq-inspector-top">
           <h3 id="rlq-inspector-name"><span className="rlq-inspector-name">{card.name}</span></h3>
-          <p className="rlq-inspector-reward">{card.reward}</p>
+          <p className="rlq-inspector-reward">{cardFace(card, picks).reward}</p>
         </div>
         <p className="text-xs text-ink-mute">
           Act {card.act} · {card.zone} · <span data-inspector-state>{lit ? "Claimed" : "Missing"}</span>

@@ -30,6 +30,7 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   const inspector = page.locator(`[data-inspector="${VENOM}"]`)
   await inspector.getByRole('button', { name: 'Claim card' }).click()
   await inspector.getByRole('button', { name: /Stun Threshold/ }).click()
+  await expect(inspector.locator('.rlq-inspector-reward')).toHaveText('+25% Stun Threshold')
   await page.locator('[data-deck-card="campaign-a1-crowbell"]').getByRole('button', { name: /Claim card$/ }).click()
   await expectEverywhere(page, 3, ['+2', '0', '0', 'Cold +10%'])
 
