@@ -5,24 +5,22 @@ import Link from "@/components/shared/Link";
 import { RELIQUARY_CARDS, cardArt, type ReliquaryCardData } from "@/data/reliquary";
 import { cardDo } from "@/data/reliquaryDetails";
 import { useReliquary } from "@/hooks/useReliquary";
-import { litCards } from "@/lib/reliquary";
+import { cardFace, litCards } from "@/lib/reliquary";
 import { ACTS, actCards, actDone, actGains, binderState, claimChange, openPicks, shortReward, type Act } from "@/lib/reliquaryBinder";
-import { CardFan } from "./CardFan";
-import { CardSheet } from "./CardSheet";
+import { CardView, type OpenCard } from "./CardView";
+import { LiveFan } from "./LiveFan";
 import { ReliquaryCard } from "./ReliquaryCard";
 import { Sheet } from "./Sheet";
 import { TotalsList, TotalsSheet } from "./Totals";
 
-/** How many of the newest cards the hand shows. All 26 would leave slivers too thin to tap. */
-const HAND = 10;
-
-type View = { kind: "card"; id: string } | { kind: "totals" } | { kind: "missed" } | { kind: "win"; act: Act };
+type View = ({ kind: "card" } & OpenCard) | { kind: "totals" } | { kind: "missed" } | { kind: "win"; act: Act };
 
 export function ReliquaryPage() {
   const reliquary = useReliquary();
   const { lit, picks, totals, toggle, setPick, claim, reset, undo } = reliquary;
   const [act, setAct] = useState<Act | null>(null);
   const [view, setView] = useState<View | null>(null);
+  const [raisedId, setRaisedId] = useState<string | null>(null);
   /** What the last claim or reset did. Shown with Undo in place of the hand's own line until the next action. */
   const [did, setDid] = useState<{ text: string; note?: string } | null>(null);
 
@@ -32,7 +30,7 @@ export function ReliquaryPage() {
       const card = RELIQUARY_CARDS.find((c) => c.id === window.location.hash.slice(1));
       if (!card) return;
       setAct(card.act);
-      setView({ kind: "card", id: card.id });
+      setView({ kind: "card", id: card.id, list: actCards(card.act).map((c) => c.id) });
     };
     open();
     window.addEventListener("hashchange", open);
@@ -45,7 +43,7 @@ export function ReliquaryPage() {
   const page = actCards(shown);
   const left = page.filter((c) => !lit.has(c.id));
   const hand = litCards(lit);
-  const opened = view?.kind === "card" ? RELIQUARY_CARDS.find((c) => c.id === view.id) : undefined;
+  const raised = hand.find((c) => c.id === raisedId);
   const mark = (c: ReliquaryCardData) => (c.id === next?.id && !missed.includes(c) ? "next" : missed.includes(c) ? "missed" : undefined);
 
   const close = () => {
@@ -53,9 +51,10 @@ export function ReliquaryPage() {
     // Without this a reload would open the linked card again.
     if (window.location.hash) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   };
-  const openCard = (id: string) => {
+  /** Opens a card among the others of its act, or among `list`. */
+  const openCard = (card: ReliquaryCardData, rest: Omit<OpenCard, "id" | "list"> = {}, list = actCards(card.act)) => {
     setDid(null);
-    setView({ kind: "card", id });
+    setView({ kind: "card", id: card.id, list: list.map((c) => c.id), ...rest });
   };
   const claimOne = (card: ReliquaryCardData) => {
     const after = new Set([...lit, card.id]);
@@ -66,11 +65,11 @@ export function ReliquaryPage() {
     close();
     if (won) setView({ kind: "win", act: card.act });
   };
-  const go = (card: ReliquaryCardData) => (openPicks(card, picks[card.id]) ? openCard(card.id) : claimOne(card));
+  const go = (card: ReliquaryCardData) => (openPicks(card, picks[card.id]) ? openCard(card, { back: true }) : claimOne(card));
   const openMissed = () => {
     if (missed.length > 1) return setView({ kind: "missed" });
     setAct(missed[0]!.act);
-    openCard(missed[0]!.id);
+    openCard(missed[0]!);
   };
 
   const missedBar = missed.length ? (
@@ -96,7 +95,7 @@ export function ReliquaryPage() {
       <section className="rlq-next" aria-labelledby="rlq-next-title" data-next={next?.id ?? "done"}>
         {next ? (
           <>
-            <ReliquaryCard card={next} lit={false} mark="next" picks={picks[next.id]} size="binder" onPress={() => openCard(next.id)} pressLabel="Open card" />
+            <ReliquaryCard card={next} lit={false} mark="next" picks={picks[next.id]} size="binder" onPress={(from) => openCard(next, { from })} pressLabel="Open card" />
             <div className="rlq-next-text">
               <h2 id="rlq-next-title">{next.zone}</h2>
               <p>{cardDo(next.id)}</p>
@@ -144,7 +143,7 @@ export function ReliquaryPage() {
           <ul className="rlq-cards" data-few={page.length < 3 || undefined}>
             {page.map((c) => (
               <li key={c.id} data-binder-card={c.id}>
-                <ReliquaryCard card={c} lit={lit.has(c.id)} mark={mark(c)} picks={picks[c.id]} size="binder" onPress={() => openCard(c.id)} pressLabel="Open card" />
+                <ReliquaryCard card={c} lit={lit.has(c.id)} mark={mark(c)} picks={picks[c.id]} size="binder" onPress={(from) => openCard(c, { from })} pressLabel="Open card" />
               </li>
             ))}
             {page.length < 6 ? (
@@ -163,7 +162,10 @@ export function ReliquaryPage() {
 
       <section className="rlq-hand" aria-label="Your hand" data-new={did ? "" : undefined}>
         <div className="rlq-hand-bar">
-          <p data-lit-count className={did ? "sr-only" : undefined}>{totals.lit} of {totals.total} in your hand</p>
+          <div className={did ? "sr-only" : "rlq-raised"}>
+            {raised ? <strong>{raised.name}, {cardFace(raised, picks[raised.id]).reward}</strong> : null}
+            <p data-lit-count>{totals.lit} of {totals.total} in your hand</p>
+          </div>
           <div role="status" className="contents">
             {did && undo ? (
               <div className="rlq-did">
@@ -183,12 +185,12 @@ export function ReliquaryPage() {
           </div>
           {did ? null : <button type="button" className="rlq-link" onClick={() => setView({ kind: "totals" })}>See totals</button>}
         </div>
-        <CardFan
+        <LiveFan
           cards={hand}
           picks={picks}
-          size="binder"
-          max={HAND}
-          onSelect={openCard}
+          kind="hand"
+          onRaise={setRaisedId}
+          onOpen={(id, from) => openCard(hand.find((c) => c.id === id)!, { from }, hand)}
           label="Claimed cards, newest last"
           empty={
             <div className="rlq-empty">
@@ -199,20 +201,21 @@ export function ReliquaryPage() {
         />
       </section>
 
-      {opened ? (
-        <CardSheet
-          key={opened.id}
-          card={opened}
-          lit={lit.has(opened.id)}
-          picks={picks[opened.id]}
-          onClaim={() => claimOne(opened)}
-          onUnclaim={() => {
-            toggle(opened.id);
+      {view?.kind === "card" ? (
+        <CardView
+          key={view.id}
+          open={view}
+          lit={lit}
+          picks={picks}
+          onClaim={(id) => claimOne(RELIQUARY_CARDS.find((c) => c.id === id)!)}
+          onUnclaim={(id) => {
+            toggle(id);
             setDid(null);
             close();
           }}
-          onPick={(choice, option) => setPick(opened.id, choice, option)}
+          onPick={setPick}
           onClose={close}
+          checklistLink
         />
       ) : null}
       {view?.kind === "totals" ? (
@@ -238,7 +241,7 @@ export function ReliquaryPage() {
           <ul className="flex flex-col gap-2.5">
             {missed.map((c) => (
               <li key={c.id}>
-                <button type="button" className="rlq-missed" onClick={() => { setAct(c.act); openCard(c.id); }}>
+                <button type="button" className="rlq-missed" onClick={() => { setAct(c.act); openCard(c); }}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP from public/ */}
                   <img src={cardArt(c.id, "sm")} alt="" width={240} height={300} />
                   <span className="min-w-0 flex-1"><strong>{c.name}</strong><span>Act {c.act}, {c.zone}</span></span>

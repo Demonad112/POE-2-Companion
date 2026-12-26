@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { createContext, useContext, useEffect, useState } from "react";
 import { campaignActs, type CampaignAct, type CampaignStep } from "@/data/campaign";
 import { useCampaignProgress } from "@/hooks/useCampaignProgress";
@@ -12,11 +13,17 @@ import { Detail, ProOnly } from "@/components/shared/Detail";
 import { useDetailMode } from "@/lib/detailMode";
 import { isShown } from "@/lib/visibleRows";
 import { RELIQUARY_CARDS } from "@/data/reliquary";
+import type { OpenCard } from "@/components/reliquary/CardView";
 import { useReliquary } from "@/hooks/useReliquary";
+import { actCards, binderState } from "@/lib/reliquaryBinder";
 import { RewardRow } from "./RewardRow";
 import { ShareCard } from "./ShareCard";
 import { RewardTracker } from "./RewardTracker";
 import { actRewardCount, rewardLabel, zoneLine } from "./rewardLabels";
+
+/** The full-size card. Its code loads once the page is up, to stay inside the page's size budget. */
+const loadCardView = () => import("@/components/reliquary/CardView").then((m) => m.CardView);
+const CardView = dynamic(loadCardView, { ssr: false });
 
 /** The glossary links in the guide text. Loaded after the page is up, so the text shows plain until then (and offline). */
 const GlossContext = createContext<typeof import("@/components/shared/Gloss") | null>(null);
@@ -25,9 +32,9 @@ const CARD_BY_ID = new Map(RELIQUARY_CARDS.map((c) => [c.id, c]));
 
 /** A card step and what its row needs from the Reliquary; route zones, benches and league quests have none. */
 interface CardProps {
-  open: boolean;
-  pick: readonly (number | null)[] | undefined;
-  onPick: (choice: number, option: number | null) => void;
+  next: boolean;
+  picks: readonly (number | null)[] | undefined;
+  onOpen: (from: HTMLElement | undefined, back: boolean) => void;
 }
 
 function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: boolean; onToggle: () => void; cardProps?: CardProps }) {
@@ -41,7 +48,7 @@ function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: b
   const zone = zoneLine(step);
   const card = cardProps ? CARD_BY_ID.get(step.id) : undefined;
   const badges = (step.rewards ?? []).map(rewardLabel);
-  const reference = (
+  const reference = tips.length || step.links?.length || (pro && step.sources?.length) ? (
     <>
       {tips.length ? (
         <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-mute marker:text-accent">
@@ -66,11 +73,10 @@ function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: b
         </ProOnly>
       ) : null}
     </>
-  );
+  ) : null;
   if (card && cardProps) {
     return (
-      <RewardRow step={step} card={card} done={done} onToggle={onToggle} why={why} {...cardProps}>
-        <p className="text-sm leading-relaxed text-ink-dim">{description}</p>
+      <RewardRow step={step} card={card} done={done} onToggle={onToggle} {...cardProps}>
         {reference}
       </RewardRow>
     );
@@ -202,15 +208,14 @@ export function CampaignChecklist() {
   const reliquary = useReliquary();
   const { currentAct, setCurrentAct } = usePrefs();
   const [picked, setPicked] = useState<number | null>(null);
-  const [linkedId, setLinkedId] = useState<string | null>(null);
-  // A link to a step (Home's Next line) opens its act and its details first; HashHighlight then scrolls to it.
+  const [opened, setOpened] = useState<OpenCard | null>(null);
+  // A link to a step (Home's Next line) opens its act first; HashHighlight then scrolls to it.
   useEffect(() => {
     const openAct = () => {
       const id = window.location.hash.slice(1);
       const linked = campaignActs.find((a) => a.steps.some((s) => s.id === id));
       if (!linked) return;
       setPicked(linked.act);
-      setLinkedId(id);
     };
     openAct();
     window.addEventListener("hashchange", openAct);
@@ -218,6 +223,8 @@ export function CampaignChecklist() {
   }, []);
   const [glossary, setGlossary] = useState<typeof import("@/components/shared/Gloss") | null>(null);
   useEffect(() => {
+    // Ahead of the first tap. Offline it fails quietly and the tap tries again.
+    loadCardView().catch(() => undefined);
     let live = true;
     import("@/components/shared/Gloss").then((m) => live && setGlossary(m), () => undefined);
     return () => {
@@ -227,10 +234,11 @@ export function CampaignChecklist() {
   const selected = picked ?? currentAct ?? 1;
   const act = campaignActs.find((a) => a.act === selected) ?? campaignActs[0];
 
+  const nextCard = binderState(done).next?.id;
+
   return (
     <div className="flex flex-col gap-3 min-[981px]:gap-5">
-      <ShareCard reliquary={reliquary} />
-      <RewardTracker done={done} />
+      <ShareCard reliquary={reliquary} onOpen={setOpened} />
 
       <nav aria-label="Acts" className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {campaignActs.map((a) => {
@@ -273,12 +281,27 @@ export function CampaignChecklist() {
           done={done}
           toggle={toggle}
           cardProps={(id) => ({
-            open: linkedId === id,
-            pick: reliquary.picks[id],
-            onPick: (choice, option) => reliquary.setPick(id, choice, option),
+            next: id === nextCard,
+            picks: reliquary.picks[id],
+            onOpen: (from, back) => setOpened({ id, from, back, list: actCards(act.act).map((c) => c.id) }),
           })}
         />
       </GlossContext>
+
+      <RewardTracker done={done} />
+
+      {opened ? (
+        <CardView
+          key={opened.id}
+          open={opened}
+          lit={done}
+          picks={reliquary.picks}
+          onClaim={toggle}
+          onUnclaim={toggle}
+          onPick={reliquary.setPick}
+          onClose={() => setOpened(null)}
+        />
+      ) : null}
 
       <div role="note" className="border border-accent/40 bg-accent/10 p-3 text-sm text-ink-dim" data-campaign-banner>
         <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong>{" "}

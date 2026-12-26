@@ -1,0 +1,360 @@
+/* One campaign card at full size: the dialog (CardView.tsx) and the two-sided card in it (BigCard.tsx). Small cards: reliquary.css. */
+@layer components {
+  .card-view {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .card-view::backdrop {
+    background: color-mix(in srgb, var(--page) 92%, transparent);
+  }
+  .card-view-stage {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    /* Room for the count and Close above the card. */
+    padding-block: 56px 12px;
+    touch-action: none;
+    user-select: none;
+  }
+  .card-view-card,
+  .card-view-bar {
+    --card-w: min(340px, 100vw - 32px, (100dvh - 196px) * 0.6757);
+    width: var(--card-w);
+  }
+  .card-view-bar {
+    display: grid;
+    width: max(var(--card-w), min(340px, 100vw - 32px));
+    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) 48px;
+    gap: 8px;
+  }
+  .card-view-bar > .btn {
+    min-height: 48px;
+    padding-inline: 4px;
+    background-color: var(--surface);
+  }
+  .card-view-bar > .btn-primary {
+    background-color: transparent;
+  }
+  .card-view-bar > .btn:disabled {
+    opacity: 0.3;
+  }
+  .card-view-link {
+    display: grid;
+    grid-column: 1 / -1;
+    min-height: var(--tap-min);
+    place-items: center;
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .card-view-count {
+    position: absolute;
+    top: 0;
+    left: 20px;
+    line-height: 56px;
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+    font-variant-numeric: tabular-nums;
+  }
+  .card-view-close {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .big-card {
+    position: relative;
+    aspect-ratio: 10 / 14.8;
+    perspective: 1300px;
+    container-type: inline-size;
+  }
+  .big-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .big-inner[data-turned] {
+    transform: rotateY(180deg);
+  }
+  .big-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2.4cqw 2.4cqw 0;
+    border-radius: 5.2cqw;
+    overflow: hidden;
+    backface-visibility: hidden;
+    background: var(--rel-base);
+    box-shadow: 0 26px 50px -14px #000;
+    text-align: center;
+  }
+  .big-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    padding: 3px;
+    border-radius: inherit;
+    background: linear-gradient(155deg, var(--rel-bronze-hi) 0%, var(--rel-bronze) 50%, var(--rel-bronze-hi) 100%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  .big-card[data-lit='true'] .big-face::after {
+    background: linear-gradient(155deg, var(--rel-gold-hi) 0%, var(--rel-gold) 42%, var(--rel-gold-lo) 76%, var(--rel-gold-hi) 100%);
+  }
+  .big-keystone {
+    position: absolute;
+    top: 0.9cqw;
+    left: 50%;
+    z-index: 7;
+    width: 3.4cqw;
+    height: 3.4cqw;
+    border: 1px solid var(--rel-base);
+    background: var(--rel-bronze-hi);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .big-card[data-lit='true'] .big-keystone {
+    background: linear-gradient(135deg, var(--rel-gold-hi), var(--rel-gold));
+  }
+
+  /* Front: the whole 4 by 5 picture. Nothing lies on it; the name has its own strip below. */
+  .big-art {
+    position: relative;
+    flex: none;
+    aspect-ratio: 4 / 5;
+    border-radius: 47cqw 47cqw 0 0 / 17cqw 17cqw 0 0;
+    overflow: hidden;
+  }
+  .big-art > img {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.86) saturate(0.8);
+  }
+  .big-card[data-lit='true'] .big-art > img {
+    filter: none;
+  }
+  .big-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.25px solid color-mix(in srgb, var(--rel-bronze-hi) 80%, transparent);
+    border-radius: inherit;
+  }
+  .big-card[data-lit='true'] .big-art::after {
+    border-color: color-mix(in srgb, var(--rel-gold-hi) 68%, transparent);
+  }
+  .big-plate {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .big-plate > h2 {
+    color: var(--rel-title);
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .big-plate > p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-size: var(--fs-14);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .big-shine {
+    position: absolute;
+    inset: -10% auto -10% 0;
+    z-index: 5;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foil-shine) 50%, transparent), transparent);
+    transform: translateX(-190%) skewX(-18deg);
+    pointer-events: none;
+  }
+
+  /* Back: where to go, what to do, and what it gives or the bonuses to pick from. */
+  .big-back {
+    padding: 0;
+    background: radial-gradient(ellipse 80% 46% at 50% 0, var(--accent-soft), transparent 72%), var(--rel-base);
+    transform: rotateY(180deg);
+  }
+  .big-etch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--rel-gold);
+    opacity: 0.34;
+  }
+  .big-text {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    padding: 14cqw 8.5cqw 6cqw;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    touch-action: pan-y;
+  }
+  .big-text > * {
+    flex: none;
+  }
+  .big-text > h3 {
+    color: var(--rel-title);
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .big-act {
+    margin-top: 4px;
+    color: var(--accent);
+    font-size: var(--fs-14);
+    font-weight: 600;
+  }
+  .big-rule {
+    position: relative;
+    width: 74%;
+    height: 1px;
+    margin: 4.5cqw auto;
+    background: linear-gradient(90deg, transparent, var(--rel-gold), transparent);
+  }
+  .big-rule::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: var(--rel-gold-hi);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .big-how {
+    font-size: var(--fs-16);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .big-tip {
+    margin-top: 10px;
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .big-picks {
+    display: grid;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .big-picks-title {
+    color: var(--rel-title);
+    font-family: var(--font-heading);
+    font-size: var(--fs-18);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .big-pick-row {
+    display: grid;
+    gap: 7px;
+  }
+  .big-pick {
+    min-height: var(--tap-min);
+    padding: 5px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: var(--fs-14);
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .big-pick[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--highlight);
+    color: var(--rel-gold-hi);
+    font-weight: 600;
+  }
+  .big-gain {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: auto 0 4cqw;
+    padding-top: 14px;
+    color: var(--accent);
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .big-gain > svg:first-child {
+    width: 30cqw;
+    color: var(--rel-gold);
+    opacity: 0.75;
+  }
+  .big-gain > .rel-icon {
+    position: absolute;
+    top: calc(14px + 9.5cqw);
+    width: 11cqw;
+    height: 11cqw;
+    stroke-width: 1.5;
+  }
+  /* Three pairs to pick from: everything a little tighter, so all six are in view on most phones. */
+  .big-back[data-pairs] .big-text {
+    padding: 10cqw 7cqw 5cqw;
+  }
+  .big-back[data-pairs] .big-act {
+    display: none;
+  }
+  .big-back[data-pairs] :is(.big-how, .big-tip) {
+    font-size: var(--fs-14);
+  }
+  .big-back[data-pairs] .big-pick-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-view::backdrop {
+      transition: opacity 260ms;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    .card-view[data-closing]::backdrop,
+    .card-view[data-closing] :is(.card-view-bar, .card-view-count, .card-view-close) {
+      opacity: 0;
+      transition: opacity 260ms;
+    }
+    .big-art > img {
+      transition: filter 800ms var(--motion-ease);
+    }
+  }
+}

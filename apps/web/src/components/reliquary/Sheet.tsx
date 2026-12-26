@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
  * A native modal <dialog> in the card's own gold frame. Escape, the Close button and a tap outside dismiss it; the
  * browser keeps Tab inside and gives focus back to what opened it.
  */
-export function Sheet({ labelledBy, kind, onClose, children }: { labelledBy: string; kind: "card" | "list" | "win"; onClose: () => void; children: ReactNode }) {
+export function Sheet({ labelledBy, kind, onClose, children }: { labelledBy: string; kind: "list" | "win"; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
