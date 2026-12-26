@@ -1,9 +1,10 @@
 import { cardArt, largeArtWidth, type ReliquaryCardData } from "@/data/reliquary";
 import { cardFace } from "@/lib/reliquary";
+import { shortReward } from "@/lib/reliquaryBinder";
 import { ReliquaryIcon } from "./ReliquaryIcon";
 
-/** Drawn widths: hand 160 px, deck fills its column (224 px at most), peek 96 px, share 82 px, thumb 38 by 54 px. */
-export type CardSize = "deck" | "hand" | "peek" | "share" | "thumb";
+/** Drawn widths: binder fills its slot (106 px on a phone), hand 160 px, peek 96 px, share 82 px, thumb 38 by 54 px. */
+export type CardSize = "binder" | "peek" | "share" | "thumb";
 
 export interface ReliquaryCardProps {
   card: ReliquaryCardData;
@@ -11,11 +12,11 @@ export interface ReliquaryCardProps {
   /** This card's own saved picks: `picks[card.id]`. */
   picks?: readonly (number | null)[];
   size: CardSize;
-  /** Gold ring: the card shown in the inspector. */
-  selected?: boolean;
   /** With it the card is a button; without it, a plain picture. */
   onPress?: () => void;
-  /** What a press does ("Mark missing"), added to the button's name. */
+  /** An unclaimed card's place in the run: the one to get next (full colour) or one left behind in an earlier act (amber). */
+  mark?: "next" | "missed";
+  /** What a press does ("Open card"), added to the button's name. */
   pressLabel?: string;
 }
 
@@ -39,19 +40,19 @@ function Art({ id, sizes }: { id: string; sizes?: string }) {
 }
 
 /** A reward as a stained-glass arch: gold and glowing when lit, bronze and dimmed when missing. Styles: reliquary.css. */
-export function ReliquaryCard({ card, lit, picks, size, selected, onPress, pressLabel }: ReliquaryCardProps) {
+export function ReliquaryCard({ card, lit, picks, size, mark, onPress, pressLabel }: ReliquaryCardProps) {
   const face = cardFace(card, picks);
-  const label = `${card.name}: ${face.reward}, ${lit ? "claimed" : "missing"}${pressLabel ? `. ${pressLabel}` : ""}`;
+  const label = `${card.name}: ${face.reward}, ${lit ? "claimed" : mark === "next" ? "next" : mark === "missed" ? "missed" : "missing"}${pressLabel ? `. ${pressLabel}` : ""}`;
   const attrs = {
     className: "rel-card",
     "data-size": size,
     "data-lit": lit,
-    "data-selected": selected || undefined,
+    "data-mark": lit ? undefined : mark,
   };
   const body = size === "thumb" ? <Art id={card.id} /> : (
     <>
       <span className="rel-arch" aria-hidden>
-        <Art id={card.id} sizes={size === "hand" ? "160px" : size === "deck" ? "(width < 520px) 45vw, 224px" : undefined} />
+        <Art id={card.id} sizes={size === "binder" ? "(width < 981px) 170px, 146px" : undefined} />
         <span className="rel-scrim" />
       </span>
       <span className="rel-keystone" aria-hidden />
@@ -62,17 +63,17 @@ export function ReliquaryCard({ card, lit, picks, size, selected, onPress, press
           <path d="M4.4 8.3l2.4 2.4 4.8-5" />
         </svg>
       </span>
-      {(size === "hand" || size === "deck") && (
+      {size === "binder" && (
         <span className="rel-foot" aria-hidden>
           <span className="rel-rule" />
           <span className="rel-name">{card.name}</span>
-          <span className="rel-reward">{face.reward}</span>
+          <span className="rel-reward">{size === "binder" ? shortReward(card, picks) : face.reward}</span>
         </span>
       )}
     </>
   );
   return onPress ? (
-    <button type="button" {...attrs} aria-pressed={selected} onClick={onPress}>
+    <button type="button" {...attrs} onClick={onPress}>
       {/* The name as hidden text, not aria-label: the printed value repeats the reward, so it is hidden from the name. */}
       <span className="sr-only">{label}</span>
       {body}

@@ -19,7 +19,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Campaign page cards (2026-12-26):** Campaign opens with the Reliquary share card (counts, four totals, Copy build summary), its 26 permanent rewards are card rows, and the full reward totals fold under the card. Glossary links in the guide text load after the page, to stay inside its JS budget.
 
-- **Campaign Reliquary, page (2026-12-26):** `/reliquary/` shows the 26 permanent rewards as cards: totals, the hand, an inspector with the five bonus picks, and a deck with Act and Status filters. It is in More, and Campaign is the current tab there. Lit cards are the same ticks as Campaign.
+- **Campaign Reliquary, page (2026-12-26):** `/reliquary/` is built for a phone beside the game. The next card is on top with one Claim button; below it, act tabs open a binder page of that act's cards, a bar calls out a card left behind in an earlier act, and claimed cards land in a fan of the newest 10. Tapping any card opens it with how to get it, its bonus picks and its claim. Totals, claiming a whole act and Start over are in See totals (totals are on the page from 981 px). Finishing an act shows its window. The rules (current act, next, missed) are in `lib/reliquaryBinder.ts`. It is in More, and Campaign is the current tab there. Claimed cards are the same ticks as Campaign.
 
 - **Campaign Reliquary, Home (2026-12-26):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its JS budget. One test ticks on Campaign and on the Reliquary and checks all three pages (`e2e/reliquary-sync.spec.ts`).
 
@@ -147,5 +147,6 @@ Labels in brackets are the ones code comments and tests use.
 | Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 | Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
+| Campaign Reliquary binder | `claude/reliquary-binder` | Reliquary page rebuilt for phones: next card, act tabs, missed-card bar, card sheet with picks, act window; the filter deck and inspector are gone |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

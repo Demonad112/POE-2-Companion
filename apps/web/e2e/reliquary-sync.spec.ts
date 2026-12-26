@@ -10,8 +10,9 @@ async function expectEverywhere(page: Page, lit: number, totals: string[]) {
   await expect(peek).toContainText(`${lit} / 26`)
   await expect(peek.locator('dd')).toHaveText(totals)
   await page.goto('reliquary/')
-  await expect(page.locator('[data-lit-count]')).toHaveText(`${lit} / 26 claimed`)
-  await expect(page.locator('[data-total] strong')).toHaveText(totals)
+  await expect(page.locator('[data-lit-count]')).toHaveText(`${lit} of 26 in your hand`)
+  await page.getByRole('button', { name: 'See totals' }).click()
+  await expect(page.getByRole('dialog').locator('[data-total] strong')).toHaveText(totals)
   await page.goto('campaign/')
   await expect(page.locator('[data-share-count]')).toContainText(`${lit} / 26 lit`)
   await expect(page.locator('[data-share-total] dd')).toHaveText(totals)
@@ -27,11 +28,12 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
 
   // Claim a choice card on the Reliquary and pick its bonus.
   await page.goto(`reliquary/#${VENOM}`)
-  const inspector = page.locator(`[data-inspector="${VENOM}"]`)
-  await inspector.getByRole('button', { name: 'Claim card' }).click()
-  await inspector.getByRole('button', { name: /Stun Threshold/ }).click()
-  await expect(inspector.locator('.rlq-inspector-reward')).toHaveText('+25% Stun Threshold')
-  await page.locator('[data-deck-card="campaign-a1-crowbell"]').getByRole('button', { name: /Claim card$/ }).click()
+  const sheet = page.getByRole('dialog', { name: "Servi's Venom" })
+  await sheet.getByRole('button', { name: /Stun Threshold/ }).click()
+  await expect(sheet).toContainText('+25% Stun Threshold')
+  await sheet.getByRole('button', { name: 'Claim card' }).click()
+  await page.goto('reliquary/#campaign-a1-crowbell')
+  await page.getByRole('dialog', { name: 'The Crowbell' }).getByRole('button', { name: 'Claim card' }).click()
   await expectEverywhere(page, 3, ['+2', '0', '0', 'Cold +10%'])
 
   // The pick shows on Home's card and on the Campaign row.

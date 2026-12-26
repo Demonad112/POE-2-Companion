@@ -53,6 +53,7 @@ How the owner judges this site, written down so every session designs toward the
 - 2026-12-16: Character data: change only what's available; no new core fields; nothing on the Overview removed.
 - 2026-12-22: Phones lead with what to do: Next step right after the grades, the checklist and campaign ticks near the top, Start opens with links to its four steps. Desktop keeps its columns; nothing was removed.
 - 2026-12-22: On a phone, the thing to act on is on screen without scrolling or swiping sideways: filters fold behind one button that shows how many are on, tab rows wrap instead of scrolling, and the main button sticks above the tab bar. Desktop stays as it is.
+- 2026-12-26: Campaign Reliquary: real cards in a binder page by act, with the claimed cards fanned in the hand below and missed cards called out. Picked from 16 drafts.
 
 ## How to use this file
 

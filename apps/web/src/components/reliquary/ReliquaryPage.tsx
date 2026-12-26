@@ -1,219 +1,270 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { RELIQUARY_CARDS } from "@/data/reliquary";
+import { useEffect, useState } from "react";
+import Link from "@/components/shared/Link";
+import { RELIQUARY_CARDS, cardArt, type ReliquaryCardData } from "@/data/reliquary";
+import { cardDo } from "@/data/reliquaryDetails";
 import { useReliquary } from "@/hooks/useReliquary";
 import { litCards } from "@/lib/reliquary";
-import { totalsRow } from "@/lib/reliquaryTotals";
-import { filterDeck, inspectedCard, openPicks, type ActFilter, type StatusFilter } from "@/lib/reliquaryDeck";
-import { Segmented } from "@/components/shared/controls";
+import { ACTS, actCards, actDone, actGains, binderState, claimChange, openPicks, shortReward, type Act } from "@/lib/reliquaryBinder";
 import { CardFan } from "./CardFan";
-import { Inspector } from "./Inspector";
+import { CardSheet } from "./CardSheet";
 import { ReliquaryCard } from "./ReliquaryCard";
-import { ReliquaryIcon } from "./ReliquaryIcon";
+import { Sheet } from "./Sheet";
+import { TotalsList, TotalsSheet } from "./Totals";
 
-const ACTS: { value: ActFilter; label: string }[] = [
-  { value: "all", label: "All acts" },
-  ...(["1", "2", "3", "4", "5", "6"] as const).map((value) => ({ value, label: `Act ${value}` })),
-];
-const STATUSES: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "lit", label: "Lit" },
-  { value: "missing", label: "Missing" },
-];
-const SPREADS = [
-  { value: "tight", label: "Tight fan" },
-  { value: "wide", label: "Wide fan" },
-] as const;
+/** How many of the newest cards the hand shows. All 26 would leave slivers too thin to tap. */
+const HAND = 10;
 
-const NONE: ReadonlySet<string> = new Set();
+type View = { kind: "card"; id: string } | { kind: "totals" } | { kind: "missed" } | { kind: "win"; act: Act };
 
 export function ReliquaryPage() {
-  const { lit, picks, totals, toggle, setPick, claimAll, reset, undo } = useReliquary();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [spread, setSpread] = useState<"tight" | "wide">("tight");
-  const [act, setAct] = useState<ActFilter>("all");
-  const [status, setStatus] = useState<StatusFilter>("all");
-  const [kept, setKept] = useState(NONE);
-  const [bulk, setBulk] = useState<"claimed" | "reset" | null>(null);
-  const stage = useRef<HTMLElement>(null);
+  const reliquary = useReliquary();
+  const { lit, picks, totals, toggle, setPick, claim, reset, undo } = reliquary;
+  const [act, setAct] = useState<Act | null>(null);
+  const [view, setView] = useState<View | null>(null);
+  /** What the last claim or reset did. Shown with Undo in place of the hand's own line until the next action. */
+  const [did, setDid] = useState<{ text: string; note?: string } | null>(null);
 
-  // A link to a card (/reliquary/#<step id>) selects it; the inspector then carries that id for HashHighlight to scroll to.
+  // A link to a card (/reliquary/#<step id>) turns the binder to its act and opens it.
   useEffect(() => {
-    const select = () => {
-      const id = window.location.hash.slice(1);
-      if (RELIQUARY_CARDS.some((c) => c.id === id)) setSelectedId(id);
+    const open = () => {
+      const card = RELIQUARY_CARDS.find((c) => c.id === window.location.hash.slice(1));
+      if (!card) return;
+      setAct(card.act);
+      setView({ kind: "card", id: card.id });
     };
-    select();
-    window.addEventListener("hashchange", select);
-    return () => window.removeEventListener("hashchange", select);
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
   }, []);
 
+  const { now, missed, next } = binderState(lit);
+  const all = next === null;
+  const shown = act ?? next?.act ?? now;
+  const page = actCards(shown);
+  const left = page.filter((c) => !lit.has(c.id));
   const hand = litCards(lit);
-  const card = inspectedCard(RELIQUARY_CARDS, hand, selectedId);
-  const deck = filterDeck(RELIQUARY_CARDS, lit, act, status, kept);
-  const allLit = totals.lit === totals.total;
-  const untouched = totals.lit === 0 && !Object.values(picks).some((p) => p.some((n) => n !== null));
+  const opened = view?.kind === "card" ? RELIQUARY_CARDS.find((c) => c.id === view.id) : undefined;
+  const mark = (c: ReliquaryCardData) => (c.id === next?.id && !missed.includes(c) ? "next" : missed.includes(c) ? "missed" : undefined);
 
-  const flip = (id: string) => {
-    toggle(id);
-    setSelectedId(id);
+  const close = () => {
+    setView(null);
+    // Without this a reload would open the linked card again.
+    if (window.location.hash) window.history.replaceState(null, "", window.location.pathname + window.location.search);
   };
-  const extras = [
-    ...(totals.manaPercent ? [`+${totals.manaPercent}% Mana`] : []),
-    ...(totals.charmSlots ? [`+${totals.charmSlots} charm ${totals.charmSlots === 1 ? "slot" : "slots"}`] : []),
-  ];
+  const openCard = (id: string) => {
+    setDid(null);
+    setView({ kind: "card", id });
+  };
+  const claimOne = (card: ReliquaryCardData) => {
+    const after = new Set([...lit, card.id]);
+    const won = actDone(card.act, after);
+    claim([card.id]);
+    setAct(null);
+    setDid({ text: `${card.name} claimed`, note: claimChange(card, lit, picks) });
+    close();
+    if (won) setView({ kind: "win", act: card.act });
+  };
+  const go = (card: ReliquaryCardData) => (openPicks(card, picks[card.id]) ? openCard(card.id) : claimOne(card));
+  const openMissed = () => {
+    if (missed.length > 1) return setView({ kind: "missed" });
+    setAct(missed[0]!.act);
+    openCard(missed[0]!.id);
+  };
+
+  const missedBar = missed.length ? (
+    <button type="button" className="rlq-missed" onClick={openMissed} data-missed={missed.length}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP from public/ */}
+      <img src={cardArt(missed[0]!.id, "sm")} alt="" width={240} height={300} />
+      <span className="min-w-0 flex-1">
+        <strong>{missed.length > 1 ? `You missed ${missed.length} cards` : `You missed ${missed[0]!.name}`}</strong>
+        <span>
+          {missed.length > 1
+            ? `${missed.slice(0, 2).map((c) => c.name).join(", ")}${missed.length > 2 ? " and more" : ""}`
+            : `Act ${missed[0]!.act}, ${missed[0]!.zone}`}
+        </span>
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  ) : null;
 
   return (
-    <div className="flex flex-col gap-5" data-reliquary>
-      <section aria-label="Totals" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="tabular text-sm text-ink-dim" data-lit-count>
-            <strong className="text-ink">{totals.lit} / {totals.total}</strong> claimed
-          </p>
-          <div className="flex gap-2">
-            {/* aria-disabled, not disabled: the button keeps focus after it has done its work. */}
-            <button
-              type="button"
-              className="btn btn-sm"
-              aria-disabled={allLit || undefined}
-              onClick={() => {
-                if (allLit) return;
-                claimAll();
-                setBulk("claimed");
-              }}
-            >
-              Claim all
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost"
-              aria-disabled={untouched || undefined}
-              onClick={() => {
-                if (untouched) return;
-                reset();
-                setBulk("reset");
-              }}
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-        <div role="status">
-          {undo && bulk ? (
-            <div className="rlq-undo">
-              <span>{bulk === "claimed" ? "All 26 cards claimed." : "All 26 cards reset."}</span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => {
-                  undo();
-                  setBulk(null);
-                }}
-              >
-                Undo
-              </button>
+    <div className="rlq" data-reliquary>
+      <h1 className="sr-only">Campaign Reliquary</h1>
+
+      <section className="rlq-next" aria-labelledby="rlq-next-title" data-next={next?.id ?? "done"}>
+        {next ? (
+          <>
+            <ReliquaryCard card={next} lit={false} mark="next" picks={picks[next.id]} size="binder" onPress={() => openCard(next.id)} pressLabel="Open card" />
+            <div className="rlq-next-text">
+              <h2 id="rlq-next-title">{next.zone}</h2>
+              <p>{cardDo(next.id)}</p>
+              <p className="rlq-next-reward">{shortReward(next, picks[next.id])}</p>
             </div>
-          ) : null}
-        </div>
-        <ul className="rlq-totals" aria-label="Bonus totals">
-          {totalsRow(totals).map((t) => (
-            <li key={t.key} className="rlq-total" data-total={t.key}>
-              <span className="rlq-total-icon" aria-hidden><ReliquaryIcon icon={t.icon} /></span>
-              <strong>{t.value}</strong>
-              <span>{t.label}</span>
-            </li>
-          ))}
-        </ul>
-        {extras.length || totals.picks.length ? (
-          <ul className="rlq-extras" aria-label="Other bonuses" data-extras>
-            {extras.map((e) => <li key={e}>{e}</li>)}
-            {totals.picks.map((p, i) => <li key={`${p.id}-${i}`}>{p.name}: {p.text}</li>)}
-          </ul>
-        ) : null}
+            <button type="button" className="btn btn-primary" onClick={() => go(next)} aria-label={openPicks(next, picks[next.id]) ? `Pick a bonus for ${next.name}` : `Claim ${next.name}`}>
+              {openPicks(next, picks[next.id]) ? "Pick" : "Claim"}
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="rlq-next-text">
+              <h2 id="rlq-next-title">All 26 claimed</h2>
+              <p>Your endgame starts at the checklist.</p>
+            </div>
+            <Link href="/checklist" className="btn btn-primary">Checklist</Link>
+          </>
+        )}
       </section>
 
-      <section ref={stage} aria-labelledby="rlq-hand" className="rlq-stage scroll-mt-32">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="rlq-hand" className="font-heading text-[length:var(--fs-22)] font-bold text-ink">Your hand</h2>
-          <Segmented kind="toggle" label="Fan spread" options={SPREADS} value={spread} onChange={setSpread} />
+      <section className="rlq-binder" aria-label="Binder">
+        <div role="group" aria-label="Act" className="rlq-tabs">
+          {ACTS.map((a) => {
+            const cards = actCards(a);
+            const have = cards.filter((c) => lit.has(c.id)).length;
+            const gap = missed.some((c) => c.act === a);
+            return (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={a === shown}
+                data-gap={gap || undefined}
+                aria-label={`Act ${a}, ${have} of ${cards.length} claimed${gap ? ", has a missed card" : ""}`}
+                onClick={() => {
+                  setAct(a);
+                  setDid(null);
+                }}
+              >
+                <strong>{a}</strong>
+                <span>{have}/{cards.length}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="rlq-page">
+          <ul className="rlq-cards" data-few={page.length < 3 || undefined}>
+            {page.map((c) => (
+              <li key={c.id} data-binder-card={c.id}>
+                <ReliquaryCard card={c} lit={lit.has(c.id)} mark={mark(c)} picks={picks[c.id]} size="binder" onPress={() => openCard(c.id)} pressLabel="Open card" />
+              </li>
+            ))}
+            {page.length < 6 ? (
+              <li className="rlq-left" data-left={left.length}>
+                <strong>{left.length ? `${left.length} to go` : "All in"}</strong>
+                {left.length ? left.slice(0, 3).map((c) => <span key={c.id}>{shortReward(c, picks[c.id])}</span>) : <span>Every card in this act is yours.</span>}
+              </li>
+            ) : null}
+          </ul>
+        </div>
+      </section>
+
+      {missedBar}
+
+      <section className="rlq-aside" aria-label="Totals"><TotalsList totals={totals} /></section>
+
+      <section className="rlq-hand" aria-label="Your hand" data-new={did ? "" : undefined}>
+        <div className="rlq-hand-bar">
+          <p data-lit-count className={did ? "sr-only" : undefined}>{totals.lit} of {totals.total} in your hand</p>
+          <div role="status" className="contents">
+            {did && undo ? (
+              <div className="rlq-did">
+                <span><strong>{did.text}</strong>{did.note ? <span>{did.note}</span> : null}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    undo();
+                    setDid(null);
+                  }}
+                >
+                  Undo
+                </button>
+              </div>
+            ) : null}
+          </div>
+          {did ? null : <button type="button" className="rlq-link" onClick={() => setView({ kind: "totals" })}>See totals</button>}
         </div>
         <CardFan
           cards={hand}
           picks={picks}
-          size="hand"
-          spread={spread}
-          selectedId={card.id}
-          onSelect={setSelectedId}
-          label="Claimed cards"
-          empty={<p className="rlq-empty">No cards yet. Tap a card in the deck to claim it.</p>}
-        />
-        <Inspector
-          card={card}
-          lit={lit.has(card.id)}
-          picks={picks[card.id]}
-          onToggle={() => flip(card.id)}
-          onPick={(choice, option) => {
-            setSelectedId(card.id);
-            setPick(card.id, choice, option);
-          }}
+          size="binder"
+          max={HAND}
+          onSelect={openCard}
+          label="Claimed cards, newest last"
+          empty={
+            <div className="rlq-empty">
+              <p>Claimed cards land here.</p>
+              <button type="button" className="btn btn-quiet" onClick={() => setView({ kind: "totals" })}>Already past Act 1?</button>
+            </div>
+          }
         />
       </section>
 
-      <section aria-labelledby="rlq-deck" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 id="rlq-deck" className="font-heading text-[length:var(--fs-22)] font-bold text-ink">Campaign deck</h2>
-          <p className="tabular text-xs text-ink-mute" aria-live="polite" data-deck-count>
-            {deck.length} {deck.length === 1 ? "card" : "cards"}
-          </p>
-        </div>
-        <div className="flex min-w-0 flex-col gap-2 min-[981px]:flex-row min-[981px]:justify-between">
-          <Segmented kind="toggle" label="Act" options={ACTS} value={act} scroll onChange={(v) => { setAct(v); setKept(NONE); }} />
-          <Segmented kind="toggle" label="Status" options={STATUSES} value={status} onChange={(v) => { setStatus(v); setKept(NONE); }} className="w-fit" />
-        </div>
-        {deck.length ? (
-          <ul className="rlq-deck">
-            {deck.map((c) => {
-              const on = lit.has(c.id);
-              const open = openPicks(c, picks[c.id]);
-              const pickLabel = open > 1 ? `Pick ${open} bonuses` : "Pick a bonus";
-              return (
-                <li key={c.id} data-deck-card={c.id}>
-                  <ReliquaryCard
-                    card={c}
-                    lit={on}
-                    picks={picks[c.id]}
-                    size="deck"
-                    selected={c.id === card.id}
-                    onPress={() => {
-                      setKept((k) => new Set(k).add(c.id));
-                      flip(c.id);
-                    }}
-                    pressLabel={on ? "Mark missing" : "Claim card"}
-                  />
-                  <p className="rlq-deck-meta">Act {c.act} · {c.zone}</p>
-                  {on && open ? (
-                    <button
-                      type="button"
-                      className="rlq-deck-pick"
-                      aria-label={`${pickLabel} for ${c.name}`}
-                      onClick={() => {
-                        setSelectedId(c.id);
-                        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                        stage.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "end" });
-                      }}
-                    >
-                      {pickLabel}
-                    </button>
-                  ) : null}
-                </li>
-              );
-            })}
+      {opened ? (
+        <CardSheet
+          key={opened.id}
+          card={opened}
+          lit={lit.has(opened.id)}
+          picks={picks[opened.id]}
+          onClaim={() => claimOne(opened)}
+          onUnclaim={() => {
+            toggle(opened.id);
+            setDid(null);
+            close();
+          }}
+          onPick={(choice, option) => setPick(opened.id, choice, option)}
+          onClose={close}
+        />
+      ) : null}
+      {view?.kind === "totals" ? (
+        <TotalsSheet
+          reliquary={reliquary}
+          onClaimAct={(a) => {
+            claim(actCards(a).map((c) => c.id));
+            setAct(null);
+            setDid({ text: `Act ${a} claimed`, note: actGains(a) });
+          }}
+          onReset={() => {
+            reset();
+            setAct(null);
+            setDid({ text: "All cards cleared" });
+            close();
+          }}
+          onClose={close}
+        />
+      ) : null}
+      {view?.kind === "missed" ? (
+        <Sheet kind="list" labelledBy="rlq-missed-title" onClose={close}>
+          <h2 id="rlq-missed-title" className="rlq-sheet-title">Cards you missed</h2>
+          <ul className="flex flex-col gap-2.5">
+            {missed.map((c) => (
+              <li key={c.id}>
+                <button type="button" className="rlq-missed" onClick={() => { setAct(c.act); openCard(c.id); }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP from public/ */}
+                  <img src={cardArt(c.id, "sm")} alt="" width={240} height={300} />
+                  <span className="min-w-0 flex-1"><strong>{c.name}</strong><span>Act {c.act}, {c.zone}</span></span>
+                  <em>{shortReward(c, picks[c.id])}</em>
+                </button>
+              </li>
+            ))}
           </ul>
-        ) : (
-          <p className="rlq-empty" data-deck-empty>{status === "lit" ? "No lit cards here yet." : "Nothing missing here."}</p>
-        )}
-      </section>
+        </Sheet>
+      ) : null}
+      {view?.kind === "win" ? (
+        <Sheet kind="win" labelledBy="rlq-win-title" onClose={close}>
+          <div className="rlq-window" aria-hidden>
+            <svg viewBox="0 0 334 466" preserveAspectRatio="none">
+              <path d="M4 462V190Q4 68 167 4Q330 68 330 190V462Z" />
+            </svg>
+            <ul>{actCards(view.act).map((c) => <li key={c.id}><ReliquaryCard card={c} lit picks={picks[c.id]} size="peek" /></li>)}</ul>
+          </div>
+          <div className="rlq-win-text">
+            <h2 id="rlq-win-title" className="rlq-sheet-title">{all ? "All 26 cards claimed" : `Act ${view.act} complete`}</h2>
+            <p>{all ? "Every permanent campaign bonus is yours." : actGains(view.act)}</p>
+            <button type="button" className="btn btn-primary" onClick={close}>{all ? "See your binder" : `Open Act ${next!.act}`}</button>
+          </div>
+        </Sheet>
+      ) : null}
     </div>
   );
 }

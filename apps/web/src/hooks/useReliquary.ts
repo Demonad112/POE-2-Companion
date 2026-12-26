@@ -12,7 +12,7 @@ const NO_PICKS: Picks = {};
 
 /**
  * The Reliquary's saved state, over the same ticks as the Campaign checklist. `lit` also holds route and bench ticks;
- * `totals`, `claimAll` and `reset` only ever touch the 26 cards.
+ * `totals` and `reset` only ever touch the 26 cards.
  */
 export function useReliquary() {
   const { state, setState } = usePersistedState();
@@ -27,10 +27,11 @@ export function useReliquary() {
     [setState],
   );
 
-  const claimAll = useCallback(() => {
+  /** Claims one card or a whole act. Picks are left as they are. */
+  const claim = useCallback((ids: readonly string[]) => {
     setState((before) => {
-      setRevert(() => (s: PersistedState) => undoClaim(s, before, RELIQUARY_CARD_IDS));
-      return claimCards(before, RELIQUARY_CARD_IDS);
+      setRevert(() => (s: PersistedState) => undoClaim(s, before, ids));
+      return claimCards(before, ids);
     });
   }, [setState]);
 
@@ -42,7 +43,7 @@ export function useReliquary() {
     });
   }, [setState]);
 
-  /** Takes back the last `claimAll` or `reset` made here; `null` when there is none. */
+  /** Takes back the last `claim` or `reset` made here; `null` when there is none. */
   const undo = useMemo(
     () =>
       revert &&
@@ -53,5 +54,5 @@ export function useReliquary() {
     [revert, setState],
   );
 
-  return { lit, picks, totals, toggle, setPick, claimAll, reset, undo };
+  return { lit, picks, totals, toggle, setPick, claim, reset, undo };
 }
