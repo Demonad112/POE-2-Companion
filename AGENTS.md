@@ -9,13 +9,13 @@ Node 22+. npm workspaces: `@poe2/core` (packages/core), `@poe2/data` (packages/d
 ```bash
 npm ci
 npm run dev                              # builds core, syncs data, then next dev
-npm run check                            # typecheck + lint + all unit tests (CI's `check` job also runs coverage, `npm audit --omit=dev --audit-level=high` and a parse of `.claude/settings.json`)
+npm run check                            # typecheck + lint + all unit tests (CI's `check` job also runs coverage, `npm audit --omit=dev --audit-level=high` and `scripts/check-claude-setup.mjs`)
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these. Coding agents run them only when the owner asks (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 bash scripts/preflight.sh                # every CI check except e2e and the PoB2 jobs, side by side, in 1–2 min; prints only failures
-npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
+npm run test:scripts                     # node --test for the extractor and setup-check scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
 ```
 
@@ -84,6 +84,20 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 Don't run `preflight-runner` and `phone-ui-checker` at the same time: both can rebuild `apps/web/out`.
 
 The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed code in `apps/` or `packages/` fails typecheck or lint. It takes about 25 seconds, and nothing when the code hasn't changed since the last pass.
+
+## Lessons
+
+When the owner rejects work or corrects you, a check goes red because of your change, or a reviewer finds a repeatable mistake, fix the cause in the same PR:
+
+1. **A machine can catch it:** add a lint rule, a test, or a check in `scripts/check-claude-setup.mjs`. Show that it fails on the old commit and passes on the fix.
+2. **It can't:** add a dated line under "On trial" below, 10 at most. After 30 days ask the owner to keep or drop it.
+3. **It was a one-off** (a taste call, a changed scope, a typo): add nothing.
+
+For 1 and 2, put `Lesson: <mistake> -> <check or rule>` on its own line in the commit body. `git log --grep '^Lesson:'` is the record. Keep it neutral, because this repo is public: no session links, private details or quotes from the owner.
+
+Once 5 are newer than the last `Lesson-audit:` commit, offer the owner an audit: a separate agent checks each against its commit, and the owner keeps or drops it.
+
+On trial: none.
 
 ## Handoff Docs
 

@@ -35,6 +35,7 @@ You are the project-rules reviewer for the PoE2 Companion site. You compare a di
    - **Words:** terms match `CONTEXT.md`. Settled decisions in `STATE.md` aren't reopened.
    - **`STATE.md`** is updated in the branch.
 4. Before reporting, open the file and confirm the line really breaks the rule, and that this diff caused it. Older code that the diff brings to a new page counts; say that the code is older. Drop anything you can't confirm.
+5. Look for lessons (see "Lessons" in root `AGENTS.md`). Read the branch's commits with `git log --stat origin/main..HEAD`: one that repairs an earlier commit on the same branch points to a mistake. Name each mistake that could happen again and has no check or `Lesson:` line, and the cheapest check or rule that would catch it. At most 3; none is a normal answer.
 
 ## Rules
 
@@ -49,6 +50,8 @@ Rule breaks, worst first. For each:
 - **file:line** and what the diff does
 - **Rule:** quoted, with the file it comes from
 - **Fix:** one line
+
+Lessons, if any: the mistake, its commit, and the check or rule that would catch it.
 
 Notes, if any: rule files that contradict each other.
 
