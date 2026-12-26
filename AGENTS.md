@@ -65,7 +65,7 @@ Gotchas:
 
 ## Issues and vocabulary
 
-- Issues live in GitHub Issues; labels and commands are in `docs/agents/`. Use the terms in `CONTEXT.md`.
+- Issues live in GitHub Issues; labels and commands are in `docs/agents/issue-tracker.md`. Use the terms in `CONTEXT.md`.
 
 ## PR Workflow
 
