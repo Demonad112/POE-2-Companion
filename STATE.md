@@ -139,5 +139,6 @@ Labels in brackets are the ones code comments and tests use.
 | Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
 | Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
+| Campaign Reliquary 1: cards | `claude/reliquary-foundation` | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`); no page shows them until the next three PRs |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

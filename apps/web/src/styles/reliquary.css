@@ -1,0 +1,392 @@
+/* Campaign Reliquary: the Precision Cathedral Arch card, its checklist thumbnail and the fan. Colours: tokens.css (--rel-*). */
+
+@layer components {
+  .rel-card {
+    --rel-w: 160px;
+    --rel-inset: 7px;
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--rel-w);
+    aspect-ratio: 10 / 14.8;
+    padding: 0;
+    border: 0;
+    border-radius: 13px;
+    overflow: hidden;
+    background: var(--rel-base);
+    color: inherit;
+    font-family: var(--font-body);
+    text-align: center;
+    user-select: none;
+    box-shadow: 0 12px 26px #0000009e;
+  }
+  button.rel-card {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .rel-card[data-size='deck'] {
+    --rel-w: 100%;
+    max-width: 224px;
+  }
+  .rel-card[data-size='peek'] {
+    --rel-w: 96px;
+    --rel-inset: 5px;
+    border-radius: 9px;
+  }
+  .rel-card[data-size='share'] {
+    --rel-w: 82px;
+    --rel-inset: 4px;
+    border-radius: 8px;
+  }
+  .rel-card:focus-visible {
+    outline: 2px solid var(--rel-gold-hi);
+    outline-offset: 3px;
+  }
+  /* The metal frame: a gradient ring over everything. */
+  .rel-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(155deg, var(--rel-bronze-hi) 0%, var(--rel-bronze) 50%, var(--rel-bronze-hi) 100%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  .rel-card[data-lit='true']::after {
+    background: linear-gradient(155deg, var(--rel-gold-hi) 0%, var(--rel-gold) 42%, var(--rel-gold-lo) 76%, var(--rel-gold-hi) 100%);
+  }
+  .rel-card[data-selected] {
+    box-shadow: 0 0 0 2px var(--rel-gold-hi), 0 18px 36px #000000d9;
+  }
+
+  .rel-arch {
+    position: absolute;
+    inset: var(--rel-inset);
+    z-index: 2;
+    overflow: hidden;
+    border: 1.25px solid color-mix(in srgb, var(--rel-bronze-hi) 60%, transparent);
+    border-radius: 52% 52% 8px 8px / 17% 17% 8px 8px;
+  }
+  .rel-card[data-lit='true'] .rel-arch {
+    border-color: color-mix(in srgb, var(--rel-gold-hi) 68%, transparent);
+  }
+  .rel-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: brightness(0.42) saturate(0.24) contrast(1.06);
+  }
+  [data-lit='true'] > .rel-art,
+  [data-lit='true'] > .rel-arch > .rel-art {
+    filter: brightness(1.06) saturate(1.08) contrast(1.04);
+  }
+  .rel-scrim {
+    position: absolute;
+    inset: 0;
+  }
+  /* Lit: a warm light behind the glass. */
+  .rel-card[data-lit='true'] .rel-scrim {
+    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--rel-gold-hi) 14%, transparent) 0%, transparent 62%);
+  }
+  /* Cards with text fade into obsidian under it. */
+  .rel-card:is([data-size='hand'], [data-size='deck']) .rel-scrim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 46%, color-mix(in srgb, var(--rel-base) 88%, transparent) 69%, var(--rel-base) 80%);
+  }
+  .rel-keystone {
+    position: absolute;
+    top: 3.5px;
+    left: 50%;
+    z-index: 5;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--rel-base);
+    background: var(--rel-bronze-hi);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .rel-card[data-lit='true'] .rel-keystone {
+    background: linear-gradient(135deg, var(--rel-gold-hi), var(--rel-gold));
+  }
+  .rel-card:is([data-size='peek'], [data-size='share']) .rel-keystone {
+    top: 2px;
+    width: 6px;
+    height: 6px;
+  }
+
+  /* Top-left: value, icon, check. */
+  .rel-stat {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 36px;
+    padding: 6px 5px;
+    border: 1px solid color-mix(in srgb, var(--rel-bronze-hi) 60%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--rel-base) 82%, transparent);
+  }
+  .rel-card[data-lit='true'] .rel-stat {
+    border-color: color-mix(in srgb, var(--rel-gold) 60%, transparent);
+  }
+  .rel-stat-value {
+    color: var(--rel-title-off);
+    font-size: var(--fs-12);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .rel-card[data-lit='true'] .rel-stat-value {
+    color: var(--rel-title);
+  }
+  .rel-icon {
+    display: block;
+    flex: none;
+    color: var(--rel-gold-hi);
+  }
+  .rel-icon[data-icon='life'] {
+    color: var(--rel-life);
+  }
+  .rel-icon[data-icon='mana'] {
+    color: var(--rel-mana);
+  }
+  .rel-icon[data-icon='fire'] {
+    color: var(--dmg-fire);
+  }
+  .rel-icon[data-icon='cold'] {
+    color: var(--dmg-cold);
+  }
+  .rel-icon[data-icon='lightning'] {
+    color: var(--dmg-lightning);
+  }
+  .rel-card[data-lit='false'] .rel-icon {
+    opacity: 0.6;
+  }
+  .rel-check {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--rel-gold-hi), var(--rel-gold));
+    color: var(--on-accent);
+  }
+  .rel-card[data-lit='true'] .rel-check {
+    display: block;
+  }
+  .rel-card:is([data-size='peek'], [data-size='share']) .rel-stat {
+    top: 5px;
+    left: 5px;
+    gap: 3px;
+    min-width: 28px;
+    padding: 4px 3px;
+    border-radius: 6px;
+  }
+  .rel-card:is([data-size='peek'], [data-size='share']) .rel-stat-value {
+    font-size: var(--fs-11);
+  }
+  .rel-card:is([data-size='peek'], [data-size='share']) :is(.rel-icon, .rel-check) {
+    width: 13px;
+    height: 13px;
+  }
+
+  .rel-foot {
+    position: absolute;
+    inset-inline: 12px;
+    bottom: 13px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rel-rule {
+    position: relative;
+    width: 82%;
+    height: 1px;
+    margin-bottom: 7px;
+    background: linear-gradient(90deg, transparent, var(--rel-bronze-hi), transparent);
+  }
+  .rel-rule::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: var(--rel-bronze-hi);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .rel-card[data-lit='true'] .rel-rule {
+    background: linear-gradient(90deg, transparent, var(--rel-gold), transparent);
+  }
+  .rel-card[data-lit='true'] .rel-rule::after {
+    background: var(--rel-gold-hi);
+  }
+  .rel-name {
+    color: var(--rel-title-off);
+    font-family: var(--font-display);
+    font-size: var(--fs-14);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .rel-card[data-size='hand'] .rel-name {
+    font-size: var(--fs-12);
+  }
+  .rel-reward {
+    margin-top: 3px;
+    color: var(--rel-sub-off);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .rel-card[data-size='hand'] .rel-reward {
+    font-size: var(--fs-11);
+  }
+  .rel-card[data-lit='true'] .rel-name {
+    color: var(--rel-title);
+  }
+  .rel-card[data-lit='true'] .rel-reward {
+    color: var(--rel-sub);
+  }
+
+  /* Checklist row picture: the glass alone. */
+  .rel-card[data-size='thumb'] {
+    --rel-w: 38px;
+    aspect-ratio: 38 / 54;
+    border-radius: 6px;
+    box-shadow: none;
+  }
+  .rel-card[data-size='thumb']::after {
+    padding: 1px;
+  }
+
+  .rel-fan-wrap {
+    position: relative;
+  }
+  /* How many lit cards a short fan leaves out. */
+  .rel-more {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: 3px 8px;
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-pill);
+    background: var(--rel-base);
+    color: var(--rel-gold-hi);
+    font-size: var(--fs-12);
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Fan. Each item sits in a flat row; the arc is a transform, so it never changes the layout. */
+  .rel-fan {
+    --fan-w: 160px;
+    --fan-overlap: 82px;
+    --fan-lift: 16px;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-start;
+    justify-content: safe center;
+    margin: 0;
+    /* Room for the tilted corners at the sides, the lift above and the drop below. */
+    padding: calc(var(--fan-lift) + 14px) calc(var(--fan-w) * 0.3) calc(var(--fan-w) * 0.3);
+    list-style: none;
+  }
+  /* A picture of a few cards: it doesn't scroll, and the tilted corners may reach past the row. */
+  .rel-fan:not([data-scroll]) {
+    justify-content: center;
+    padding-inline: 12px;
+  }
+  .rel-fan[data-scroll] {
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .rel-fan[data-scroll]::-webkit-scrollbar {
+    display: none;
+  }
+  .rel-fan[data-spread='wide'] {
+    --fan-overlap: 38px;
+  }
+  .rel-fan[data-size='peek'] {
+    --fan-w: 96px;
+    --fan-overlap: 46px;
+    --fan-lift: 10px;
+  }
+  .rel-fan[data-size='share'] {
+    --fan-w: 82px;
+    --fan-overlap: 38px;
+    --fan-lift: 8px;
+  }
+  .rel-fan > li {
+    position: relative;
+    flex: none;
+    width: var(--fan-w);
+    z-index: var(--z);
+    transform: rotate(var(--rot)) translateY(calc(var(--drop) * var(--fan-w)));
+    transform-origin: bottom center;
+  }
+  .rel-fan > li + li {
+    margin-left: calc(var(--fan-overlap) * -1);
+  }
+  .rel-fan > li[data-active] {
+    z-index: 40;
+    transform: translateY(calc(var(--fan-lift) * -1));
+  }
+  .rel-fan[data-scroll] > li:has(:focus-visible) {
+    z-index: 42;
+    transform: translateY(calc(var(--fan-lift) * -1));
+  }
+  @media (hover: hover) {
+    .rel-fan[data-scroll] > li:hover {
+      z-index: 41;
+      transform: translateY(calc(var(--fan-lift) * -1));
+    }
+    /* Keeps the pointer on a card that has just lifted away from it. */
+    .rel-fan[data-scroll] > li:hover::after {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: calc(var(--fan-lift) * 2.5);
+    }
+    button.rel-card[data-size='deck']:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rel-card {
+      transition: transform 240ms var(--motion-ease), box-shadow 240ms var(--motion-ease);
+    }
+    .rel-art {
+      transition: filter 320ms var(--motion-ease);
+    }
+    .rel-fan[data-scroll] {
+      scroll-behavior: smooth;
+    }
+    .rel-fan > li {
+      transition: transform 240ms var(--motion-ease), margin-left 240ms var(--motion-ease), opacity 200ms, translate 240ms var(--motion-ease);
+    }
+    /* A newly lit card slides up into the hand. */
+    @starting-style {
+      .rel-fan > li {
+        opacity: 0;
+        translate: 0 18px;
+      }
+    }
+  }
+}

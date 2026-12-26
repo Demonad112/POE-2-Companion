@@ -6,7 +6,7 @@
  * prefs, caches, banner dismissals and every UI/fx setting. The file holds no
  * account, name, key or contact detail.
  */
-import type { FarmPersisted, PersistedState } from "./types";
+import type { Picks, FarmPersisted, PersistedState } from "./types";
 
 export const EXPORT_APP = "poe2-endgame-companion";
 export const EXPORT_VERSION = 1;
@@ -46,6 +46,13 @@ const isStr = (v: unknown): v is string => typeof v === "string" && v.length <= 
 const isStrArray = (v: unknown): v is string[] => Array.isArray(v) && v.length <= MAX_ITEMS && v.every(isStr);
 const isStrMap = (v: unknown): v is Record<string, string> =>
   isRecord(v) && Object.keys(v).length <= MAX_ITEMS && Object.entries(v).every(([k, x]) => isStr(k) && isStr(x));
+const isPicks = (v: unknown): v is Picks =>
+  isRecord(v) &&
+  Object.keys(v).length <= MAX_ITEMS &&
+  Object.entries(v).every(
+    ([k, x]) =>
+      isStr(k) && Array.isArray(x) && x.length <= 10 && x.every((n) => n === null || (Number.isInteger(n) && n >= 0 && n <= 100)),
+  );
 const onlyKeys = (o: Record<string, unknown>, allowed: readonly string[]) => Object.keys(o).every((k) => allowed.includes(k));
 
 class Invalid extends Error {}
@@ -93,9 +100,10 @@ function gems(v: unknown): NonNullable<PersistedState["gems"]> {
 }
 
 function campaign(v: unknown): NonNullable<PersistedState["campaign"]> {
-  if (!isRecord(v) || !onlyKeys(v, ["doneStepIds"])) return fail("Campaign section is not recognised.");
+  if (!isRecord(v) || !onlyKeys(v, ["doneStepIds", "picks"])) return fail("Campaign section is not recognised.");
   if (!isStrArray(v.doneStepIds)) return fail("Campaign list is invalid.");
-  return { doneStepIds: v.doneStepIds };
+  if (v.picks !== undefined && !isPicks(v.picks)) return fail("Campaign bonus picks are invalid.");
+  return { doneStepIds: v.doneStepIds, ...(v.picks !== undefined ? { picks: v.picks as Picks } : {}) };
 }
 
 function farm(v: unknown): FarmPersisted {
@@ -154,6 +162,21 @@ export function parseImport(text: string): ParseResult {
 
 const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 
+/** The file's picks win, one group at a time: a group the file leaves open keeps the player's own pick. */
+function mergePicks(own: Picks = {}, file: Picks = {}): { picks?: Picks } {
+  const ids = union(Object.keys(own), Object.keys(file));
+  if (ids.length === 0) return {};
+  const of = (p: Picks, id: string) => (Object.hasOwn(p, id) ? p[id]! : []);
+  return {
+    picks: Object.fromEntries(
+      ids.map((id) => {
+        const [a, b] = [of(own, id), of(file, id)];
+        return [id, Array.from({ length: Math.max(a.length, b.length) }, (_, i) => b[i] ?? a[i] ?? null)];
+      }),
+    ),
+  };
+}
+
 /**
  * Apply validated data. `replace` makes the saved progress equal the file (farm and
  * gems the file lacks are cleared); `merge` keeps everything already ticked and adds
@@ -202,7 +225,12 @@ export function applyImport(prev: PersistedState, data: ProgressData, mode: Impo
       : {}),
     ...(data.gems || prev.gems ? { gems: { ...prev.gems, ...data.gems } } : {}),
     ...(data.campaign || prev.campaign
-      ? { campaign: { doneStepIds: union(prev.campaign?.doneStepIds ?? [], data.campaign?.doneStepIds ?? []) } }
+      ? {
+          campaign: {
+            doneStepIds: union(prev.campaign?.doneStepIds ?? [], data.campaign?.doneStepIds ?? []),
+            ...mergePicks(prev.campaign?.picks, data.campaign?.picks),
+          },
+        }
       : {}),
   };
 }
