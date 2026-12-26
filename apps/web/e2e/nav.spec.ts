@@ -25,7 +25,7 @@ test('the tool tab bar shows on phones and the header keeps brand, Patch and Men
   expect(footer.y + footer.height).toBeLessThanOrEqual(barBox.y + 1)
 })
 
-const MORE_LINKS = ['Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', "What's new", 'Methodology']
+const MORE_LINKS = ['Atlas Tree', 'Campaign Reliquary', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', "What's new", 'Methodology']
 
 test('More opens the pages without a tab, and Search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -53,6 +53,14 @@ test('More is current on the pages no tab covers', async ({ page }) => {
   }
 })
 
+test('Campaign is current on the Reliquary', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('reliquary/')
+  const bar = tabBar(page)
+  await expect(bar.getByRole('link', { name: 'Campaign' })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('button', { name: 'More' })).not.toHaveAttribute('aria-current', 'page')
+})
+
 for (const width of [280, 320, 390]) {
   test(`every route is one tap from the tab bar or its More sheet at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 640 })
@@ -66,7 +74,7 @@ for (const width of [280, 320, 390]) {
     // The Home tab's path is the site root, whatever base path the build uses.
     const base = (await bar.getByRole('link', { name: 'Home' }).evaluate((a) => new URL((a as HTMLAnchorElement).href).pathname)).replace(/\/+$/, '')
     const hrefs = paths.map((p) => p.slice(base.length).replace(/\/+$/, '') || '/')
-    for (const route of ['/', '/checklist', '/campaign', '/atlas', '/character', '/trade', '/whats-new', '/methodology']) {
+    for (const route of ['/', '/checklist', '/campaign', '/reliquary', '/atlas', '/character', '/trade', '/whats-new', '/methodology']) {
       expect(hrefs, route).toContain(route)
     }
     // Hidden pages (src/lib/pageAvailability.ts).
