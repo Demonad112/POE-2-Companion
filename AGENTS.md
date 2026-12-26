@@ -100,6 +100,8 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 
 Before pushing code, run `bash scripts/preflight.sh` in the main session (keep it in step with `ci.yml`). It doesn't run e2e, `pob2-data` or `pob-calc`; the last two run when a change touches the paths listed in the `changes` job of `ci.yml`, which include `package.json`, `package-lock.json` and the workflows. Don't run it while `phone-ui-checker` is running: both can rebuild `apps/web/out`.
 
+The SessionStart hook `.claude/hooks/session-summary.mjs` lists the open PRs, their files and overlaps with the current branch.
+
 The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed code in `apps/` or `packages/` fails typecheck or lint. It takes about 25 seconds, and nothing when the code hasn't changed since the last pass.
 
 ## Handoff Docs
