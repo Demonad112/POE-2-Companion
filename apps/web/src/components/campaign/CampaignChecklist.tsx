@@ -258,7 +258,7 @@ export function CampaignChecklist() {
                 </div>
               ) : null}
               {total > 0 ? (
-                <div className="act-tab-extra">
+                <div className="max-[981px]:hidden">
                   <Gauge done={n} total={total} label={`${a.title} progress`} hideLabel size="sm" />
                 </div>
               ) : null}
