@@ -22,6 +22,7 @@ export const ERR_ROUTES = [
   'home',
   'start',
   'campaign',
+  'reliquary',
   'builds',
   'checklist',
   'atlas',

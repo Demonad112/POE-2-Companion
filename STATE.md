@@ -17,7 +17,11 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds.
 
-- **Campaign Reliquary, Home panel (PR 4 of 4, merges last):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its script budget.
+- **Campaign page cards (2026-12-26):** Campaign opens with the Reliquary share card (counts, four totals, Copy build summary), its 26 permanent rewards are card rows, and the full reward totals fold under the card. Glossary links in the guide text load after the page, to stay inside its JS budget.
+
+- **Campaign Reliquary, page (2026-12-26):** `/reliquary/` shows the 26 permanent rewards as cards: totals, the hand, an inspector with the five bonus picks, and a deck with Act and Status filters. It is in More, and Campaign is the current tab there. Lit cards are the same ticks as Campaign.
+
+- **Campaign Reliquary, Home (2026-12-26):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its JS budget. One test ticks on Campaign and on the Reliquary and checks all three pages (`e2e/reliquary-sync.spec.ts`).
 
 ## Open work, in priority order
 
@@ -123,6 +127,7 @@ Labels in brackets are the ones code comments and tests use.
 | PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
 | PoB 0.28.0 | #164, `claude/pin-pob-calc-0-28-0` | Data, oracles and calculator on 0.28.0 (patch 1.0.1), renamed shield and quarterstaff types handled and tested |
 | Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added (removed later at the owner's request), UI skills moved to `.claude/skills/` |
+| No session links | `claude/no-session-links` | Claude Code no longer adds a session link to commits and PRs (`attribution.sessionUrl` in `.claude/settings.json`); the Co-Authored-By line stays |
 | One status file | #131 | `STATE.md` rewritten, finished plans removed |
 | Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
 | Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
@@ -141,6 +146,6 @@ Labels in brackets are the ones code comments and tests use.
 | Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
 | Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
-| Campaign Reliquary 1: cards | `claude/reliquary-foundation` | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`); no page shows them until the next three PRs |
+| Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

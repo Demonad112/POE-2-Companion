@@ -7,6 +7,7 @@ export const SITE_ROUTES = [
   '',
   'start',
   'campaign',
+  'reliquary',
   'builds',
   'checklist',
   'atlas',

@@ -82,6 +82,13 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     href: "/trade",
   },
   {
+    id: "reliquary",
+    title: "Campaign Reliquary",
+    subtitle: "All 26 permanent campaign rewards as cards: claim them, pick bonuses, see your totals",
+    category: "Page",
+    href: "/reliquary",
+  },
+  {
     id: "whats-new",
     title: "What's new",
     subtitle: "Every app change and data regeneration, newest first",

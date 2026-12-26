@@ -44,7 +44,7 @@ function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got
  * Permanent rewards claimed so far, summed from the ticked confirmed steps: weapon set points, Spirit (of 100), the
  * three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
  * Reported (unconfirmed) rows and choice bonuses are listed apart and never added to a total.
- * Phones show one line, the claimed count, until it is opened, so the act's ticks start on the first screen.
+ * One line until it is opened: the share card above already shows the main four, and the act's ticks stay near the top.
  */
 export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
   const [open, setOpen] = useState(false);
@@ -56,16 +56,8 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
   const choicesMade = CHOICE_STEPS.filter((s) => done.has(s.id)).length;
 
   return (
-    <section aria-labelledby="reward-tracker-title" className="card flex flex-col p-4 max-[981px]:py-0" data-reward-tracker data-no-lift>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 max-[981px]:hidden">
-        <h2 id="reward-tracker-title" className="font-heading text-[length:var(--fs-18)] font-bold text-ink">
-          Permanent rewards
-        </h2>
-        <span className="text-sm text-ink-mute" data-reward-claimed>
-          {claimed} of {REWARD_STEPS.length} claimed
-        </span>
-      </div>
-      <h2 className="min-[981px]:hidden">
+    <section aria-labelledby="reward-tracker-title" className="card flex flex-col px-4 py-0" data-reward-tracker data-no-lift>
+      <h2 id="reward-tracker-title">
         <button
           type="button"
           aria-expanded={open}
@@ -75,15 +67,19 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
         >
           <span className="font-heading text-[length:var(--fs-18)] font-bold text-ink">Permanent rewards</span>
           <span className="flex items-center gap-2 text-sm text-ink-mute">
-            {claimed} of {REWARD_STEPS.length} claimed
+            All totals and benches
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={`size-4 transition-transform ${open ? "rotate-90" : ""}`}>
               <path d="M7.5 5l5 5-5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
         </button>
       </h2>
-      <div id="reward-totals" className={`flex flex-col gap-3 max-[981px]:pb-4 min-[981px]:pt-3 ${open ? "" : "max-[981px]:hidden"}`}>
-        <p className="-mt-2 text-sm text-ink-mute" data-reward-breakdown>
+      <div id="reward-totals" className={`flex-col gap-3 pb-4 ${open ? "flex" : "hidden"}`}>
+        <p className="text-sm text-ink-mute" data-reward-breakdown>
+          <span data-reward-claimed>
+            {claimed} of {REWARD_STEPS.length} claimed
+          </span>
+          {": "}
           {REWARD_COUNT_LABEL}
         </p>
 

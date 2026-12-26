@@ -16,6 +16,7 @@ async function openSearch(page: Page) {
 
 const ROUTES = [
   { path: '', heading: /Path of Exile 2/ },
+  { path: 'reliquary/', heading: 'Campaign Reliquary' },
   { path: 'checklist/', heading: 'Progression Checklist' },
   { path: 'atlas/', heading: /Atlas/ },
   { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /Start your endgame/ },

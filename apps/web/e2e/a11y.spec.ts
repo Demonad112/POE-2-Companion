@@ -24,6 +24,7 @@ const pages: Array<[string, string]> = [
   ['character empty', 'character/'],
   ['start', 'start/'],
   ['campaign', 'campaign/'],
+  ['reliquary', 'reliquary/'],
   ['builds', 'builds/'],
   ['checklist', 'checklist/'],
   ['atlas', 'atlas/'],

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGN_REWARD_TOTALS, REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, VERIFIED_REWARD_TOTALS, campaignActs, sumRewards } from "@/data/campaign";
+import { RELIQUARY_CARDS } from "@/data/reliquary";
+import { reliquaryTotals } from "@/lib/reliquaryTotals";
+import { litPercent } from "@/components/campaign/ShareCard";
+import { reliquarySummary } from "@/components/campaign/reliquarySummary";
 import { actRewardCount, choiceNote, isRewardStep, rewardLabel, zoneLine } from "@/components/campaign/rewardLabels";
 
 const allSteps = campaignActs.flatMap((a) => a.steps);
@@ -98,5 +102,35 @@ describe("campaign reward tracker and badges", () => {
       expect(byId.get(id)?.choice?.changeable).toBe("yes");
       expect(choiceNote(byId.get(id)!.choice!)).toBe("You can change this later on the Passive Skill screen.");
     }
+  });
+});
+
+describe("campaign share card", () => {
+  const ids = RELIQUARY_CARDS.map((c) => c.id);
+
+  it("gives every choice step a card row, since plain rows no longer list a choice", () => {
+    for (const s of allSteps) if (s.choice) expect(RELIQUARY_CARDS.find((c) => c.id === s.id)?.choices?.length).toBeGreaterThan(0);
+  });
+
+  it("reads 100 percent only when every card is lit", () => {
+    expect(litPercent(0, 26)).toBe(0);
+    expect(litPercent(25, 26)).toBe(96);
+    expect(litPercent(26, 26)).toBe(100);
+  });
+
+  it("copies the count, totals, picks and what is left as plain text", () => {
+    const venom = RELIQUARY_CARDS.find((c) => c.id === "campaign-a3-venom-crypts")!;
+    const picks = { [venom.id]: [0] };
+    const some = new Set(["campaign-a1-beira", venom.id]);
+    const text = reliquarySummary(some, reliquaryTotals(some, picks), "1.0.1").split("\n");
+    expect(text[0]).toBe("PoE2 Endgame Companion: Campaign Reliquary (patch 1.0.1)");
+    expect(text[1]).toBe("Lit: 2/26 cards");
+    expect(text[2]).toMatch(/^Bonuses: .*10%/);
+    expect(text[3]).toBe(`Chosen: ${venom.name}: ${venom.choices![0].options[0]}`);
+    expect(text[4]).toMatch(/^Still to get: /);
+    expect(text[4].split(", ")).toHaveLength(24);
+
+    const all = new Set(ids);
+    expect(reliquarySummary(all, reliquaryTotals(all, {}), "1.0.1")).toMatch(/Mana \+5%.*\n.*Every campaign reward claimed\.$/s);
   });
 });

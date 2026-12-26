@@ -1,0 +1,200 @@
+/* The /reliquary/ page around the cards. The card and the fan themselves are in reliquary.css. */
+@layer components {
+  .rlq-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rlq-total {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .rlq-total-icon {
+    display: grid;
+    grid-row: 1 / span 2;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+  }
+  .rlq-total > span:last-child {
+    grid-area: 2 / 2;
+    color: var(--ink-mute);
+    font-size: var(--fs-12);
+  }
+  .rlq-total > strong {
+    grid-area: 1 / 2;
+    color: var(--rel-gold-hi);
+    font-size: var(--fs-16);
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .rlq-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--ink-dim);
+    font-size: var(--fs-12);
+  }
+  .rlq-undo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 6px 6px 12px;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+  }
+
+  .rlq-stage {
+    min-width: 0;
+    padding: 14px 12px;
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-xl);
+    background: radial-gradient(ellipse at 50% 0%, var(--accent-soft) 0%, transparent 64%) var(--surface);
+  }
+  .rlq-empty {
+    padding: 46px 14px;
+    color: var(--ink-mute);
+    font-size: var(--fs-14);
+    text-align: center;
+  }
+
+  .rlq-inspector {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-lg);
+    background: var(--rel-base);
+  }
+  .rlq-inspector-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+  }
+  .rlq-inspector-name {
+    color: var(--rel-gold-hi);
+    font-family: var(--font-display);
+    font-size: var(--fs-18);
+    font-weight: 700;
+  }
+  .rlq-inspector-reward {
+    color: var(--ink);
+    font-size: var(--fs-14);
+    font-weight: 600;
+  }
+  .rlq-inspector-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rlq-inspector-actions .btn {
+    flex: 1 1 auto;
+  }
+  .rlq-picks,
+  .rlq-pick {
+    display: grid;
+    gap: 6px;
+  }
+  .rlq-pick-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: 6px;
+  }
+  .rlq-pick-option {
+    min-height: var(--tap-min);
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .rlq-pick-option:hover {
+    border-color: var(--accent-line);
+    color: var(--ink);
+  }
+  .rlq-pick-option[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .rlq-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+  .rlq-deck > li {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .rlq-deck-meta {
+    color: var(--ink-mute);
+    font-size: var(--fs-12);
+    line-height: 1.3;
+    text-align: center;
+  }
+  .rlq-deck-pick {
+    min-height: var(--tap-min);
+    padding: 0 12px;
+    color: var(--accent);
+    font-size: var(--fs-12);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  @media (width >= 641px) {
+    .rlq-totals {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .rlq-deck {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 981px) {
+    .rlq-stage {
+      padding: 20px 24px 24px;
+    }
+    .rlq-deck {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 24px 16px;
+    }
+    /* Text on the left; picks and buttons on the right. */
+    .rlq-inspector {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 32px;
+      padding: 18px 20px;
+    }
+    .rlq-inspector-text {
+      grid-row: 1 / span 2;
+    }
+    .rlq-inspector-actions {
+      align-self: start;
+    }
+  }
+}
