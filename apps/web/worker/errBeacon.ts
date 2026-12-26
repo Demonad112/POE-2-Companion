@@ -30,7 +30,6 @@ export const ERR_ROUTES = [
   'character',
   'methodology',
   'trade',
-  'whats-new',
   'other',
 ] as const
 export type ErrRoute = (typeof ERR_ROUTES)[number]

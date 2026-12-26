@@ -63,7 +63,7 @@ const NEXT_LINE = '1.0'
  */
 export interface PatchStory {
   heroPatch: string
-  /** The Home hero's one line. It claims no more than the status list on What's new. */
+  /** The Home hero's one line. It claims no more than the status list on About the data. */
   lede: string
   statusHeading: string
   statusNote: string | null
