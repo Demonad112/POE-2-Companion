@@ -13,7 +13,9 @@
 /sw.js
   Cache-Control: no-cache
 
+# /*.json below also matches the engine's manifest and runs first (byte order), so drop its copy of the header.
 /pob-calc/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /*.json

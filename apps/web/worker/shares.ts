@@ -30,6 +30,10 @@ export interface ShareBody {
   nf: string
 }
 
+/** `?1` day, `?2` cap. No row comes back once the count is past the cap. */
+export const COUNT_CREATE_SQL =
+  'INSERT INTO share_creates (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 WHERE n <= ?2 RETURNING n'
+
 export interface ShareStore {
   /** The stored body, or null if missing or expired at `now`. */
   get(id: string, now: number): Promise<string | null>
@@ -43,8 +47,11 @@ export interface ShareStore {
    * migration, no change to the share's own row, and a 11-character id can never collide with it. Expires with it.
    */
   putPreview(id: string, preview: string, now: number, expiresAt: number): Promise<void>
-  /** Adds one to today's create count and returns the new count. */
-  countCreate(day: string): Promise<number>
+  /**
+   * Adds one to today's create count and returns the new count. The count stops at `cap` + 1: from there nothing is
+   * written and any number above `cap` comes back, so refused requests don't spend D1 writes.
+   */
+  countCreate(day: string, cap: number): Promise<number>
   /** Deletes expired shares and create counts from before `oldestDay`. */
   purge(now: number, oldestDay: string): Promise<void>
 }
@@ -245,7 +252,7 @@ async function create(req: Request, deps: Deps): Promise<Response> {
   const body = validateCreate(input)
   if (typeof body === 'string') return json(deps, 400, { error: body })
   const now = deps.now()
-  if ((await deps.store.countCreate(utcDay(now))) > deps.dailyCap) return json(deps, 429, { error: 'daily share limit reached' })
+  if ((await deps.store.countCreate(utcDay(now), deps.dailyCap)) > deps.dailyCap) return json(deps, 429, { error: 'daily share limit reached' })
   const id = await canonicalId(body)
   const ok = await deps.store.put(id, JSON.stringify(body), now, now + TTL_MS)
   if (!ok) return json(deps, 409, { error: 'id collision' })
@@ -340,8 +347,10 @@ export function memoryStore(): ShareStore & { rows: Map<string, { body: string; 
     async putPreview(id, preview, now, expiresAt) {
       rows.set(PREVIEW_KEY(id), { body: preview, createdAt: now, expiresAt })
     },
-    async countCreate(day) {
-      const n = (counts.get(day) ?? 0) + 1
+    async countCreate(day, cap) {
+      const prior = counts.get(day) ?? 0
+      if (prior > cap) return Number.MAX_SAFE_INTEGER
+      const n = prior + 1
       counts.set(day, n)
       return n
     },

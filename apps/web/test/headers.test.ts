@@ -66,5 +66,17 @@ describe('Cloudflare _headers', () => {
     it('caches the browser PoB engine forever, as its folder carries the release hash', () => {
       expect(rules.get('/pob-calc/*')).toContain('Cache-Control: public, max-age=31536000, immutable')
     })
+
+    // Workers applies every matching rule, in byte order of its pattern, and joins a repeated header with a comma.
+    it.each(['/pob-calc/abc/manifest.json', '/pob-calc/abc/pob.wasm', '/passive-tree.json'])('%s gets one Cache-Control', (path) => {
+      const matches = (pattern: string) => new RegExp(`^${pattern.replace(/[.+?]/g, '\\$&').replace(/\*/g, '.*')}$`).test(path)
+      let values: string[] = []
+      for (const pattern of [...rules.keys()].filter(matches).sort()) {
+        const lines = rules.get(pattern)!
+        if (lines.includes('! Cache-Control')) values = []
+        values.push(...lines.filter((l) => l.startsWith('Cache-Control:')))
+      }
+      expect(values).toEqual(['Cache-Control: public, max-age=31536000, immutable'])
+    })
   })
 })
