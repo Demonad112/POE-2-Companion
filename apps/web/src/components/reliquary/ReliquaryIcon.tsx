@@ -15,10 +15,10 @@ const PATHS: Record<CardIcon, string> = {
 };
 
 /** The stat's icon. Decorative: the text beside it says the same thing. */
-export function ReliquaryIcon({ name }: { name: CardIcon }) {
+export function ReliquaryIcon({ icon, size = 16 }: { icon: CardIcon; size?: number }) {
   return (
-    <svg className="rel-icon" data-icon={name} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={PATHS[name]} />
+    <svg className="rel-icon" data-icon={icon} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={PATHS[icon]} />
     </svg>
   );
 }

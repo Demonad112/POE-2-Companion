@@ -58,7 +58,7 @@ export function ReliquaryCard({ card, lit, picks, size, selected, onPress, press
       <span className="rel-keystone" />
       <span className="rel-stat">
         <span className="rel-stat-value">{face.stat}</span>
-        <ReliquaryIcon name={card.icon} />
+        <ReliquaryIcon icon={card.icon} />
         <svg className="rel-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4.4 8.3l2.4 2.4 4.8-5" />
         </svg>

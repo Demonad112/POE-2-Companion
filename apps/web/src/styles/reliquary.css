@@ -152,8 +152,7 @@
   }
   .rel-icon {
     display: block;
-    width: 16px;
-    height: 16px;
+    flex: none;
     color: var(--rel-gold-hi);
   }
   .rel-icon[data-icon='life'] {
@@ -306,7 +305,11 @@
     /* Room for the tilted corners at the sides, the lift above and the drop below. */
     padding: calc(var(--fan-lift) + 14px) calc(var(--fan-w) * 0.3) calc(var(--fan-w) * 0.3);
     list-style: none;
-    overflow: clip;
+  }
+  /* A picture of a few cards: it doesn't scroll, and the tilted corners may reach past the row. */
+  .rel-fan:not([data-scroll]) {
+    justify-content: center;
+    padding-inline: 12px;
   }
   .rel-fan[data-scroll] {
     overflow: auto hidden;
