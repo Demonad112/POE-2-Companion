@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 
 const binderCard = (page: Page, id: string) => page.locator(`[data-binder-card="${id}"]`).getByRole('button')
 const count = (page: Page) => page.locator('[data-lit-count]')
-const act = (page: Page, n: number) => page.getByRole('group', { name: 'Act' }).getByRole('button', { name: new RegExp(`^Act ${n},`) })
+const act = (page: Page, n: number) => page.getByRole('group', { name: 'Act' }).getByRole('button', { name: new RegExp(`^Act ${n} `) })
 
 test('claiming the next card moves to the one after it, and survives a reload', async ({ page }) => {
   await page.goto('reliquary/')

@@ -129,14 +129,13 @@ export function ReliquaryPage() {
                 type="button"
                 aria-pressed={a === shown}
                 data-gap={gap || undefined}
-                aria-label={`Act ${a}, ${have} of ${cards.length} claimed${gap ? ", has a missed card" : ""}`}
                 onClick={() => {
                   setAct(a);
                   setDid(null);
                 }}
               >
-                <strong>{a}</strong>
-                <span>{have}/{cards.length}</span>
+                <strong><span className="sr-only">Act </span>{a}</strong>
+                <span>{have}/{cards.length}<span className="sr-only"> claimed{gap ? ", has a missed card" : ""}</span></span>
               </button>
             );
           })}
