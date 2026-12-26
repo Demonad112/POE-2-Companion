@@ -47,16 +47,15 @@ export function ReliquaryCard({ card, lit, picks, size, selected, onPress, press
     "data-size": size,
     "data-lit": lit,
     "data-selected": selected || undefined,
-    "aria-label": label,
   };
   const body = size === "thumb" ? <Art id={card.id} /> : (
     <>
-      <span className="rel-arch">
+      <span className="rel-arch" aria-hidden>
         <Art id={card.id} sizes={size === "hand" ? "160px" : size === "deck" ? "(width < 520px) 45vw, 224px" : undefined} />
         <span className="rel-scrim" />
       </span>
-      <span className="rel-keystone" />
-      <span className="rel-stat">
+      <span className="rel-keystone" aria-hidden />
+      <span className="rel-stat" aria-hidden>
         <span className="rel-stat-value">{face.stat}</span>
         <ReliquaryIcon icon={card.icon} />
         <svg className="rel-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -64,7 +63,7 @@ export function ReliquaryCard({ card, lit, picks, size, selected, onPress, press
         </svg>
       </span>
       {(size === "hand" || size === "deck") && (
-        <span className="rel-foot">
+        <span className="rel-foot" aria-hidden>
           <span className="rel-rule" />
           <span className="rel-name">{card.name}</span>
           <span className="rel-reward">{face.reward}</span>
@@ -74,10 +73,12 @@ export function ReliquaryCard({ card, lit, picks, size, selected, onPress, press
   );
   return onPress ? (
     <button type="button" {...attrs} aria-pressed={selected} onClick={onPress}>
+      {/* The name as hidden text, not aria-label: the printed value repeats the reward, so it is hidden from the name. */}
+      <span className="sr-only">{label}</span>
       {body}
     </button>
   ) : (
-    <span role="img" {...attrs}>
+    <span role="img" aria-label={label} {...attrs}>
       {body}
     </span>
   );
