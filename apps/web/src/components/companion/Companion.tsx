@@ -4,12 +4,15 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Wraith } from './Wraith'
-import { nextStepTitle } from '@/data/stepTitles'
+import { CAMPAIGN_STEP_TITLES } from '@/data/campaignStepTitles'
+import { STEP_TITLES } from '@/data/stepTitles'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { BASE_PATH } from '@/lib/basePath'
 import { hopKind, next, nodeFor, sameRoute, type Choice, type NodeContext, type NodeId } from '@/lib/companionTree'
 import { CURRENT_PATCH } from '@/lib/constants'
 import { isIdle, subscribeIdle } from '@/lib/idle'
+import { nextStep } from '@/lib/nextStep'
+import { countIn } from '@/lib/progressCount'
 import { recentCharacters, recentPath } from '@/lib/recentCharacters'
 
 /** Set once the visitor has opened the tip, so the hop stops for this session. Keep it module-private: it is the
@@ -50,7 +53,7 @@ function setFlag(store: 'local' | 'session', key: string): void {
  * current page. Non-modal: Esc, a click outside or Close shuts it and focus
  * returns to the figure. First visit: it hops and the click opens a three-line
  * tour (once, ever). After that it hops only when there is a next step and the
- * visitor has started the checklist or imported a character; the click opens
+ * visitor has ticked a step or imported a character; the click opens
  * "Next: {step}." (once per session); when the recent character was last read on another patch it hops once per
  * session too and opens the fix node with the patch notice. On phones it slides off the edge while the page scrolls
  * down and returns on scroll up or a second after scrolling stops.
@@ -73,8 +76,13 @@ export default function Companion() {
   const open = node !== null
   const path = usePathname() ?? '/'
   const { state } = usePersistedState()
-  const completed = state.checklist.completedStepIds
-  const step = nextStepTitle(completed)
+  const checklistDone = state.checklist.completedStepIds
+  const campaignDone = state.campaign?.doneStepIds ?? []
+  const step = nextStep({ campaign: CAMPAIGN_STEP_TITLES, checklist: STEP_TITLES, campaignDone, checklistDone })
+  const campaignStep = CAMPAIGN_STEP_TITLES.find((s) => !campaignDone.includes(s.id)) ?? null
+  // Ticks on retired ids don't count as progress.
+  const completed =
+    countIn(CAMPAIGN_STEP_TITLES.map((s) => s.id), campaignDone) + countIn(STEP_TITLES.map((s) => s.id), checklistDone)
   const recent = recentCharacters.get()[0]
 
   // The latest snapshot of the recent character (snapshots are oldest first) and whether it is from another patch.
@@ -83,7 +91,7 @@ export default function Companion() {
   const stale = Boolean(recent && was && was !== CURRENT_PATCH)
   const kind = hopKind({
     hasNextStep: step !== null,
-    completed: completed.length,
+    completed,
     hasRecent: Boolean(recent),
     tipSeen: tipDone,
     stalePatch: stale,
@@ -120,7 +128,7 @@ export default function Companion() {
     }
   }, [open, close])
 
-  let ctx: NodeContext = { path, step }
+  let ctx: NodeContext = { path, step, campaignStep }
   if (recent) {
     ctx = {
       ...ctx,

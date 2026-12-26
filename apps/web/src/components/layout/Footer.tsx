@@ -31,6 +31,9 @@ const TOOLS = withoutHidden([
 /** Short hash of the generated game data (hashed into the build by next.config.ts); "dev" outside a build. */
 const DATA_VERSION = (process.env.NEXT_PUBLIC_DATA_VERSION ?? "dev").slice(0, 8);
 
+/** The router leaves the page where it is when the address already ends in #backup, so bring the box up here. */
+const showBackup = () => document.getElementById("backup")?.scrollIntoView();
+
 export function Footer() {
   const resetProgress = useResetProgress();
   const { state } = usePersistedState();
@@ -127,6 +130,11 @@ export function Footer() {
                 <InstallButton className="footer-link" />
               </li>
               <li>
+                <Link href="/checklist#backup" className="footer-link" onClick={showBackup}>
+                  Back up progress
+                </Link>
+              </li>
+              <li>
                 <button
                   type="button"
                   onClick={() => dialog.current?.showModal()}
@@ -154,9 +162,18 @@ export function Footer() {
           <strong className="tabular text-ink">
             {steps} completed {steps === 1 ? "step" : "steps"}
           </strong>
-          , your ticked sub-steps, Atlas allocation and dashboard selections in this browser. It can&apos;t be undone.
+          , your ticked sub-steps, Campaign ticks, Atlas allocation, dashboard selections and saved character history
+          in this browser. Recently imported characters stay listed. It can&apos;t be undone.
         </p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+          <Link href="/checklist#backup" className="footer-link mr-auto"
+            onClick={() => {
+              dialog.current?.close();
+              showBackup();
+            }}
+          >
+            Back up first
+          </Link>
           <Button variant="primary" onClick={() => dialog.current?.close()}>
             Keep progress
           </Button>

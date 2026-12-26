@@ -41,9 +41,3 @@ export const STEP_TITLES: readonly StepTitle[] = [
   { id: "step-chain-expedition", title: "Expedition — Ruins of Kingsmarch → Olroth → crater" },
   { id: "step-juiced-loop", title: "Commit to a juiced single-mechanic farming loop" },
 ]
-
-/** The first step not ticked off, or null when the checklist is done. */
-export function nextStepTitle(completed: readonly string[]): StepTitle | null {
-  const done = new Set(completed)
-  return STEP_TITLES.find((s) => !done.has(s.id)) ?? null
-}

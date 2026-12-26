@@ -105,3 +105,13 @@ test('desktop Overview keeps figures left, and Next step over the reading on the
   expect(reading.x).toBe(next.x)
   expect(reading.y).toBeGreaterThan(next.y + next.height)
 })
+
+test('the reset dialog and its three actions fit a 320 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('')
+  await page.getByRole('button', { name: 'Reset all progress' }).click()
+  const dialog = page.getByRole('dialog', { name: /Reset all progress/ })
+  for (const item of [dialog, dialog.getByRole('link', { name: 'Back up first' }), dialog.getByRole('button', { name: 'Reset progress' })]) {
+    await expect(item).toBeInViewport({ ratio: 1 })
+  }
+})

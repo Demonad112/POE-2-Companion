@@ -3,9 +3,10 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { TREE, capLine, hopKind, next, nodeFor, sameRoute, shouldHop, startNode, type NodeId } from '@/lib/companionTree'
 import { acceptRecent, topFixOf } from '@/lib/recentCharacters'
+import { nextStep } from '@/lib/nextStep'
 
 const ids = Object.keys(TREE) as Exclude<NodeId, 'start'>[]
-const ROOTS: NodeId[] = ['menu', 'fix', 'next', 'atlas', 'farm', 'tip', 'tour1']
+const ROOTS: NodeId[] = ['menu', 'campaign', 'fix', 'next', 'atlas', 'farm', 'tip', 'tour1']
 const appDir = fileURLToPath(new URL('../src/app/', import.meta.url))
 
 describe('companion tree', () => {
@@ -75,6 +76,7 @@ describe('companion tree', () => {
     expect(startNode('/character/')).toBe('fix')
     expect(startNode('/checklist')).toBe('next')
     expect(startNode('/atlas/')).toBe('atlas')
+    expect(startNode('/campaign')).toBe('campaign')
     expect(startNode('/dashboard/')).toBe('farm')
     for (const p of ['/', '/trade/', '/methodology/', '/whats-new/']) expect(startNode(p), p).toBe('menu')
     expect(nodeFor('start', { path: '/atlas/' })).toBe(TREE.atlas)
@@ -94,11 +96,48 @@ describe('companion tree', () => {
     expect(TREE.tour3.choices).toEqual([{ label: 'Got it', to: 'start' }])
   })
 
-  it('reads "Next: {title}." on the tip, linking the step', () => {
-    const tip = nodeFor('tip', { step: { id: 'step-atlas-rules', title: 'Know the three rules of the Atlas rush' } })
-    expect(tip.text).toBe('Next: Know the three rules of the Atlas rush.')
-    expect(tip.choices[0]).toEqual({ label: 'Show me', href: '/checklist/#step-atlas-rules' })
+  // The three rows of the rule (lib/nextStep), as the companion says them.
+  const campaign = [{ id: 'campaign-a', title: 'Kill Beira' }, { id: 'campaign-b', title: 'Kill The Crowbell' }]
+  const checklist = [{ id: 'step-a', title: 'Enter the Ziggurat' }, { id: 'step-b', title: 'Know the Atlas' }]
+  const stepFor = (campaignDone: string[], checklistDone: string[] = []) =>
+    nextStep({ campaign, checklist, campaignDone, checklistDone })
+
+  it('names the next Checklist step once any Checklist step is ticked', () => {
+    for (const id of ['next', 'tip'] as const) {
+      const n = nodeFor(id, { step: stepFor(['campaign-a'], ['step-a']) })
+      expect(n.text).toBe('Next: Know the Atlas.')
+      expect(n.choices[0]).toEqual({ label: 'Show me', href: '/checklist#step-b' })
+    }
+  })
+
+  it('names the next Campaign step while only Campaign steps are ticked', () => {
+    for (const id of ['next', 'tip'] as const) {
+      const n = nodeFor(id, { step: stepFor(['campaign-a']) })
+      expect(n.text).toBe('Next: Kill The Crowbell.')
+      expect(n.choices[0]).toEqual({ label: 'Show me', href: '/campaign#campaign-b' })
+    }
+  })
+
+  it('offers Campaign and Checklist on next with nothing ticked, retired ids included', () => {
+    for (const done of [[], ['campaign-act1-boss']]) {
+      const n = nodeFor('next', { step: stepFor(done, ['step-retired']) })
+      expect(n.choices.map((c) => c.label)).toEqual(['Campaign', 'Checklist', 'Something else'])
+      expect(n.choices.map((c) => c.href)).toEqual(['/campaign/', '/checklist/', undefined])
+    }
+  })
+
+  it('falls back to the plain nodes once there is no step', () => {
     expect(nodeFor('tip', {})).toBe(TREE.tip)
+    expect(nodeFor('next', { step: null })).toBe(TREE.next)
+  })
+
+  it('names the next Campaign step on the Campaign page, then the Checklist once Campaign is finished', () => {
+    const n = nodeFor('start', { path: '/campaign/', campaignStep: campaign[1], step: stepFor([], ['step-a']) })
+    expect(n.text).toBe('Next in the Campaign: Kill The Crowbell.')
+    expect(n.choices[0]).toEqual({ label: 'Show me', href: '/campaign#campaign-b' })
+    const done = nodeFor('start', { path: '/campaign/', campaignStep: null })
+    expect(done).toBe(TREE.campaign)
+    expect(done.choices[0].href).toBe('/checklist/')
   })
 
   it('leads the fix node with the top fix, linking its tab', () => {
