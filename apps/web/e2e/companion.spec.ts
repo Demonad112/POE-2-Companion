@@ -46,7 +46,7 @@ test.describe('companion', () => {
     await expect(bubble(page)).toContainText('Click me any time')
     await expect(page.getByRole('button', { name: 'Next' })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(bubble(page)).toContainText('The checklist keeps your place.')
+    await expect(bubble(page)).toContainText('Campaign and the Checklist keep your place.')
     await page.getByRole('button', { name: 'Next' }).click()
     await expect(bubble(page)).toContainText('I nap when you go quiet.')
     await page.getByRole('button', { name: 'Got it' }).click()
@@ -69,6 +69,17 @@ test.describe('companion', () => {
     await page.getByRole('link', { name: 'Show me' }).click()
     await expect(page).toHaveURL(/\/checklist\/#step-atlas-rules$/)
     await expect(launcher(page)).toHaveAccessibleName('Companion guide')
+  })
+
+  test('a player with only Campaign ticks is sent to their next Campaign step', async ({ page }) => {
+    await seen(page, { tip: false })
+    await page.goto('campaign/')
+    await page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ }).click()
+    await page.goto('')
+    await launcher(page).click()
+    await expect(bubble(page)).toContainText('Next: Kill The Crowbell in the Hunting Grounds.')
+    await page.getByRole('link', { name: 'Show me' }).click()
+    await expect(page).toHaveURL(/\/campaign\/#campaign-a1-crowbell$/)
   })
 
   test('opens on the node for the page', async ({ page }) => {

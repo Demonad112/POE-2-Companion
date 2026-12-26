@@ -10,6 +10,7 @@ export type NodeId =
   | 'start'
   | 'menu'
   | 'next'
+  | 'campaign'
   | 'fix'
   | 'farm'
   | 'atlas'
@@ -29,6 +30,7 @@ export interface TreeNode {
 }
 
 import { FARM_PUBLIC } from './farmAvailability'
+import { stepHref, type NextStep, type StepRef } from './nextStep'
 
 const BACK: Choice = { label: 'Something else', to: 'menu' }
 const SKIP: Choice = { label: 'Skip the tour', to: 'menu' }
@@ -45,6 +47,11 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
   },
   next: {
     text: 'The checklist keeps your place. Open it to see your next step.',
+    choices: [{ label: 'Open the checklist', href: '/checklist/' }, BACK],
+  },
+  // Once the Campaign is finished; `nodeFor` names the next Campaign step until then.
+  campaign: {
+    text: 'Campaign done. The checklist takes you on from here.',
     choices: [{ label: 'Open the checklist', href: '/checklist/' }, BACK],
   },
   fix: {
@@ -116,7 +123,7 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
     choices: [{ label: 'Next', to: 'tour2' }, SKIP],
   },
   tour2: {
-    text: 'The checklist keeps your place. Import a character and I point at its top fix.',
+    text: 'Campaign and the Checklist keep your place. Import a character and I point at its top fix.',
     choices: [{ label: 'Next', to: 'tour3' }, SKIP],
   },
   tour3: {
@@ -127,6 +134,7 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
 
 /** Where `start` lands on each page; anything else (home, trade, methodology) gets the menu. */
 const PAGE_START: Record<string, Exclude<NodeId, 'start'>> = {
+  '/campaign/': 'campaign',
   '/character/': 'fix',
   '/checklist/': 'next',
   '/atlas/': 'atlas',
@@ -139,7 +147,7 @@ export function startNode(path: string): Exclude<NodeId, 'start'> {
   return PAGE_START[p] ?? 'menu'
 }
 
-/** What the visitor brings: the page, a recent character, the next checklist step. */
+/** What the visitor brings: the page, a recent character, the next steps. */
 export interface NodeContext {
   /** Pathname without the base path. */
   path?: string
@@ -152,8 +160,10 @@ export interface NodeContext {
     /** The patch of its latest snapshot, when it differs from the current one. */
     stalePatch?: { was: string; now: string } | null
   } | null
-  /** The first unticked checklist step. */
-  step?: { id: string; title: string } | null
+  /** The next step across Campaign and Checklist (`nextStep`); null once the Checklist is finished. */
+  step?: NextStep | null
+  /** The first unticked Campaign step; null once the Campaign is finished. */
+  campaignStep?: StepRef | null
 }
 
 const CAP = 140
@@ -166,14 +176,27 @@ export function capLine(text: string, cap = CAP): string {
   return `${(at > cap / 2 ? cut.slice(0, at) : cut).replace(/[\s,;:—–-]+$/, '')}…`
 }
 
+/** A line naming a step, with the link to it. */
+const stepNode = (lead: string, next: NextStep): TreeNode => ({
+  text: capLine(`${lead}: ${next.step.title}.`),
+  choices: [{ label: 'Show me', href: stepHref(next) }, BACK],
+})
+
 /** A node plus what only this visitor gets: the page's own start, the next step, a recent character's top fix. */
 export function nodeFor(id: NodeId, ctx: NodeContext = {}): TreeNode {
   if (id === 'start') return nodeFor(startNode(ctx.path ?? '/'), ctx)
   const node = TREE[id]
-  const { recent, step } = ctx
+  const { recent, step, campaignStep } = ctx
 
-  if (id === 'tip' && step) {
-    return { ...node, text: capLine(`Next: ${step.title}.`), choices: [{ label: 'Show me', href: `/checklist/#${step.id}` }, BACK] }
+  if (id === 'next' && step && !step.started) {
+    return {
+      text: 'Still in the story? Open Campaign. Past it? Open the Checklist.',
+      choices: [{ label: 'Campaign', href: '/campaign/' }, { label: 'Checklist', href: '/checklist/' }, BACK],
+    }
+  }
+  if ((id === 'next' || id === 'tip') && step) return stepNode('Next', step)
+  if (id === 'campaign' && campaignStep) {
+    return stepNode('Next in the Campaign', { list: 'campaign', step: campaignStep, started: true })
   }
 
   if (id === 'fix' && recent) {
@@ -221,7 +244,7 @@ export function sameRoute(
 
 /**
  * Why the wraith hops, if it does (after the tour). `stale`: the recent character was last read on another patch,
- * once per session. `tip`: there is a next step and the visitor has ticked a step or imported a character, once per
+ * once per session. `tip`: there is a next step and the visitor has ticked a Campaign or Checklist step or imported a character, once per
  * session. The patch notice outranks the tip because it says the numbers are out of date.
  */
 export function hopKind(o: {
@@ -237,7 +260,7 @@ export function hopKind(o: {
   return null
 }
 
-/** Hop gating: a hop is worth it for a stale patch, or for a tip once the visitor has started the checklist or imported a character. */
+/** Hop gating: a hop is worth it for a stale patch, or for a tip once the visitor has ticked a step or imported a character. */
 export function shouldHop(o: Parameters<typeof hopKind>[0]): boolean {
   return hopKind(o) !== null
 }

@@ -54,8 +54,20 @@ test('"Hide completed" hides a ticked step, and reset clears progress', async ({
   await page.getByRole('button', { name: 'Reset all progress' }).click()
   const confirm = page.getByRole('dialog', { name: /Reset all progress/ })
   await expect(confirm).toContainText('1 completed step')
+  await expect(confirm).toContainText('Campaign ticks')
+  await expect(confirm).toContainText('saved character history')
   await confirm.getByRole('button', { name: 'Reset progress' }).click()
   await expect(page.getByText('Step 1 of 31 · 0 done')).toBeVisible()
+})
+
+test('"Back up first" closes the reset dialog and goes to the backup box', async ({ page }) => {
+  await page.goto('')
+  await page.getByRole('button', { name: 'Reset all progress' }).click()
+  const confirm = page.getByRole('dialog', { name: /Reset all progress/ })
+  await confirm.getByRole('link', { name: 'Back up first' }).click()
+  await expect(page).toHaveURL(/\/checklist\/#backup$/)
+  await expect(confirm).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Export file' })).toBeInViewport()
 })
 
 test('a Path of Building code gets the full analysis, with what a code lacks named', async ({ page }) => {

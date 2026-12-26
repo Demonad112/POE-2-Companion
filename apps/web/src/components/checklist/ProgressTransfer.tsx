@@ -12,6 +12,10 @@ import {
   type ProgressData,
 } from "@/lib/progressTransfer";
 
+// Said on the box and again in the import dialog.
+const BACKED_UP = "Campaign, Checklist and Atlas";
+const NOT_BACKED_UP = "Saved characters are not in the file.";
+
 /**
  * Save progress to a JSON file and load it back, so it survives a cleared browser or
  * moves to another device. Lives on the Checklist, where the progress is ticked off.
@@ -65,10 +69,19 @@ export function ProgressTransfer() {
   };
 
   return (
-    <div data-surface="data" className="card flex flex-wrap items-center justify-between gap-3 p-4">
+    <section
+      id="backup"
+      aria-labelledby="backup-title"
+      data-surface="data"
+      className="card flex flex-wrap items-center justify-between gap-3 p-4"
+    >
       <div className="min-w-0">
-        <h2 className="label-field">Back up progress</h2>
-        <p className="mt-1 text-sm text-ink-dim">Save your checklist, Atlas and farm progress to a file, or load one.</p>
+        <h2 id="backup-title" className="label-field">
+          Back up progress
+        </h2>
+        <p className="mt-1 text-sm text-ink-dim">
+          Save your {BACKED_UP} progress to a file, or load one. {NOT_BACKED_UP}
+        </p>
         <p role="status" className={`mt-1 text-sm ${message?.kind === "error" ? "text-danger" : "text-ink-dim"}`}>
           {message?.text}
         </p>
@@ -99,8 +112,7 @@ export function ProgressTransfer() {
         </h2>
         <p id="import-body" className="mt-3 text-sm text-ink-dim">
           <strong className="text-ink">Merge</strong> keeps what you have ticked and adds the file&apos;s.{" "}
-          <strong className="text-ink">Replace</strong> makes your checklist, Atlas and farm progress match the file. Your
-          character history is not touched.
+          <strong className="text-ink">Replace</strong> makes your {BACKED_UP} progress match the file. {NOT_BACKED_UP}
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button onClick={cancel}>Cancel</Button>
@@ -112,6 +124,6 @@ export function ProgressTransfer() {
           </Button>
         </div>
       </dialog>
-    </div>
+    </section>
   );
 }

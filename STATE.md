@@ -15,7 +15,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Character page audit (2026-12-24):** fixes for its 8 major issues are merged (#157) and were looked at on the live site; the over-reserved spirit message wasn't seen there, a core test covers it. The 13 minor and 5 polish findings are untouched.
 
-- **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds.
+- **Simpler site (settled 2026-12-24):** four batches in [docs/plans/simpler-site](docs/plans/simpler-site/README.md), merged in order. Batch 1 is #162: the Character page has My Character, Builds and Compare tabs. Batch 2 is #163: it hides Start here and Builds. Batch 4 (`claude/awesome-bohr-c0z4j7`): the companion follows Campaign and Checklist, the footer links to the backup box and the reset dialog offers it first. Batch 3 is #175: Methodology and What's new are one About the data page.
 
 - **Campaign page cards (2026-12-26):** Campaign opens with the Reliquary share card (counts, four totals, Copy build summary), its 26 permanent rewards are card rows, and the full reward totals fold under the card. Glossary links in the guide text load after the page, to stay inside its JS budget.
 
@@ -151,5 +151,6 @@ Labels in brackets are the ones code comments and tests use.
 | Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
 | Campaign Reliquary binder | `claude/reliquary-binder` | Reliquary page rebuilt for phones: next card, act tabs, missed-card bar, card sheet with picks, act window; the filter deck and inspector are gone |
 | Claude Code helpers | `claude/modest-euler-rynrr6` | Report-only agents (`.claude/agents/`; `preflight-runner` later dropped as it added little over the script), a Stop hook for typecheck and lint, and `scripts/preflight.sh`; when to use each is in `AGENTS.md` |
+| Simpler site 4: companion, backup, reset | `claude/awesome-bohr-c0z4j7` | The companion names the next Campaign or Checklist step and has a Campaign page line, "Back up progress" in the footer goes to the box on Checklist, the box says saved characters are not in the file, the reset dialog names what it deletes and offers "Back up first" |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

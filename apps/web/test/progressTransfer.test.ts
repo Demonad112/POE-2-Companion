@@ -148,6 +148,12 @@ describe("campaign progress travels with the export", () => {
     expect(replaced.campaign).toBeUndefined();
   });
 
+  it("restores Campaign ticks from a backup after a reset", () => {
+    const backup = JSON.stringify(buildExport(state({ campaign: { doneStepIds: ["campaign-a", "campaign-b"] } })));
+    const restored = applyImport(defaultState(), parsed(backup), "replace");
+    expect(restored.campaign?.doneStepIds).toEqual(["campaign-a", "campaign-b"]);
+  });
+
   it("rejects a malformed campaign section", () => {
     const base = buildExport(state()).data;
     expect(parseImport(file({ ...base, campaign: { doneStepIds: [1] } })).ok).toBe(false);
