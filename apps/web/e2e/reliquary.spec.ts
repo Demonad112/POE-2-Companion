@@ -27,7 +27,8 @@ test('claiming the next card moves to the one after it, and survives a reload', 
 test('a card with a bonus asks for the pick before it can be claimed', async ({ page }) => {
   await page.goto('reliquary/#campaign-a3-venom-crypts')
   const sheet = page.getByRole('dialog', { name: "Servi's Venom" })
-  await expect(sheet.getByRole('button', { name: 'Pick a bonus to claim' })).toHaveAttribute('aria-disabled', 'true')
+  // Until a bonus is picked, the claim button turns the card to its picks.
+  await sheet.getByRole('button', { name: 'Pick a bonus to claim' }).click()
   await sheet.getByRole('button', { name: /Stun Threshold/ }).click()
   await sheet.getByRole('button', { name: 'Claim card' }).click()
   await expect(sheet).toBeHidden()
@@ -37,6 +38,7 @@ test('a card with a bonus asks for the pick before it can be claimed', async ({ 
   await expect(sheet).toBeHidden()
   await act(page, 3).click()
   await binderCard(page, 'campaign-a3-venom-crypts').click()
+  await sheet.getByRole('button', { name: 'How to get it' }).click()
   await expect(sheet.getByRole('button', { name: /Stun Threshold/ })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
@@ -45,6 +47,7 @@ test('a card with a bonus asks for the pick before it can be claimed', async ({ 
 test('Three Tattoos takes three picks and says they are permanent', async ({ page }) => {
   await page.goto('reliquary/#campaign-a4-tattoos')
   const sheet = page.getByRole('dialog', { name: 'Three Tattoos' })
+  await sheet.getByRole('button', { name: 'Pick 3 bonuses to claim' }).click()
   await expect(sheet.getByRole('group')).toHaveCount(3)
   await expect(sheet.locator('[data-pick-note]')).toContainText('Permanent')
 })
@@ -92,4 +95,22 @@ test('a full binder never scrolls the page sideways', async ({ page, isMobile })
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
     }
   }
+})
+
+test('the hand holds every claimed card: the arrow keys raise them one by one, and Enter opens the raised one', async ({ page }) => {
+  await page.goto('reliquary/')
+  await page.getByRole('button', { name: 'See totals' }).click()
+  for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Claim every card in Act ${n}` }).click()
+  await page.keyboard.press('Escape')
+  await page.reload()
+  const hand = page.getByRole('region', { name: 'Your hand' })
+  const cards = hand.getByRole('list', { name: 'Claimed cards, newest last' }).getByRole('button')
+  await expect(cards).toHaveCount(14)
+  await expect(hand).toContainText('Sacrificial Heart')
+  await cards.last().focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(hand).toContainText('Blackjaw')
+  await expect(cards.nth(12)).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'Blackjaw' })).toBeVisible()
 })

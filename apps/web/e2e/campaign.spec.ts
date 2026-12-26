@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { campaignActs } from '../src/data/campaign'
 
-/** The full reward totals are folded to one line under the share card, on every width. */
+/** The full reward totals are folded to one line under the act, on every width. */
 async function openTotals(tracker: Locator) {
   await tracker.getByRole('button', { name: /^Permanent rewards/ }).click()
 }
@@ -57,8 +57,13 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
   await acts.getByRole('button', { name: /Act 2/ }).click()
   const altar = page.locator('[data-campaign-step="campaign-a2-charm-altar"]')
   await expect(altar.locator('[data-reward-badge="choice"]')).toBeVisible()
-  await altar.locator('summary').click()
-  await expect(altar.locator('[data-choice-note]')).toContainText('change this later')
+  // The card opens on its picture; the picks and whether they can change are on its back.
+  await altar.getByRole('button', { name: /Open card$/ }).click()
+  const card = page.getByRole('dialog', { name: 'Relic Altar' })
+  await card.getByRole('button', { name: 'How to get it' }).click()
+  await expect(card.locator('[data-pick-note]')).toContainText('change this later')
+  await page.keyboard.press('Escape')
+  await expect(card).toBeHidden()
 
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.locator('[data-step-detour]').first()).toContainText('Optional detour')
@@ -116,10 +121,11 @@ test('Campaign marks the Venom and Shark Fin swaps changeable and keeps external
   const acts = page.getByRole('navigation', { name: 'Acts' })
   for (const [act, id] of [[3, 'campaign-a3-venom-crypts'], [4, 'campaign-a4-kaimana']] as const) {
     await acts.getByRole('button', { name: new RegExp(`Act ${act}`) }).click()
-    const step = page.locator(`[data-campaign-step="${id}"]`)
-    await step.locator('summary').click()
-    await expect(step.locator('[data-choice-note]')).toHaveAttribute('data-choice-note', 'yes')
-    await expect(step).toContainText('You can change this later on the Passive Skill screen')
+    // A reward with a bonus to pick opens its card on the back.
+    await page.locator(`[data-campaign-step="${id}"]`).getByRole('button', { name: /^Done:.*Pick a bonus$/ }).click()
+    await expect(page.getByRole('dialog').locator('[data-pick-note]')).toHaveText('You can change this later on the Passive Skill screen.')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
   }
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.getByRole('link', { name: 'Act 5 reward walkthrough' })).toBeVisible()
@@ -142,42 +148,54 @@ test('a link to a step in another act opens that act, on load and on a later has
   await expect(row(act2.id)).toHaveCount(0)
 })
 
-test('a tick lights its card, and the share card counts it and copies a plain summary', async ({ page }) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as { copied?: string }
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { w.copied = t } } })
-  })
+test('a tick lights its card, and the share card counts it', async ({ page }) => {
   await page.goto('campaign/')
   const share = page.locator('[data-share-card]')
   await expect(share.locator('[data-share-count]')).toContainText('0 / 26 lit')
   await expect(share.locator('[data-share-total]')).toHaveCount(4)
-  await expect(share.getByRole('link', { name: 'Inspect fan' })).toHaveAttribute('href', /\/reliquary\/?$/)
+  await expect(share.getByRole('link', { name: 'Campaign Reliquary: open the binder' })).toHaveAttribute('href', /\/reliquary\/?$/)
+  await expect(share.getByRole('button', { name: 'Copy build summary' })).toHaveCount(0)
 
-  // The whole top of the row is the tick, not only the circle.
   const beira = page.locator('[data-campaign-step="campaign-a1-beira"]')
-  await beira.locator('.reward-row-main').click({ position: { x: 90, y: 20 } })
+  await beira.getByRole('button', { name: /^Done:/ }).click()
   await expect(beira).toHaveAttribute('data-lit', '')
   await expect(share.locator('[data-share-count]')).toContainText('1 / 26 lit')
   await expect(share.locator('[data-share-percent]')).toHaveText('3%')
   await expect(share.locator('[data-share-total="resistance"]')).toContainText('10%')
-
-  await share.getByRole('button', { name: 'Copy build summary' }).click()
-  await expect(share.getByRole('status')).toHaveText('Summary copied')
-  const text = await page.evaluate(() => (window as unknown as { copied?: string }).copied ?? '')
-  expect(text).toContain('Lit: 1/26 cards')
-  expect(text).toContain('Still to get:')
-  expect(text).not.toContain('Beira')
+  await expect(share.getByRole('button', { name: /^Beira: .*Open card$/ })).toBeVisible()
 })
 
-test('a bonus can be picked in its row, and the pick survives a reload', async ({ page }) => {
+test('a row opens its card on the picture, it turns over, and closing goes back to the row', async ({ page }) => {
+  await page.goto('campaign/')
+  const open = page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /Open card$/ })
+  await open.click()
+  const card = page.getByRole('dialog', { name: 'Beira' })
+  await expect(card.locator('.big-face').last()).toHaveAttribute('inert', '')
+  await card.getByRole('button', { name: 'How to get it' }).click()
+  await expect(card.locator('.big-face').first()).toHaveAttribute('inert', '')
+  await expect(card.getByText('Beira is north of the start of Clearfell.')).toBeVisible()
+  await card.getByRole('button', { name: 'Next card' }).click()
+  await expect(page.getByRole('dialog', { name: 'The Crowbell' })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(card).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(open).toBeFocused()
+})
+
+test('a bonus is picked on the back of its card before the claim, and the pick survives a reload', async ({ page }) => {
   await page.goto('campaign/#campaign-a3-venom-crypts')
-  const venom = page.locator('[data-campaign-step="campaign-a3-venom-crypts"]')
-  // The link opens the details; opening or picking there never ticks the row.
-  const option = venom.locator('[data-step-choice] button').first()
-  await expect(option).toBeVisible()
+  const done = page.locator('[data-campaign-step="campaign-a3-venom-crypts"]').getByRole('button', { name: /^Done:/ })
+  await done.click()
+  const card = page.getByRole('dialog', { name: "Servi's Venom" })
+  const option = card.getByRole('button', { name: /Stun Threshold/ })
   await option.click()
   await expect(option).toHaveAttribute('aria-pressed', 'true')
-  await expect(venom.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'false')
+  await page.keyboard.press('Escape')
+  await expect(card).toBeHidden()
+  // Picking never ticks the row by itself.
+  await expect(done).toHaveAttribute('aria-pressed', 'false')
   await page.reload()
-  await expect(option).toHaveAttribute('aria-pressed', 'true')
+  await done.click()
+  await expect(done).toHaveAttribute('aria-pressed', 'true')
 })

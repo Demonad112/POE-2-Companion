@@ -182,6 +182,11 @@
   .rlq-hand {
     min-width: 0;
   }
+  /* The hand runs to the screen's edges. */
+  .rlq-hand .live-fan {
+    margin-inline: calc(var(--gutter) * -1);
+    overflow-x: clip;
+  }
   .rlq-hand-bar {
     display: flex;
     min-height: 52px;
@@ -192,7 +197,22 @@
     font-weight: 600;
     color: var(--ink);
   }
+  .rlq-raised {
+    min-width: 0;
+    font-weight: 500;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .rlq-raised > strong {
+    display: block;
+    color: var(--rel-title);
+    font-family: var(--font-heading);
+    font-size: var(--fs-18);
+    font-weight: 700;
+    line-height: 1.2;
+  }
   .rlq-link {
+    flex: none;
     min-height: var(--tap-min);
     padding-inline: 10px;
     color: var(--accent);
@@ -313,7 +333,7 @@
     overscroll-behavior: contain;
     background: var(--rel-base);
   }
-  .rlq-sheet:not([data-kind='card']) .rlq-sheet-body {
+  .rlq-sheet-body {
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -340,74 +360,6 @@
     line-height: 1.12;
   }
 
-  .rlq-card-art {
-    position: relative;
-    height: 224px;
-    margin: 10px 10px 0;
-    border: 1.25px solid color-mix(in srgb, var(--rel-gold-hi) 68%, transparent);
-    border-bottom: 0;
-    border-radius: 52% 52% 0 0 / 34% 34% 0 0;
-    overflow: hidden;
-  }
-  .rlq-card-art > img {
-    width: 100%;
-    height: 320px;
-    object-fit: cover;
-    object-position: center 25%;
-  }
-  .rlq-card-art[data-lit='false'] > img {
-    filter: brightness(0.72) saturate(0.6);
-  }
-  .rlq-card-art::after {
-    content: '';
-    position: absolute;
-    inset: 44% 0 0;
-    background: linear-gradient(to bottom, transparent, var(--rel-base));
-  }
-  .rlq-card-text {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: -34px;
-    padding: 0 20px 14px;
-  }
-  .rlq-card-name {
-    font-family: var(--font-heading);
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--rel-title);
-  }
-  .rlq-card-where {
-    margin-top: 4px;
-    font-size: var(--fs-14);
-    font-weight: 600;
-    color: var(--accent);
-  }
-  .rlq-card-how {
-    font-size: 17px;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-  .rlq-card-reward {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-heading);
-    font-size: var(--fs-22);
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--accent);
-  }
-  .rlq-card-actions {
-    display: grid;
-    gap: 4px;
-  }
-  .rlq-card-actions > .btn-primary {
-    min-height: 54px;
-    font-size: var(--fs-16);
-  }
   .rlq-sheet .btn[aria-disabled='true'] {
     opacity: 1;
     border: 1px dashed var(--accent-dim);
@@ -415,55 +367,6 @@
     box-shadow: none;
     color: var(--ink-dim);
     cursor: default;
-  }
-  .rlq-picks {
-    display: grid;
-    gap: 8px;
-  }
-  .rlq-picks-title {
-    font-family: var(--font-heading);
-    font-size: var(--fs-18);
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .rlq-pick {
-    display: grid;
-    gap: 8px;
-  }
-  .rlq-pick[data-pair] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .rlq-pick-option {
-    display: flex;
-    min-height: 48px;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    font-size: var(--fs-14);
-    line-height: 1.3;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease;
-  }
-  .rlq-pick-mark {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--ink-mute);
-    border-radius: 50%;
-  }
-  .rlq-pick-option[aria-pressed='true'] {
-    border-color: var(--accent);
-    background: var(--highlight);
-  }
-  .rlq-pick-option[aria-pressed='true'] > .rlq-pick-mark {
-    border-color: var(--accent);
-    background: radial-gradient(circle, var(--accent) 0 45%, transparent 50%);
   }
   .rlq-claim-act {
     padding-inline: 0;
@@ -529,7 +432,6 @@
       grid-column: 1 / -1;
       min-height: 48px;
     }
-    .rlq-pick[data-pair],
     .rlq-totals {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -615,11 +517,8 @@
 
   @media (prefers-reduced-motion: no-preference) {
     /* A card just claimed drops into the hand. */
-    .rlq-hand[data-new] .rel-fan > li:last-child > .rel-card {
+    .rlq-hand[data-new] .live-fan > li:last-child > .rel-card {
       animation: rlq-land 420ms var(--motion-ease);
-    }
-    .rlq-sheet[data-kind='card'] {
-      animation: rlq-turn 420ms var(--motion-ease);
     }
     .rlq-sheet[data-kind='list'],
     .rlq-did {
@@ -635,11 +534,6 @@
     transform: translateY(-120px) scale(1.12);
   }
 }
-@keyframes rlq-turn {
-  from {
-    transform: perspective(1100px) rotateY(80deg);
-  }
-}
 @keyframes rlq-rise {
   from {
     transform: translateY(20px);
@@ -652,6 +546,6 @@
   }
 }
 /* Effects set to Still: no entrances here either. */
-:root[data-fx='still'] :is(.rlq-sheet, .rlq-window, .rlq-did, .rlq-hand .rel-card) {
+:root[data-fx='still'] :is(.rlq-sheet, .rlq-window, .rlq-did) {
   animation: none;
 }

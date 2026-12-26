@@ -29,6 +29,7 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   // Claim a choice card on the Reliquary and pick its bonus.
   await page.goto(`reliquary/#${VENOM}`)
   const sheet = page.getByRole('dialog', { name: "Servi's Venom" })
+  await sheet.getByRole('button', { name: 'Pick a bonus to claim' }).click()
   await sheet.getByRole('button', { name: /Stun Threshold/ }).click()
   await expect(sheet).toContainText('+25% Stun Threshold')
   await sheet.getByRole('button', { name: 'Claim card' }).click()
@@ -40,7 +41,7 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   await page.goto('')
   await expect(page.getByTestId('reliquary-peek').getByRole('img', { name: /^Servi's Venom: .*Stun Threshold/ })).toBeVisible()
   await page.goto(`campaign/#${VENOM}`)
-  await expect(page.locator(`[data-campaign-step="${VENOM}"]`).getByRole('button', { name: /Stun Threshold/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator(`[data-campaign-step="${VENOM}"] [data-reward-badge]`)).toHaveText('+25% Stun Threshold')
 
   // Unticking on Campaign takes the card out everywhere.
   await page.goto('campaign/')

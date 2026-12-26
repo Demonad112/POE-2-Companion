@@ -22,6 +22,7 @@
 @import '../styles/reliquary.css';
 @import '../styles/reliquary-campaign.css';
 @import '../styles/reliquary-page.css';
+@import '../styles/card-view.css';
 
 /*
  * Dark only. Every colour, font, radius, blur and opacity of the restyle is

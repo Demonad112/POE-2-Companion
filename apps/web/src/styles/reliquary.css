@@ -1,4 +1,4 @@
-/* Campaign Reliquary: the Precision Cathedral Arch card, its checklist thumbnail and the fan. Colours: tokens.css (--rel-*). */
+/* Campaign Reliquary: the Precision Cathedral Arch card, Home's picture of the hand, and the live fans. Colours: tokens.css (--rel-*). */
 
 @layer components {
   .rel-card {
@@ -24,7 +24,7 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .rel-card[data-size='binder'] {
+  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='hand']) {
     --rel-w: 100%;
     --rel-inset: 5px;
     border-radius: 9px;
@@ -34,8 +34,8 @@
     --rel-inset: 5px;
     border-radius: 9px;
   }
-  .rel-card[data-size='share'] {
-    --rel-w: 82px;
+  .rel-card[data-size='deal'] {
+    --rel-w: 84px;
     --rel-inset: 4px;
     border-radius: 8px;
   }
@@ -80,7 +80,6 @@
     object-position: center 22%;
     filter: brightness(0.42) saturate(0.24) contrast(1.06);
   }
-  [data-lit='true'] > .rel-art,
   [data-lit='true'] > .rel-arch > .rel-art {
     filter: brightness(1.06) saturate(1.08) contrast(1.04);
   }
@@ -113,7 +112,7 @@
   .rel-card[data-lit='true'] .rel-keystone {
     background: linear-gradient(135deg, var(--rel-gold-hi), var(--rel-gold));
   }
-  .rel-card:is([data-size='peek'], [data-size='share']) .rel-keystone {
+  .rel-card:is([data-size='peek'], [data-size='deal']) .rel-keystone {
     top: 2px;
     width: 6px;
     height: 6px;
@@ -182,7 +181,7 @@
   .rel-card[data-lit='true'] .rel-check {
     display: block;
   }
-  .rel-card:is([data-size='peek'], [data-size='share']) .rel-stat {
+  .rel-card:is([data-size='peek'], [data-size='deal']) .rel-stat {
     top: 5px;
     left: 5px;
     gap: 3px;
@@ -190,10 +189,10 @@
     padding: 4px 3px;
     border-radius: 6px;
   }
-  .rel-card:is([data-size='peek'], [data-size='share']) .rel-stat-value {
+  .rel-card:is([data-size='peek'], [data-size='deal']) .rel-stat-value {
     font-size: var(--fs-11);
   }
-  .rel-card:is([data-size='peek'], [data-size='share']) :is(.rel-icon, .rel-check) {
+  .rel-card:is([data-size='peek'], [data-size='deal']) :is(.rel-icon, .rel-check) {
     width: 13px;
     height: 13px;
   }
@@ -254,7 +253,7 @@
   }
 
   /* Binder cards are about 106 px wide on a phone: small stat plate, Garamond name (Cinzel is too wide here), text at 12 px or more. */
-  .rel-card[data-size='binder'] .rel-stat {
+  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='hand']) .rel-stat {
     top: 6px;
     left: 6px;
     gap: 3px;
@@ -262,7 +261,7 @@
     padding: 4px;
     border-radius: 6px;
   }
-  .rel-card[data-size='binder'] :is(.rel-icon, .rel-check) {
+  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='hand']) :is(.rel-icon, .rel-check) {
     width: 13px;
     height: 13px;
   }
@@ -306,17 +305,6 @@
   .rel-card[data-mark='missed']::after {
     background: linear-gradient(155deg, var(--warn-ink), var(--warn-line) 55%, var(--warn-ink));
   }
-  /* Checklist row picture: the glass alone. */
-  .rel-card[data-size='thumb'] {
-    --rel-w: 38px;
-    aspect-ratio: 38 / 54;
-    border-radius: 6px;
-    box-shadow: none;
-  }
-  .rel-card[data-size='thumb']::after {
-    padding: 1px;
-  }
-
   .rel-fan-wrap {
     position: relative;
   }
@@ -336,46 +324,19 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Fan. Each item sits in a flat row; the arc is a transform, so it never changes the layout. */
+  /* Home's fan. Each item sits in a flat row; the arc is a transform, so it never changes the layout. */
   .rel-fan {
-    --fan-w: 160px;
-    --fan-overlap: 82px;
-    --fan-lift: 16px;
+    --fan-w: 96px;
+    --fan-overlap: 46px;
     position: relative;
     isolation: isolate;
     display: flex;
     align-items: flex-start;
-    justify-content: safe center;
-    margin: 0;
-    /* Room for the tilted corners at the sides, the lift above and the drop below. */
-    padding: calc(var(--fan-lift) + 14px) calc(var(--fan-w) * 0.3) calc(var(--fan-w) * 0.3);
-    list-style: none;
-  }
-  /* A picture of a few cards: it doesn't scroll, and the tilted corners may reach past the row. */
-  .rel-fan {
     justify-content: center;
-    padding-inline: 12px;
-  }
-  .rel-fan[data-size='peek'] {
-    --fan-w: 96px;
-    --fan-overlap: 46px;
-    --fan-lift: 10px;
-  }
-  .rel-fan[data-size='share'] {
-    --fan-w: 82px;
-    --fan-overlap: 38px;
-    --fan-lift: 8px;
-  }
-  /* The Reliquary's hand: the cards overlap as much as they must to fit the width. */
-  .rel-fan-wrap:has(> [data-size='binder']) {
-    container-type: inline-size;
-  }
-  .rel-fan[data-size='binder'] {
-    --fan-w: 108px;
-    --fan-lift: 14px;
-    --fan-overlap: calc(var(--fan-w) - min(var(--fan-w) * 0.5, (100cqw - var(--fan-w) - 12px) / max(var(--n) - 1, 1)));
-    padding: 24px 0 20px;
-    overflow: visible;
+    margin: 0;
+    /* Room above for the tilted corners, and below for the drop. */
+    padding: 24px 12px calc(var(--fan-w) * 0.3);
+    list-style: none;
   }
   .rel-fan > li {
     position: relative;
@@ -388,29 +349,86 @@
   .rel-fan > li + li {
     margin-left: calc(var(--fan-overlap) * -1);
   }
-  .rel-fan[data-size='binder'] > li:has(:focus-visible) {
-    z-index: 42;
-    transform: translateY(calc(var(--fan-lift) * -1));
+
+  /* The fans to slide through. lib/fanMotion.ts places every card; until it runs they lie in one pile. */
+  .live-fan-wrap {
+    position: relative;
+  }
+  .live-fan {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    cursor: grab;
+    /* A sideways drag is the fan's; an up or down one still scrolls the page. */
+    touch-action: pan-y;
+  }
+  .live-fan:active {
+    cursor: grabbing;
+  }
+  .live-fan > li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: bottom center;
+    will-change: transform;
+  }
+  .live-fan button.rel-card {
+    cursor: inherit;
+    touch-action: inherit;
+  }
+  .live-fan[data-kind='hand'] {
+    --fan-w: 124px;
+    height: calc(var(--fan-w) * 2.36);
+    /* Held from below: the arc's feet are cut off at the bottom edge. */
+    clip-path: inset(-80px 0 0);
+  }
+  .live-fan[data-kind='hand'] > li {
+    width: var(--fan-w);
+  }
+  .live-fan-wrap:has(> [data-kind='deal']) {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+  .live-fan[data-kind='deal'] {
+    height: 174px;
+  }
+  .live-fan[data-kind='deal'] > li {
+    width: 84px;
+  }
+  .live-fan-more {
+    position: absolute;
+    bottom: 0;
+    min-width: var(--tap-min);
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-pill);
+    background: var(--rel-base);
+    color: var(--rel-gold-hi);
+    font-size: var(--fs-12);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .live-fan-more::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .live-fan-more[data-side='older'] {
+    left: -4px;
+  }
+  .live-fan-more[data-side='newer'] {
+    right: -4px;
   }
   @media (hover: hover) {
-    .rel-fan[data-size='binder'] > li:hover {
-      z-index: 41;
-      transform: translateY(calc(var(--fan-lift) * -1));
-    }
-    /* Keeps the pointer on a card that has just lifted away from it. */
-    .rel-fan[data-size='binder'] > li:hover::after {
-      content: '';
-      position: absolute;
-      inset: 100% 0 auto;
-      height: calc(var(--fan-lift) * 2.5);
-    }
     .rlq-cards button.rel-card[data-size='binder']:hover {
       transform: translateY(-4px);
     }
   }
-
   @media (width >= 981px) {
-    .rel-fan[data-size='binder'] {
+    .live-fan[data-kind='hand'] {
       --fan-w: 146px;
     }
   }
@@ -421,16 +439,6 @@
     }
     .rel-art {
       transition: filter 320ms var(--motion-ease);
-    }
-    .rel-fan > li {
-      transition: transform 240ms var(--motion-ease), margin-left 240ms var(--motion-ease), opacity 200ms, translate 240ms var(--motion-ease);
-    }
-    /* A newly lit card slides up into the hand. */
-    @starting-style {
-      .rel-fan > li {
-        opacity: 0;
-        translate: 0 18px;
-      }
     }
   }
 }
