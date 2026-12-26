@@ -1,13 +1,13 @@
 # Simpler site: plan index
 
-Design settled by Addy on 2026-12-24; checked against `main` @ `f376093` (nothing newer on `main`, no open PRs). Separate from the finished [master plan](../master-plan.md) at Addy's request. One file per batch so sessions can work side by side.
+Design settled by Addy on 2026-12-24; checked against `main` @ `f376093` (nothing newer on `main`, no open PRs). Separate from the finished master plan (in git history) at Addy's request. One file per batch so sessions can work side by side; batches 1 (#162) and 2 (#163) are done and their files removed.
 
 **Goal:** fewer pages, clearer ones. Players can analyse the five ready-made builds and compare them without leaving Character; Start here and Builds are hidden.
 
 | Batch | File | Branch | Starts from | Runs with |
 |---|---|---|---|---|
-| 1 Character | [batch-1](batch-1-character.md) | `claude/gallant-maxwell-qmldg4` | `main` | 2 |
-| 2 Hide pages | [batch-2](batch-2-hide-pages.md) | `claude/simpler-site-2-hide-pages` | `main`, then merged onto 1 | 1 |
+| 1 Character | done, #162 | `claude/gallant-maxwell-qmldg4` | `main` | 2 |
+| 2 Hide pages | done, #163 | `claude/simpler-site-2-hide-pages` | `main`, then merged onto 1 | 1 |
 | 3 About the data | [batch-3](batch-3-about-the-data.md) | `claude/simpler-site-3-about-data` | 2 | 4 |
 | 4 Ghost, backup, reset | [batch-4](batch-4-ghost-backup-reset.md) | `claude/simpler-site-4-ghost-backup` | 2, then merged onto 3 | 3 |
 

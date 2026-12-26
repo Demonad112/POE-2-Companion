@@ -27,9 +27,9 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
+**Next:** all five batches of the finished master plan and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
 
-"Goes to" names the master plan batch that covers the item, **Later**, which means [review-later.md](docs/plans/review-later.md), or **Here**, when this table is the only record. Numbers stay the same when an item closes, so 2, 3, 6, 7, 11, 12, 19 and 20 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 19 and 20 were checked on the live site on 2026-12-24, 11 and 12 are under Dropped.
+"Goes to" is **Later**, which means [review-later.md](docs/plans/review-later.md), or the step under My steps that covers the item. Numbers stay the same when an item closes, so 2, 3, 6, 7, 11, 12, 19 and 20 are gone: 2 is done (batch 3), 3, 6 and 7 are done (#134), 19 and 20 were checked on the live site on 2026-12-24, 11 and 12 are under Dropped.
 
 | # | Priority | Goes to | Item | Where | Done when |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 | 10 | Low | Later | **Campaign rows still hidden:** the Act 4 and Act 5 Blood Basin quests. Act 4 has two answers (Ichor of Isolation, Solitary Confinement); Act 5 has only a guess. The Act 6 route has its second source (#134). | `leagueQuests.ts` | Second source or a live run agrees |
 | 13 | Low | Later | **Two code comments still point at `f13-proposal.md`.** Its sources have to move to `sourceMeta.ts` before it can go. "finish-1-0" stays in `monster-map-levels.json` on purpose, because the data build reads that file. | `startClasses.ts`, `sourceMeta.ts` (both in `apps/web/src/data`) | The file and both comments are gone |
 | 14 | Low | My steps 3 | **Launch-week daily caps are still on.** The config says to lower `SHARE_DAILY_CAP` from 15000 to 5000 once launch traffic settles. | `apps/web/wrangler.jsonc` (`vars`) | Lowered, or kept on purpose |
-| 15 | Low | Batch 5, My steps 6 | **Checks never confirmed live:** share-link preview tags (#89), and the link-import cache hit (runbook §3, uses production traffic). The project skills and `scripts/cloud/setup.sh` were seen working in a new cloud session on 2026-12-22. | Live site | Each seen working once |
+| 15 | Low | My steps 6 | **Checks never confirmed live:** share-link preview tags (#89), and the link-import cache hit (runbook §3, uses production traffic). The project skills and `scripts/cloud/setup.sh` were seen working in a new cloud session on 2026-12-22. | Live site | Each seen working once |
 | 16 | Later | Later, no research needed | **Spell, trap and shield damage in core.** No 1.0 reference build meets the 25% bar: spells and granted skills get no estimate, Fire Trap and Shield Wall read 96% low. 292 of 628 supports have a stat core can't read. The calculator covers this; core is the fallback. | `packages/core/src/offence`, gaps listed in `test/offence-accuracy.test.ts` | Main skill within 25% of PoB, bar not loosened |
 | 17 | Low | Later | **Saved farm plans keep old rolls.** A plan that uses one of the 12 modifiers whose values changed in #133 is called out of range until the player edits it. Hidden with the planner. | `apps/web/src/lib/farm/` | A plan saved before #133 loads without a false error |
 
@@ -78,10 +78,11 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 
 **Product**
 - Batch 6 bar for a hidden row: game data or GGG confirms the effect, and advice needs one 1.0 guide that agrees. A contradicted row takes the source's figure.
-- Unfinished content is hidden, not labelled: guide rows that aren't `confirmed` don't show. One exception: Atlas traps and search strings stay, without their "Unverified" labels, although 6 of 8 traps and 4 of 7 strings rest on one weak source (Addy, 2026-12-22). Armaments of Evil left the list because 1.0.1 reworked it.
+- Unfinished content is hidden, not labelled: guide rows that aren't `confirmed` don't show, and where a confirmed row has one unverified sentence only that sentence goes. One exception: Atlas traps and search strings stay, without their "Unverified" labels, although 6 of 8 traps and 4 of 7 strings rest on one weak source (Addy, 2026-12-22). Armaments of Evil left the list because 1.0.1 reworked it.
 - The 2026-12-24 research is used without opening its pages (Addy). Those rows use `research10Source`, whose note says so.
 - `/dashboard` is a short endgame page with buttons to the Checklist and Atlas, out of search engines, while Farm is hidden (Addy, 2026-12-22).
 - No usage tracking (Addy, 2026-12-22).
+- Old changelog entries stay as written (Addy, 2026-12-22).
 - Browser (e2e) tests run in GitHub checks. Coding agents run them only when the owner asks (2026-12-22).
 - Core TypeScript stays the calculator; the browser PoB engine is the answer key. Port a PoB mechanic into core only when a core calculation uses it.
 - PoB2 (MIT) at the pinned commit is the only source for game mechanics. No RePoE, and no GPL code (`poe2brain`).

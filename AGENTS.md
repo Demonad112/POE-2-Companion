@@ -54,6 +54,15 @@ Gotchas:
 - Real PoB codes used as oracle inputs live under `packages/core/test/reference/<name>/`.
 - Test names and comments use internal tracking codes (e.g. HG1, NI1, DATA-1, PB-5); search for the code to find related tests.
 
+## Rules for every change
+
+- Read `STATE.md` (with `docs/state/`) first; for UI work also `apps/web/AGENTS.md`, `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
+- Write the failing test first for each fix.
+- Match the style of the file you edit; keep a comment only when it explains why.
+- Ask the owner first: a new dependency, a new engine release, a CI change, or removing anything a player can see that the task doesn't name.
+- Don't reopen a settled decision in `STATE.md` without new evidence.
+- After a merge that changes the site, check the live site at 390 px and desktop width.
+
 ## Issues and vocabulary
 
 - Issues live in GitHub Issues; labels and commands are in `docs/agents/`. Use the terms in `CONTEXT.md`.
@@ -89,4 +98,4 @@ The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed co
 - `STATE.md` is the one status file: current state, open work in priority order, settled decisions and finished batches.
 - Don't edit `STATE.md` in a feature PR. Before merge, add one new file in `docs/state/` (format in its README). Read those files along with `STATE.md`.
 - Delete a plan once it is finished and its open items are in `STATE.md` or a fragment; git history is the archive.
-- Planned work is split into batches in `docs/plans/master-plan.md`, with its own rules for every batch. One batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.
+- Plans live in `docs/plans/`. Planned work is split into batches: one batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.
