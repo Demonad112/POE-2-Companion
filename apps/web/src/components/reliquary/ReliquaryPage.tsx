@@ -119,7 +119,7 @@ export function ReliquaryPage() {
         <ul className="rlq-totals" aria-label="Bonus totals">
           {totalsRow(totals).map((t) => (
             <li key={t.key} className="rlq-total" data-total={t.key}>
-              <span className="rlq-total-icon" aria-hidden><ReliquaryIcon name={t.icon} /></span>
+              <span className="rlq-total-icon" aria-hidden><ReliquaryIcon icon={t.icon} /></span>
               <strong>{t.value}</strong>
               <span>{t.label}</span>
             </li>
