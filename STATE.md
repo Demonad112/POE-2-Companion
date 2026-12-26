@@ -103,49 +103,10 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 
 ## Done
 
-Labels in brackets are the ones code comments and tests use.
+The last five batches. For older ones: `git log`, or the full table in `git show f91e4d0:STATE.md`.
 
 | Batch | PRs | What it did |
 |---|---|---|
-| Launch base | #1–#25 | Site import, Cloudflare Worker with short links, D1, KV and Previews, `/start`, Campaign, starter builds, 1.0 readiness |
-| Character phases A–F | #26–#33 | Verdict plate, Damage tab, Defence headline, calmer loading states |
-| Repo and Claude setup | #34–#44 | `AGENTS.md` split, hooks (later removed), audit and CSP fixes |
-| Constellation, item builder | #45–#47 | Health checks as stars, share card, Next step and Best item plans |
-| PoB 0.26.0 upgrade [Batches 0–2] | #49–#54, #73 | Extractor and calculator moved into this repo, data on 1.0 |
-| Gilded Atlas v2 | #55–#61 | Site-wide redesign; rules in `apps/web/DESIGN.md` and `TASTE.md` |
-| 1.0 content | #62–#69 | New league, campaign rewards and routes, 1.0 primer, Atlas points, `poe2-ui` plugin |
-| Web audit [A–F13] | #70–#80, #84, #89, #94, #95 | Patch labels, status rows, JS budget, WCAG scans, example character, share previews, `/builds` re-rank |
-| Finish 1.0 [finish-1-0 PR 1–7] | #81, #83, #85–#88, #92, #93, #96–#99 | Dependency updates, Soul Core limits, PoB's global stat map, 1.0 oracles (PR 5: known estimate gaps, item 16), Guard and Inevitable crits, monster tables |
-| Batch G [G1–G3, F13] | #100–#102, #104, #105 | 1.0 Atlas tree, trade stats refetch, starter ranks and farm tiers |
-| Basic/Pro | #106, #109 | Site-wide detail switch, then Start, Campaign, Builds and Trade |
-| Farm hold and rules [N4] | #107, #126 | Farm hidden; 1.0.0c tablet rules in, values followed in #133 |
-| 1.0 progression and release | #108, #110, #111 | Atlas and Checklist progression, release status and changelog, starter guides split from snapshots |
-| Atlas 1.0.0c refresh | #112 | Desert Adept, through `packages/data/sources/atlas-tree-patches.json` |
-| Campaign evidence [B3] | #113, #119 | Only confirmed rewards counted; disputed facts settled |
-| Methodology, polish [B4, B7] | #114, #115 | Methodology rewritten for 1.0; reduced motion and mobile fixes |
-| Character compare [B5, B6] | #116–#118, #120 | Overcap advice, Reference slot, Compare Both, Analyze in Character on 5 snapshots |
-| Phone layout | #121–#123 | New tab bar; Atlas opens on a list |
-| 1.0.0c and freshness | #124, #125 | Daily stale-data check; 1.0.0c endgame copy |
-| PoB 0.27.0 | #127, #129 | Data, oracles and calculator on 0.27.0 |
-| PoB 0.28.0 | #164, `claude/pin-pob-calc-0-28-0` | Data, oracles and calculator on 0.28.0 (patch 1.0.1), renamed shield and quarterstaff types handled and tested |
-| Claude settings | #128, #130 | Settings file repaired, `code-reviewer` agent added (removed later at the owner's request), UI skills moved to `.claude/skills/` |
-| No session links | `claude/no-session-links` | Claude Code no longer adds a session link to commits and PRs (`attribution.sessionUrl` in `.claude/settings.json`); the Co-Authored-By line stays |
-| One status file | #131 | `STATE.md` rewritten, finished plans removed |
-| Duet content tasks [D1–D7] | #132–#135 | Class facts, Act 6 route, ended-league text, 1.0 tablet values, PoB runbook moved, master plan added, What's new |
-| Phone layout, advice first [C1] | #139, #141 | Next step under the grades, first ticks near the top, calculator on tap with a status per character slot, 44 px notice buttons, stat names in the yellow note, links land under the header |
-| True logic [C2] | #140 | Damage grade edges match the rubric, "not graded" with Retry when data fails to load, data and checked patch labels, one named Atlas count, freshness can't pass on an old source |
-| Rules and cloud setup | #142 | Project rules checked against the code, package rules moved beside their packages, cloud setup script, project skills cut from 7 to 3 |
-| Finish plan | #146 | Master plan replaced by batches 1 to 5, `review-later.md` added, two decisions recorded |
-| Batch 6: 1.0 sources | #154 | Essence crafting and Trial of Chaos back on the Checklist with 1.0 figures, search limit 250, Ritual notables, Delirium and Trial reward rows, tier table and five tablet values confirmed; the rest listed in review-later |
-| Batch 1: hide unfinished content | #147 | Rows that aren't `confirmed` are hidden (`lib/visibleRows.ts`), traps and search strings excepted; three Checklist sections and the on-hold wording removed; `/dashboard` is a short endgame page |
-| Batch 2: phone layout at 390 px | #148 | Builds filters behind one button with an active count, Character and Atlas tabs on two rows, the Trade link card stuck above the tab bar; desktop unchanged |
-| Batch 3: old PoB codes | #150 | Quest rewards of pre-0.27.0 codes restored for the engine, decided by exact fit with the code's totals; choice effect ids exported from PoB; `Buffer` fallbacks removed |
-| Batch 5: final phone review | #152 | Phone faults fixed: ×0 crit damage, developer text moved to Advanced, "Partial" only where something is missing, checklist toggle and bar, trade list cover, config choices, Home motto, Android Back closes menus, magic and Exceptional bases open in the item builder, a gear line that denied wasted lines. Discord card check is still Addy's |
-| Batch 4: saving and speed | #149 | One warning when a save is refused, unreadable data copied to `<key>:unreadable` before it is replaced, "Copy link" says when a short link fails, nav, menu, footer and Home links don't prefetch, star map preloaded on Home, Trade intro and labels in the static HTML. On a slowed phone, deployed preview against the live site: Home largest paint went from 2.3 to 1.3 s (about 400 kB downloaded) and Trade from 4.4 to 1.2 s |
-| UI batch | #155, follow-up | Phone audit items 9–17 and a desktop pass: one expandable engine notice on Character, compact page headers, short site name on phones, even character tabs, short Home cards, build notes said once, essence table stacks, Atlas names no longer overlap, checklist phases wrap on desktop. Left: [review-later](docs/plans/review-later.md) "UI batch" |
-| Character page audit | #157, #158 | The 8 major issues fixed, real buttons |
-| 1.0 research | `claude/apply-1-0-research` | 1.0.1 panel, corrected quest tiers, readiness target, Ritual tablet and T11 advice, Armaments of Evil off the trap list, Act 2 and 3 Blood Basins, Nexus retry and Barya tip back |
-| Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
 | Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
 | Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
@@ -153,3 +114,11 @@ Labels in brackets are the ones code comments and tests use.
 | Claude Code helpers | `claude/modest-euler-rynrr6` | Report-only agents (`.claude/agents/`; `preflight-runner` later dropped as it added little over the script), a Stop hook for typecheck and lint, and `scripts/preflight.sh`; when to use each is in `AGENTS.md` |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.
+
+Labels code comments and tests use, and the PRs behind them:
+
+- Master plan: Batch 1 #147, 2 #148, 3 #150, 4 #149, 5 #152, 6 #154.
+- PoB 0.26.0 upgrade (`pob-1-0`, Batches 0–2): #49–#54, #73. Web audit (A–F13): #70–#80, #84, #89, #94, #95.
+- finish-1-0 PR 1–7: #81, #83, #85–#88, #92, #93, #96–#99. G1–G3, F13: #100–#102, #104, #105. N4: #107, #126.
+- B3: #113, #119. B4, B7: #114, #115. B5, B6: #116–#118, #120. C1: #139, #141. C2: #140. D1–D7: #132–#135.
+- Other `Batch n.n`, `PR n` and phase labels are from earlier plans (#1–#61).
