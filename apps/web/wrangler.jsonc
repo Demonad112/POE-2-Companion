@@ -61,7 +61,7 @@
     "vars": { "SHARE_DAILY_CAP": "500", "ERR_DAILY_CAP": "500", "POB_LINK_DAILY_CAP": "200" },
     "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } }
   },
-  // Per-client burst limits (worker/rateLimit.ts), keyed on route + client IP, per 60 s. The daily caps below are
+  // Per-client burst limits (worker/rateLimit.ts), keyed on route + client (IPv4 address or IPv6 /64), per 60 s. The daily caps below are
   // global, so these stop one client from spending a day's cap for everyone. namespace_id is any account-unique int.
   "ratelimits": [
     { "name": "SHARE_LIMIT", "namespace_id": "2001", "simple": { "limit": 5, "period": 60 } },
