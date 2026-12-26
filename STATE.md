@@ -21,6 +21,8 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 - **Campaign Reliquary, page (2026-12-26):** `/reliquary/` shows the 26 permanent rewards as cards: totals, the hand, an inspector with the five bonus picks, and a deck with Act and Status filters. It is in More, and Campaign is the current tab there. Lit cards are the same ticks as Campaign.
 
+- **Campaign Reliquary, Home (2026-12-26):** Home shows the newest lit cards, the count and the four totals under the Next line. The hand loads after the page (`ReliquaryPeekHand`), which keeps Home inside its JS budget. One test ticks on Campaign and on the Reliquary and checks all three pages (`e2e/reliquary-sync.spec.ts`).
+
 ## Open work, in priority order
 
 **Next:** all five batches of the [master plan](docs/plans/master-plan.md) and batch 6 (sources) are merged. Before the site is finished: the Discord card check (My steps 6). The UI batch (phone audit items 9–17, Android and a desktop pass) is merged; what it left is under "UI batch" in [review-later](docs/plans/review-later.md).
@@ -144,6 +146,6 @@ Labels in brackets are the ones code comments and tests use.
 | Unsourced tips and small fixes | #160 | Four Checklist tips with no 1.0 source hidden, the tablet cap names Divine Power, the Jiquani's Thesis change can show, one reload when a chunk is missing after a deploy |
 | Simpler site 1: Character | #162 | Five listed builds open and compare inside Character, always-open Compare tab for builds and saved characters (it replaces the Progress comparison), builds keep their listed names, an unnamed character is "Your character", the example is the level 90 Oracle |
 | Simpler site 2: hide pages | #163 | Start here and Builds hidden with redirects, one plain header, new phone tabs, Campaign and Checklist cards on Home, one next-step rule, Campaign links open the right act. `ChosenBuild` is unused until Builds returns |
-| Campaign Reliquary 1: cards | `claude/reliquary-foundation` | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`); no page shows them until the next three PRs |
+| Campaign Reliquary 1: cards | #167 | 26 stained-glass reward cards, the fan, totals and saved bonus picks (`components/reliquary`, `hooks/useReliquary.ts`) |
 
 Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.

@@ -1,5 +1,7 @@
 import { expect, test } from './fixtures'
 import { campaignActs } from '../src/data/campaign'
+import { RELIQUARY_CARDS } from '../src/data/reliquary'
+import { reliquaryTotals, totalsRow } from '../src/lib/reliquaryTotals'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /** E1, E2 (v2): the hero holds both actions over the star map; the progress line under it names the next step. */
@@ -79,4 +81,29 @@ test('a Campaign tick makes the Next line follow Campaign, and its link opens th
   await next.getByRole('link').click()
   await expect(page).toHaveURL(new RegExp(`/campaign/?#${step.id}$`))
   await expect(page.locator(`#${step.id}`)).toBeInViewport()
+})
+
+test('the Reliquary peek sits under the Next line: an empty hand first, then the lit cards and their totals', async ({ page }) => {
+  await page.goto('')
+  const peek = page.getByTestId('reliquary-peek')
+  const total = RELIQUARY_CARDS.length
+  await expect(peek).toContainText(`0 / ${total}`)
+  await expect(peek).toContainText('Tick your first reward')
+  await expect(peek.locator('dd')).toHaveCount(4)
+  await expect(peek.getByRole('link', { name: 'Open deck' })).toHaveAttribute('href', /\/reliquary\/?$/)
+  const nextBox = (await page.getByTestId('home-next').boundingBox())!
+  const empty = (await peek.boundingBox())!
+  expect(empty.y).toBeGreaterThanOrEqual(nextBox.y + nextBox.height)
+
+  // Seven Campaign ticks light seven cards. The panel keeps its height, so the page doesn't jump as the ticks load.
+  const seven = RELIQUARY_CARDS.slice(0, 7).map((c) => c.id)
+  await page.evaluate((ids) => {
+    localStorage.setItem('poe2-endgame-companion:v1', JSON.stringify({ version: 1, campaign: { doneStepIds: ids } }))
+  }, seven)
+  await page.reload()
+  await expect(peek).toContainText(`7 / ${total} reward cards lit`)
+  await expect(peek.locator('dd')).toHaveText(totalsRow(reliquaryTotals(new Set(seven), {})).map((t) => t.value))
+  await expect(peek.locator('.rel-more')).toContainText('+2')
+  expect((await peek.boundingBox())!.height).toBeCloseTo(empty.height, 0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
 })

@@ -8,6 +8,7 @@ import { withoutHiddenFarm } from "@/lib/farmAvailability";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
 import { HomeProgress } from "@/components/home/HomeProgress";
 import { LastCharacterCard } from "@/components/home/LastCharacterCard";
+import { ReliquaryPeek } from "@/components/home/ReliquaryPeek";
 import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
 import { HomeHero, ModuleCard, ThreadRail, type ModuleCardProps } from "@/components/v2";
 import { strategyNames } from "@/lib/homeStats";
@@ -69,8 +70,8 @@ export default function Home() {
   const story = patchStory(LIVE_PATCH, CURRENT_PATCH, TIER_LIST_PATCH);
   const checklist = stepSummaries().map(({ id, title }) => ({ id, title }));
   return (
-    // Gilded Atlas v2 Home: the hero over the star map, one progress line, the modules on the gold thread, then
-    // the last character. Compact mode keeps the progress line and the alerts.
+    // Gilded Atlas v2 Home: the hero over the star map, one progress line, the Reliquary peek, the modules on the
+    // gold thread, then the last character. Compact mode keeps the progress line and the alerts.
     <div className="home-v2 v2">
       <HomeHero
         data-draw-in
@@ -91,6 +92,10 @@ export default function Home() {
 
       <div data-compact-keep>
         <HomeProgress campaign={campaignStepRefs()} checklist={checklist} />
+      </div>
+
+      <div data-compact-hide>
+        <ReliquaryPeek />
       </div>
 
       <div className="home-modules" data-compact-hide>
