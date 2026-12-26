@@ -63,7 +63,7 @@ Gotchas:
 - **Agents don't run e2e (`playwright test`, any spec or subset) unless the owner asks for it in that session.** GitHub checks run the suite on every PR that changes code; wait for them, and if one fails, debug from the CI logs and push the fix. If only a local run can settle a failure, ask first.
 - UI changes need a green e2e check on the PR before merging.
 
-- Docs-only PRs (only `*.md` or `docs/**`) start no checks. No checks there means nothing to wait for, not a failure.
+- `ci-gate` is the one check to require. It reports on every PR and fails if any CI job failed, was cancelled or was skipped without reason. A docs-only PR (only `*.md`, `docs/**` or `LICENSE`) skips the other jobs and still gets `ci-gate`.
 - In cloud sessions `gh pr` and `gh issue` get a 403 (GitHub's GraphQL API is blocked). Use `gh api repos/Demonad112/POE-2-Companion/...` or the GitHub tools; checks are at `commits/<sha>/check-runs`.
 
 ## Cloud sessions
