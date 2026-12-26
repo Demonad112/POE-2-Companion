@@ -153,8 +153,8 @@ export const MORE_SECTIONS: NavSection[] = [
   {
     title: "Guides & tools",
     links: withoutHidden([
-      { href: "/reliquary", label: "Campaign Reliquary", short: "Reliquary", icon: <CampaignIcon /> },
       { href: "/atlas", label: "Atlas Tree", short: "Atlas", icon: <AtlasIcon /> },
+      { href: "/reliquary", label: "Campaign Reliquary", short: "Reliquary", icon: <CampaignIcon /> },
       { href: "/dashboard", label: "Farm", short: "Farm", icon: <DashboardIcon /> },
       { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
       { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },

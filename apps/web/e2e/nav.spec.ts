@@ -25,7 +25,7 @@ test('the tool tab bar shows on phones and the header keeps brand, Patch and Men
   expect(footer.y + footer.height).toBeLessThanOrEqual(barBox.y + 1)
 })
 
-const MORE_LINKS = ['Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', "What's new", 'Methodology']
+const MORE_LINKS = ['Atlas Tree', 'Campaign Reliquary', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', "What's new", 'Methodology']
 
 test('More opens the pages without a tab, and Search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

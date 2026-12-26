@@ -27,7 +27,7 @@ export function Inspector({
     <section id={card.id} className="rlq-inspector scroll-mt-40" aria-labelledby="rlq-inspector-name" data-inspector={card.id}>
       <div className="rlq-inspector-text">
         <div className="rlq-inspector-top">
-          <h3 id="rlq-inspector-name" className="rlq-inspector-name">{card.name}</h3>
+          <h3 id="rlq-inspector-name"><span className="rlq-inspector-name">{card.name}</span></h3>
           <p className="rlq-inspector-reward">{card.reward}</p>
         </div>
         <p className="text-xs text-ink-mute">

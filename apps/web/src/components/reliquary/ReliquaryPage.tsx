@@ -175,6 +175,8 @@ export function ReliquaryPage() {
           <ul className="rlq-deck">
             {deck.map((c) => {
               const on = lit.has(c.id);
+              const open = openPicks(c, picks[c.id]);
+              const pickLabel = open > 1 ? `Pick ${open} bonuses` : "Pick a bonus";
               return (
                 <li key={c.id} data-deck-card={c.id}>
                   <ReliquaryCard
@@ -190,18 +192,18 @@ export function ReliquaryPage() {
                     pressLabel={on ? "Mark missing" : "Claim card"}
                   />
                   <p className="rlq-deck-meta">Act {c.act} · {c.zone}</p>
-                  {on && openPicks(c, picks[c.id]) ? (
+                  {on && open ? (
                     <button
                       type="button"
                       className="rlq-deck-pick"
-                      aria-label={`Pick a bonus for ${c.name}`}
+                      aria-label={`${pickLabel} for ${c.name}`}
                       onClick={() => {
                         setSelectedId(c.id);
                         const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                         stage.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "end" });
                       }}
                     >
-                      Pick a bonus
+                      {pickLabel}
                     </button>
                   ) : null}
                 </li>
