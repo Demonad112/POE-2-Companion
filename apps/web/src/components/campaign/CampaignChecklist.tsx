@@ -1,29 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { campaignActs, type CampaignAct, type CampaignStep } from "@/data/campaign";
 import { useCampaignProgress } from "@/hooks/useCampaignProgress";
 import { usePrefs } from "@/hooks/usePrefs";
 import { CircleToggle } from "@/components/shared/CircleToggle";
 import { Gauge } from "@/components/shared/Gauge";
 import { SourceFlag } from "@/components/shared/SourceFlag";
-import { GlossSegments, glossSegments } from "@/components/shared/Gloss";
 import { LEAGUE_QUESTS, leagueNoteForAct, leagueQuestsForAct } from "@/data/leagueQuests";
 import { Detail, ProOnly } from "@/components/shared/Detail";
 import { useDetailMode } from "@/lib/detailMode";
 import { isShown } from "@/lib/visibleRows";
+import { RELIQUARY_CARDS } from "@/data/reliquary";
+import { useReliquary } from "@/hooks/useReliquary";
+import { RewardRow } from "./RewardRow";
+import { ShareCard } from "./ShareCard";
 import { RewardTracker } from "./RewardTracker";
-import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "./rewardLabels";
+import { actRewardCount, rewardLabel, zoneLine } from "./rewardLabels";
 
-function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onToggle: () => void }) {
+/** The glossary links in the guide text. Loaded after the page is up, so the text shows plain until then (and offline). */
+const GlossContext = createContext<typeof import("@/components/shared/Gloss") | null>(null);
+
+const CARD_BY_ID = new Map(RELIQUARY_CARDS.map((c) => [c.id, c]));
+
+/** A card step and what its row needs from the Reliquary; route zones, benches and league quests have none. */
+interface CardProps {
+  open: boolean;
+  pick: readonly (number | null)[] | undefined;
+  onPick: (choice: number, option: number | null) => void;
+}
+
+function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: boolean; onToggle: () => void; cardProps?: CardProps }) {
   const seen = new Set<string>();
-  const gloss = (text: string) => <GlossSegments segments={glossSegments(text, seen)} />;
+  const glossary = useContext(GlossContext);
+  const gloss = (text: string) => (glossary ? <glossary.GlossSegments segments={glossary.glossSegments(text, seen)} /> : text);
   const why = gloss(step.why);
   const description = gloss(step.description);
   const pro = useDetailMode() === "pro";
   const tips = (step.tips ?? []).map((t, i) => ({ t, i })).filter(({ i }) => pro || step.coreTips?.includes(i));
   const zone = zoneLine(step);
+  const card = cardProps ? CARD_BY_ID.get(step.id) : undefined;
   const badges = (step.rewards ?? []).map(rewardLabel);
+  const reference = (
+    <>
+      {tips.length ? (
+        <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-mute marker:text-accent">
+          {tips.map(({ t }) => (
+            <li key={t}>{gloss(t)}</li>
+          ))}
+        </ul>
+      ) : null}
+      {step.links?.length ? (
+        <p className="flex flex-wrap gap-x-3 text-xs text-ink-mute" data-step-links>
+          <span>Reference:</span>
+          {step.links.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+              {l.label}
+            </a>
+          ))}
+        </p>
+      ) : null}
+      {step.sources?.length ? (
+        <ProOnly>
+          <p className="text-xs text-ink-mute" data-step-sources>Sources: {step.sources.join(", ")}</p>
+        </ProOnly>
+      ) : null}
+    </>
+  );
+  if (card && cardProps) {
+    return (
+      <RewardRow step={step} card={card} done={done} onToggle={onToggle} why={why} {...cardProps}>
+        <p className="text-sm leading-relaxed text-ink-dim">{description}</p>
+        {reference}
+      </RewardRow>
+    );
+  }
   return (
     <li className="relative" data-campaign-step={step.id}>
       <CircleToggle
@@ -36,7 +87,7 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
         <summary className="flex cursor-pointer list-none items-start gap-2.5 py-2.5 pr-3 pl-10 [&::-webkit-details-marker]:hidden">
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className={`text-[length:var(--fs-16)] ${done ? "text-ink-mute line-through" : "text-ink"}`}>{step.title}</span>
-            {zone || badges.length || step.choice || step.tier === "detour" || step.waypoint === false ? (
+            {zone || badges.length || step.tier === "detour" || step.waypoint === false ? (
               <span className="flex flex-wrap items-center gap-1.5 text-xs text-ink-mute" data-step-meta>
                 {zone ? <span data-step-zone>{zone}</span> : null}
                 {step.waypoint === false ? <span>· No waypoint</span> : null}
@@ -45,11 +96,6 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
                     {b}
                   </span>
                 ))}
-                {step.choice ? (
-                  <span className="border border-accent/50 px-1.5 py-px font-medium text-accent" data-reward-badge="choice">
-                    Choice
-                  </span>
-                ) : null}
                 {step.tier === "detour" ? (
                   <span className="border border-line-strong px-1.5 py-px font-medium text-ink-dim" data-step-detour>
                     Optional detour
@@ -62,41 +108,7 @@ function Step({ step, done, onToggle }: { step: CampaignStep; done: boolean; onT
         <div className="space-y-2 border-t border-line px-3 py-3 sm:pl-[4.25rem]">
           <p className="text-sm font-medium text-ink">{why}</p>
           <p className="text-sm leading-relaxed text-ink-dim">{description}</p>
-          {step.choice ? (
-            <div className="space-y-1 border-l-2 border-accent/50 pl-3 text-sm" data-step-choice>
-              <p className="text-ink-dim">Pick one:</p>
-              <ul className="list-disc space-y-0.5 pl-4 text-ink marker:text-accent">
-                {step.choice.options.map((o) => (
-                  <li key={o}>{o}</li>
-                ))}
-              </ul>
-              <p className="text-xs text-ink-mute" data-choice-note={step.choice.changeable}>
-                {choiceNote(step.choice)}
-              </p>
-            </div>
-          ) : null}
-          {tips.length ? (
-            <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-mute marker:text-accent">
-              {tips.map(({ t }) => (
-                <li key={t}>{gloss(t)}</li>
-              ))}
-            </ul>
-          ) : null}
-          {step.links?.length ? (
-            <p className="flex flex-wrap gap-x-3 text-xs text-ink-mute" data-step-links>
-              <span>Reference:</span>
-              {step.links.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
-                  {l.label}
-                </a>
-              ))}
-            </p>
-          ) : null}
-          {step.sources?.length ? (
-            <ProOnly>
-              <p className="text-xs text-ink-mute" data-step-sources>Sources: {step.sources.join(", ")}</p>
-            </ProOnly>
-          ) : null}
+          {reference}
         </div>
       </details>
     </li>
@@ -130,7 +142,7 @@ function LeagueQuests({ act, done, toggle }: { act: CampaignAct["act"]; done: Se
   );
 }
 
-function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; toggle: (id: string) => void }) {
+function ActPanel({ act, done, toggle, cardProps }: { act: CampaignAct; done: Set<string>; toggle: (id: string) => void; cardProps: (id: string) => CardProps }) {
   const levelText = act.levelTarget ? `${act.levelTarget[0]} to ${act.levelTarget[1]}` : undefined;
   return (
     <section aria-label={act.title} className="flex flex-col gap-4">
@@ -142,7 +154,7 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
 
       <ol className="space-y-2">
         {act.steps.map((s) => (
-          <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
+          <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} cardProps={cardProps(s.id)} />
         ))}
       </ol>
 
@@ -187,37 +199,40 @@ function ActPanel({ act, done, toggle }: { act: CampaignAct; done: Set<string>; 
 
 export function CampaignChecklist() {
   const { done, toggle } = useCampaignProgress();
+  const reliquary = useReliquary();
   const { currentAct, setCurrentAct } = usePrefs();
   const [picked, setPicked] = useState<number | null>(null);
-  // A link to a step (Home's Next line) opens its act first; HashHighlight then finds the step and scrolls to it.
+  const [linkedId, setLinkedId] = useState<string | null>(null);
+  // A link to a step (Home's Next line) opens its act and its details first; HashHighlight then scrolls to it.
   useEffect(() => {
     const openAct = () => {
       const id = window.location.hash.slice(1);
       const linked = campaignActs.find((a) => a.steps.some((s) => s.id === id));
-      if (linked) setPicked(linked.act);
+      if (!linked) return;
+      setPicked(linked.act);
+      setLinkedId(id);
     };
     openAct();
     window.addEventListener("hashchange", openAct);
     return () => window.removeEventListener("hashchange", openAct);
+  }, []);
+  const [glossary, setGlossary] = useState<typeof import("@/components/shared/Gloss") | null>(null);
+  useEffect(() => {
+    let live = true;
+    import("@/components/shared/Gloss").then((m) => live && setGlossary(m), () => undefined);
+    return () => {
+      live = false;
+    };
   }, []);
   const selected = picked ?? currentAct ?? 1;
   const act = campaignActs.find((a) => a.act === selected) ?? campaignActs[0];
 
   return (
     <div className="flex flex-col gap-4 min-[981px]:gap-5">
-      <div role="note" className="border border-accent/40 bg-accent/10 p-3 text-sm text-ink-dim" data-campaign-banner>
-        <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong>{" "}
-        <Detail
-          text={{
-            basic: "Tick each reward as you get it. If the game disagrees with this page, trust the game.",
-            pro: "The permanent rewards and the Act 5 route agree across at least two 1.0 guide sites but have not been checked on a live run. Trust the game over this page.",
-          }}
-        />
-      </div>
-
+      <ShareCard reliquary={reliquary} />
       <RewardTracker done={done} />
 
-      <nav aria-label="Acts" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      <nav aria-label="Acts" className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {campaignActs.map((a) => {
           const total = a.steps.length;
           const n = a.steps.filter((s) => done.has(s.id)).length;
@@ -232,13 +247,13 @@ export function CampaignChecklist() {
                 setPicked(a.act);
                 setCurrentAct(a.act);
               }}
-              className={`card p-2 text-left ${on ? "border-accent" : ""}`}
+              className={`act-tab card p-2 max-sm:px-0.5 text-left ${on ? "border-accent" : ""}`}
             >
               <div className="text-sm font-semibold text-ink">{a.title}</div>
-              {a.newIn ? <div className="text-[length:var(--fs-11)] text-accent">New in {a.newIn}</div> : null}
-              <div className="mt-1 text-[length:var(--fs-11)] text-ink-mute">{total === 0 ? "Not written yet" : `${n}/${total} done`}</div>
+              {a.newIn ? <div className="act-tab-extra text-[length:var(--fs-11)] text-accent">New in {a.newIn}</div> : null}
+              <div className="mt-1 text-[length:var(--fs-11)] text-ink-mute">{total === 0 ? "Not written yet" : <>{n}/{total}<span className="act-tab-extra"> done</span></>}</div>
               {rw.total > 0 ? (
-                <div className="text-[length:var(--fs-11)] text-accent" data-act-rewards>
+                <div className="act-tab-extra text-[length:var(--fs-11)] text-accent" data-act-rewards>
                   {rw.claimed}/{rw.total} rewards
                 </div>
               ) : null}
@@ -248,7 +263,28 @@ export function CampaignChecklist() {
         })}
       </nav>
 
-      <ActPanel act={act} done={done} toggle={toggle} />
+      <GlossContext value={glossary}>
+        <ActPanel
+          act={act}
+          done={done}
+          toggle={toggle}
+          cardProps={(id) => ({
+            open: linkedId === id,
+            pick: reliquary.picks[id],
+            onPick: (choice, option) => reliquary.setPick(id, choice, option),
+          })}
+        />
+      </GlossContext>
+
+      <div role="note" className="border border-accent/40 bg-accent/10 p-3 text-sm text-ink-dim" data-campaign-banner>
+        <strong className="text-[var(--warn)]">Checked against 1.0 guides.</strong>{" "}
+        <Detail
+          text={{
+            basic: "Tick each reward as you get it. If the game disagrees with this page, trust the game.",
+            pro: "The permanent rewards and the Act 5 route agree across at least two 1.0 guide sites but have not been checked on a live run. Trust the game over this page.",
+          }}
+        />
+      </div>
     </div>
   );
 }
