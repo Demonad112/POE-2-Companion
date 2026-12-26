@@ -1,6 +1,6 @@
 # Simpler site: plan index
 
-Design settled by Addy on 2026-12-24; checked against `main` @ `f376093` (nothing newer on `main`, no open PRs). Separate from the finished master plan (in git history) at Addy's request. One file per batch so sessions can work side by side; batches 1 (#162) and 2 (#163) are done and their files removed.
+Design settled by Addy on 2026-12-24; checked against `main` @ `f376093` (nothing newer on `main`, no open PRs). Separate from the finished master plan (in git history) at Addy's request. One file per batch so sessions can work side by side; batches 1 (#162), 2 (#163) and 3 (#175) are merged; the files of 1 and 2 are removed.
 
 **Goal:** fewer pages, clearer ones. Players can analyse the five ready-made builds and compare them without leaving Character; Start here and Builds are hidden.
 
@@ -8,7 +8,7 @@ Design settled by Addy on 2026-12-24; checked against `main` @ `f376093` (nothin
 |---|---|---|---|---|
 | 1 Character | done, #162 | `claude/gallant-maxwell-qmldg4` | `main` | 2 |
 | 2 Hide pages | done, #163 | `claude/simpler-site-2-hide-pages` | `main`, then merged onto 1 | 1 |
-| 3 About the data | [batch-3](batch-3-about-the-data.md) | `claude/simpler-site-3-about-data` | 2 | 4 |
+| 3 About the data | done, #175: [batch-3](batch-3-about-the-data.md) | `claude/simpler-site-3-about-data` | 2 | 4 |
 | 4 Ghost, backup, reset | [batch-4](batch-4-ghost-backup-reset.md) | `claude/simpler-site-4-ghost-backup` | 2, then merged onto 3 | 3 |
 
 PRs stack and merge in the order 1, 2, 3, 4: hiding Builds before Character has the list would leave the builds nowhere. Nobody merges but Addy.

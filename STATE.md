@@ -83,6 +83,7 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - `/dashboard` is a short endgame page with buttons to the Checklist and Atlas, out of search engines, while Farm is hidden (Addy, 2026-12-22).
 - No usage tracking (Addy, 2026-12-22).
 - Old changelog entries stay as written (Addy, 2026-12-22).
+- No session links in commits or PRs (`attribution.sessionUrl` is false); the Co-Authored-By line stays.
 - Browser (e2e) tests run in GitHub checks. Coding agents run them only when the owner asks (2026-12-22).
 - Core TypeScript stays the calculator; the browser PoB engine is the answer key. Port a PoB mechanic into core only when a core calculation uses it.
 - PoB2 (MIT) at the pinned commit is the only source for game mechanics. No RePoE, and no GPL code (`poe2brain`).

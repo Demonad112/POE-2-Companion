@@ -24,7 +24,7 @@ npm run build -w @poe2/web               # static export to apps/web/out (+ CSP 
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these. Coding agents run them only when the owner asks (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 bash scripts/preflight.sh                # every CI check except e2e and the PoB2 jobs, side by side, in 1–2 min; prints only failures
-npm run test:scripts                     # node --test for the extractor scripts (no Lua needed; part of `check`)
+npm run test:scripts                     # node --test for the extractor and setup-check scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
 ```
 
