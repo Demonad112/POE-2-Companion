@@ -17,7 +17,7 @@ function Picks({ step, card, pick, onPick }: { step: CampaignStep; card: Reliqua
   return (
     <div className="space-y-2 border-l-2 border-accent/50 pl-3 text-sm" data-step-choice>
       {card.choices.map((c, i) => {
-        const label = many ? `Pick ${i + 1} of ${card.choices!.length}` : "Pick one";
+        const label = many ? `Choice ${i + 1} of ${card.choices!.length}` : "Pick one";
         return (
           <div key={label} role="group" aria-label={`${card.name}: ${label}`}>
             <p className="text-ink-dim">{label}:</p>
