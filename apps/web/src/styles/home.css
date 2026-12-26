@@ -112,6 +112,16 @@
   align-items: baseline;
   padding-block: 0.375rem;
 }
+/* Phones: the state word sits above its part, so the note has the row's full width. */
+@media (width < 640px) {
+  .ds-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .ds-row .ds-state:not([data-state]) {
+    display: none;
+  }
+}
 a.ds-row:hover .ds-label {
   color: var(--accent);
 }
