@@ -31,7 +31,7 @@ npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (em
 Single tests:
 
 ```bash
-npx vitest run test/tree-version-check.test.ts          # from packages/core
+npx vitest run test/tree-version-check.test.ts          # from packages/core; apps/web works the same way with its own test files
 npx vitest run -t "name substring"
 npx playwright test e2e/layout.spec.ts --project desktop --trace off   # from apps/web
 ```
