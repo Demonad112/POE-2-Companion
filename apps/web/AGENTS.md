@@ -22,4 +22,4 @@ CI runs e2e (root `AGENTS.md`, PR Workflow). These notes are for writing specs a
 ## E2E Test Conventions
 
 - Do not anchor e2e waits on visual heading elements like the character-name heading. Use stable `data-testid` selectors instead.
-- After any UI change above the fold (headers, plates, banners), the phone above-the-fold tests must be green on the PR's e2e check before merging: `e2e/home.spec.ts` (E1) and `e2e/character.spec.ts` (B1) on the `mobile` project.
+- After any UI change above the fold (headers, plates, banners), the phone above-the-fold tests must be green on the PR's e2e check before merging: `e2e/home.spec.ts` (HOME-1) and `e2e/character.spec.ts` (B1) on the `mobile` project.

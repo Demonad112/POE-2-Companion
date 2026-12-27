@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CardFan } from "@/components/reliquary/CardFan";
 import { BigCard } from "@/components/reliquary/BigCard";
 import { LiveFan } from "@/components/reliquary/LiveFan";
 import { ReliquaryCard } from "@/components/reliquary/ReliquaryCard";
@@ -31,20 +30,6 @@ describe("ReliquaryCard", () => {
     expect(html).toContain(", missing");
     expect(html).not.toContain("rel-name");
     expect(html).not.toContain("640");
-  });
-});
-
-describe("CardFan", () => {
-  it("is a picture of the newest cards that counts the rest", () => {
-    const html = renderToStaticMarkup(<CardFan cards={cards} max={5} label="Lit cards" />);
-    expect(count(html, "<li")).toBe(5);
-    expect(html).toContain("Doryani:");
-    expect(html).toContain("+21");
-    expect(html).not.toContain("<button");
-  });
-
-  it("shows the empty text with no cards", () => {
-    expect(renderToStaticMarkup(<CardFan cards={[]} max={5} label="x" empty="No cards lit yet." />)).toBe("No cards lit yet.");
   });
 });
 

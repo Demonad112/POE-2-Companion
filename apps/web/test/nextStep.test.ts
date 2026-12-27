@@ -6,8 +6,8 @@ const checklist = [{ id: 'step-1', title: 'One' }, { id: 'step-2', title: 'Two' 
 const at = (campaignDone: string[], checklistDone: string[]) => nextStep({ campaign, checklist, campaignDone, checklistDone })
 
 describe('nextStep: one rule for Home and the ghost', () => {
-  it('offers the first Checklist step, not started, when nothing is ticked', () => {
-    expect(at([], [])).toEqual({ list: 'checklist', step: checklist[0], started: false })
+  it('offers the first Campaign step, not started, when nothing is ticked', () => {
+    expect(at([], [])).toEqual({ list: 'campaign', step: campaign[0], started: false })
   })
   it('follows the Campaign while only Campaign steps are ticked', () => {
     expect(at(['campaign-a'], [])).toEqual({ list: 'campaign', step: campaign[1], started: true })
@@ -23,10 +23,10 @@ describe('nextStep: one rule for Home and the ghost', () => {
     expect(at(['campaign-a'], ['step-1', 'step-2'])).toBeNull()
   })
   it('ignores ids that are in neither list (retired steps)', () => {
-    expect(at(['campaign-retired'], ['step-retired'])).toEqual({ list: 'checklist', step: checklist[0], started: false })
+    expect(at(['campaign-retired'], ['step-retired'])).toEqual({ list: 'campaign', step: campaign[0], started: false })
   })
   it('links to the step on its own page', () => {
     expect(stepHref(at(['campaign-a'], [])!)).toBe('/campaign#campaign-b')
-    expect(stepHref(at([], [])!)).toBe('/checklist#step-1')
+    expect(stepHref(at([], ['step-1'])!)).toBe('/checklist#step-2')
   })
 })

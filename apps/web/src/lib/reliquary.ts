@@ -1,4 +1,4 @@
-/** Campaign Reliquary: what a card prints once bonuses are picked, and the shape of the fan. Pure and light. */
+/** Campaign Reliquary: what a card prints once bonuses are picked, and which are claimed. Pure and light. */
 import { RELIQUARY_CARDS, type ReliquaryCardData } from "@/data/reliquary";
 
 /** "30% increased Charm Charges gained" becomes "+30% Charm Charges gained". */
@@ -30,25 +30,4 @@ export function cardFace(card: ReliquaryCardData, picks?: readonly (number | nul
 export function litCards(lit: ReadonlySet<string>): ReliquaryCardData[] {
   const byId = new Map(RELIQUARY_CARDS.map((c) => [c.id, c]));
   return [...lit].flatMap((id) => byId.get(id) ?? []);
-}
-
-/** The mockup's fan, for small hands. */
-const STEP_DEG = 3.4;
-const STEP_DEG_FEW = 4.8;
-const DROP_PER_CARD = 0.0156;
-/** The most the outermost cards tilt and drop, however many there are. Drop is a share of the card's width. */
-export const FAN_MAX_TILT = 11;
-export const FAN_MAX_DROP = 0.15;
-
-/** Tilt (degrees) and drop (share of the card's width) of each card in a fan of `count`, left to right. */
-export function fanLayout(count: number): { rot: number; drop: number }[] {
-  if (count < 2) return count === 1 ? [{ rot: 0, drop: 0 }] : [];
-  const mid = (count - 1) / 2;
-  const tilt = Math.min((count > 4 ? STEP_DEG : STEP_DEG_FEW) * mid, FAN_MAX_TILT);
-  const drop = Math.min(DROP_PER_CARD * mid * mid, FAN_MAX_DROP);
-  const round = (n: number) => Math.round(n * 1000) / 1000 || 0;
-  return Array.from({ length: count }, (_, i) => {
-    const at = (i - mid) / mid;
-    return { rot: round(at * tilt), drop: round(at * at * drop) };
-  });
 }

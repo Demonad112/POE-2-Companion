@@ -148,27 +148,13 @@
   .v2-card-title .hit-chain { margin-left: auto; }
 
   /* -- HomeHero -- */
-  .home-hero { position: relative; text-align: center; padding: 96px var(--gutter) 64px; }
+  .home-hero { position: relative; text-align: center; padding: 24px var(--gutter) 0; }
   .home-hero .hero-title { margin: 0; text-transform: uppercase; }
-  .home-hero .hero-line-1 { display: block; font: var(--text-hero-title); font-size: 76px; letter-spacing: .02em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px var(--accent-line)); }
-  .home-hero .hero-line-2 { display: block; margin-top: 8px; font: var(--text-hero-subtitle); letter-spacing: .03em; color: var(--ink); }
-  .hero-lede { max-width: 46ch; margin: 22px auto 0; font: 400 18px/1.55 var(--font-body); color: var(--ink-dim); }
-  .hero-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
-  .hero-ctas .btn { min-height: 48px; padding: 0 24px; font-size: 16px; }
+  .home-hero .hero-line-1 { display: block; font: var(--text-hero-title); letter-spacing: .02em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px var(--accent-line)); }
+  .home-hero .hero-line-2 { display: block; margin-top: 2px; font: var(--text-hero-subtitle); letter-spacing: .03em; color: var(--ink); }
 
-  /* -- ProgressStrip -- */
-  .progress-strip { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 0 auto; padding: 12px 16px; border: 1px solid var(--line-gold); border-radius: var(--radius-lg); background: var(--surface); font: var(--text-body-sm); color: var(--ink-dim); }
-  .progress-strip .ps-dot { width: 12px; height: 12px; border-radius: var(--radius-pill); border: 1px solid var(--accent-dim); background: var(--badge-solid); }
-  .progress-strip .ps-count { color: var(--ink); }
-  .progress-strip .meter-track { flex: 1; height: 5px; }
-
-  /* -- ThreadRail + ModuleCard -- */
+  /* -- ModuleCard -- */
   .module-grid { display: grid; grid-template-columns: repeat(var(--cols, var(--n, 4)), 1fr); gap: var(--card-gap); }
-  .thread-rail { position: relative; display: grid; grid-template-columns: repeat(var(--cols, var(--n, 4)), 1fr); gap: var(--card-gap); height: 66px; }
-  .thread-rail::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 1px; background: linear-gradient(90deg, var(--accent-clear), var(--accent) 12%, var(--accent) 88%, var(--accent-clear)); }
-  .thread-node { position: relative; display: flex; justify-content: center; }
-  .thread-node::before { content: ""; position: absolute; top: 5px; width: 18px; height: 18px; transform: rotate(45deg); border: 1.5px solid var(--accent); border-radius: 2px; background: radial-gradient(circle, var(--sky-core) 0 3px, var(--accent) 4px 5px, var(--node-rim) 6px); box-shadow: var(--medallion-glow); z-index: 1; }
-  .thread-node::after { content: ""; position: absolute; top: 24px; bottom: 0; width: 1px; background: var(--accent); }
   .module-card { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: var(--card-pad-v2); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--card-v2); overflow: hidden; color: var(--ink); text-decoration: none; transition: border-color .18s; }
   .module-card:hover { border-color: var(--accent-line); }
   .module-card:hover .module-icon { box-shadow: var(--glow-gold); }
@@ -183,9 +169,7 @@
   .module-card::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 56px; height: 0; }
 
   @media (width < 981px) {
-    .module-grid, .thread-rail { --cols: 2; }
-    .home-hero .hero-line-1 { font-size: 44px; }
-    .home-hero .hero-line-2 { font-size: 30px; }
+    .module-grid { --cols: 2; }
     .grade-trio { grid-template-columns: 1fr; }
     .step-card { grid-template-columns: 28px minmax(0, 1fr); }
     .step-card > :last-child:not(.step-meta):not(div) { grid-column: 2; grid-row: 3; justify-self: start; }
@@ -195,7 +179,6 @@
   /* Phones: the tools are already in the tab bar, so each card is a short row. */
   @media (width < 560px) {
     .module-grid { --cols: 1; gap: 12px; }
-    .thread-rail { display: none; }
     .module-card { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-content: start; min-height: 0; padding: 16px; }
     .module-icon { grid-row: 1 / span 2; }
     .module-title { margin: 0; }
@@ -299,7 +282,7 @@
 
 /* HomeHero motto between its two gold rules. Scoped to `.home-hero`, where the bundle puts it. */
 @layer components {
-  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
+  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
   @media (width < 481px) {
     .home-hero .hero-motto { gap: 10px; letter-spacing: .08em; }
   }

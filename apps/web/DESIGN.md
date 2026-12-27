@@ -49,7 +49,7 @@ colors:
 typography:
   hero-title:
     fontFamily: "Cinzel, EB Garamond, ui-serif, Georgia, serif"
-    fontSize: "64px"
+    fontSize: "46px"
     fontWeight: 800
     lineHeight: 0.95
     letterSpacing: "0.02em"
@@ -194,13 +194,13 @@ The source of truth is the owner's design system artifact (`Br4dRWWZjVDKYkiK7TUJ
 
 ### Rollout state
 
-v2 shipped in stacked PRs (#56–#61): tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4); Home: HomeHero, ProgressStrip and the ModuleCards on the thread rail (PR 5); Character › Overview: the CharBanner with the section tabs over every character tab, the verdict line, three GradeCards, Resistances & Cap, Max Effective Hit Taken, the damage split, the StepList and the Holding up / Gaps callouts (PR 6). The other character tabs keep their v1 markup (the Defence tab's plate and seal included).
+v2 shipped in stacked PRs (#56–#61): tokens, Cinzel, icons and the starmap (PR 1); the site-wide re-skin of headings, eyebrows, cards, data panels, buttons, chips, inputs and focus (PR 2); the TopNav and the restyled phone tab bar (PR 4); Home: HomeHero and the ModuleCards (PR 5; the next-step panel replaced its progress strip and thread rail on 2026-12-27); Character › Overview: the CharBanner with the section tabs over every character tab, the verdict line, three GradeCards, Resistances & Cap, Max Effective Hit Taken, the damage split, the StepList and the Holding up / Gaps callouts (PR 6). The other character tabs keep their v1 markup (the Defence tab's plate and seal included).
 
 ## Colors
 
 One gold on warm near-black, a validated damage set, and a status set with `-ink` / `-soft` / `-line` tones.
 
-- **Ground:** `page` behind everything; `card` (as a `card-hi` → `card` gradient) under every data panel; `surface` for Home cards, the progress strip, search and quiet buttons; `raised` / `overlay` for menus, sheets and dialogs; `sunken` for wells and inputs.
+- **Ground:** `page` behind everything; `card` (as a `card-hi` → `card` gradient) under every data panel; `surface` for Home cards, search and quiet buttons; `raised` / `overlay` for menus, sheets and dialogs; `sunken` for wells and inputs.
 - **Lines:** `line-gold` is the card edge; `line` divides inside cards; `line-strong` borders controls and rows.
 - **Text:** `ink`, `ink-dim`, `ink-mute` (15.5, 7.9 and 6:1 on `card`). `ink-mute` is the dimmest text allowed.
 - **Gold:** `accent` is the only brand hue: primary actions (`--gold-gradient`), focus, the current nav item and tab, eyebrows of grade cards, page titles. `accent-soft` / `accent-line` / `accent-edge` are its wash, hairline and strong edge. `highlight` + `accent-edge` mark the one current step. `accent-dim` is never small text.
@@ -214,7 +214,7 @@ One gold on warm near-black, a validated damage set, and a status set with `-ink
 - **EB Garamond** (`font-heading`): titles in **title case with no tracking**. `h1`–`h4` carry no `text-transform` and no letter-spacing; `h1.hero-title` alone stays uppercase (+0.02em). Sizes: `page-title` 36px (gold text), `section-title` / `panel-heading` / `.h3` 22px in `ink`, `card-eyebrow` 18px in `accent`, `card-headline` 26px, `title-sentence` 650 18px for full-sentence titles.
 - **Inter** (`font-body`): everything read or scanned. Body 16px (18px at ≤980px), `body-sm` 14px for meta and labels, `pill-label` 13px for chips and badges, button 600 14px. Figures use tabular nums.
 - **Geist Mono** (`font-label`): kbd, code and pasted build codes. v2 has no uppercase mono labels. The `.eyebrow` and `.chip` classes are now Inter 13px sentence case; the legacy `label-metric` / `figure` styles stay on older pages until their redesign.
-- Sizes: 13, 14, 16, 17, 18, 22, 26, 36, 52, 64/76px. Sentences never go below 13px (12px only for captions).
+- Sizes: 13, 14, 16, 17, 18, 22, 26, 36, 52, 64/76px. Home's short hero has its own pair, 46/28px on desktop and 30/19px on phones (`--text-hero-title`, `--text-hero-subtitle`). Sentences never go below 13px (12px only for captions).
 - Sentence case in the source for UI text. Uppercase comes from CSS only, and only for the hero title, wordmark, motto and the category word of a grade-card eyebrow (small caps).
 
 ## Layout
@@ -231,7 +231,7 @@ There is no global radius override any more. Each surface takes its rank from th
 
 - `--radius-sm` (4px): chips, badges, the patch badge, small value plates.
 - `--radius` (6px): buttons, inputs, selects, textareas, step rows, icon tiles, the search field.
-- `--radius-lg` (10px): cards, panels, callouts, the progress strip.
+- `--radius-lg` (10px): cards, panels, callouts.
 - `--radius-xl` (14px): the character banner frame only.
 - `--radius-pill`: meter bars, step numbers, the avatar button. Never cards.
 
@@ -243,7 +243,7 @@ Depth comes from the sky and one soft card shadow. No panel, card or bar uses `b
 
 - **Card** (`--card-v2`: `inset 0 1px 0 #ffffff0d, 0 10px 30px -12px #000000cc`): every card at rest, with a 1px `line-gold` edge.
 - **Halo** (`--halo`, as text-shadow): lifts text on clear cards off the sky.
-- **Glow budget:** the primary button (`--glow-gold`), medallions and thread diamonds (`--medallion-glow`), the hero title. Nothing else glows.
+- **Glow budget:** the primary button (`--glow-gold`), medallions (`--medallion-glow`), the hero title. Nothing else glows.
 
 ## Components (shared re-skin, all pages)
 
@@ -253,7 +253,7 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 - **Buttons** (`.btn`, `shared/controls.tsx` `Button`): 44px, `radius`, 14px Inter 600.
   - `primary`: gold gradient, gold edge, `on-accent` text, `glow-gold`. One per view.
   - `secondary` (default): `accent-soft` fill, `accent-line` edge, `accent` text; hover `accent-edge` and a stronger wash.
-  - `quiet`: `surface` fill, `line-strong` edge, `ink` text. The neutral partner beside a primary ("Start the checklist").
+  - `quiet`: `surface` fill, `line-strong` edge, `ink` text. The neutral partner beside a primary ("Analyse my character").
   - `ghost`: no fill or edge, `ink-dim` text.
   - `danger`: clear, `danger` text and edge.
 - **Chips** (`.chip`): `radius-sm`, Inter 13px, sentence case, no tracking. Tone from the existing chip colours.
@@ -263,16 +263,17 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 - **Layers:** z-index comes from the `--z-*` scale in `tokens.css`, never a bare number for page chrome. Atlas full screen (`--z-atlas-full`), including the phone map view, sits above the phone tab bar (`--z-tabbar`).
 - **Page headers:** below 981px the data line under the description is hidden (the banner and header badge name the patch).
 - **Character engine notice:** one row under the banner (`CharacterStatus`); the reasons, the engine's line and the line-check note open from it. The phone's "Calculate every skill" button is on the Damage tab.
-- **Home cards on phones (below 560px):** short rows with the icon beside the title and no thread rail. Each foot names its action.
+- **Home's next step** (`components/home/NextStepPanel`): the one gold-edged panel and the one primary button on the page. It names the step, one short reason and its place, beside the step's Reliquary card (a compass for a step without one). A step left behind in an earlier act is an amber row inside it. What it says comes from `lib/homeNext.ts`; title and button stay on the first screen at 390 × 844 and 1440 × 900.
+- **Home tool cards:** each has its own figure in the corner (a road, a check mark, a shield, a compass), so no two cards look alike. Below 560px they are short rows with the icon beside the title and no figure. Each foot names its action.
 - **Sky and footer:** below 981px the sky canvas is at 45%; the footer has a solid page fill at every width.
 - **Atlas on phones (below 721px):** list first. The sticky bar holds the section tabs and Open map; under it the next-step card (step count and leg, name, the row's Basic/Pro reason, Prev / Tick / Next, View in tree), then the guide list in the page's own scroll, then the notes. The map shows only in the full-screen map view (Open map, View in tree, or a row's Map button): it covers the tab bar, keeps the safe areas, has the zoom / fit / locate controls and the step bar at its foot, and closes with Close map, Escape or back. Ticking only ever happens on a Tick button or a row checkbox. From 721px up the stage keeps the map with the list and notes under it.
-- **Reliquary card** (`components/reliquary/ReliquaryCard`, `styles/reliquary.css`): a campaign reward as a stained-glass arch, five sizes. Lit has a gold frame, full colour and a round check; missing has a bronze frame and the same picture dimmed in CSS. The binder size is about 106 px wide on a phone, so its names are Garamond, its text is 12px or more, and it fills its slot. An unclaimed card can also be marked: next (Campaign) is in full colour with no check, missed (left behind in an earlier act) has an amber frame. Row (Campaign), hand, deal and peek drop the name instead of shrinking it below 11px. Colours are the `--rel-*` tokens.
+- **Reliquary card** (`components/reliquary/ReliquaryCard`, `styles/reliquary.css`): a campaign reward as a stained-glass arch, five sizes. Lit has a gold frame, full colour and a round check; missing has a bronze frame and the same picture dimmed in CSS. The binder size is about 106 px wide on a phone, so its names are Garamond, its text is 12px or more, and it fills its slot. An unclaimed card can also be marked: next (Campaign, Home) is in full colour with no check, missed (left behind in an earlier act) has an amber frame. Row (Campaign), hand, deal and peek drop the name instead of shrinking it below 11px. Colours are the `--rel-*` tokens.
 - **Reliquary book** (`components/reliquary/Book`, `styles/reliquary-page.css`): one spread, bound at the side on desktop and at the top on a phone. The left page has the only large card, with the reward as its headline and the page title kept small (22px, 18px on a phone) above it; the right page has the open act, where the next card is an empty mount marked "Next". Cards are sized by how many the act has, and the page's last line lists every reward still to get. A claimed card flies to the hand and an act change turns the page (`lib/bookMotion.ts`), both off with `cardsStill()`. Words: "Claim" and "Claimed" for the action, "Reliquary" for the place.
-- **Card fans:** Home shows a still picture of the newest 5 with "+N" (`CardFan`). The other two are `LiveFan`, to go through by hand (`lib/fanMotion.ts`; the shapes are pure, in `lib/cardFan.ts`). The Reliquary's hand holds every claimed card: slide along it and the card under the finger rises while its neighbours part. Campaign's top fan shows six and deals the rest through as it is slid; "+N" moves it by five. In both, a tap raises a card and a tap on a raised card opens it; arrow keys and Enter do the same. Each plays once when first seen.
+- **Card fans:** both are `LiveFan`, to go through by hand (`lib/fanMotion.ts`; the shapes are pure, in `lib/cardFan.ts`). The Reliquary's hand holds every claimed card: slide along it and the card under the finger rises while its neighbours part. Campaign's top fan shows six and deals the rest through as it is slid; "+N" moves it by five. In both, a tap raises a card and a tap on a raised card opens it; arrow keys and Enter do the same. Each plays once when first seen.
 - **Full-size card** (`CardView`, `BigCard`, `styles/card-view.css`): the card grows out of where it was pressed and goes back there. The front is the whole picture with the name under it, never on it; it turns over to how to get it and the bonus picks. Tap turns, a sideways swipe goes to the next card, a pull down closes; buttons under it do the same.
 - **Card motion** answers a tap or drag, so it also runs on phones, where the automatic effects tier is Still. Reduced motion and a reader's own pick of Still turn it off (`lib/cardMotion.ts`).
 - **Reliquary sheets** (`components/reliquary/Sheet`, `styles/reliquary-page.css`): a native `<dialog>` in the card's gold frame, for the totals, several missed cards and a finished act. One primary button each.
-- **Reliquary counts:** Home, `/reliquary/` and Campaign show the same count and the same four figures, always from `totalsRow()`: Points, Spirit, Life, Resistances. Flat and percent Life stay apart, resistances are per element, and picked bonuses are never added in. On `/reliquary/`, Points and Spirit have a thin meter to their maximum.
+- **Reliquary counts:** Home, `/reliquary/` and Campaign show the same count and the same four figures, always from `totalsRow()`: Points, Spirit, Life, Resistances. Flat and percent Life stay apart, resistances are per element, and picked bonuses are never added in. Home's row leaves out figures still at 0. On `/reliquary/`, Points and Spirit have a thin meter to their maximum.
 - **Colours:** every colour in the style files is a token; a new literal gets a named token in `tokens.css` first.
 - **Scroll hints:** a strip that scrolls sideways with a hidden scrollbar fades at the edge that has more (`ScrollFade` or `useScrollFade` + `data-scroll-fade`). Sticky solid bars are the exception: nothing may show through them.
 

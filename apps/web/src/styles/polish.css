@@ -164,8 +164,8 @@
     animation: none;
   }
 
-  /* Home hero (HomeHero): the title, the motto with its gold rules and the lede rise in once on load, one after the
-     other. The actions stay put from the first frame, so they are never caught half-faded. Transform and opacity only. `backwards` holds the start state during the delay; the resting
+  /* Home hero (HomeHero): the title and the motto with its gold rules rise in once on load, one after the other. The
+     next step under them stays put from the first frame, so it is never caught half-faded. Transform and opacity only. `backwards` holds the start state during the delay; the resting
      state is the plain styles. */
   /* Not 0: Chrome skips opacity-0 text for LCP, so the big phone title would count only once the rise ends. */
   @keyframes hero-rise {
@@ -183,9 +183,6 @@
   }
   [data-draw-in] > .hero-motto {
     animation-delay: 0.3s;
-  }
-  [data-draw-in] > .hero-lede {
-    animation-delay: 0.45s;
   }
 
   @media (prefers-reduced-motion: reduce) {

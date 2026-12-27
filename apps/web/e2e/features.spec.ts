@@ -10,7 +10,7 @@ test('the patch badge opens a what-changed list', async ({ page }) => {
   await expect(panel).toContainText('Unverified')
 })
 
-test('compact mode keeps the progress line, hides the rest, and persists', async ({ page }) => {
+test('compact mode keeps the next step, hides the rest, and persists', async ({ page }) => {
   await page.goto('?compact=1')
   await expect(page.locator('html')).toHaveAttribute('data-compact', '')
   await expect(page.getByTestId('home-next')).toBeVisible()
