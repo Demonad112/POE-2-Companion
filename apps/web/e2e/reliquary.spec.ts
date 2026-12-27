@@ -8,7 +8,7 @@ const act = (page: Page, n: number) => page.getByRole('group', { name: 'Act' }).
 test('claiming the next card moves to the one after it, and survives a reload', async ({ page }) => {
   await page.goto('reliquary/')
   const next = page.locator('[data-next]')
-  await expect(count(page)).toHaveText('0 of 26 in your hand')
+  await expect(count(page)).toHaveText('0 of 26 claimed')
   await expect(next).toHaveAttribute('data-next', 'campaign-a1-beira')
   await page.getByRole('button', { name: 'Claim Beira' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Beira claimed' })).toBeVisible()
@@ -18,7 +18,7 @@ test('claiming the next card moves to the one after it, and survives a reload', 
   await page.getByRole('button', { name: 'Claim Beira' }).click()
 
   await page.reload()
-  await expect(count(page)).toHaveText('1 of 26 in your hand')
+  await expect(count(page)).toHaveText('1 of 26 claimed')
   // One save: the Campaign page shows the same tick.
   await page.goto('campaign/#campaign-a1-beira')
   await expect(page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
@@ -34,7 +34,7 @@ test('a card with a bonus asks for the pick before it can be claimed', async ({ 
   await expect(sheet).toBeHidden()
   await page.reload()
   // Closing drops the link, so a reload doesn't open the card again.
-  await expect(count(page)).toHaveText('1 of 26 in your hand')
+  await expect(count(page)).toHaveText('1 of 26 claimed')
   await expect(sheet).toBeHidden()
   await act(page, 3).click()
   await binderCard(page, 'campaign-a3-venom-crypts').click()
@@ -54,7 +54,7 @@ test('Three Tattoos takes three picks and says they are permanent', async ({ pag
 
 test('a card left behind in an earlier act is called out, and claiming it completes the act', async ({ page }) => {
   await page.goto('reliquary/')
-  await page.getByRole('button', { name: 'See totals' }).click()
+  await page.getByRole('button', { name: 'Edit claimed cards' }).click()
   await page.getByRole('button', { name: 'Claim every card in Act 1' }).click()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Claim Kabala' }).click()
@@ -73,20 +73,20 @@ test('Start over asks first and can be undone', async ({ page }) => {
   await page.goto('reliquary/')
   await page.getByRole('button', { name: 'Claim Beira' }).click()
   await act(page, 1).click()
-  await page.getByRole('button', { name: 'See totals' }).click()
+  await page.getByRole('button', { name: 'Edit claimed cards' }).click()
   await page.getByRole('button', { name: 'Start over' }).click()
   await page.getByRole('button', { name: 'Clear all' }).click()
-  await expect(count(page)).toHaveText('0 of 26 in your hand')
+  await expect(count(page)).toHaveText('0 of 26 claimed')
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(count(page)).toHaveText('1 of 26 in your hand')
+  await expect(count(page)).toHaveText('1 of 26 claimed')
 })
 
 test('a full binder never scrolls the page sideways', async ({ page, isMobile }) => {
   await page.goto('reliquary/')
-  await page.getByRole('button', { name: 'See totals' }).click()
+  await page.getByRole('button', { name: 'Edit claimed cards' }).click()
   for (const n of [1, 2, 3, 4, 5, 6]) await page.getByRole('button', { name: `Claim every card in Act ${n}` }).click()
   await page.keyboard.press('Escape')
-  await expect(count(page)).toHaveText('26 of 26 in your hand')
+  await expect(count(page)).toHaveText('26 of 26 claimed')
   await expect(page.locator('[data-next="done"]')).toBeVisible()
   for (const width of isMobile ? [280, 390] : [1440]) {
     await page.setViewportSize({ width, height: 844 })
@@ -99,11 +99,11 @@ test('a full binder never scrolls the page sideways', async ({ page, isMobile })
 
 test('the hand holds every claimed card: the arrow keys raise them one by one, and Enter opens the raised one', async ({ page }) => {
   await page.goto('reliquary/')
-  await page.getByRole('button', { name: 'See totals' }).click()
+  await page.getByRole('button', { name: 'Edit claimed cards' }).click()
   for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Claim every card in Act ${n}` }).click()
   await page.keyboard.press('Escape')
   await page.reload()
-  const hand = page.getByRole('region', { name: 'Your hand' })
+  const hand = page.getByRole('region', { name: 'Your claimed cards' })
   const cards = hand.getByRole('list', { name: 'Claimed cards, newest last' }).getByRole('button')
   await expect(cards).toHaveCount(14)
   await expect(hand).toContainText('Sacrificial Heart')

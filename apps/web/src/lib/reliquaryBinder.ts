@@ -37,6 +37,11 @@ export function shortReward(card: ReliquaryCardData, picks?: readonly (number | 
   return card.reward.replace("weapon set points", "points").replace("Resistance", "Res").replace("maximum ", "");
 }
 
+/** The headline beside the next card: what it gives, or the bonus picked on a card that gives nothing else. */
+export function leadReward(card: ReliquaryCardData, picks?: readonly (number | null)[]): string {
+  return card.rewards ? card.reward : cardFace(card, picks).reward;
+}
+
 /** What claiming `card` changes, for the line beside Undo: "Spirit 30 to 60". Falls back to the reward itself. */
 export function claimChange(card: ReliquaryCardData, before: ReadonlySet<string>, picks: Picks): string {
   const from = reliquaryTotals(before, {});
