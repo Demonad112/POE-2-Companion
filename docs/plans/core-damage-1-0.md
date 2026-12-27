@@ -7,7 +7,7 @@ Rules: mechanics come only from the pinned PoB2 in `vendor/pob2`. Don't loosen t
 | # | Phase | Before | Result or estimate | Status |
 |---|---|---|---|---|
 | 1 | Attack basics and traps | Fire Trap -96%, Shrapnel Trap none | -4%, -9% (measured) | Merged (#195) |
-| 2 | Shield attacks: Shield Wall | -96% | -14% (measured) | This PR |
+| 2 | Shield attacks: Shield Wall | -96% | -14% (measured) | Merged (#198) |
 | 3 | Hit spells: Detonate Dead | none | about -20% (rough estimate, may miss) | Optional, Addy decides |
 | 4 | Damage over time and granted skills | none | - | Not planned; the browser engine covers them |
 
