@@ -1,136 +1,260 @@
-/* The /reliquary/ page: the next card, the binder of acts, the missed-card bar and the hand. The card and the fan are in reliquary.css. */
+/* The /reliquary/ page: the open book (next card, act tabs, act page), the missed-card bar, the hand and the totals. The card and the fan are in reliquary.css. */
 @layer components {
   .rlq {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-block: -20px;
+    margin-block: -12px;
+  }
+  .rlq-wide {
+    display: none;
   }
 
-  .rlq-next {
+  .rlq-head {
     display: grid;
-    grid-template-columns: 70px minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: center;
-    min-height: 104px;
-  }
-  .rlq-next[data-next='done'] {
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    padding-bottom: 4px;
+    font-size: 13px;
+    line-height: 1.3;
   }
-  .rlq-next-text h2 {
-    font-family: var(--font-heading);
-    font-size: var(--fs-22);
-    font-weight: 700;
-    line-height: 1.08;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-  .rlq-next-text p {
-    margin-top: 4px;
-    font-size: var(--fs-14);
-    line-height: 1.35;
-    color: var(--ink-dim);
-  }
-  .rlq-next-text .rlq-next-reward {
-    font-weight: 600;
+  .rlq-head > h1 {
     color: var(--accent);
+    font-size: var(--fs-18);
+    font-weight: 700;
+    line-height: 1.1;
   }
-  /* 70 px is too narrow for the card's own text; the words beside it say the same. */
-  @media (width < 981px) {
-    .rlq-next .rel-card :is(.rel-foot, .rel-stat, .rel-scrim) {
-      display: none;
-    }
+  .rlq-head > p {
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
   }
-  .rlq-next > .btn-primary {
-    min-width: 80px;
-    min-height: 60px;
-    font-size: var(--fs-16);
+  .rlq-head > .rlq-link {
+    grid-area: 1 / 2 / span 2;
+  }
+  .rlq-link {
+    flex: none;
+    min-height: var(--tap-min);
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .rlq-link:hover {
+    text-decoration-color: currentColor;
   }
 
-  /* Act tabs, like the dividers of a binder: the open one joins its page. */
-  .rlq-tabs {
+  /* The open book. On a phone it is bound at the top: the next card, the act tabs, then the act's page. */
+  .rlq-book {
+    --lead: 150px;
     position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
-    padding-inline: 6px;
-  }
-  .rlq-tabs > button {
     display: flex;
     flex-direction: column;
+    margin-top: 2px;
+  }
+  .rlq-next {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
     align-items: center;
-    justify-content: center;
-    min-height: 50px;
-    border: 1px solid var(--line-strong);
-    border-bottom-color: var(--line-gold);
+    padding: 14px;
+    border: 1px solid var(--line-gold);
+    border-bottom: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: var(--surface);
+    background: linear-gradient(180deg, transparent 80%, var(--rel-page-fold) 100%), radial-gradient(ellipse 90% 70% at 28% 35%, var(--rel-page-lamp), transparent 75%), var(--rel-page);
+  }
+  .rlq-lead {
+    display: block;
+    width: var(--lead);
+    border-radius: calc(var(--lead) * 0.052);
+    cursor: pointer;
+  }
+  .rlq-lead > .big-card {
+    display: block;
+  }
+  .rlq-lead-side {
+    display: contents;
+  }
+  .rlq-lead-text {
+    min-width: 0;
+  }
+  .rlq-lead-text > h2 {
+    color: var(--rel-title);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .rlq-lead-where,
+  .rlq-lead-how {
+    margin-top: 8px;
+    color: var(--ink-dim);
+    font-size: var(--fs-14);
+    line-height: 1.4;
+  }
+  .rlq-next .btn-primary {
+    grid-column: 1 / -1;
+    min-height: 54px;
+    font-size: var(--fs-16);
+  }
+  .rlq-next[data-next='done'] {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-block: 28px;
+    text-align: center;
+  }
+  .rlq-done > h2 {
+    color: var(--rel-title);
+    font-size: var(--fs-36);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .rlq-done > p {
+    max-width: 34ch;
+    margin: 10px auto 18px;
+    color: var(--ink-dim);
+    font-size: var(--fs-16);
+  }
+  .rlq-done > .btn {
+    width: 100%;
+  }
+
+  /* Thumb tabs. The open act's is gold. */
+  .rlq-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+    border-inline: 1px solid var(--line-gold);
+    background: linear-gradient(180deg, transparent, var(--rel-page-gap) 50%), var(--rel-page);
+  }
+  .rlq-tabs > button {
+    display: grid;
+    height: 50px;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    border: 1px solid var(--line-gold);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: linear-gradient(180deg, var(--rel-tab-hi), var(--rel-page-gap));
     color: var(--ink-dim);
     cursor: pointer;
   }
   .rlq-tabs strong {
     font-family: var(--font-heading);
     font-size: var(--fs-18);
-    line-height: 1.1;
+    line-height: 1;
   }
   .rlq-tabs span {
     font-size: var(--fs-12);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
+  .rlq-tabs > button[data-full] {
+    color: var(--rel-gold-hi);
+  }
   .rlq-tabs > button[data-gap] {
     border-color: var(--warn-line);
-    border-bottom-color: var(--line-gold);
     background: var(--warn-soft);
     color: var(--warn-ink);
   }
   .rlq-tabs > button[aria-pressed='true'] {
     border-color: var(--accent);
-    border-bottom-color: var(--card);
-    background: var(--card);
-    color: var(--rel-gold-hi);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .rlq-right {
+    position: relative;
+    border: 1px solid var(--line-gold);
+    border-top: 2px solid var(--accent);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--rel-page);
+    /* The edges of the pages underneath. */
+    box-shadow: 0 4px 0 -1px var(--rel-page-gap), 0 5px 0 -1px var(--rel-page-edge), 0 8px 0 -2px var(--rel-page-gap), 0 9px 0 -2px var(--rel-page-edge);
   }
   .rlq-page {
-    margin-top: -1px;
-    padding: 12px;
-    border: 1px solid var(--line-gold);
-    border-radius: var(--radius-lg);
-    background: var(--card);
-    box-shadow: var(--card-v2);
+    display: flex;
+    /* Its cards stay under a page that turns over them. */
+    isolation: isolate;
+    flex-direction: column;
+    padding: 14px 14px 12px;
   }
+  /* A page on its way over (lib/bookMotion.ts). */
+  .rlq-leaf {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    background: var(--rel-page);
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
+  }
+  .rlq-page-title {
+    color: var(--rel-title);
+    font-size: 26px;
+    font-weight: 700;
+  }
+  /* Fewer cards, larger cards: a page is never half empty. */
   .rlq-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --slot: calc((100% - 20px) / 3);
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
     gap: 10px;
-  }
-  .rlq-cards[data-few] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 12px;
   }
   .rlq-cards > li {
-    min-width: 0;
+    width: var(--slot);
+  }
+  .rlq-cards[data-count='4'] {
+    --slot: 118px;
+    padding-inline: 20px;
+  }
+  .rlq-cards[data-count='2'] {
+    --slot: 140px;
+  }
+  /* The next card's place: its mount, with the card itself on the other page. */
+  .rlq-mark {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 10 / 14.8;
+    color: var(--rel-gold);
+    cursor: pointer;
+  }
+  .rlq-mark > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .rlq-mark > span {
+    position: absolute;
+    inset: auto 12% 12%;
+    color: var(--ink-dim);
+    font-size: var(--fs-12);
+    line-height: 1.25;
+    text-align: center;
+  }
+  .rlq-mark strong {
+    display: block;
+    color: var(--accent);
+    font-size: var(--fs-14);
   }
   .rlq-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 8px;
-    border: 1px solid var(--line-gold);
-    border-radius: var(--radius-lg);
-    background: var(--sunken);
+    padding-top: 12px;
+    border-top: 1px solid var(--line-gold);
     color: var(--ink-dim);
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .rlq-cards[data-few] .rlq-left {
-    grid-column: 1 / -1;
+    font-size: var(--fs-14);
+    line-height: 1.45;
   }
   .rlq-left > strong {
-    font-family: var(--font-heading);
-    font-size: var(--fs-22);
-    line-height: 1.1;
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
   }
 
   .rlq-missed {
@@ -178,125 +302,149 @@
   .rlq-missed > svg {
     flex: none;
   }
+  .rlq > .rlq-missed {
+    margin-top: 24px;
+  }
 
   .rlq-hand {
     min-width: 0;
+    margin-top: 12px;
   }
   /* The hand runs to the screen's edges. */
   .rlq-hand .live-fan {
     margin-inline: calc(var(--gutter) * -1);
     overflow-x: clip;
   }
-  .rlq-hand-bar {
-    display: flex;
-    min-height: 52px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: var(--fs-14);
-    font-weight: 600;
-    color: var(--ink);
-  }
   .rlq-raised {
-    min-width: 0;
-    font-weight: 500;
+    display: flex;
+    min-height: 56px;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 8px;
     color: var(--ink-dim);
-    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-14);
+    text-align: center;
   }
   .rlq-raised > strong {
-    display: block;
     color: var(--rel-title);
     font-family: var(--font-heading);
     font-size: var(--fs-18);
     font-weight: 700;
     line-height: 1.2;
   }
-  .rlq-link {
-    flex: none;
-    min-height: var(--tap-min);
-    padding-inline: 10px;
-    color: var(--accent);
-    cursor: pointer;
-  }
+  /* Takes the raised card's line. While the hand is below the screen it stays at the bottom edge. */
   .rlq-did {
+    position: sticky;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 10px);
+    z-index: var(--z-sticky);
     display: flex;
-    flex: 1;
-    min-width: 0;
+    min-height: 52px;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
+    margin-top: -54px;
+    margin-bottom: 2px;
     padding: 4px 4px 4px 14px;
+    border: 1px solid var(--accent);
     border-radius: var(--radius-lg);
-    background: var(--rel-gold-hi);
-    color: var(--on-accent);
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--rel-base);
+    font-size: var(--fs-14);
   }
   .rlq-did > span > * {
     display: block;
     line-height: 1.3;
   }
   .rlq-did > span > span {
-    font-weight: 500;
+    color: var(--rel-gold-hi);
   }
   .rlq-did > .btn {
     flex: none;
-    border-color: transparent;
-    background: var(--on-accent);
-    color: var(--rel-gold-hi);
   }
+  /* No cards yet: five empty ones, held like the hand to come. */
   .rlq-empty {
-    display: flex;
-    min-height: 140px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 12px;
-    border: 1.5px dashed var(--rel-bronze-hi);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+  .rlq-empty > span {
+    position: absolute;
+    top: 44px;
+    left: calc(50% - 62px);
+    width: 124px;
+    aspect-ratio: 10 / 14.8;
+    border: 1px solid var(--rel-bronze-hi);
+    border-radius: 9px;
+    background: var(--rel-base);
+    transform-origin: 50% 160%;
+  }
+  .rlq-empty > p {
+    position: absolute;
+    top: 100px;
+    left: calc(50% - 50px);
+    width: 100px;
     color: var(--ink-dim);
-    font-size: var(--fs-16);
+    font-size: var(--fs-14);
+    line-height: 1.35;
     text-align: center;
   }
 
+  .rlq-ledger {
+    margin-top: 20px;
+    text-align: center;
+  }
+  .rlq-ledger > .rlq-link {
+    margin-top: 8px;
+    font-size: var(--fs-14);
+  }
   .rlq-totals {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    border-block: 1px solid var(--line-gold);
+    background: color-mix(in srgb, var(--page) 82%, transparent);
+    text-align: left;
   }
   .rlq-total {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-content: start;
     align-items: center;
-    align-content: center;
-    column-gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid var(--line-gold);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
+    column-gap: 12px;
+    padding: 12px 14px;
+  }
+  .rlq-total:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+  .rlq-total:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
   }
   .rlq-total-icon {
-    display: grid;
     grid-row: 1 / span 2;
-    width: 28px;
-    height: 28px;
-    place-items: center;
-    border: 1px solid var(--accent-line);
-    border-radius: var(--radius);
-    background: var(--accent-soft);
-  }
-  .rlq-total > span:last-child {
-    grid-area: 2 / 2;
-    color: var(--ink-mute);
-    font-size: 13px;
   }
   .rlq-total > strong {
-    grid-area: 1 / 2;
     color: var(--rel-gold-hi);
     font-size: var(--fs-16);
     font-weight: 700;
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
+  }
+  .rlq-total > strong + span {
+    color: var(--ink-mute);
+    font-size: 13px;
+  }
+  .rlq-meter {
+    height: 3px;
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--meter-track);
+    overflow: hidden;
+  }
+  .rlq-meter > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
   }
   .rlq-extras {
     display: grid;
@@ -304,9 +452,6 @@
     margin-top: 10px;
     color: var(--ink-dim);
     font-size: var(--fs-14);
-  }
-  .rlq-aside {
-    display: none;
   }
 
   /* Sheets: a native dialog in the card's gold frame. */
@@ -424,19 +569,41 @@
     min-height: 54px;
   }
 
-  @media (width < 340px) {
-    .rlq-next {
-      grid-template-columns: 56px minmax(0, 1fr);
+  /* A claimed card between the page and the hand (lib/bookMotion.ts). */
+  .big-card.rlq-fly {
+    position: fixed;
+    z-index: var(--z-toast);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  @media (hover: hover) {
+    .rlq-lead:hover {
+      transform: translateY(-4px) rotate(-0.6deg);
     }
-    .rlq-next > .btn-primary {
-      grid-column: 1 / -1;
-      min-height: 48px;
+  }
+  @media (width < 350px) {
+    .rlq-book {
+      --lead: 100px;
+    }
+    .rlq-next {
+      column-gap: 12px;
+    }
+    .rlq-lead-text > h2 {
+      font-size: var(--fs-22);
+    }
+    .rlq-cards[data-count] {
+      --slot: calc((100% - 10px) / 2);
+      padding: 0;
     }
     .rlq-totals {
       grid-template-columns: minmax(0, 1fr);
     }
-    .rlq-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .rlq-total:nth-child(n) {
+      border-left: 0;
+    }
+    .rlq-total + .rlq-total {
+      border-top: 1px solid var(--line);
     }
   }
   @media (621px <= width < 981px) {
@@ -446,76 +613,168 @@
     }
   }
 
-  /* Desktop: the next card and the missed bar on the left; the binder and totals on the right; the hand below. */
+  /* Desktop: a spread. The next card on the left page, its act on the right, the tabs down the outer edge. */
   @media (width >= 981px) {
-    .rlq {
+    .rlq-wide {
+      display: inline;
+    }
+    .rlq-phone {
+      display: none;
+    }
+    .rlq-head {
+      display: flex;
+      min-height: var(--tap-min);
+      gap: 14px;
+      padding: 0;
+      font-size: var(--fs-14);
+    }
+    .rlq-head > .rlq-link {
+      margin-left: auto;
+    }
+    .rlq-head > h1 {
+      font-size: var(--fs-22);
+    }
+    .rlq-book {
+      --lead: clamp(180px, 17.4vw, 250px);
       display: grid;
-      grid-template-columns: 300px minmax(0, 1fr);
-      grid-template-areas: 'next binder' 'missed aside' 'hand hand';
-      grid-template-rows: auto auto auto;
-      gap: 18px 28px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 54px;
+      margin-top: 10px;
+    }
+    .rlq-next,
+    .rlq-right {
+      grid-row: 1;
+      min-height: 578px;
     }
     .rlq-next {
-      grid-area: next;
-      grid-template-columns: 146px minmax(0, 1fr);
-      gap: 16px;
+      grid-column: 1;
+      gap: 26px;
+      padding: 28px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line-gold);
+      border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+      background: linear-gradient(90deg, transparent 72%, var(--rel-page-fold) 100%), radial-gradient(ellipse 70% 80% at 28% 40%, var(--rel-page-lamp), transparent 75%), var(--rel-page);
+      box-shadow: -3px 2px 0 -1px var(--rel-page-gap), -4px 3px 0 -1px var(--rel-page-edge), -7px 5px 0 -2px var(--rel-page-gap), -8px 6px 0 -2px var(--rel-page-edge), -20px 30px 50px -20px var(--rel-page-gap);
     }
-    .rlq-next > .btn-primary {
-      grid-column: 1 / -1;
-      min-height: 54px;
+    .rlq-lead-side {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 22px;
     }
-    .rlq-next-text h2 {
-      font-size: 26px;
+    .rlq-lead-text > h2 {
+      font-size: var(--fs-36);
     }
-    .rlq-next-text p {
-      margin-top: 8px;
+    .rlq-lead-where {
+      margin-top: 12px;
       font-size: var(--fs-16);
     }
-    .rlq-binder {
-      grid-area: binder;
+    .rlq-lead-how {
+      margin-top: 14px;
+      color: var(--ink);
+      font-size: var(--fs-16);
+      line-height: 1.55;
+      text-wrap: pretty;
     }
-    .rlq > .rlq-missed {
-      grid-area: missed;
+    .rlq-done > h2 {
+      font-size: 52px;
     }
-    .rlq-aside {
-      grid-area: aside;
-      display: block;
-    }
-    .rlq-hand {
-      grid-area: hand;
+    .rlq-right {
+      grid-column: 2;
+      border: 1px solid var(--line-gold);
+      border-left: 0;
+      border-radius: 0;
+      box-shadow: 3px 2px 0 -1px var(--rel-page-gap), 4px 3px 0 -1px var(--rel-page-edge), 7px 5px 0 -2px var(--rel-page-gap), 8px 6px 0 -2px var(--rel-page-edge), 20px 30px 50px -20px var(--rel-page-gap);
     }
     .rlq-page {
-      padding: 20px;
+      height: 100%;
+      padding: 22px 30px 20px 40px;
+      background: linear-gradient(90deg, var(--rel-page-fold), transparent 26%);
     }
-    .rlq-cards,
-    .rlq-cards[data-few] {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 14px;
+    .rlq-leaf {
+      background: linear-gradient(90deg, var(--rel-page-fold), transparent 26%), var(--rel-page);
+      transform-origin: 0 50%;
     }
-    .rlq-cards[data-few] .rlq-left {
-      grid-column: auto;
+    .rlq-cards {
+      --slot: min(132px, calc((100% - 32px) / 3));
+      gap: 12px 16px;
     }
-    .rlq-totals {
+    .rlq-cards[data-count='4'] {
+      --slot: 138px;
+      padding-inline: calc(50% - 146px);
+    }
+    .rlq-cards[data-count='2'] {
+      --slot: min(200px, calc((100% - 16px) / 2));
+    }
+    .rlq-left {
+      min-height: 54px;
+    }
+    .rlq-tabs {
+      grid-row: 1;
+      grid-column: 3;
+      grid-template-columns: none;
+      align-content: space-between;
+      padding-block: 16px;
+      border: 0;
+      background: none;
+    }
+    .rlq-tabs > button {
+      width: 46px;
+      height: 74px;
+      border: 1px solid var(--line-gold);
+      border-left: 0;
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+      background: linear-gradient(90deg, var(--rel-page-gap), var(--rel-tab-hi));
+    }
+    .rlq-tabs > button[aria-pressed='true'] {
+      width: 54px;
+    }
+    .rlq-tabs strong {
+      font-size: var(--fs-22);
+    }
+    .rlq > .rlq-missed {
+      width: min(100%, 420px);
+      margin-top: 26px;
+    }
+    .rlq-did {
+      bottom: 16px;
+      width: min(100%, 440px);
+      margin-inline: auto;
+    }
+    .rlq-ledger .rlq-totals {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    .rlq-sheet .rlq-totals {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .rlq-ledger .rlq-total {
+      padding: 14px 20px 16px;
+      border-top: 0;
+    }
+    .rlq-ledger .rlq-total + .rlq-total {
+      border-left: 1px solid var(--line);
     }
     .rlq-extras {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 4px 18px;
-    }
-    .rlq-did {
-      flex: 0 1 440px;
     }
     .rlq-sheet {
       width: 440px;
     }
   }
 
+  /* From here there is room beside the hand for its raised last card. */
+  @media (width >= 1300px) {
+    .rlq-hand .live-fan {
+      overflow-x: visible;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .rlq-lead {
+      transition: transform 320ms var(--motion-ease);
+    }
+    .rlq-tabs > button {
+      transition: width 220ms var(--motion-ease);
+    }
     /* A card just claimed drops into the hand. */
     .rlq-hand[data-new] .live-fan > li:last-child > .rel-card {
       animation: rlq-land 420ms var(--motion-ease);
@@ -548,4 +807,7 @@
 /* Effects set to Still: no entrances here either. */
 :root[data-fx='still'] :is(.rlq-sheet, .rlq-window, .rlq-did) {
   animation: none;
+}
+:root[data-fx='still'] :is(.rlq-lead, .rlq-tabs > button) {
+  transition: none;
 }
