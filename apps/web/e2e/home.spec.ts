@@ -3,17 +3,15 @@ import { campaignActs, isRewardStep } from '../src/data/campaign'
 import { RELIQUARY_CARDS } from '../src/data/reliquary'
 import { reliquaryTotals, totalsRow } from '../src/lib/reliquaryTotals'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
-import { campaignHomeSteps, checklistHomeSteps } from '../src/lib/stepSummary'
 
 /** The next step, its reason and one gold button open the page (HOME-1); the second button and the Checklist link follow (HOME-5). */
 test('home: a new player starts on the first Campaign card, and a tick moves the panel on', async ({ page }) => {
   await page.goto('')
   const next = page.getByTestId('home-next')
-  const first = campaignHomeSteps()[0]
-  await expect(next.getByRole('heading', { level: 2 })).toHaveText(first.title)
-  await expect(next).toContainText(first.group)
-  await expect(next).toContainText(first.why)
-  await expect(next.getByRole('link', { name: 'Show me how' })).toHaveAttribute('href', new RegExp(`/campaign/?#${first.id}$`))
+  await expect(next.getByRole('heading', { level: 2 })).toHaveText('Kill Beira of the Rotten Pack')
+  await expect(next).toContainText('Act 1, Clearfell')
+  await expect(next).toContainText('+10% Cold Resistance, permanent.')
+  await expect(next.getByRole('link', { name: 'Show me how' })).toHaveAttribute('href', /\/campaign\/?#campaign-a1-beira$/)
   await expect(next.getByRole('link', { name: 'Analyse my character' })).toBeVisible()
   await expect(next.locator('.rel-card[data-mark="next"]')).toBeVisible()
   await expect(page.locator('main .btn-primary')).toHaveCount(1)
@@ -22,7 +20,7 @@ test('home: a new player starts on the first Campaign card, and a tick moves the
   await expect(page).toHaveURL(/\/checklist\/?$/)
   await page.getByRole('button', { name: /Mark done/ }).click()
   await page.goto('')
-  await expect(next.getByRole('heading', { level: 2 })).toHaveText(checklistHomeSteps()[1].title)
+  await expect(next.getByRole('heading', { level: 2 })).toHaveText('Know the three rules of the Atlas rush')
   await expect(next).toContainText(/Checklist 1 \/ \d+/)
   await expect(next.getByRole('link', { name: 'Open this step' })).toHaveAttribute('href', /\/checklist\/?#step-/)
 
@@ -80,8 +78,8 @@ test('Home stays in the act the player is in, shows the skipped bench as missed,
   }, done)
   await page.goto('')
   const next = page.getByTestId('home-next')
-  const step = campaignHomeSteps().find((s) => s.id === campaignActs[1].steps[1].id)!
-  await expect(next.getByRole('heading', { level: 2 })).toHaveText(step.title)
+  const step = campaignActs[1].steps[1]
+  await expect(next.getByRole('heading', { level: 2 })).toHaveText('Place both clan relics on the altar')
   await expect(next).toContainText(`Campaign ${done.length} / ${campaignActs.flatMap((a) => a.steps).filter(isRewardStep).length}`)
   await expect(next.getByRole('link', { name: /Missed in Act 1/ })).toHaveAttribute('href', new RegExp(`/campaign/?#${bench}$`))
   await next.getByRole('link', { name: 'Show me how' }).click()
