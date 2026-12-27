@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Wraith } from './Wraith'
 import { CAMPAIGN_STEP_TITLES } from '@/data/campaignStepTitles'
+import { campaignNext } from '@/lib/campaignNext'
 import { STEP_TITLES } from '@/data/stepTitles'
 import { usePersistedState } from '@/hooks/usePersistedState'
 import { BASE_PATH } from '@/lib/basePath'
@@ -79,7 +80,8 @@ export default function Companion() {
   const checklistDone = state.checklist.completedStepIds
   const campaignDone = state.campaign?.doneStepIds ?? []
   const step = nextStep({ campaign: CAMPAIGN_STEP_TITLES, checklist: STEP_TITLES, campaignDone, checklistDone })
-  const campaignStep = CAMPAIGN_STEP_TITLES.find((s) => !campaignDone.includes(s.id)) ?? null
+  const campaignNextId = campaignNext(CAMPAIGN_STEP_TITLES.map((s) => s.id), new Set(campaignDone)).nextId
+  const campaignStep = CAMPAIGN_STEP_TITLES.find((s) => s.id === campaignNextId) ?? null
   // Ticks on retired ids don't count as progress.
   const completed =
     countIn(CAMPAIGN_STEP_TITLES.map((s) => s.id), campaignDone) + countIn(STEP_TITLES.map((s) => s.id), checklistDone)

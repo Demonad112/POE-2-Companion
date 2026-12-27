@@ -1,5 +1,6 @@
 /** The Reliquary's binder: which act the player is in, which card is next, and which ones they walked past. Pure. */
 import { RELIQUARY_CARDS, type ReliquaryCardData } from "@/data/reliquary";
+import { BENCH_IDS, campaignNext } from "@/lib/campaignNext";
 import { cardFace, pickedOptions } from "@/lib/reliquary";
 import { reliquaryTotals } from "@/lib/reliquaryTotals";
 import type { Picks } from "@/lib/types";
@@ -20,10 +21,10 @@ export interface BinderState {
 }
 
 export function binderState(lit: ReadonlySet<string>): BinderState {
-  let now = RELIQUARY_CARDS.reduce<Act>((max, c) => (lit.has(c.id) && c.act > max ? c.act : max), 1);
-  while (now < 6 && actDone(now, lit)) now = (now + 1) as Act;
-  const missed = RELIQUARY_CARDS.filter((c) => c.act < now && !lit.has(c.id));
-  return { now, missed, next: actCards(now).find((c) => !lit.has(c.id)) ?? missed[0] ?? null };
+  const rule = campaignNext([...RELIQUARY_CARDS.map((c) => c.id), ...BENCH_IDS], lit);
+  const missed = RELIQUARY_CARDS.filter((c) => rule.missedIds.includes(c.id));
+  // Benches have no card: when the rule is on one, the Reliquary goes to the first missed card.
+  return { now: rule.now as Act, missed, next: RELIQUARY_CARDS.find((c) => c.id === rule.nextId) ?? missed[0] ?? null };
 }
 
 /** How many of the card's picks are still open. 0 for a card without a pick. */
