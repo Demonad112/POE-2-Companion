@@ -40,6 +40,7 @@ export default function GearTab({
         league={a.identity.league}
         pobCode={pobCode ?? null}
         slotScores={slotScores}
+        swaps={ready ? review?.swaps : undefined}
       />
     </Panel>
   )

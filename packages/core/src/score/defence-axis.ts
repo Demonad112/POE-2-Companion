@@ -3,13 +3,14 @@
  * unchanged, graded on its own out of its weight with the gear S–D scale, plus up to three beginner tips (action first, one reason).
  *
  * Tip order follows the assessment's headline: what kills first (a weak hit type, lowest first), then uncapped
- * elemental resistances (biggest extra damage taken first), then chaos resistance. Pure; every figure is the
+ * elemental resistances (biggest extra damage taken first), then chaos resistance. Below map level the elemental
+ * resistances lead (CHAR-10). Pure; every figure is the
  * code's own.
  */
 
 import type { DefenseSummary, ResistanceState } from '../defense/index.js'
 import { gradeFor, type Grade } from '../gear/grade.js'
-import { DEFENCE_PART_WEIGHTS, DEFENCE_WEIGHT, WEAK_HIT_RATIO } from '../thresholds.js'
+import { DEFENCE_PART_WEIGHTS, DEFENCE_WEIGHT, ENDGAME_LEVEL, WEAK_HIT_RATIO } from '../thresholds.js'
 import { resGapDamageTaken, type BuildAssessment } from './index.js'
 
 export interface DefenceTip {
@@ -48,9 +49,14 @@ const HIT_FIX: Record<DefenceTip['type'], string> = {
   lightning: 'Cap lightning resistance, then add life or energy shield.',
 }
 
+/** Below the level maps start at, where a grade against tier 15 and 16 maps needs saying so. */
+export const belowEndgame = (level: number | null | undefined): boolean => typeof level === 'number' && level < ENDGAME_LEVEL
+
 export function defenceAxis(
   assessment: Pick<BuildAssessment, 'defence' | 'defenceUnscoredReason'>,
   defense: Pick<DefenseSummary, 'maxHits' | 'resistances'>,
+  /** The character's level; unknown reads as endgame. */
+  level: number | null = null,
 ): DefenceAxis {
   const base = assessment.defence / DEFENCE_WEIGHT
   const missing = assessment.defenceUnscoredReason
@@ -93,6 +99,7 @@ export function defenceAxis(
       text: `Raise chaos resistance by ${r.max - r.value}% to reach ${r.max}%. Until then you take ${pct(taken)} more chaos damage.`,
     })
   }
+  if (belowEndgame(level)) tips.sort((a, b) => Number(b.kind === 'res-gap') - Number(a.kind === 'res-gap'))
   const top = tips.slice(0, DEFENCE_TIP_LIMIT)
   return {
     score,
