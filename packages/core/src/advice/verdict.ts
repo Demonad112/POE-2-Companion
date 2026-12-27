@@ -89,7 +89,7 @@ function gearVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
     const slot = swap.slotLabel.toLowerCase()
     const text =
       swap.kind === 'over-cap' && swap.line.wasted !== null
-        ? `Your ${slot} wastes ${swap.line.wasted}% ${resLabel(swap.line.statId)} over the cap.`
+        ? `Your ${slot} ${/^(gloves|boots)$/.test(slot) ? 'waste' : 'wastes'} ${swap.line.wasted}% ${resLabel(swap.line.statId)} over the cap.`
         : `A line on your ${slot} does nothing for your build.`
     const c = swap.candidates[0]
     return { text, detail: c ? `Recraft that line as ${c.text ?? c.modId}.` : null }

@@ -242,7 +242,7 @@ export function GearTargets({
     ) : !rows ? (
       <Empty>Checking gear…</Empty>
     ) : !rows.length ? (
-      <Empty>Nothing measurable to improve on your equipped gear.</Empty>
+      <Empty>{say('Nothing measurable to improve on your equipped gear.')}</Empty>
     ) : (
       <ol className="gear-rows route" data-gear-targets data-links>
         {rows.map((r, i) => (

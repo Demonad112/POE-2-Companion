@@ -214,11 +214,11 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         scale={graded ? scale : undefined}
         headline={
           graded
-            ? (lead?.headline ?? 'No wasted lines')
+            ? lead?.headline
             : gearFailed
               ? `Not graded, couldn't load ${gearFailed}`
               : gearState === 'loading'
-              ? 'Grading your items…'
+              ? say('Grading your items…')
               : gear
                 ? 'No item could be graded'
                 : 'Not graded'
@@ -228,8 +228,12 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
           gearFailed
             ? [<RetryButton key="retry" />]
             : [
-                lead ? <Detail key="lead" text={{ basic: say(lead.advice.basic), pro: lead.advice.pro && say(lead.advice.pro) }} /> : null,
-                graded ? [`${notes.gear}.`, lead?.also].filter(Boolean).join(' ') : null,
+                lead?.advice ? <Detail key="lead" text={{ basic: say(lead.advice.basic), pro: lead.advice.pro && say(lead.advice.pro) }} /> : null,
+                graded ? (
+                  <Fragment key="notes">
+                    {notes.gear}.{lead?.also ? <> <Detail text={{ basic: say(lead.also.basic), pro: lead.also.pro && say(lead.also.pro) }} /></> : null}
+                  </Fragment>
+                ) : null,
               ].filter((x) => x !== null)
         }
       />

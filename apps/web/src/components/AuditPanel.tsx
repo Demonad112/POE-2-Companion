@@ -20,6 +20,7 @@ import {
   type SoulCoreLimits,
 } from '@poe2/core'
 import type { ModTiersState } from '@/lib/useModTiers'
+import { useSay } from '@/lib/characterSlot'
 import { Empty, Panel, fmt } from './ui'
 
 export function AuditPanel({
@@ -42,6 +43,7 @@ export function AuditPanel({
   soulCoreLimits?: SoulCoreLimits | null
   bare?: boolean
 }) {
+  const say = useSay()
   const report = useMemo(
     () => auditCharacter(model, state.status === 'ready' ? state.tiers : null, pobStats, soulCoreLimits),
     [model, pobStats, state, soulCoreLimits],
@@ -204,7 +206,7 @@ export function AuditPanel({
                       {g.corruptLevel})
                     </span>
                   ) : null}
-                  {g.aboveCharacter ? <span className="text-warn"> · above your character level</span> : null}
+                  {g.aboveCharacter ? <span className="text-warn"> · {say('above your character level')}</span> : null}
                 </li>
               ))}
             </ul>

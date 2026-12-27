@@ -35,6 +35,11 @@ const damage = (score: number, grade: 'S' | 'A' | 'B' | 'C' | 'D', ttk = 0.2) =>
 })
 
 describe('verdict (B1)', () => {
+  it.each([['Gloves', 'Your gloves waste 43%'], ['Boots', 'Your boots waste 43%'], ['Ring 1', 'Your ring 1 wastes 43%']])('agrees with the slot name: %s', (slotLabel, text) => {
+    const v = verdict({ defence: def(0.84, 'A'), defense, gear: gear(68, 'B', [{ ...swap, slotLabel }]), damage: damage(88, 'A') })
+    expect(v!.text).toContain(text)
+  })
+
   it('names the weakest axis by grade: gear B under defence A and damage A', () => {
     const v = verdict({ defence: def(0.84, 'A'), defense, gear: gear(68, 'B'), damage: damage(88, 'A') })
     expect(v).toEqual({ axis: 'gear', text: 'Your body armour wastes 43% lightning resistance over the cap.', detail: 'Recraft that line as +(24-27)% to Chaos Resistance.' })

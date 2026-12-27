@@ -26,6 +26,7 @@ import {
 import { ProvenanceBadge } from '@/components/shared/ProvenanceBadge'
 import { ProToggle } from '@/components/shared/ProToggle'
 import { Button } from '@/components/shared/controls'
+import { useSay } from '@/lib/characterSlot'
 import { usePrefs } from '@/hooks/usePrefs'
 import type { ModTiersState } from '@/lib/useModTiers'
 import type { PassiveTreeState } from '@/lib/usePassiveTree'
@@ -172,6 +173,7 @@ export function CharacterSheet({
   tiersState: ModTiersState
   treeState: PassiveTreeState
 }) {
+  const say = useSay()
   const { proDetail } = usePrefs()
   const [snap, setSnap] = useState<PobSnapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -297,7 +299,7 @@ export function CharacterSheet({
         </Group>
       ) : null}
 
-      <Group id="sheet-config" title="What the numbers assume" note={o.config.statement}>
+      <Group id="sheet-config" title="What the numbers assume" note={say(o.config.statement)}>
         {o.config.settings.length ? <Fields fields={o.config.settings} /> : null}
       </Group>
 

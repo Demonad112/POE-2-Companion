@@ -215,7 +215,7 @@ One gold on warm near-black, a validated damage set, and a status set with `-ink
 
 ## Layout
 
-One column up to `page-max` (1180px), centred, gutter at least 20px plus safe areas. One breakpoint: the mobile set at ≤980px (18px body, 20px card padding, 46px section padding), the desktop set from 981px (16px body, 28px card padding, 72px section padding; v2 grade, step and module cards 24px). Cards sit 20px apart. Every control is at least 44px tall. Wide content scrolls inside its own container; the page never scrolls sideways. Compact mode hides `data-compact-hide` blocks.
+One column up to `page-max` (1180px), centred, gutter at least 20px plus safe areas. One breakpoint: the mobile set at ≤980px (18px body, 20px card padding, 46px section padding), the desktop set from 981px (16px body, 28px card padding, 72px section padding; v2 step and module cards 24px; grade cards 14px 16px, 6px on phones, so the grades fit the first screen). Cards sit 20px apart. Every control is at least 44px tall. Wide content scrolls inside its own container; the page never scrolls sideways. Compact mode hides `data-compact-hide` blocks.
 
 Media and container queries use range syntax, written the way Tailwind's `min-*`/`max-*` variants compile: `(width >= N)` for the larger set and `(width < N)`, never `max-width: N-1` or `N.98px`, for the smaller one, where N is the first pixel of the larger set. So the desktop set is `(width >= 981px)` and the mobile set `(width < 981px)`; the same holds for the other layout steps (480, 560, 621, 640, 721, 900, 1100, 1280). A pair always shares one N, so every width lands in exactly one side.
 

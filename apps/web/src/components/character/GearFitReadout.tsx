@@ -8,11 +8,13 @@
 import { useMemo } from 'react'
 import { GEAR_FIT_BASIS, planReplacement, type Analysis, type GearFit, type ItemAnalysis } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
+import { useSay } from '@/lib/characterSlot'
 import type { ModTiersState } from '@/lib/useModTiers'
 
 const statLabel = (id: string) => id.replace(/_/g, ' ').replace(/\+%|%/g, '%').trim()
 
 export function GearFitLine({ fit }: { fit: GearFit | undefined }) {
+  const say = useSay()
   if (!fit) return <p className="text-sm text-ink-mute">Gear fit: not available (needs the affix data).</p>
   if (fit.score === null) {
     return (
@@ -32,7 +34,7 @@ export function GearFitLine({ fit }: { fit: GearFit | undefined }) {
         <span className="label-metric">Gear fit</span> <b className="tabular">{fit.score}</b>/100
         {fit.ceiling !== null && fit.ceiling > fit.score ? <span className="text-ink-mute"> · best on this base {fit.ceiling}</span> : null}
       </p>
-      <p className="text-xs text-ink-mute">{GEAR_FIT_BASIS}</p>
+      <p className="text-xs text-ink-mute">{say(GEAR_FIT_BASIS)}</p>
       <ProOnly>
         <FitDetail fit={fit} />
       </ProOnly>

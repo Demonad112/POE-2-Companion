@@ -74,7 +74,7 @@ for (const build of ['Fire Trap', 'Detonate Dead']) {
     const fold = isMobile ? (await page.getByRole('navigation', { name: 'Tools', exact: true }).boundingBox())!.y : 900
     for (const axis of ['defence', 'gear', 'damage']) expect(await bottom(`[data-seal="${axis}"]`), axis).toBeLessThanOrEqual(fold)
     if (!isMobile) expect(await bottom('[data-step-area]')).toBeLessThanOrEqual(fold)
-    await expect(slot).not.toContainText(/your (build|amulet)/i)
+    await expect(slot).not.toContainText(/\byour\b(?! (browser|own))/i)
   })
 }
 

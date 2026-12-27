@@ -57,12 +57,12 @@ describe.each(REFERENCES)('%s', async (name) => {
     const card = gearCard(review)
     if (swap) {
       const step = steps.find((s) => s.area === 'gear')!.text
-      expect(`${card!.headline} ${card!.advice.basic}`).toMatch(new RegExp(swap.slotLabel, 'i'))
+      expect(`${card.headline} ${card.advice!.basic}`).toMatch(new RegExp(swap.slotLabel, 'i'))
       expect(step.startsWith(`${swap.slotLabel}: `)).toBe(true)
       expect(step).toContain(swap.candidates[0]!.text!)
-      expect(card!.advice.basic).toContain(swap.candidates[0]!.text!)
+      expect(card.advice!.basic).toContain(swap.candidates[0]!.text!)
     }
-    if (review.focus) expect(`${card!.headline} ${card!.also ?? ''}`).toContain(`${review.focus.wasted}%`)
+    if (review.focus) expect(`${card.headline} ${card.also?.basic ?? ''}`).toContain(`${review.focus.wasted}%`)
   })
 
   it('Gear puts the item in the first gear step first, and marks that line as change 1 (CHAR-8)', () => {
@@ -77,6 +77,12 @@ describe.each(REFERENCES)('%s', async (name) => {
     expect(first).toMatchObject({ kind: 'wasted', rank: 1 })
     expect(item.mods[first.modIndex!]!.id).toBe(swap.line.modId)
   })
+})
+
+it('the gear card does not deny a wasted line that has nothing to swap it for', () => {
+  const report = (wasted: unknown[]) => ({ slots: [{ wasted }] }) as never
+  expect(gearCard({ swaps: [], focus: null, report: report([{}]) })).toMatchObject({ headline: 'No clearly better swap', advice: null })
+  expect(gearCard({ swaps: [], focus: null, report: report([]) }).headline).toBe('No wasted lines')
 })
 
 describe('the Detonate Dead build', async () => {

@@ -41,6 +41,7 @@ function pct(ratio: number): string {
 }
 
 function CandidateRow({ c, ratio }: { c: GemCandidate; ratio?: number }) {
+  const say = useSay()
   return (
     <li className="bg-surface px-2 py-1.5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -64,7 +65,7 @@ function CandidateRow({ c, ratio }: { c: GemCandidate; ratio?: number }) {
       ) : null}
       {c.conflicts.map((x) => (
         <p key={x} className="mt-0.5 text-[length:var(--fs-11)] text-danger">
-          Clashes with your setup: {x}
+          {say('Clashes with your setup:')} {x}
         </p>
       ))}
     </li>

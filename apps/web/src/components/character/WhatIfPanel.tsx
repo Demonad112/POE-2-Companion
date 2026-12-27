@@ -18,6 +18,7 @@ import {
   type Recommendation,
   type WhatIfOverrides,
 } from '@poe2/core'
+import { useSay } from '@/lib/characterSlot'
 import { Panel, Tag, fmt } from '../ui'
 import { Button, Range } from '../shared/controls'
 import { CountUp } from '../shared/CountUp'
@@ -72,6 +73,7 @@ function Delta({ before, after, format = fmt }: { before: number | null; after: 
 }
 
 export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options: AnalyzeOptions }) {
+  const say = useSay()
   // Keyed by value, not by `analysis` identity: the analysis is recomputed when the mod text finishes loading,
   // and that must not wipe the sliders the reader has already moved.
   const baseKey = JSON.stringify([
@@ -261,7 +263,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
           {f1.length ? (
             <ul className="space-y-1 border-t border-line pt-2 text-xs text-ink-dim">
               {f1.slice(0, 3).map((r) => (
-                <li key={r.id}>• {r.action}</li>
+                <li key={r.id}>• {say(r.action)}</li>
               ))}
               {f1.length > 3 ? <li className="text-ink-mute">+ {f1.length - 3} more in Findings</li> : null}
             </ul>
@@ -304,7 +306,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                         .map(([t, v]) => `, ${v}% ${t}`)
                         .join('')}
                     </span>
-                    <span className="text-ink-dim"> · {rec.action}</span>
+                    <span className="text-ink-dim"> · {say(rec.action)}</span>
                   </span>
                 </label>
               </li>

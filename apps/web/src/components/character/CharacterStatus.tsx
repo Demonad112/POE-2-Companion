@@ -6,6 +6,7 @@ import { ENGINE_ON, usePobEngineStatus } from '@/lib/usePobEngine'
 import { EngineStatus } from './tabs/EngineStatus'
 import { Detail } from '@/components/shared/Detail'
 import { DataFailures } from '@/components/shared/DataFailures'
+import { useSay } from '@/lib/characterSlot'
 import { fmt } from '@/components/ui'
 
 /**
@@ -15,6 +16,7 @@ import { fmt } from '@/components/ui'
  */
 export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
   const status = usePobEngineStatus()
+  const say = useSay()
   const pasted = a.source === 'pob-export'
   const engine: EngineGate | null = !pasted
     ? null
@@ -53,7 +55,7 @@ export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
               <ul>
                 {groups.map((g) => (
                   <li key={g.key} data-group={g.key}>
-                    <strong>{g.checks.join(', ')}:</strong> {g.reason}
+                    <strong>{g.checks.join(', ')}:</strong> {say(g.reason)}
                   </li>
                 ))}
               </ul>
@@ -77,6 +79,7 @@ export function CharacterStatus({ analysis: a }: { analysis: Analysis }) {
  * "everything checks out". Wording only; core decides what is major.
  */
 function LineCheckNote({ analysis: a }: { analysis: Analysis }) {
+  const say = useSay()
   const r = a.reconciliation
   if (a.source !== 'pob-export' || !r || r.major === 0) return null
   const majors = r.checks.filter((c) => c.severity === 'major')
@@ -86,7 +89,7 @@ function LineCheckNote({ analysis: a }: { analysis: Analysis }) {
   return (
     <p role="note" data-testid="line-check-note" className="text-xs leading-relaxed text-warn">
       <Detail
-        basic={`${n} (${names}${more}) don’t add up from your item and tree lines, so the per-item split for ${r.major === 1 ? 'it' : 'them'} may be off. The totals themselves are Path of Building’s. The full list is under Advanced → Cross-validation.`}
+        basic={say(`${n} (${names}${more}) don’t add up from your item and tree lines, so the per-item split for ${r.major === 1 ? 'it' : 'them'} may be off. The totals themselves are Path of Building’s. The full list is under Advanced → Cross-validation.`)}
         pro={
           <>
             Two different checks. The engine line compares a recalculation with the stats saved in the code. This one adds up the code’s item,

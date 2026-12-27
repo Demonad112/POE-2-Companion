@@ -62,14 +62,14 @@
   .subtabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
 
   /* -- Grade mark: the one way a grade is drawn -- */
-  .grade-mark { --size: 40px; position: relative; flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); color: var(--ink-mute); }
-  .grade-mark[data-size="sm"] { --size: 32px; }
-  .grade-mark[data-size="lg"] { --size: 64px; }
+  .grade-mark { --size: 40px; --letter: var(--fs-22); --range: var(--fs-14); position: relative; flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); color: var(--ink-mute); }
+  .grade-mark[data-size="sm"] { --size: 32px; --letter: var(--fs-16); }
+  .grade-mark[data-size="lg"] { --size: 64px; --letter: var(--fs-36); --range: var(--fs-18); }
   /* A square of side size / √2, turned 45°, fills the box corner to corner. */
   .grade-mark::before { content: ""; position: absolute; inset: 14.65%; transform: rotate(45deg); border: 1.5px solid var(--accent); background: linear-gradient(135deg, var(--medal-hi), var(--medal-lo)); }
   .grade-mark[data-size="lg"]::before { box-shadow: var(--medallion-glow), inset 0 0 0 3px var(--medal-gap), inset 0 0 0 4px var(--accent-line); }
-  .grade-mark > [data-seal-letter] { position: relative; font: 800 calc(var(--size) * .5)/1 var(--font-heading); font-variant-numeric: lining-nums; }
-  .grade-mark[data-range] > [data-seal-letter] { font-size: calc(var(--size) * .27); }
+  .grade-mark > [data-seal-letter] { position: relative; font: 800 var(--letter)/1 var(--font-heading); font-variant-numeric: lining-nums; }
+  .grade-mark[data-range] > [data-seal-letter] { font-size: var(--range); }
   .grade-mark[data-tone="good"] { color: var(--good); }
   .grade-mark[data-tone="gold"] { color: var(--accent); }
   .grade-mark[data-tone="warn"] { color: var(--warn); }

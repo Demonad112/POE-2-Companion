@@ -22,7 +22,7 @@ import {
 } from '@poe2/core'
 import { SHAPES, sparkPoints } from '@/lib/constellationShapes'
 import { recordFor, saveRecord } from '@/lib/healthRecord'
-import { useCharacterSlot } from '@/lib/characterSlot'
+import { useCharacterSlot, useSay } from '@/lib/characterSlot'
 import { damageLever } from './topFixesData'
 import '@/styles/constellation.css'
 
@@ -69,6 +69,7 @@ export function Constellation({
   damageDataFailed: boolean
   settled: boolean
 }) {
+  const say = useSay()
   const checks = useMemo(
     () => healthChecks({ analysis, defence, damage, damagePending, damageDataFailed, damageLever: damageLever(analysis.recommendations) }),
     [analysis, defence, damage, damagePending, damageDataFailed],
@@ -145,11 +146,11 @@ export function Constellation({
               <dt>Value</dt>
               <dd className="tabular">{shown.value ?? 'unknown'}</dd>
               <dt>{shown.status === 'needs-work' ? 'Problem' : 'Why'}</dt>
-              <dd>{shown.problem}</dd>
+              <dd>{say(shown.problem)}</dd>
               {shown.nextStep ? (
                 <>
                   <dt>Next step</dt>
-                  <dd>{shown.nextStep}</dd>
+                  <dd>{say(shown.nextStep)}</dd>
                 </>
               ) : null}
             </dl>
