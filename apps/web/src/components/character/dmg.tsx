@@ -8,8 +8,6 @@ export const DMG_VAR: Record<string, string> = {
   chaos: 'var(--dmg-chaos)',
 }
 
-export const TYPE_ORDER = ['physical', 'fire', 'cold', 'lightning', 'chaos'] as const
-
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
 /**
