@@ -1,13 +1,13 @@
 import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { campaignActs } from '../src/data/campaign'
+import { campaignActs, isRewardStep } from '../src/data/campaign'
 
 /** The full reward totals are folded to one line under the act, on every width. */
 async function openTotals(tracker: Locator) {
   await tracker.getByRole('button', { name: /^Permanent rewards/ }).click()
 }
 
-test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists', async ({ page }) => {
+test('campaign shows the 1.0 rewards, with the Act 5 route folded under them, and progress persists', async ({ page }) => {
   await page.goto('campaign/')
   await expect(page.locator('[data-campaign-banner]')).toContainText('Checked against 1.0 guides')
   // A checkpoint with nothing to say (the level target) has no card.
@@ -21,9 +21,11 @@ test('campaign shows the 1.0 rewards and the Act 5 route, and progress persists'
 
   const acts = page.getByRole('navigation', { name: 'Acts' })
   await acts.getByRole('button', { name: /Act 5/ }).click()
-  await expect(acts.getByRole('button', { name: /Act 5/ })).toContainText('New in 1.0')
-  // Main route rows only: the league-only rows below the route are counted separately.
-  await expect(page.locator('[data-campaign-step]:not([data-campaign-step^="campaign-league-"])')).toHaveCount(18)
+  await expect(page.getByRole('region', { name: 'Act 5' })).toContainText('New in 1.0')
+  // Reward cards only, as in Acts 1 to 4: the route is closed under them, and the league rows are counted separately.
+  await expect(page.locator('.reward-row')).toHaveCount(4)
+  await expect(page.locator('[data-act-route]')).not.toHaveAttribute('open')
+  await expect(page.locator('[data-act-route] [data-campaign-step]').first()).toBeHidden()
   await expect(page.locator('[data-act-placeholder]')).toHaveCount(0)
   await acts.getByRole('button', { name: /Act 3/ }).click()
   await expect(page.locator('[data-act-tips]')).toBeVisible()
@@ -67,9 +69,7 @@ test('reward tracker sums ticked rewards, and steps show zone, reward and choice
 
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.locator('[data-step-detour]').first()).toContainText('Optional detour')
-  const den = page.locator('[data-campaign-step="campaign-a5-den-of-pleasure"]')
-  await den.locator('summary').click()
-  await expect(den.locator('[data-step-links] a')).toHaveAttribute('href', /^https:\/\//)
+  await expect(page.locator('[data-reward-guides] a')).toHaveAttribute('href', /^https:\/\//)
   await expect(page.locator('[data-step-zone]').filter({ hasText: 'Level' }).first()).toBeVisible()
 })
 
@@ -129,7 +129,7 @@ test('Campaign marks the Venom and Shark Fin swaps changeable and keeps external
   }
   await acts.getByRole('button', { name: /Act 5/ }).click()
   await expect(page.getByRole('link', { name: 'Act 5 reward walkthrough' })).toBeVisible()
-  await expect(page.locator('[data-campaign-step]:not([data-campaign-step^="campaign-league-"])')).toHaveCount(18)
+  await expect(page.locator('.reward-row')).toHaveCount(4)
 })
 
 test('a link to a step in another act opens that act, on load and on a later hash change', async ({ page }) => {
@@ -146,6 +146,31 @@ test('a link to a step in another act opens that act, on load and on a later has
   // Picking an act by hand still works with the hash in the address.
   await page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 3/ }).click()
   await expect(row(act2.id)).toHaveCount(0)
+})
+
+test('the Act 5 route opens from one line, and its ticks are saved but not counted', async ({ page }) => {
+  await page.goto('campaign/')
+  const act5 = page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 5/ })
+  await act5.click()
+  const route = page.locator('[data-act-route]')
+  const steps = campaignActs.find((a) => a.act === 5)!.steps
+  await route.locator('summary').first().click()
+  await expect(route.locator('[data-campaign-step]')).toHaveCount(steps.filter((s) => !isRewardStep(s)).length)
+  await expect(route.locator('[data-route-reward]')).toHaveCount(4)
+  const slums = page.locator('[data-campaign-step="campaign-a5-slums"]').getByRole('button', { name: /^Done:/ })
+  await slums.click()
+  await expect(act5).toContainText('0/4')
+
+  // A link to a route zone opens its act and the closed route.
+  await page.goto('')
+  await page.goto('campaign/#campaign-a5-slums')
+  await expect(slums).toBeInViewport()
+  await expect(slums).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('[data-route-reward="campaign-a5-cisterns"] a').click()
+  await expect(page.locator('#campaign-a5-cisterns')).toBeInViewport()
+  // Only the latest target is outlined.
+  await expect(page.locator('.search-highlight')).toHaveCount(1)
+  await expect(page.locator('#campaign-a5-cisterns')).toHaveClass(/search-highlight/)
 })
 
 test('a tick lights its card, and the share card counts it', async ({ page }) => {

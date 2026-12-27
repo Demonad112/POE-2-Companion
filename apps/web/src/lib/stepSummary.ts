@@ -1,7 +1,7 @@
 import { benchmarkGates } from "@/data/benchmarks";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
-import { campaignActs } from "@/data/campaign";
+import { campaignActs, isRewardStep } from "@/data/campaign";
 import { ROADMAP_PHASE_LABELS } from "@/lib/constants";
 import type { StepRef } from "@/lib/nextStep";
 import { orderedSteps } from "@/lib/roadmapOrder";
@@ -40,9 +40,9 @@ export function stepSummaries(): StepSummary[] {
   }));
 }
 
-/** Every Campaign step in play order, as Home's Next line and Campaign card need it: ids and titles only. */
+/** Every Campaign reward in play order, as Home's Next line and Campaign card need it: ids and titles only. The optional route zones are left out. */
 export function campaignStepRefs(): StepRef[] {
-  return campaignActs.flatMap((a) => a.steps.map(({ id, title }) => ({ id, title })));
+  return campaignActs.flatMap((a) => a.steps.filter(isRewardStep).map(({ id, title }) => ({ id, title })));
 }
 
 /** Totals the home progress card and tool cards divide by. */

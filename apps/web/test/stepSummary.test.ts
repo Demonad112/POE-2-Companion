@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { orderedSteps } from "@/lib/roadmapOrder";
-import { progressTotals, stepSummaries } from "@/lib/stepSummary";
+import { campaignStepRefs, progressTotals, stepSummaries } from "@/lib/stepSummary";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { benchmarkGates } from "@/data/benchmarks";
+import { REWARD_STEP_COUNTS, campaignActs, isRewardStep } from "@/data/campaign";
+import { nextStep } from "@/lib/nextStep";
 import { commonMistakes } from "@/data/commonMistakes";
 import { isShown } from "@/lib/visibleRows";
 
@@ -27,5 +29,21 @@ describe("stepSummaries", () => {
 
   it("counts the same Atlas total the Atlas progress hook does", () => {
     expect(progressTotals().atlasTotal).toBe([...atlasClusters, ...memoryForks].filter(isShown).length);
+  });
+});
+
+describe("campaignStepRefs", () => {
+  it("lists the rewards only, not the optional Act 5 and Act 6 route zones", () => {
+    const ids = campaignStepRefs().map((s) => s.id);
+    expect(ids).toHaveLength(REWARD_STEP_COUNTS.permanent + REWARD_STEP_COUNTS.bench);
+    expect(ids).toContain("campaign-a5-cisterns");
+    expect(ids).not.toContain("campaign-a5-slums");
+  });
+
+  it("sends a player with every reward claimed on to the Checklist, whatever route zones are left", () => {
+    const claimed = campaignActs.flatMap((a) => a.steps).filter(isRewardStep).map((s) => s.id);
+    const checklist = [{ id: "step-one", title: "One" }];
+    const next = nextStep({ campaign: campaignStepRefs(), checklist, campaignDone: claimed, checklistDone: [] });
+    expect(next?.step.id).toBe("step-one");
   });
 });

@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, REWARD_COUNT_LABEL, VERIFIED_REWARD_STEPS, VERIFIED_REWARD_TOTALS, campaignActs, type Element, sumRewards } from "@/data/campaign";
+import { REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, REWARD_COUNT_LABEL, VERIFIED_REWARD_STEPS, VERIFIED_REWARD_TOTALS, campaignActs, isRewardStep, type Element, sumRewards } from "@/data/campaign";
 import { Detail } from "@/components/shared/Detail";
 import { Gauge } from "@/components/shared/Gauge";
-import { ELEMENT_NAME, isRewardStep } from "./rewardLabels";
+import { ELEMENT_NAME } from "./rewardLabels";
 
 const ALL_STEPS = campaignActs.flatMap((a) => a.steps);
 const REWARD_STEPS = ALL_STEPS.filter(isRewardStep);

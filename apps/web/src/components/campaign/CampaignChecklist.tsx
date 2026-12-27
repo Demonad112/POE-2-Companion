@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { createContext, useContext, useEffect, useState } from "react";
-import { campaignActs, type CampaignAct, type CampaignStep } from "@/data/campaign";
+import { campaignActs, isRewardStep, type CampaignAct, type CampaignStep } from "@/data/campaign";
 import { useCampaignProgress } from "@/hooks/useCampaignProgress";
 import { usePrefs } from "@/hooks/usePrefs";
 import { CircleToggle } from "@/components/shared/CircleToggle";
@@ -48,7 +48,7 @@ function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: b
   const zone = zoneLine(step);
   const card = cardProps ? CARD_BY_ID.get(step.id) : undefined;
   const badges = (step.rewards ?? []).map(rewardLabel);
-  const reference = tips.length || step.links?.length || (pro && step.sources?.length) ? (
+  const reference = tips.length || (pro && step.sources?.length) ? (
     <>
       {tips.length ? (
         <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-mute marker:text-accent">
@@ -56,16 +56,6 @@ function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: b
             <li key={t}>{gloss(t)}</li>
           ))}
         </ul>
-      ) : null}
-      {step.links?.length ? (
-        <p className="flex flex-wrap gap-x-3 text-xs text-ink-mute" data-step-links>
-          <span>Reference:</span>
-          {step.links.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
-              {l.label}
-            </a>
-          ))}
-        </p>
       ) : null}
       {step.sources?.length ? (
         <ProOnly>
@@ -121,6 +111,36 @@ function Step({ step, done, onToggle, cardProps }: { step: CampaignStep; done: b
   );
 }
 
+/**
+ * The act's main route, zone by zone (Acts 5 and 6). Closed and uncounted, so every act opens on its reward cards alone.
+ * A zone with a reward has its card above, so here it only links there and keeps the zones in play order.
+ */
+function RouteSection({ act, done, toggle }: { act: CampaignAct; done: Set<string>; toggle: (id: string) => void }) {
+  if (act.steps.every(isRewardStep)) return null;
+  return (
+    <details className="act-route" data-act-route>
+      <summary>
+        <span className="act-route-title">{act.title} route</span>
+        <span className="act-route-note">Every zone in order. Not counted in the act progress.</span>
+      </summary>
+      <ol className="space-y-2 pb-1">
+        {act.steps.map((s) =>
+          isRewardStep(s) ? (
+            <li key={s.id} data-route-reward={s.id}>
+              <a href={`#${s.id}`} className="act-route-reward">
+                <span className="text-ink-mute">{zoneLine(s)}</span>
+                <span className="text-accent underline underline-offset-2">Reward: {CARD_BY_ID.get(s.id)?.name ?? s.title}</span>
+              </a>
+            </li>
+          ) : (
+            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
+          ),
+        )}
+      </ol>
+    </details>
+  );
+}
+
 /** Optional league-only rows (see `data/leagueQuests.ts`). Not counted in the act progress or the reward tracker. */
 function LeagueQuests({ act, done, toggle }: { act: CampaignAct["act"]; done: Set<string>; toggle: (id: string) => void }) {
   const steps = leagueQuestsForAct(act).filter(isShown);
@@ -159,10 +179,12 @@ function ActPanel({ act, done, toggle, cardProps }: { act: CampaignAct; done: Se
       </div>
 
       <ol className="space-y-2">
-        {act.steps.map((s) => (
+        {act.steps.filter(isRewardStep).map((s) => (
           <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} cardProps={cardProps(s.id)} />
         ))}
       </ol>
+
+      <RouteSection key={act.act} act={act} done={done} toggle={toggle} />
 
       {/* Phones reach the ticks first; from 981px up these sit above them. */}
       <ul className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col min-[981px]:-order-1">
@@ -177,10 +199,14 @@ function ActPanel({ act, done, toggle, cardProps }: { act: CampaignAct; done: Se
         })}
       </ul>
 
-      {act.rewardGuide ? (
-        <a href={act.rewardGuide.href} className="flex min-h-11 w-fit items-center text-sm text-accent underline">
-          {act.rewardGuide.label}
-        </a>
+      {act.rewardGuides?.length ? (
+        <p className="flex flex-wrap gap-x-5" data-reward-guides>
+          {act.rewardGuides.map((l) => (
+            <a key={l.href} href={l.href} className="flex min-h-11 w-fit items-center text-sm text-accent underline">
+              {l.label}
+            </a>
+          ))}
+        </p>
       ) : null}
 
       <LeagueQuests act={act.act} done={done} toggle={toggle} />
@@ -242,10 +268,8 @@ export function CampaignChecklist() {
 
       <nav aria-label="Acts" className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {campaignActs.map((a) => {
-          const total = a.steps.length;
-          const n = a.steps.filter((s) => done.has(s.id)).length;
           const on = a.act === act.act;
-          const rw = actRewardCount(a, done);
+          const { claimed: n, total } = actRewardCount(a, done);
           return (
             <button
               key={a.act}
@@ -258,13 +282,9 @@ export function CampaignChecklist() {
               className={`act-tab card p-2 max-sm:px-0.5 text-left ${on ? "border-accent" : ""}`}
             >
               <div className="text-sm font-semibold text-ink">{a.title}</div>
-              {a.newIn ? <div className="act-tab-extra text-[length:var(--fs-11)] text-accent">New in {a.newIn}</div> : null}
-              <div className="mt-1 text-[length:var(--fs-11)] text-ink-mute">{total === 0 ? "Not written yet" : <>{n}/{total}<span className="act-tab-extra"> done</span></>}</div>
-              {rw.total > 0 ? (
-                <div className="act-tab-extra text-[length:var(--fs-11)] text-accent" data-act-rewards>
-                  {rw.claimed}/{rw.total} rewards
-                </div>
-              ) : null}
+              <div className="mt-1 text-[length:var(--fs-11)] text-ink-mute" data-act-rewards>
+                {total === 0 ? "Not written yet" : <>{n}/{total}<span className="act-tab-extra"> rewards</span></>}
+              </div>
               {total > 0 ? (
                 <div className="max-[981px]:hidden">
                   <Gauge done={n} total={total} label={`${a.title} progress`} hideLabel size="sm" />
@@ -308,7 +328,7 @@ export function CampaignChecklist() {
         <Detail
           text={{
             basic: "Tick each reward as you get it. If the game disagrees with this page, trust the game.",
-            pro: "The permanent rewards and the Act 5 route agree across at least two 1.0 guide sites but have not been checked on a live run. Trust the game over this page.",
+            pro: "The permanent rewards and the Act 5 and 6 routes agree across at least two 1.0 guide sites but have not been checked on a live run. Trust the game over this page.",
           }}
         />
       </div>

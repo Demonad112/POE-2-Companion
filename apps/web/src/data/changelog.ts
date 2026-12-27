@@ -32,6 +32,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         kind: 'app',
         text: 'Farming strategies are back: ten ways to farm the endgame, ranked from 1.0 tier lists. Find them under Farm.',
       },
+      {
+        kind: 'app',
+        text: 'Acts 5 and 6 on Campaign now open on their reward cards, like the other acts. The zone-by-zone route is folded under them, and progress counts rewards only. Your ticks are kept.',
+      },
     ],
   },
   {

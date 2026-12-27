@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { campaignActs } from '../src/data/campaign'
+import { campaignActs, isRewardStep } from '../src/data/campaign'
 import { RELIQUARY_CARDS } from '../src/data/reliquary'
 import { reliquaryTotals, totalsRow } from '../src/lib/reliquaryTotals'
 import { FARM_PUBLIC } from '../src/lib/farmAvailability'
@@ -77,7 +77,7 @@ test('a Campaign tick makes the Next line follow Campaign, and its link opens th
   const next = page.getByTestId('home-next')
   const step = campaignActs[1].steps[0]
   await expect(next.getByRole('link')).toHaveText(step.title)
-  await expect(next).toContainText(`${campaignActs[0].steps.length}/${campaignActs.flatMap((a) => a.steps).length}`)
+  await expect(next).toContainText(`${campaignActs[0].steps.length}/${campaignActs.flatMap((a) => a.steps).filter(isRewardStep).length}`)
   await next.getByRole('link').click()
   await expect(page).toHaveURL(new RegExp(`/campaign/?#${step.id}$`))
   await expect(page.locator(`#${step.id}`)).toBeInViewport()

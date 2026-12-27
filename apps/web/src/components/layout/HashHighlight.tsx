@@ -23,14 +23,9 @@ function tryHighlight() {
       // "start", so scroll-margin-top (globals.css) puts it just under the sticky bars; "center" ignores that and
       // drops a short target half a screen low.
       el.scrollIntoView({ behavior: "smooth", block: "start" });
-      el.classList.remove("search-highlight");
-      void el.offsetWidth; // restart animation if the same target is hit twice
+      // Only the latest target stays outlined.
+      document.querySelectorAll(".search-highlight").forEach((n) => n.classList.remove("search-highlight"));
       el.classList.add("search-highlight");
-      el.addEventListener(
-        "animationend",
-        () => el.classList.remove("search-highlight"),
-        { once: true }
-      );
       return;
     }
     attempts += 1;
