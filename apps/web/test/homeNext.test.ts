@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { campaignActs, isRewardStep } from '@/data/campaign'
 import { homeNext, type HomeStep } from '@/lib/homeNext'
-import { PROGRESS_BOOTSTRAP } from '@/lib/returning'
+import { RETURNING_BOOTSTRAP } from '@/lib/returning'
 import { campaignHomeSteps, checklistHomeSteps } from '@/lib/stepSummary'
 
 const campaign = campaignHomeSteps()
@@ -88,10 +88,10 @@ describe('the steps Home gets from the guide', () => {
   })
 })
 
-describe('PROGRESS_BOOTSTRAP', () => {
+describe('RETURNING_BOOTSTRAP', () => {
   const run = (saved: string | null) => {
     const set: string[] = []
-    new Function('localStorage', 'document', PROGRESS_BOOTSTRAP)(
+    new Function('localStorage', 'document', RETURNING_BOOTSTRAP)(
       { getItem: () => saved },
       { documentElement: { setAttribute: (name: string) => set.push(name) } },
     )
@@ -100,6 +100,9 @@ describe('PROGRESS_BOOTSTRAP', () => {
   it('marks a player with a tick, so the first paint never names a step they have done', () => {
     expect(run(JSON.stringify({ version: 1, campaign: { doneStepIds: ['campaign-a1-beira'] } }))).toEqual(['data-progress'])
     expect(run(JSON.stringify({ version: 1, checklist: { completedStepIds: ['step-gateways'] } }))).toEqual(['data-progress'])
+  })
+  it('marks a saved character apart from ticks', () => {
+    expect(run(JSON.stringify({ version: 1, character: { snapshots: [{ key: 'a' }] } }))).toEqual(['data-returning'])
   })
   it('leaves a new player alone', () => {
     expect(run(null)).toEqual([])

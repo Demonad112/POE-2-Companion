@@ -165,7 +165,7 @@ export interface NodeContext {
   } | null
   /** The next step across Campaign and Checklist (`nextStep`); null once the Checklist is finished. */
   step?: NextStep | null
-  /** The first unticked Campaign step; null once the Campaign is finished. */
+  /** The next Campaign step (`campaignNext`); null once the Campaign is finished. */
   campaignStep?: StepRef | null
 }
 

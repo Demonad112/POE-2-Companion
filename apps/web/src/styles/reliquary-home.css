@@ -1,5 +1,6 @@
 /* Home's Reliquary row (components/home/ReliquaryRow.tsx and ReliquaryRowHand.tsx). The cards are in reliquary.css. */
-/* The heights hold the fullest row, so nothing under it moves when the saved cards arrive. */
+/* A player with saved ticks gets the height of the fullest row from the start, so nothing under it moves when the cards
+   arrive (`data-progress`: lib/returning.ts). */
 .reliquary-row {
   position: relative;
   display: flex;
@@ -7,7 +8,6 @@
   gap: 18px;
   width: 100%;
   max-width: 980px;
-  min-height: 90px;
   margin-inline: auto;
   padding: 10px 20px;
   border: 1px solid var(--line-gold);
@@ -78,13 +78,12 @@
   color: var(--ink-dim);
   font-variant-numeric: tabular-nums;
 }
-.rr-totals > div {
-  display: flex;
-  flex-direction: row-reverse;
-  gap: 4px;
+.rr-totals :is(dt, dd) {
+  display: inline;
+  margin: 0;
 }
 .rr-totals dd {
-  margin: 0;
+  margin-left: 4px;
   color: var(--ink);
 }
 .rr-link {
@@ -104,12 +103,29 @@
   inset: 0;
   border-radius: inherit;
 }
+:root[data-progress] .reliquary-row {
+  min-height: 90px;
+}
 @media (width < 981px) {
   .reliquary-row {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    min-height: 174px;
     padding: 14px 16px 4px;
+  }
+  .rr-cards {
+    grid-row: 1 / span 2;
+  }
+  .rr-totals {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+  :root[data-progress] .reliquary-row {
+    min-height: 174px;
+  }
+}
+@media (width < 340px) {
+  :root[data-progress] .reliquary-row {
+    min-height: 220px;
   }
 }

@@ -72,7 +72,7 @@ test('the modules launch their tools, in the mockup order, each with its own fig
   expect(new Set(figures).size).toBe(tools.length)
 })
 
-test('Home, Campaign and the Reliquary name the same next step, with the skipped bench as missed (HOME-2)', async ({ page }) => {
+test('Home stays in the act the player is in, shows the skipped bench as missed, and opens the step in Campaign (HOME-2)', async ({ page }) => {
   const bench = 'campaign-a1-salvaging-bench'
   const done = [...campaignActs[0].steps.map((s) => s.id).filter((id) => id !== bench), campaignActs[1].steps[0].id]
   await page.addInitScript((ids) => {
@@ -98,10 +98,9 @@ test('the Reliquary row sits under the next step: an invitation first, then the 
   await expect(peek.locator('dd')).toHaveCount(0)
   await expect(peek.getByRole('link', { name: 'Open Reliquary' })).toHaveAttribute('href', /\/reliquary\/?$/)
   const nextBox = (await page.getByTestId('home-next').boundingBox())!
-  const empty = (await peek.boundingBox())!
-  expect(empty.y).toBeGreaterThanOrEqual(nextBox.y + nextBox.height)
+  expect((await peek.boundingBox())!.y).toBeGreaterThanOrEqual(nextBox.y + nextBox.height)
 
-  // Seven Campaign ticks claim seven cards. The row keeps its height, so the page doesn't jump as the ticks load.
+  // Seven Campaign ticks claim seven cards. The row fits the height it kept for them, so the page doesn't jump as they load.
   const seven = RELIQUARY_CARDS.slice(0, 7).map((c) => c.id)
   await page.evaluate((ids) => {
     localStorage.setItem('poe2-endgame-companion:v1', JSON.stringify({ version: 1, campaign: { doneStepIds: ids } }))
@@ -110,6 +109,7 @@ test('the Reliquary row sits under the next step: an invitation first, then the 
   await expect(peek).toContainText(`7 / ${total} claimed`)
   await expect(peek.locator('dd')).toHaveText(totalsRow(reliquaryTotals(new Set(seven), {})).map((t) => t.value).filter((v) => v !== '0'))
   await expect(peek.getByRole('img')).toHaveCount(3)
-  expect((await peek.boundingBox())!.height).toBeCloseTo(empty.height, 0)
+  const kept = await peek.evaluate((el) => parseFloat(getComputedStyle(el).minHeight))
+  expect((await peek.boundingBox())!.height).toBeCloseTo(kept, 0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
 })

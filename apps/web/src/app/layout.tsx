@@ -19,7 +19,7 @@ import { bannerBootstrap } from '@/lib/bannerDismiss'
 import { COMPACT_BOOTSTRAP } from '@/lib/compactMode'
 import { SKY_DIM_BOOTSTRAP } from '@/lib/skyDim'
 import { FX_TIER_BOOTSTRAP } from '@/lib/fxTier'
-import { PROGRESS_BOOTSTRAP, RETURNING_BOOTSTRAP } from '@/lib/returning'
+import { RETURNING_BOOTSTRAP } from '@/lib/returning'
 import { CURRENT_PATCH } from '@/lib/constants'
 import { SITE_DESCRIPTION } from '@/lib/structuredData'
 
@@ -118,7 +118,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: SKY_DIM_BOOTSTRAP }} />
         <script dangerouslySetInnerHTML={{ __html: FX_TIER_BOOTSTRAP }} />
         <script dangerouslySetInnerHTML={{ __html: RETURNING_BOOTSTRAP }} />
-        <script dangerouslySetInnerHTML={{ __html: PROGRESS_BOOTSTRAP }} />
       </head>
       <body className="antialiased">
         <ServiceWorker />

@@ -49,7 +49,7 @@ colors:
 typography:
   hero-title:
     fontFamily: "Cinzel, EB Garamond, ui-serif, Georgia, serif"
-    fontSize: "64px"
+    fontSize: "46px"
     fontWeight: 800
     lineHeight: 0.95
     letterSpacing: "0.02em"
@@ -214,7 +214,7 @@ One gold on warm near-black, a validated damage set, and a status set with `-ink
 - **EB Garamond** (`font-heading`): titles in **title case with no tracking**. `h1`–`h4` carry no `text-transform` and no letter-spacing; `h1.hero-title` alone stays uppercase (+0.02em). Sizes: `page-title` 36px (gold text), `section-title` / `panel-heading` / `.h3` 22px in `ink`, `card-eyebrow` 18px in `accent`, `card-headline` 26px, `title-sentence` 650 18px for full-sentence titles.
 - **Inter** (`font-body`): everything read or scanned. Body 16px (18px at ≤980px), `body-sm` 14px for meta and labels, `pill-label` 13px for chips and badges, button 600 14px. Figures use tabular nums.
 - **Geist Mono** (`font-label`): kbd, code and pasted build codes. v2 has no uppercase mono labels. The `.eyebrow` and `.chip` classes are now Inter 13px sentence case; the legacy `label-metric` / `figure` styles stay on older pages until their redesign.
-- Sizes: 13, 14, 16, 17, 18, 22, 26, 36, 52, 64/76px. Sentences never go below 13px (12px only for captions).
+- Sizes: 13, 14, 16, 17, 18, 22, 26, 36, 52, 64/76px. Home's short hero has its own pair, 46/28px on desktop and 30/19px on phones (`--text-hero-title`, `--text-hero-subtitle`). Sentences never go below 13px (12px only for captions).
 - Sentence case in the source for UI text. Uppercase comes from CSS only, and only for the hero title, wordmark, motto and the category word of a grade-card eyebrow (small caps).
 
 ## Layout

@@ -202,10 +202,10 @@
 
   /* v2 type. Cinzel is display only (hero, wordmark, motto); headings stay Garamond. */
   --font-display: var(--font-cinzel), var(--font-garamond), ui-serif, Georgia, serif;
-  --text-hero-title: 800 64px/0.95 var(--font-display);
-  --text-hero-subtitle: 500 52px/1 var(--font-display);
+  --text-hero-title: 800 30px/0.95 var(--font-display);
+  --text-hero-subtitle: 500 19px/1 var(--font-display);
   --text-wordmark: 700 16px/1.15 var(--font-display);
-  --text-motto: 600 18px/1.2 var(--font-display);
+  --text-motto: 600 13px/1.2 var(--font-display);
   --text-page-title: 700 36px/1.1 var(--font-heading);
   --text-section-title: 700 22px/1.2 var(--font-heading);
   --text-panel-heading: 700 22px/1.2 var(--font-heading);
@@ -288,5 +288,8 @@
     --block-border: 1px solid var(--line); /* quiet line, no gold frame */
     --block-border-top: 1px solid var(--line-strong);
     --astro-size: 184px;
+    --text-hero-title: 800 46px/0.95 var(--font-display);
+    --text-hero-subtitle: 500 28px/1 var(--font-display);
+    --text-motto: 600 14px/1.2 var(--font-display);
   }
 }

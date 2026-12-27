@@ -120,8 +120,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  position: relative;
   min-height: 48px;
-  padding: 8px 16px;
+  padding: 8px 16px 8px 38px;
   border: 1px solid var(--warn-line);
   border-radius: var(--radius);
   background: var(--warn-soft);
@@ -134,7 +135,8 @@
 }
 .ns-missed::before {
   content: "";
-  flex: none;
+  position: absolute;
+  left: 17px;
   width: 9px;
   height: 9px;
   rotate: 45deg;
@@ -163,7 +165,6 @@
   }
   .home-v2 .home-hero .hero-motto {
     margin-top: 8px;
-    font-size: 13px;
   }
   .home-v2 .home-hero .hero-motto::before,
   .home-v2 .home-hero .hero-motto::after {
@@ -187,7 +188,7 @@
   }
   .ns-title {
     margin-top: 8px;
-    font-size: 28px;
+    font-size: 26px;
   }
   .ns-why {
     margin-top: 8px;
@@ -211,7 +212,7 @@
   .ns-missed {
     flex-wrap: wrap;
     gap: 4px 12px;
-    padding: 10px 14px;
+    padding-block: 10px;
   }
   .ns-missed-text {
     flex: 1 1 140px;
@@ -223,7 +224,7 @@
 /* The narrowest phones: words and the button fit the first screen without the picture. */
 @media (width < 340px) {
   .home-v2 .home-hero .hero-line-1 {
-    font-size: 24px;
+    font-size: 26px;
   }
   .home-v2 .home-hero .hero-line-2 {
     font-size: 16px;
@@ -259,12 +260,6 @@
 @media (width < 560px) {
   .home-modules .module-grid {
     --cols: 1;
-  }
-  .home-modules .module-card {
-    min-height: 0;
-  }
-  .home-modules .module-title {
-    margin-top: 20px;
   }
 }
 /* Which patch the guide is for: a quiet last line. */

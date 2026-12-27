@@ -150,10 +150,10 @@
   /* -- HomeHero -- */
   .home-hero { position: relative; text-align: center; padding: 24px var(--gutter) 0; }
   .home-hero .hero-title { margin: 0; text-transform: uppercase; }
-  .home-hero .hero-line-1 { display: block; font: var(--text-hero-title); font-size: 46px; letter-spacing: .02em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px var(--accent-line)); }
-  .home-hero .hero-line-2 { display: block; margin-top: 2px; font: var(--text-hero-subtitle); font-size: 28px; letter-spacing: .03em; color: var(--ink); }
+  .home-hero .hero-line-1 { display: block; font: var(--text-hero-title); letter-spacing: .02em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px var(--accent-line)); }
+  .home-hero .hero-line-2 { display: block; margin-top: 2px; font: var(--text-hero-subtitle); letter-spacing: .03em; color: var(--ink); }
 
-  /* -- ThreadRail + ModuleCard -- */
+  /* -- ModuleCard -- */
   .module-grid { display: grid; grid-template-columns: repeat(var(--cols, var(--n, 4)), 1fr); gap: var(--card-gap); }
   .module-card { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: var(--card-pad-v2); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--card-v2); overflow: hidden; color: var(--ink); text-decoration: none; transition: border-color .18s; }
   .module-card:hover { border-color: var(--accent-line); }
@@ -170,8 +170,6 @@
 
   @media (width < 981px) {
     .module-grid { --cols: 2; }
-    .home-hero .hero-line-1 { font-size: 30px; }
-    .home-hero .hero-line-2 { font-size: 19px; }
     .grade-trio { grid-template-columns: 1fr; }
     .step-card { grid-template-columns: 28px minmax(0, 1fr); }
     .step-card > :last-child:not(.step-meta):not(div) { grid-column: 2; grid-row: 3; justify-self: start; }
@@ -284,7 +282,7 @@
 
 /* HomeHero motto between its two gold rules. Scoped to `.home-hero`, where the bundle puts it. */
 @layer components {
-  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 0; font: var(--text-motto); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
+  .home-hero .hero-motto { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 0; font: var(--text-motto); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--accent); }
   @media (width < 481px) {
     .home-hero .hero-motto { gap: 10px; letter-spacing: .08em; }
   }
