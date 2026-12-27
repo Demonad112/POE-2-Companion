@@ -3,8 +3,8 @@
  * Oracles: test/reference/<name>/groups.oracle.json, written by headless PoB2 at vendor/pob2/PIN.json (npm run pob2:oracle).
  *
  * Acceptance bar (unchanged from Batch 3.1): the main skill within 25% of the code's TotalDPS, calibrated. The two trap
- * codes meet it (STATE item 16, phase 1); each other code is a known gap below with its PoB reason. Every error is the
- * recorded baseline. Per skill, the uncalibrated estimate's error against PoB's group row is recorded too, so a
+ * codes and Shield Wall meet it (STATE item 16, phases 1 and 2); each other code is a known gap below with its PoB
+ * reason. Every error is the recorded baseline. Per skill, the uncalibrated estimate's error against PoB's group row is recorded too, so a
  * regression or an improvement shows in the diff. Never widen a baseline without saying why in the PR.
  */
 
@@ -47,14 +47,7 @@ const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | unde
   'poe2db-lich-despair-96': { errorPct: null, reason: undefined, why: "the main skill is Doedre's Undoing's granted Dark Consequences, a triggered spell" },
   'poe2db-lich-essence-drain-96': { errorPct: null, reason: NOT_ATTACK, why: 'Essence Drain is a spell DoT (PoB TotalDPS 0, TotalDotDPS 993,454)' },
   'poe2db-oracle-detonate-dead-90': { errorPct: null, reason: NOT_ATTACK, why: 'Detonate Dead is a spell' },
-  'poe2db-smith-of-kitava-shield-wall-99': {
-    errorPct: -96,
-    reason: undefined,
-    why:
-      "Shield Wall's hit comes from the shield as off-hand weapon plus added physical per 15 shield armour " +
-      '(PoB Data/Skills/act_str.lua:17398-17403 stats); core reads the main-hand weapon only. Also, the code allocates ' +
-      'Resolute Technique (node 44017, never deal critical hits; PoB CritChance 0) and core still rolls 5% crit',
-  },
+  'poe2db-smith-of-kitava-shield-wall-99': { errorPct: -14, reason: undefined, why: 'Shield Wall: within the bar' },
 }
 
 /** Uncalibrated estimate vs PoB's group row, in percent rounded to a whole number, for every skill core estimates. */
@@ -88,13 +81,13 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
   'poe2db-lich-despair-96': {},
   'poe2db-lich-essence-drain-96': {},
   'poe2db-oracle-detonate-dead-90': {},
-  // Pounce is used with weapon set 2: its talisman, level and speed now match PoB, and Infernal Cry's added fire and
-  // the "against Burning Enemies" and "within 2 metres" lines are missing. It read 10 with set 1's mace, by chance.
-  // Unconfirmed: Leap Slam and Shield Charge differ in speed (core 2.44/s vs PoB 1.34/s and 3.05/s) and miss
-  // Resolute Technique.
-  // Moved at PoB2 0.27.0 with the re-captured group rows and the re-saved code (quest rewards left the Config tab):
-  // Leap Slam -25 to -35.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -68, 'Leap Slam': -35, 'Shield Charge': -76, 'Shield Wall': -96 },
+  // Phase 2 took Shield Wall from -96 to -14 and Shield Charge from -76 to -11: the shield is the weapon, and Shield
+  // Charge hits once per 1.3 s channel. Still missing: Infernal Cry's added fire, "Every Rage also grants 1% increased
+  // Fire Damage" and Mageblood's extra effect per duplicate Legacy.
+  // The lines phase 2 reads (attack damage per 75 shield armour, burning enemies, within 2 metres, no crits) also moved
+  // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam reads high because core's speed is 2.44/s and PoB's
+  // 1.34/s; the missing damage used to hide that. Not yet traced.
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': 8, 'Shield Charge': -11, 'Shield Wall': -14 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)

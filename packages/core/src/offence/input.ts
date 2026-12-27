@@ -1,7 +1,7 @@
 /**
- * From a PoB snapshot to the mini-calc's inputs (Batch 3): the main-hand weapon with its local mods applied, the mod
- * lines of every other item and of the allocated tree, the skill gem's level data, the supports' effects and the
- * conditions the code's config switches on. Pure: the game data is passed in.
+ * From a PoB snapshot to the mini-calc's inputs (Batch 3): the main-hand weapon with its local mods applied
+ * (or the shield, for a skill that hits with it), the mod lines of every other item and of the allocated tree, the skill
+ * gem's level data, the supports' effects and the conditions the code's config switches on. Pure: the game data is passed in.
  *
  * Every mod line is read by `parseModLine`. A line that touches offence and is not read is returned in `unread`, so
  * the estimate says what it was built without.
@@ -18,6 +18,14 @@ export interface BaseRow {
   type: string
   weapon: { AttackRateBase: number; CritChanceBase: number; PhysicalMin: number; PhysicalMax: number } | null
 }
+/** A skill that hits with the shield (PoB's `shieldAttack` flag): the shield as its weapon, per gem level. */
+export interface ShieldLevels {
+  /** Added physical damage counts once per this much of the shield's `of` stats together. */
+  per: number
+  of: ('Armour' | 'Evasion')[]
+  /** [minimum, maximum, added minimum per `per`, added maximum per `per`, attack time (ms), crit chance (%)]. */
+  levels: [number, number, number, number, number, number][]
+}
 export interface SkillLevelRow {
   castTime: number
   flags: string[]
@@ -30,6 +38,8 @@ export interface SkillLevelRow {
   hit?: { flags: string[]; constants: [string, number][]; types: string[]; levels: [number][]; alwaysHits?: true }
   /** The hit can't be evaded (PoB's `cannotBeEvaded`). */
   alwaysHits?: true
+  /** For a `shieldAttack` skill used by hand; absent when another skill triggers it (it has no attack time). */
+  shield?: ShieldLevels
   /** A buff's per-level added damage per stack (min, max stats), indexed by gem level - 1. */
   buffStats?: { stats: string[]; levels: number[][] }
 }
@@ -142,7 +152,9 @@ const CONFIG_CONDITIONS: Record<string, string> = {
   conditionEnemyChilled: 'enemyChilled',
   conditionEnemyShocked: 'enemyShocked',
   conditionEnemyDazed: 'enemyDazed',
+  conditionEnemyFrozen: 'enemyFrozen',
   conditionEnemyIgnited: 'enemyIgnited',
+  conditionEnemyBurning: 'enemyBurning',
   conditionEnemyBleeding: 'enemyBleeding',
   conditionChilledEnemyRecently: 'chilledRecently',
   conditionShockedEnemyRecently: 'shockedRecently',
@@ -163,6 +175,8 @@ export function configConditions(snap: PobSnapshot): Set<string> {
   if (inputs.usePowerCharges === true && inputs.overridePowerCharges !== 0) out.add('consumedPowerCharge')
   if (inputs.useFrenzyCharges === true && inputs.overrideFrenzyCharges !== 0) out.add('consumedFrenzyCharge')
   if (inputs.useEnduranceCharges === true && inputs.overrideEnduranceCharges !== 0) out.add('consumedEnduranceCharge')
+  // An ignited enemy is burning (PoB `implyCond = "Burning"`).
+  if (out.has('enemyIgnited')) out.add('enemyBurning')
   // Either flask kind implies "used a flask" (PoB `implyCond = UsingFlask`).
   if (out.has('usedLifeFlask') || out.has('usedManaFlask')) out.add('usedFlask')
   return out
@@ -187,7 +201,6 @@ function quality(raw: string): number {
   return m ? Number(m[1]) : 0
 }
 
-/** The weapon in `Weapon 1` with its own mods folded in (PoB's local modifiers). */
 /** The item's base row: an exact header line, else the longest base name inside one (a magic item's single name line). */
 function findBase(raw: string, bases: Record<string, BaseRow>): BaseRow | undefined {
   const header = raw.split('\n').slice(0, 6).map((l) => l.trim()).filter((l) => l && !/^Rarity:/.test(l))
@@ -198,6 +211,37 @@ function findBase(raw: string, bases: Record<string, BaseRow>): BaseRow | undefi
   return best ? bases[best] : undefined
 }
 
+const SHIELD_TYPES: ReadonlySet<string> = new Set(['Buckler', 'Crest Shield', 'Targe', 'Tower Shield'])
+
+/** A shield's armour and evasion as PoB wrote them on the item, its own modifiers and quality included. */
+interface Shield {
+  Armour: number
+  Evasion: number
+  /** The item states neither. */
+  unstated: boolean
+}
+
+function readShield(raw: string, bases: Record<string, BaseRow>): Shield | null {
+  if (!SHIELD_TYPES.has(findBase(raw, bases)?.type ?? '')) return null
+  const stat = (name: string) => new RegExp(`^${name}: (\\d+)`, 'm').exec(raw)?.[1]
+  const [armour, evasion] = [stat('Armour'), stat('Evasion')]
+  return { Armour: Number(armour ?? 0), Evasion: Number(evasion ?? 0), unstated: armour === undefined && evasion === undefined }
+}
+
+/** The shield as the attack's weapon (PoB CalcOffence.lua:2805-2830, SkillStatMap.lua:2440-2503). */
+function shieldWeapon(shield: Shield, row: ShieldLevels, level: number): Weapon {
+  const [min, max, addMin, addMax, attackTime, critChance] = row.levels[Math.min(row.levels.length, level) - 1]!
+  const stacks = Math.floor(row.of.reduce((a, stat) => a + shield[stat], 0) / row.per)
+  return {
+    type: 'Shield',
+    min: { ...zeroTypes(), physical: min + addMin * stacks },
+    max: { ...zeroTypes(), physical: max + addMax * stacks },
+    critChance,
+    attackRate: 1000 / attackTime,
+  }
+}
+
+/** The weapon in `Weapon 1` with its own mods folded in (PoB's local modifiers). */
 function readWeapon(raw: string, bases: Record<string, BaseRow>, unread: string[]): { weapon: Weapon | null; rest: Mod[]; reason?: string } {
   const base = findBase(raw, bases)
   if (!base?.weapon) return { weapon: null, rest: [], reason: 'the main hand is not a weapon this calc knows' }
@@ -254,6 +298,8 @@ interface Gates {
   counter: (v: string) => number
   /** Distance to the enemy in units (PoB's `enemyDistance`, default 20). */
   distance: number
+  /** The life one use of the skill costs; absent when the code doesn't save it. */
+  lifeCost?: number
 }
 
 /** PoB's ModStore EvalMod for a DistanceRamp: the factor at `d`, linear between the ramp's points, flat outside them. */
@@ -286,6 +332,9 @@ function tagFactor(tags: readonly ModTag[], g: Gates): number | null {
   return f
 }
 
+/** Atalui's Bloodletting: damage gained per life the skill costs; the step and the limit are only in the stat's name. */
+const GAIN_PER_LIFE_COST = /^gain_%_of_damage_as_(physical|fire|cold|lightning|chaos)_per_(\d+)_life_cost_up_to_(\d+)_%$/
+
 /** A support's effects as mods. A conditional effect applies when its PoB tags hold in the config; else it is reported. */
 function supportMods(row: SupportRow, unread: string[], gates: Gates, skipConditionalGain = false): Mod[] {
   const out: Mod[] = []
@@ -294,6 +343,12 @@ function supportMods(row: SupportRow, unread: string[], gates: Gates, skipCondit
     const before = out.length
     const unreadBefore = unread.length
     let skipped = false
+    const perCost = GAIN_PER_LIFE_COST.exec(e.stat)
+    if (perCost && gates.lifeCost !== undefined) {
+      const value = Math.min(Number(perCost[3]), e.value * Math.floor(gates.lifeCost / Number(perCost[2])))
+      out.push({ kind: 'gain', value, to: perCost[1] as DamageType, text: `${row.name}: ${e.stat}` })
+      continue
+    }
     for (const m of e.mods) {
       // Damage over time only (PoB ModFlag.Dot): never part of a hit.
       if (m.flags.includes('Dot')) continue
@@ -317,6 +372,7 @@ function supportMods(row: SupportRow, unread: string[], gates: Gates, skipCondit
       if (!kind && !(m.type === 'BASE' && (m.name.startsWith('DamageGainAs') || m.name.endsWith('Penetration')))) continue
       const flag = { ...(m.flags.includes('Attack') ? { scope: 'attack' as const } : {}), ...(m.flags.includes('Melee') ? { melee: true as const } : {}), ...(m.flags.includes('Area') ? { area: true as const } : {}) }
       if (m.name in SUPPORT_DAMAGE) out.push({ kind: kind!, stat: 'damage', value, dmg: SUPPORT_DAMAGE[m.name], text, ...flag })
+      else if (m.name === 'MaxPhysicalDamage') out.push({ kind: kind!, stat: 'maxDamage', value, dmg: 'physical', text, ...flag })
       else if (/^DamageGainAs(Physical|Fire|Cold|Lightning|Chaos)$/.test(m.name) && m.type === 'BASE')
         out.push({ kind: 'gain', value, to: m.name.slice('DamageGainAs'.length).toLowerCase() as DamageType, text, ...flag })
       else if (m.name === 'Speed') {
@@ -415,6 +471,9 @@ function ancestralCallOf(sups: readonly PobGem[], data: OffenceData, types: read
 const isActive = (g: PobGem): boolean => g.enabled && !(g.skillId ?? '').startsWith('Support')
 const isSupport = (g: PobGem): boolean => g.enabled && (g.skillId ?? '').startsWith('Support')
 
+/** The gem's own level with its corruption, before the build's bonuses (PoB CalcSetup.lua:2486). */
+const baseLevel = (g: PobGem): number => Math.max(1, (g.level ?? 1) + (g.corruptLevel ?? 0))
+
 /** Every socket group's skill, as a mini-calc input or the reason it is not estimated. */
 export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInput[] {
   const live = liveWeaponSet(snap)
@@ -472,20 +531,28 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
   const global: Mod[] = [...w.rest]
   const unread: string[] = [...unreadShared]
   for (const line of lines) {
-    const mods = parseModLine(line)
+    let mods = parseModLine(line)
+    // "+2 to Level of all Shield Wall Skills": one skill, by a name the data knows. A kind of skill ("Projectile") wins
+    // over a skill of the same name.
+    const named = mods?.length ? null : /^\+(\d+) to Level of all (.+) Skills$/.exec(line)
+    if (named && data.skillTypes[named[2]!]) mods = [{ kind: 'skillLevel', value: Number(named[1]), skill: named[2]!, text: line }]
     if (mods === null) unread.push(line)
     else for (const m of mods) global.push(m.kind === 'add' && m.stat === 'added' ? { ...m, global: true } : m)
   }
   // Only attacks are estimated, so spell-skill levels never apply.
-  const levelBonus = (melee: boolean, projectile: boolean, types: readonly string[] = []) =>
-    global.filter((m) => m.kind === 'skillLevel' && m.scope !== 'spell' && (!m.skillType || types.includes(m.skillType)) && (!m.melee || melee) && (!m.projectile || projectile)).reduce((a, m) => a + m.value, 0)
+  const levelBonus = (name: string, melee: boolean, projectile: boolean, types: readonly string[] = []) =>
+    global.filter((m) => m.kind === 'skillLevel' && m.scope !== 'spell' && (!m.skill || m.skill === name) && (!m.skillType || types.includes(m.skillType)) && (!m.melee || melee) && (!m.projectile || projectile)).reduce((a, m) => a + m.value, 0)
 
   const conds = configConditions(snap)
-  const counters = configCounters(snap)
+  const shield = offHand ? readShield(offHand.raw, data.bases) : null
+  if (shield) conds.add('usingShield')
+  const counters: Record<string, number> = { ...configCounters(snap), ...(shield ? { shieldArmour: shield.Armour, shieldEvasion: shield.Evasion, shieldArmourAndEvasion: shield.Armour + shield.Evasion } : {}) }
   const cfgInputs = activeConfigSet(snap)?.inputs ?? {}
   const conditionOn = (v: string): boolean => cfgInputs[`condition${v}`] === true
   const cfgSet = activeConfigSet(snap)
   const distance = [cfgSet?.inputs.enemyDistance, cfgSet?.placeholders.enemyDistance].find((v): v is number => typeof v === 'number' && Number.isFinite(v)) ?? DEFAULT_ENEMY_DISTANCE
+  const inRange = global.filter((m) => m.within === undefined || distance <= m.within)
+  global.splice(0, global.length, ...inRange)
   const gates: Gates = {
     on: conditionOn,
     counter: (v) => (typeof cfgInputs[`multiplier${v}`] === 'number' ? (cfgInputs[`multiplier${v}`] as number) : 0),
@@ -516,9 +583,10 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     }
   })
   // PoB saves the main skill's accuracy; without it a hit is assumed to land, and the estimate says so.
-  const rating = snap.playerStats.MainHandAccuracy
-  const accuracy = rating === undefined ? undefined : accuracyAt(rating, distance)
-  if (accuracy === undefined) unread.push('Accuracy: not in the code, so every hit is assumed to land')
+  const accuracyOf = (withShield: boolean): number | undefined => {
+    const rating = (withShield ? snap.playerStats.OffHandAccuracy : undefined) ?? snap.playerStats.MainHandAccuracy
+    return rating === undefined ? undefined : accuracyAt(rating, distance)
+  }
   // PoB applies a support's conditional "gain as extra damage" buff (Innervate, Blazing Critical, Ice Bite) from any
   // enabled socket group, not only the skill's own; the config's condition decides whether it is on.
   const buffUnread: string[] = []
@@ -554,7 +622,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
         continue
       }
       const types = data.skillTypes[gem.nameSpec] ?? []
-      const level = Math.min(buff.levels.length, Math.max(1, (gem.level ?? 1) + levelBonus(types.includes('Melee'), types.includes('Projectile'))))
+      const level = Math.min(buff.levels.length, Math.max(1, baseLevel(gem) + levelBonus(gem.nameSpec, types.includes('Melee'), types.includes('Projectile'))))
       const [min, max] = buff.levels[level - 1]!
       const mod: Mod = {
         kind: 'add', stat: 'added', value: min! * charges, max: max! * charges, dmg: what.dmg, global: true, scope: 'attack',
@@ -577,26 +645,32 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     const hit = row?.hit
     const types = [...new Set([...(data.skillTypes[gem.nameSpec] ?? []), ...(hit ? [...hit.types, 'ThrowsTrap'] : [])])]
     if (!types.includes('Attack') || !row) return fail('Not estimated: only attack skills are estimated')
-    if (!w.weapon) return fail(`Not estimated: ${w.reason ?? 'no weapon'}`)
+    const byShield = row.flags.includes('shieldAttack')
+    if (byShield && !row.shield) return fail('Not estimated: another skill triggers this one')
+    if (byShield && !shield) return fail('Not estimated: this skill needs a shield')
+    if (!byShield && !w.weapon) return fail(`Not estimated: ${w.reason ?? 'no weapon'}`)
     const melee = types.includes('Melee')
     // A skill that consumes charges is paced by charge gain, not by attack speed.
     if (types.includes('ConsumesCharges')) return fail('Not estimated: this skill is paced by the charges it consumes')
     if (!row.levels.length) return fail('Not estimated: no level data for this skill')
     // PoB's `fakeHit` (Poison Trap): the trap leaves a cloud, and its hit exists only to size an ailment.
     if (hit?.flags.includes('fakeHit')) return fail('Not estimated: this trap has no hit damage')
-    const level = Math.min(row.levels.length, Math.max(1, (gem.level ?? 1) + levelBonus(melee, types.includes('Projectile'), types)))
+    const level = Math.min(row.levels.length, Math.max(1, baseLevel(gem) + levelBonus(gem.nameSpec, melee, types.includes('Projectile'), types)))
     const [gemMultiplier, attackSpeedMultiplier, gemCooldown = 0, storedUses = 1] = row.levels[level - 1]!
     const baseMultiplier = hit ? hit.levels[Math.min(hit.levels.length, level) - 1]![0] : gemMultiplier
     const cooldown = hit ? 0 : gemCooldown
-    // PoB takes a trap's projectile damage from its hit's flags, not its types (CalcActiveSkill.lua:643).
+    // PoB takes these from the hit's flags, not its types (CalcActiveSkill.lua:643); the two differ for some traps and shield attacks.
     const projectile = hit ? hit.flags.includes('projectile') : types.includes('Projectile')
+    const area = types.includes('Area') || (byShield && row.flags.includes('area'))
     const skill: PassSkill = {
-      isAttack: true, isSpell: false, melee, area: types.includes('Area'), projectile, types,
+      isAttack: true, isSpell: false, melee, area, projectile, types,
       baseMultiplier, attackSpeedMultiplier, castTime: row.castTime, extraAttackTime: (row.constants.find(([k]) => k === 'total_attack_time_+_ms')?.[1] ?? 0) / 1000, conversion: conversionOf(hit?.constants ?? row.constants),
       ...((hit ?? row).alwaysHits ? { alwaysHits: true } : {}),
     }
     const ancestralCallInterval = ancestralCallOf(sups, data, types)
     if (ancestralCallInterval) skill.ancestralCallInterval = ancestralCallInterval
+    const channelTime = byShield && row.flags.includes('channelRelease') ? row.constants.find(([k]) => k === 'base_minimum_channel_time_ms')?.[1] : undefined
+    if (channelTime) skill.minHitTime = channelTime / 1000
     const typeSet = new Set(types)
     if (cooldown > 0) {
       let uses = storedUses
@@ -607,18 +681,24 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
       skill.cooldownUses = uses
     }
     const supUnread: string[] = []
+    if (byShield && shield!.unstated) supUnread.push('Shield: no armour or evasion in the code, so the damage added for it is missing')
+    const accuracy = accuracyOf(byShield)
+    if (accuracy === undefined) supUnread.push('Accuracy: not in the code, so every hit is assumed to land')
+    // PoB saves the cost of the main skill only.
+    const lifeCost = i + 1 === snap.build.mainSocketGroup ? snap.playerStats.LifeCost : undefined
+    const skillGates: Gates = lifeCost === undefined ? gates : { ...gates, lifeCost }
     const supMods: Mod[] = [...qualityMods(gem.nameSpec, row.quality ?? [], (gem.quality ?? 0) + qualityBonus, supUnread)]
     for (const s of sups) {
       const sr = data.supports.find((x) => x.name === s.nameSpec)
       // Its own conditional gain buffs are applied once, from the group pass above.
-      if (sr) supMods.push(...supportMods(sr, supUnread, gates, true))
+      if (sr) supMods.push(...supportMods(sr, supUnread, skillGates, true))
       else supUnread.push(`${s.nameSpec}: not in the data`)
     }
     out.push({
       ...base,
       gemLevel: level,
       unread: [...unread, ...supUnread, ...unsizedBuffs.filter((b) => b.group !== i + 1).map((b) => b.line)],
-      input: { weapon: w.weapon, skill, mods: [...global, ...supMods, ...buffMods, ...[...attackBuffs.values()].filter((b) => b.group !== i + 1).map((b) => b.mod)], conds, counters, ...(accuracy === undefined ? {} : { accuracy }), enemy: { ...enemy, takenInc } },
+      input: { weapon: byShield ? shieldWeapon(shield!, row.shield!, level) : w.weapon, skill, mods: [...global.filter((m) => !(byShield && m.thisWeapon)), ...supMods, ...buffMods, ...[...attackBuffs.values()].filter((b) => b.group !== i + 1).map((b) => b.mod)], conds, counters, ...(accuracy === undefined ? {} : { accuracy }), enemy: { ...enemy, takenInc } },
     })
   })
   return out

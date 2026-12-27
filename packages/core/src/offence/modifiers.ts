@@ -48,11 +48,12 @@ export function takesIn(dmg: Mod['dmg'], type: DamageType): boolean {
   return dmg === type
 }
 
-/** A mod's value in this context: a per-stack mod is `value × stacks`, capped at its limit. */
+/** A mod's value in this context: a per-stack mod is `value × whole stacks`, capped at its limit. */
 export function valueOf(mod: Mod, ctx: SkillContext): number {
   if (!mod.per) return mod.value
-  const stacks = ctx.counters?.[mod.per.counter] ?? 0
+  const stacks = Math.floor((ctx.counters?.[mod.per.counter] ?? 0) / (mod.per.div ?? 1))
   const total = mod.value * stacks
+  if (mod.per.limit === undefined) return total
   return mod.value < 0 ? Math.max(total, -mod.per.limit) : Math.min(total, mod.per.limit)
 }
 
