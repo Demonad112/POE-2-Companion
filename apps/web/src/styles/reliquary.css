@@ -380,8 +380,8 @@
   .live-fan[data-kind='hand'] {
     --fan-w: 124px;
     height: calc(var(--fan-w) * 2.36);
-    /* Held from below: the arc's feet are cut off at the bottom edge. */
-    clip-path: inset(-80px 0 0);
+    /* Held from below: the arc's feet are cut off at the bottom edge. The raised last card may lean out at the side. */
+    clip-path: inset(-80px -80px 0);
   }
   .live-fan[data-kind='hand'] > li {
     width: var(--fan-w);
