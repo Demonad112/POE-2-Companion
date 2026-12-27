@@ -18,7 +18,7 @@ test('ticking an Atlas node moves the allocation bar and the command bar to the 
   const steps = atlasSteps(page)
   await expect(steps).toContainText('1 of 14')
   await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
-  await expect(page.getByRole('tab', { name: /Path 1\/17/ })).toBeVisible()
+  await expect(page.getByRole('tab', { name: /Path 1\/14/ })).toBeVisible()
   await expect(steps).toContainText('2 of 14')
 })
 
