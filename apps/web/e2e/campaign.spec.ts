@@ -173,6 +173,19 @@ test('the Act 5 route opens from one line, and its ticks are saved but not count
   await expect(page.locator('#campaign-a5-cisterns')).toHaveClass(/search-highlight/)
 })
 
+test('an optional detour shows once, and the zone line stays on one line on a phone', async ({ page }, info) => {
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('campaign/')
+  await page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 5/ }).click()
+  const thrax = page.locator('#campaign-a5-grand-arena')
+  await expect(thrax.locator('[data-step-detour]:visible')).toHaveCount(1)
+  await expect(thrax.locator('[data-step-detour]:visible')).toContainText('Optional detour')
+  const lines = await thrax
+    .locator('[data-step-meta]')
+    .evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+  expect(lines).toBe(1)
+})
+
 test('a tick lights its card, and the share card counts it', async ({ page }) => {
   await page.goto('campaign/')
   const share = page.locator('[data-share-card]')
