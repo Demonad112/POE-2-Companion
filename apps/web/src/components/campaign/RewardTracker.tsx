@@ -20,12 +20,12 @@ const ELEMENT_SWATCH: Record<Element, string> = { cold: "bg-cold", lightning: "b
 function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got: number; total: number; unit?: string; swatch?: string; id: string }) {
   const full = got >= total;
   return (
-    <div className="min-w-0 border border-line px-2.5 py-2" data-reward-stat={id} data-complete={full ? "" : undefined}>
+    <div className="min-w-0 rounded-(--radius) border border-line px-2.5 py-2" data-reward-stat={id} data-complete={full ? "" : undefined}>
       <dt className="flex min-w-0 items-center gap-1.5 text-[length:var(--fs-11)] font-medium text-ink-mute">
         {swatch ? <span className={`size-2 shrink-0 ${swatch}`} aria-hidden="true" /> : null}
-        <span className="truncate">{label}</span>
+        <span>{label}</span>
       </dt>
-      <dd className="mt-0.5 font-mono text-sm tabular text-ink">
+      <dd className="mt-0.5 text-sm tabular-nums text-ink">
         <span className={full ? "text-accent" : undefined}>
           +{got}
           {unit}
@@ -44,7 +44,7 @@ function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got
  * Permanent rewards claimed so far, summed from the ticked confirmed steps: weapon set points, Spirit (of 100), the
  * three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
  * Reported (unconfirmed) rows and choice bonuses are listed apart and never added to a total.
- * One line until it is opened: the share card already shows the main four, and it sits under the act, so the ticks stay near the top.
+ * One line until it is opened: the Reliquary box already shows the main four.
  */
 export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
   const [open, setOpen] = useState(false);
@@ -56,22 +56,17 @@ export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
   const choicesMade = CHOICE_STEPS.filter((s) => done.has(s.id)).length;
 
   return (
-    <section aria-labelledby="reward-tracker-title" className="card flex flex-col px-4 py-0" data-reward-tracker data-no-lift>
+    <section aria-labelledby="reward-tracker-title" className="fold" data-reward-tracker>
       <h2 id="reward-tracker-title">
         <button
           type="button"
           aria-expanded={open}
           aria-controls="reward-totals"
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 text-left"
+          className="fold-line"
         >
-          <span className="font-heading text-[length:var(--fs-18)] font-bold text-ink">Permanent rewards</span>
-          <span className="flex items-center gap-2 text-sm text-ink-mute">
-            All totals and benches
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={`size-4 transition-transform ${open ? "rotate-90" : ""}`}>
-              <path d="M7.5 5l5 5-5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          <span className="fold-title">Permanent rewards</span>
+          <span className="fold-note">All totals and benches</span>
         </button>
       </h2>
       <div id="reward-totals" className={`flex-col gap-3 pb-4 ${open ? "flex" : "hidden"}`}>

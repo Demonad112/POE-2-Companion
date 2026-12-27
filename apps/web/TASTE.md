@@ -55,6 +55,7 @@ How the owner judges this site, written down so every session designs toward the
 - 2026-12-22: On a phone, the thing to act on is on screen without scrolling or swiping sideways: filters fold behind one button that shows how many are on, tab rows wrap instead of scrolling, and the main button sticks above the tab bar. Desktop stays as it is.
 - 2026-12-26: Campaign Reliquary: real cards in a binder page by act, with the claimed cards fanned in the hand below and missed cards called out. Picked from 16 drafts.
 - 2026-12-26: Campaign cards, second look: nothing may cover the art, so the how-to text is on the back and the card turns over. Fans are there to go through, one card rising like a magician's. Campaign's rewards are rows with the card big and the steps always showing (picked over a one-card deck and a grid that turns in place). Copy build summary is gone.
+- 2026-12-27: Campaign is a gold route line through the six acts (picked over a next-reward hero and a two-column list). The next reward is the one big panel with the one gold button, claimed rewards fold to a line, and a reward left behind is called missed. A first set drawn without the site's own cards and header was sent back.
 
 ## How to use this file
 
