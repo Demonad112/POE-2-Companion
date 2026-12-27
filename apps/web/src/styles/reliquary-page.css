@@ -761,6 +761,13 @@
     }
   }
 
+  /* From here there is room beside the hand for its raised last card. */
+  @media (width >= 1300px) {
+    .rlq-hand .live-fan {
+      overflow-x: visible;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .rlq-lead {
       transition: transform 320ms var(--motion-ease);
