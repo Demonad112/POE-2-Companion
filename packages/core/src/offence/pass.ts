@@ -39,6 +39,8 @@ export interface PassSkill {
   castTime: number
   /** Seconds added to the attack time after the speed modifiers (`total_attack_time_+_ms`), 0 for most skills. */
   extraAttackTime?: number
+  /** A channelled skill that hits on release: the shortest time between hits, in seconds. */
+  minHitTime?: number
   /** The gem level's cooldown in seconds; absent or 0: none. */
   cooldown?: number
   /** Uses the cooldown stores (the level's storedUses plus added uses); above 1 the cooldown is not tick-rounded. */
@@ -212,7 +214,7 @@ export function calcPass(input: PassInput): PassOutput {
   for (const t of DAMAGE_TYPES) {
     const inc = 1 + list.sum(ctx, 'inc', 'damage', t) / 100
     const more = list.more(ctx, 'damage', t)
-    const raw = ((sumMin[t] + sumMax[t]) / 2) * inc * more * out.AncestralCallDamageEffect
+    const raw = ((sumMin[t] + sumMax[t] * list.more(ctx, 'maxDamage', t)) / 2) * inc * more * out.AncestralCallDamageEffect
     let factor: number
     if (t === 'physical') {
       // PoB sizes the armour roll on this type's average hit after increased and more (the non-crit pass here).
@@ -237,6 +239,8 @@ export function calcPass(input: PassInput): PassOutput {
   out.CritChance = Math.min(100, baseCrit * (1 + critInc / 100) * list.more(ctx, 'critChance') + weakness)
   // A crit makes a second accuracy check; failing it leaves a normal hit (CalcOffence.lua:4160-4164).
   out.CritChance *= out.HitChance / 100
+  // Never deal critical hits: no crit, whatever raised the chance, and nothing to re-roll (CalcOffence.lua:4082).
+  if (flags.has('NeverCrit')) out.CritChance = 0
   let critBonusMore = list.more(ctx, 'critBonus')
   // Inevitable Critical Hits (keystone Forced Outcome; PoB CalcOffence.lua:4072-4101): a non-crit re-rolls until it
   // crits, each re-roll costing 50% of the crit bonus (data.inevitableCritDamageBonusPerReroll, Data/Misc.lua:521)
@@ -264,7 +268,8 @@ export function calcPass(input: PassInput): PassOutput {
   const critHit = (hit - out.PhysicalHitAverage!) * out.CritMultiplier + physCrit
   out.AverageDamage = hit * (1 - c) + critHit * c
 
-  // 7. DPS.
-  out.TotalDPS = out.AverageDamage * out.Speed * (out.HitChance / 100)
+  // 7. DPS. A channelled hit lands on release, so it waits for the channel too (CalcOffence.lua:3406-3416).
+  const hitSpeed = skill.minHitTime ? Math.min(out.Speed, 1 / skill.minHitTime) : out.Speed
+  out.TotalDPS = out.AverageDamage * hitSpeed * (out.HitChance / 100)
   return out
 }

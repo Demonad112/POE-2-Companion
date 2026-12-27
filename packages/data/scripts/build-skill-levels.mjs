@@ -13,6 +13,9 @@
  *   hit?       a trap's hit, when the gem's own effect is only the throw: { flags, constants, types (PoB skill types),
  *              levels: [[baseMultiplier], ...] }. PoB calculates a trap from this effect, which has no cooldown.
  *   alwaysHits? true when the hit can't be evaded (the `global_always_hit` stat, PoB's cannotBeEvaded); also on `hit`.
+ *   shield?    a skill that hits with the shield (`shieldAttack` flag) and has an attack time of its own: { per, of (the
+ *              shield stats counted together), levels: [[minimum, maximum, added minimum per `per`, added maximum per
+ *              `per`, attackTime (ms), critChance], ...] }, all physical. Triggered ones have no attack time and none.
  *   exposure{} skill name -> the Elemental Exposure it puts on the enemy (its constant magnitude).
  *
  * Only skills whose first stat set is flagged `attack` are kept: an attack's hit is the weapon's damage times
@@ -49,6 +52,27 @@ function buffStatsOf(name, set) {
 /** Constant stats PoB maps to Fire, Cold and Lightning Exposure (Data/SkillStatMap.lua). */
 const EXPOSURE_STATS = ['active_skill_all_elemental_exposure_magnitude', 'all_exposure_on_hit_magnitude']
 
+const SHIELD_ADDED = /^off_hand_minimum_added_physical_damage_per_(\d+)_shield_(armour|armour_and_evasion_rating)$/
+
+/** The shield as a `shieldAttack` skill's weapon, or undefined when the skill has no attack time (it is triggered). */
+function shieldOf(name, a, set) {
+  if (!set.baseFlags.includes('shieldAttack') || !a.levels.some((l) => l.attackTime)) return undefined
+  const fail = (why) => {
+    throw new Error(`${name}: ${why}`)
+  }
+  const minStat = set.stats.find((s) => SHIELD_ADDED.test(s)) ?? fail('no added physical damage per shield armour')
+  const [, per, of] = SHIELD_ADDED.exec(minStat)
+  const stats = ['off_hand_weapon_minimum_physical_damage', 'off_hand_weapon_maximum_physical_damage', minStat, minStat.replace('minimum', 'maximum')]
+  const idx = stats.map((s) => (set.stats.includes(s) ? set.stats.indexOf(s) : fail(`no ${s}`)))
+  const levels = a.levels.map((l) => {
+    const row = set.statLevels.find((s) => s.level === l.level) ?? fail(`level ${l.level} has no stats`)
+    for (const i of idx) if (row.interpolation[i] !== 1) fail(`level ${l.level}: ${set.stats[i]} is not a flat value`)
+    if (!l.attackTime || l.critChance === undefined) fail(`level ${l.level} has no attack time or crit chance`)
+    return [...idx.map((i) => row.values[i]), l.attackTime, l.critChance]
+  })
+  return { per: Number(per), of: of === 'armour' ? ['Armour'] : ['Armour', 'Evasion'], levels }
+}
+
 /** `{ alwaysHits: true }` for a stat set PoB reads as unevadable (SkillStatMap.lua `global_always_hit`). */
 const alwaysHits = (set) => (set.stats.includes('global_always_hit') ? { alwaysHits: true } : {})
 
@@ -68,6 +92,8 @@ for (const name of Object.keys(exported.actives).sort()) {
   }
   const buffStats = buffStatsOf(name, set)
   if (buffStats) actives[name].buffStats = buffStats
+  const shield = shieldOf(name, a, set)
+  if (shield) actives[name].shield = shield
   const hit = exported.hits[name]
   if (hit?.statSet?.baseFlags.includes('attack')) {
     actives[name].hit = {

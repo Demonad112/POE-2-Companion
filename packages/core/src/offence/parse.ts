@@ -38,7 +38,7 @@ export type ModKind =
   /** A boolean flag (PoB `flag(...)`), named by `Mod.flag`. Read by the pass, never summed. */
   | 'flag'
 
-export type StatName = 'damage' | 'critChance' | 'critBonus' | 'speed' | 'added' | 'cooldownRecovery' | 'fullyBrokenEffect'
+export type StatName = 'damage' | 'maxDamage' | 'critChance' | 'critBonus' | 'speed' | 'added' | 'cooldownRecovery' | 'fullyBrokenEffect'
 
 export interface Mod {
   kind: ModKind
@@ -63,10 +63,16 @@ export interface Mod {
   weapon?: string
   /** True for added damage that is not on a weapon. */
   global?: true
-  /** `value` per stack of this counter, up to `limit` total ("8% increased Damage per Combo consumed, up to 40%"). */
-  per?: { counter: string; limit: number }
+  /** `value` per whole `div` (default 1) of this counter, up to `limit` total ("8% increased Damage per Combo consumed, up to 40%"). */
+  per?: { counter: string; limit?: number; div?: number }
   /** Needs a skill of this PoB type (the combo mod applies to combo-stacking skills only). */
   skillType?: string
+  /** For `skillLevel`: the one skill it raises, by name. */
+  skill?: string
+  /** Only for hits with the weapon the line is on. */
+  thisWeapon?: true
+  /** Needs the enemy within this many units. */
+  within?: number
   /** The condition key it needs (see `CONDITION_KEYS`), when the text says "if/while/against". */
   when?: string
   /** The line this came from. */
@@ -94,9 +100,11 @@ export const CONDITION_KEYS: [RegExp, string][] = [
   [/frozen an enemy recently/i, 'frozenRecently'],
   [/ignited an enemy recently/i, 'ignitedRecently'],
   [/against dazed enemies/i, 'enemyDazed'],
-  [/against (?:chilled|frozen) enemies/i, 'enemyChilled'],
+  [/against chilled enemies/i, 'enemyChilled'],
+  [/against frozen enemies/i, 'enemyFrozen'],
   [/against shocked enemies/i, 'enemyShocked'],
   [/against ignited enemies/i, 'enemyIgnited'],
+  [/against burning enemies/i, 'enemyBurning'],
   [/against bleeding enemies/i, 'enemyBleeding'],
   [/against enemies on full life/i, 'enemyFullLife'],
   [/against rare or unique enemies/i, 'enemyRareOrUnique'],
@@ -105,6 +113,7 @@ export const CONDITION_KEYS: [RegExp, string][] = [
   [/while affected by herald of ice/i, 'heraldIce'],
   [/while affected by herald of ash/i, 'heraldAsh'],
   [/while affected by a herald|while affected by herald/i, 'herald'],
+  [/while holding a shield/i, 'usingShield'],
   [/hit recently/i, 'hitRecently'],
 ]
 
@@ -139,8 +148,16 @@ function trailing(rest: string): { weapon?: string; when?: string; clean: string
 /** `10% increased Attack Area Damage` → damage mod fields from the stat words after the number. */
 function statWords(words: string, text: string, kind: 'inc' | 'more', value: number): Mod[] | null {
   const t = trailing(words)
-  const w = t.clean.toLowerCase().replace(/\s+/g, ' ').trim()
+  let w = t.clean.toLowerCase().replace(/\s+/g, ' ').trim()
   const base: Mod = { kind, value, text, ...(t.weapon ? { weapon: t.weapon } : {}), ...(t.when ? { when: t.when } : {}) }
+  // PoB: "within 2 metres" is an enemyDistance threshold of 20 units (ModParser.lua:2235-2236).
+  const near = / (?:on targets|against enemies) within (\d+) ?m(?:etres?)?$/.exec(w)
+  if (near) {
+    base.within = Number(near[1]) * 10
+    w = w.slice(0, near.index)
+  }
+  // Only hits are estimated, so "with Hits" limits nothing here.
+  w = w.replace(/(damage) with hits$/, '$1')
 
   if (w === 'critical damage bonus') return [{ ...base, stat: 'critBonus' }]
   if (w === 'critical hit chance') return [{ ...base, stat: 'critChance' }]
@@ -164,6 +181,9 @@ function statWords(words: string, text: string, kind: 'inc' | 'more', value: num
   }
   return [out]
 }
+
+/** The shield's armour and evasion, as the counters `buildSkillInputs` fills. */
+const SHIELD_COUNTERS: Record<string, string> = { armour: 'shieldArmour', evasion: 'shieldEvasion', 'armour and evasion': 'shieldArmourAndEvasion' }
 
 export function parseModLine(raw: string): Mod[] | null {
   const text = raw.replace(/\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim()
@@ -190,6 +210,18 @@ export function parseModLine(raw: string): Mod[] | null {
 
   // Resolute Technique and the like: PoB ModParser.lua `flag("CannotBeEvaded")`.
   if (/^(?:your )?hits can't be evaded$/i.test(text)) return [{ kind: 'flag', flag: 'CannotBeEvaded', value: 1, text }]
+
+  // Resolute Technique: PoB ModParser.lua:2493 `flag("NeverCrit")`.
+  if ((m = /^never deal critical hits(?: with (attack|spell)s)?$/i.exec(text)))
+    return [{ kind: 'flag', flag: 'NeverCrit', value: 1, ...(m[1] ? { scope: m[1].toLowerCase() as Scope } : {}), text }]
+
+  // "4% increased Attack Damage per 75 Item Armour and Evasion on Equipped Shield": PoB ModParser.lua:1690-1693.
+  if ((m = /^(.+) per (\d+) (?:item )?(armour|evasion|armour and evasion)(?: rating)? on (?:equipped )?shield$/i.exec(text)) && /damage|critical|speed/i.test(m[1]!)) {
+    const per = { counter: SHIELD_COUNTERS[m[3]!.toLowerCase()]!, div: Number(m[2]) }
+    return parseModLine(m[1]!)?.map((mod) => ({ ...mod, per, text })) ?? null
+  }
+  // "Attack Skills deal 10% increased Damage while holding a Shield"
+  if ((m = /^attack skills deal (.+)$/i.exec(text))) return parseModLine(m[1]!)?.map((mod) => ({ ...mod, scope: 'attack' as const, text })) ?? null
 
   // Trap skills and trap damage (PoB's Trap gem tag and KeywordFlag.Trap, set by ThrowsTrap; ModParser.lua "trap damage").
   if ((m = /^\+(\d+) to level of all trap (?:skills|skill gems)$/i.exec(text)))
@@ -238,7 +270,7 @@ export function parseModLine(raw: string): Mod[] | null {
   if ((m = /^damage penetrates (\d+(?:\.\d+)?)% (fire|cold|lightning|chaos) resistance$/i.exec(text)))
     return [{ kind: 'pen', value: Number(m[1]), dmg: m[2]!.toLowerCase() as DamageType, text }]
   if ((m = /^attacks with this weapon penetrate (\d+(?:\.\d+)?)% elemental resistances$/i.exec(text)))
-    return ELEMENTS.map((dmg) => ({ kind: 'pen' as const, value: Number(m![1]), dmg, scope: 'attack' as const, text }))
+    return ELEMENTS.map((dmg) => ({ kind: 'pen' as const, value: Number(m![1]), dmg, scope: 'attack' as const, thisWeapon: true as const, text }))
 
   // "+3.19% to Critical Hit Chance", "Attacks have +1% to Critical Hit Chance"
   if ((m = /^(attacks have )?\+(\d+(?:\.\d+)?)% to critical hit chance$/i.exec(text)))
