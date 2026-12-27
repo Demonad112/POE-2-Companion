@@ -30,7 +30,7 @@ finish() {
 # The web app reads @poe2/core from dist/, so nothing else means much if this fails.
 check build-core npm run build -w @poe2/core || { echo "Not run: every other check needs the core build."; finish; }
 
-check settings node -e "JSON.parse(require('fs').readFileSync('.claude/settings.json', 'utf8'))"
+check claude-setup node scripts/check-claude-setup.mjs
 check audit npm audit --omit=dev --audit-level=high &
 check typecheck npm run typecheck --workspaces --if-present &
 check lint npm run lint &
