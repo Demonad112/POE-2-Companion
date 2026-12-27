@@ -1,6 +1,6 @@
 # Review later
 
-What the finished master plan (`git show f91e4d0:docs/plans/master-plan.md`) left out on purpose. Nothing here blocks finishing the site. A number such as "STATE 8" is the item in [STATE.md](../../STATE.md). Batches add to this list when they find something out of scope.
+What the finished master plan (`git show f91e4d0:docs/plans/master-plan.md`) left out on purpose. Nothing here blocks finishing the site; what does is in [finish](finish.md). A number such as "STATE 8" is the item in [STATE.md](../../STATE.md). Batches add to this list when they find something out of scope.
 
 ## Needs a 1.0 source (left after batch 6)
 
@@ -25,26 +25,16 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
    - Arbiter of Divinity's "Fire Vulnerability" (`step-kill-divinity`, `delta-boss-resists`, `bosses.ts`) comes from the 0.5.5 notes; the research gives 0% Fire Resistance in 1.0. Not changed.
    - "About 2 points per Precursor Tower": ConquestCapped says wall towers give core points and the tooltip shows how many.
 4. **The Act 4 and Act 5 Blood Basin quests** (STATE 10): Act 4's sources disagree and Act 5's zone is a guess.
-5. **Guide rows written for 0.5.x** (STATE 9): not re-read row by row.
+5. **Guide rows written for 0.5.x** (STATE 9): not re-read row by row. Now batch 7 in [finish](finish.md).
 6. **Farm values** (STATE 4): `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress` are not on poe2db's 1.0 tablet pages. 1.0 Waystone modifiers are different mods (hybrids with more Rarity or Pack size), so the planner needs a rebuild, not new values.
 7. **Expedition Atlas points** for bosses other than The Aberration. Its 6 rests on the two guides in `bosses.ts`; ConquestCapped's pinnacle page gives no number.
 8. **Trial of the Sekhemas and Conquerors Castle** strategy details (Farm is hidden).
-9. **Console realm** on a trade link (needs Addy's Xbox).
-
-## Needs Addy
-
-- Check on an Xbox whether a trade link opens the console realm.
-- Cloudflare daily caps, including the share cap (STATE 14).
-- Delete old branches, including `claude/tonight-card` from #136.
 
 ## Can wait
 
-- **Freshness check** can't see 1.0 patches, so new patches must be spotted by hand (STATE 1).
-- **`f13-proposal.md`** and the two code comments that point to it (STATE 13). The batch that would have removed them is cut, so the file stays for now.
 - Link-import cache hit, never confirmed live (STATE 15).
 - Damage for spells, traps and shields in core (STATE 16).
 - Old saved farm plans (STATE 17).
-- Flaky browser tests (STATE 18).
 - The Qimah quest reward, which has no tree node in PoB 0.27.0.
 - Usage tracking. Addy decided against it for now.
 - The full phone audit, plus keyboard focus order, and the calculator's timeout and out-of-memory handling. None of these were tested.
@@ -55,8 +45,6 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 - Offline cache stores a 39 KB file nobody uses on each release, and `/icons/*` has no one-day cache rule.
 - JS budget counts the `noModule` file, and budgets sit above the real sizes.
 - Short-link tests don't run in CI, because the build there has no `NEXT_PUBLIC_SHARE_API_BASE`.
-- Dead code: `StarChart.tsx`, `useItemBuilderPlans`, `TYPE_ORDER`.
-- Farm list at `/dashboard`: the ten sourced strategies, ranked.
 - Farm planner data: five tablet modifiers become prefixes, `t-exp-remnant` becomes a 30–40% chance, two modifiers exist only on unique tablets, old Waystone modifiers go.
 
 ## UI batch: what is left
