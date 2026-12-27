@@ -8,12 +8,11 @@ export const farmingStrategies: FarmingStrategy[] = [
     name: "Omen Abyss — Omen of Light (Amanamu)",
     tier: "S",
     mechanics: ["abyss"],
-    summary: "Cheap day-one currency. Run 2 Abyss Tablets and 1 Overseer Tablet, and always clear Abyssal Depths.",
+    summary: "S tier in 1.0 and the easiest low-investment loop, run with Abyss Tablets.",
     atlasSetup:
-      "Day 1 to 2 currency start (Fubgun; tablet and node detail from the endgame update spec, unverified): 2 Abyss Tablets (of Champions, buffed in 0.5.5 for 2 to 3 more rares) plus 1 Overseer Tablet, with high Item Rarity; Balance of Power: Ulaman for currency chests, Ghastly Relics (now covers all Large Abyssal Chests from Pits) and every Rogue Exile node, then swap to Amanamu once Omen of Light prices climb. Abyss sub-tree (Shadow of Undeath; 0.5.5's Lightless Legions was removed in 1.0), Rogue Exile nodes for Abyss jewels, Monster Effectiveness focus. Fubgun prefers a Hilda Master setup (cheaper tablets). Always full-clear Abyssal Depths — buffed mid-0.5, they drop lots of echoes and often a Light. (0.5.5's Survival of the Fittest was removed in 1.0.) Avoid the Desert biome.",
+      "Run Abyss Tablets. In 1.0 an Abyss Tablet can add 2 to 3 Rare monsters per Abyss, 20 to 30% increased Abyss monsters, 1 more Abyss, or a 10 to 20% increased chance that an Abyss leads to an Abyssal Depths. The Abyss sub-tree's 1.0 keystone is Shadow of Undeath.",
     investment: "low",
-    expectedReturn:
-      "1–2 Omens of Light per juiced map (price-dependent); Heart-of-the-Well jewels can be huge.",
+    expectedReturn: "Omens of Light.",
     risk: "low",
     leagueStartViable: true,
     lateGameViable: true,
@@ -25,9 +24,9 @@ export const farmingStrategies: FarmingStrategy[] = [
     name: "Expedition",
     tier: "S",
     mechanics: ["expedition"],
-    summary: "Ranked first on the 1.0 tier lists, but it takes practice. Run Expedition Tablets on city maps with Jado.",
+    summary: "First on the 1.0 tier lists, for Grand Expedition currency chests and Logbooks.",
     atlasSetup:
-      "Fubgun's #1 farm in 0.5.5 — \"by far the best farm\", even without Aldur's Saga, but hard: your build must handle high-juice Expeditions, and it takes practice to learn. City maps + Expedition tablets; 200% Delirium on top is the digest-reported ceiling. 0.5.4 Expedition Atlas tree ('Feeling Lucky?' for Liquid Verisium), Grand Expeditions, Jado pairing. Since 0.5.5 Expedition is core in every league: Expedition Tablets (1-4 per map, each adding Expeditions, Verisium Remnants or density) did not drop in the Runes of Aldur league. Aldur's Saga stays Runes of Aldur-only, though its modifiers can roll on Grand Expeditions elsewhere. Endgame update spec (unverified): run T14 to T15 8-mod Waystones with 3 Irradiated Tablets rolling 2 additional random map modifiers plus Monster Effectiveness or Increased Rare Monsters, Jado as Master (Unexpected Missions, Eastern Knowledge, Partial Translations, Keen Appraisal). Tablet stacking (two 1.0 guides agree): 1 tablet = 1 Expedition, 2 = +1 Verisium Remnant and +35% density, 3 = +1 Expedition, 4 = +1 Remnant and +35% density. In 1.0 tablets go in the Map Device, a 6-mod Waystone opens all 3 slots, and only a City map with History of the Precursors takes a 4th. Runic Remnant tiers, never stack duplicate runes: SS Opulent (mandatory rush target); S Power, Death, Bond; A Time, Oath (reworked in 0.5.5: Ward and higher Rarity instead of damage immunity), Rebirth.",
+      "Tablet stacking (two 1.0 guides agree): 1 tablet = 1 Expedition, 2 = +1 Verisium Remnant and +35% density, 3 = +1 Expedition, 4 = +1 Remnant and +35% density. In 1.0 tablets go in the Map Device, a 6-mod Waystone opens all 3 slots, and only a City map with History of the Precursors takes a 4th. An Expedition Tablet can add 25 to 35% increased Rare Expedition monsters or 15 to 25% increased Logbooks from Runic Monsters. An Irradiated Tablet's extra-modifier roll adds 1 additional random map modifier.",
     investment: "low",
     expectedReturn: "Currency from Grand Expedition chests, plus Logbooks.",
     risk: "high",
@@ -41,11 +40,11 @@ export const farmingStrategies: FarmingStrategy[] = [
     name: "Breach Hiveblood (Genesis Tree)",
     tier: "B",
     mechanics: ["breach"],
-    summary: "Run 3–4 Breach tablets with the Breach sub-tree. Needs fast clear speed.",
+    summary: "Run Breach Tablets for Hiveblood with the Genesis Tree. B tier in 1.0 because it clears maps slower.",
     atlasSetup:
-      "Pack-size Atlas focus. Breach sub-tree (Lavish Wombgifts, catalysts/rings; Genesis Tree picks: Breeding Program: Banded Fruit, Imbue the Body, For the Price of One, Riches Beget Riches, Refuse Emptiness, Sole Purpose: Destruction — spec, unverified), 3-4 Breach tablets (Hive Blood), Doryani or Jado. Works on non-city maps (no city hunting), better in cities. Needs strong clear speed; crafting knowledge raises the ceiling.",
+      "Run Breach Tablets for Hiveblood and Wombgifts and grow the Genesis Tree. In 1.0 a Breach Tablet can add 30 to 60% increased Hiveblood or Wombgifts, or give Wombgifts a 10 to 30% chance to drop one level higher.",
     investment: "medium",
-    expectedReturn: "Hiveblood, Wombgifts and catalysts, with Fracturing Orbs as a bonus.",
+    expectedReturn: "Hiveblood, Wombgifts and catalysts.",
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
@@ -72,15 +71,14 @@ export const farmingStrategies: FarmingStrategy[] = [
   },
   {
     id: "ritual-city",
-    name: "Ritual (City)",
+    name: "Ritual (Rite of the Nameless)",
     tier: "A",
     mechanics: ["ritual"],
-    summary: "Run Ritual Tablets and save Tribute to fish for Omens. Profit follows Omen prices.",
+    summary: "A tier in 1.0 for Rite of the Nameless and crafting Omens. Returns swing with Omen prices.",
     atlasSetup:
-      "Pack-size (more favour) + rarity Atlas focus, Summoning Circle nodes, Ritual sub-tree, Tribute deferral to fish Omens/chase uniques (Royal Lenience, new in 0.5.5, lets you defer favours using Tribute already offered at 500% cost; Reborn in Shadow and From the Mists are the other picks — spec, unverified). Stacking 2+ Ritual Tablets adds an Altar (0.5.5).",
+      "Run Ritual Tablets and chain Rite of the Nameless favours for crafting Omens. In 1.0 a Ritual Tablet can grant 18 to 30% increased Tribute, cut reroll or defer costs by 20 to 30%, or give favours a 35 to 70% increased chance to be Omens.",
     investment: "low",
-    expectedReturn:
-      "Omens and rare uniques such as Mageblood and Headhunter. Returns swing with Omen prices.",
+    expectedReturn: "Crafting Omens and rare uniques. Returns swing with Omen prices.",
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
@@ -106,14 +104,14 @@ export const farmingStrategies: FarmingStrategy[] = [
   },
   {
     id: "vaal-temple-atziri",
-    name: "Vaal Temple → Atziri",
+    name: "Atziri's Temple (Vaal Temple)",
     tier: "C",
-    summary: "No setup needed. Pop the temple every few maps.",
+    summary: "Slow to set up, so C tier in 1.0. Run Temple Tablets to build toward Atziri.",
     mechanics: [],
-    atlasSetup: "Zero tablet/tower setup; pop the temple every few maps.",
+    atlasSetup:
+      "Slow to set up. In 1.0 a Temple Tablet can add 10 to 30% increased pack size around Vaal Beacons or a 25 to 50% increased chance that Beacons summon more monsters.",
     investment: "low",
-    expectedReturn:
-      "Elite effort-adjusted; Orb of Sacrifice + Vaal currency for near-zero investment.",
+    expectedReturn: "Loot from Atziri runs.",
     risk: "low",
     leagueStartViable: true,
     lateGameViable: true,
@@ -122,14 +120,15 @@ export const farmingStrategies: FarmingStrategy[] = [
   },
   {
     id: "boss-rush-tablet-rush",
-    name: "Boss Rush / Tablet Rush",
+    name: "Boss Rush",
     tier: "A",
-    summary: "Rush map bosses for fragments and tablets. Works with any build.",
+    summary: "Rush map bosses for fragments, boss uniques and Lineage Supports. Some boss maps fail on a death.",
     mechanics: [],
-    atlasSetup: "Fragments/tablets, any build.",
+    atlasSetup:
+      "Rush map bosses for fragments. Six boss maps fail on a death, so a safe build matters.",
     investment: "low",
-    expectedReturn: "Consistent, RNG-light — best beginner entry.",
-    risk: "low",
+    expectedReturn: "Fragments, boss uniques and Lineage Supports.",
+    risk: "high",
     leagueStartViable: true,
     lateGameViable: true,
     rank: 3,
@@ -172,15 +171,15 @@ export const farmingStrategies: FarmingStrategy[] = [
   },
   {
     id: "trial-of-chaos-soul-cores",
-    name: "Trial of Chaos (Soul Cores)",
+    name: "Trial of Chaos",
     tier: "B",
     mechanics: [],
-    summary: "Run Inscribed Ultimatums for Currency and Soul Cores. You can leave and resume a run.",
+    summary: "Run Inscribed Ultimatums. No Atlas progress needed, but a lost run loses its rewards.",
     atlasSetup:
-      "Since 0.5.5: a run can be left and resumed from the same room, each room ends in a reward chest, and completion rewards are only Currency and Soul Cores (no Corrupted items). A 10-trial Inscribed Ultimatum can be continued twice without a new Ultimatum, each successful continuation awarding a different Trialmaster Fragment, with an optional double-or-nothing Currency wager. Area-level bonuses stand in for Atlas passives, which don't apply inside.",
+      "Run Inscribed Ultimatums. No Atlas progress is needed, but a lost run loses its rewards.",
     investment: "low",
-    expectedReturn: "Currency and Soul Cores. No source gives a measured return.",
-    risk: "medium",
+    expectedReturn: "Trial rewards with no Atlas progress needed.",
+    risk: "high",
     leagueStartViable: false,
     lateGameViable: true,
     rank: 8,
@@ -188,15 +187,14 @@ export const farmingStrategies: FarmingStrategy[] = [
   },
   {
     id: "delirium-lineage-rush",
-    name: "Delirium / Lineage rush",
+    name: "Delirium",
     tier: "B",
     mechanics: ["delirium"],
-    summary: "Run 3 Delirium tablets with Jado while hunting cities and anomaly maps.",
+    summary: "Run Delirium Tablets for Liquid Emotions and Simulacrum Splinters, a crowded market in 1.0.",
     atlasSetup:
-      "3× Delirium tablets while hunting cities, anomaly maps and Matriarch/Patriarch Halls. High Waystone-drop, max-mod (zero-portal) maps on the bosses for 2–3 fragments back. Grand Mirrors spread fog → free Simulacra. Pairs with Jado and the Lineage Support nodes.",
+      "Run Delirium Tablets. In 1.0 a Delirium Tablet can raise Simulacrum Splinter stack size by 15 to 30% or keep the fog 6 to 12 seconds longer.",
     investment: "medium",
-    expectedReturn:
-      "High-value boss loot plus Simulacra and expensive Lineage gems; Fubgun's pick as a starter for strong builds.",
+    expectedReturn: "Liquid Emotions and Simulacrum Splinters.",
     risk: "high",
     leagueStartViable: true,
     lateGameViable: true,
@@ -208,11 +206,11 @@ export const farmingStrategies: FarmingStrategy[] = [
     name: "Breach rares",
     tier: "B",
     mechanics: ["breach"],
-    summary: "Breach tablets with extra-rare mods for rare-monster loot. Weaker since 0.5.5.",
+    summary: "Breach Tablets with extra-rare modifiers, for Rare-monster loot.",
     atlasSetup:
-      "Monster-effectiveness + rarity Atlas focus, Breach tablets with extra-rare mods. Nerfed in 0.5.5: the tablet's extra rares went from 3 to 2, and Unstable Breaches spawn their rares in waves of 5.",
+      "Run Breach Tablets that add Rare monsters: in 1.0 each can make Unstable Breaches spawn 1 to 2 more Rare monsters when stabilised.",
     investment: "medium",
-    expectedReturn: "Loot from extra rare monsters. Down from A in 0.5.5 to B in 1.0.",
+    expectedReturn: "Loot from extra Rare monsters.",
     risk: "medium",
     leagueStartViable: true,
     lateGameViable: true,
@@ -221,15 +219,14 @@ export const farmingStrategies: FarmingStrategy[] = [
   },
   {
     id: "currency-abyss-hardwell",
-    name: "Currency Abyss / Hardwell (Ulaman)",
+    name: "Currency Abyss (Ulaman)",
     tier: "C",
     mechanics: ["abyss"],
-    summary: "Rarity Atlas points and Ulaman for currency. Cheap enough for day one.",
+    summary: "Ulaman currency coffers are easy early, but Omen Abyss outscales them.",
     atlasSetup:
-      "Rarity Atlas focus (Ulaman currency). One-mod tablets are fine — no real tablet investment. Fubgun runs it on day one every league.",
+      "Item Rarity Atlas focus for Ulaman's currency coffers. One-mod tablets are fine, with no real tablet investment.",
     investment: "low",
-    expectedReturn:
-      "Good day-one starter that doesn't scale. The Hardwell seems noticeably rarer in 0.5.5.",
+    expectedReturn: "Currency coffers early in the league. It doesn't scale.",
     risk: "low",
     leagueStartViable: true,
     lateGameViable: false,
@@ -237,6 +234,14 @@ export const farmingStrategies: FarmingStrategy[] = [
     source: tierList10Source(["S7", "S8"], "C tier in 1.0: Ulaman currency coffers stay easy early but Omen Abyss outscales them."),
   },
 ];
+
+/**
+ * The public ranked list (`FARM_LIST_PUBLIC`): rows with a 1.0 tier from two or more dated tier lists, best first.
+ * The four rows without a 1.0 source stay out, and so does the planner.
+ */
+export const rankedStrategies: FarmingStrategy[] = farmingStrategies
+  .filter((s) => s.tier && s.source.verified === "confirmed")
+  .sort((a, b) => a.rank - b.rank);
 
 /**
  * The patch the tier ranks were sourced on: the newest `asOfPatch` among the ranked rows (B1). Deliberately not

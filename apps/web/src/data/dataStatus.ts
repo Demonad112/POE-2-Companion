@@ -1,7 +1,7 @@
 import dataVersion from "../../../../packages/data/generated/version.json";
 import engineLock from "../../pob-calc.lock.json";
 import type { DetailText } from "@/lib/detailMode";
-import { FARM_PUBLIC } from "@/lib/farmAvailability";
+import { FARM_LIST_PUBLIC, FARM_PUBLIC } from "@/lib/farmAvailability";
 import { isHiddenHref } from "@/lib/pageAvailability";
 import { comparePatch, patchLine } from "@/lib/patch";
 import { BUILDS } from "./starterBuilds";
@@ -139,14 +139,14 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
   },
   {
     id: "farm",
-    label: "Farm planner",
-    state: FARM_PUBLIC ? "partial" : "archived",
+    label: FARM_PUBLIC ? "Farm planner" : "Farming strategies",
+    state: FARM_PUBLIC ? "partial" : "current",
     contentPatch: "1.0",
     note: {
-      basic: FARM_PUBLIC ? "Check each strategy’s patch and sources." : "Use the Checklist and Atlas while the Farm rules are reviewed.",
+      basic: FARM_PUBLIC ? "Check each strategy’s patch and sources." : "Ten strategies, ranked from the 1.0 tier lists.",
       pro: "Strategy rankings and planner mechanics have separate review dates.",
     },
-    href: FARM_PUBLIC ? "/dashboard" : undefined,
+    href: FARM_PUBLIC || FARM_LIST_PUBLIC ? "/dashboard" : undefined,
   },
 ];
 
