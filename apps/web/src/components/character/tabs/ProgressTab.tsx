@@ -6,13 +6,20 @@ import { StatusChip } from '@/components/shared/Instruments'
 import { Progress } from '@/components/Progress'
 import { Panel } from './Panel'
 import type { PanelProps } from './types'
-import type { CharacterHistory } from '@/lib/useCharacterHistory'
+import { savedToHistory, type CharacterHistory } from '@/lib/useCharacterHistory'
 import { Stat } from '../../ui'
 import { ImportTrail } from '../ImportTrail'
 import { TargetsCard, targetsSummary, useTargets } from '../TargetsCard'
 
+/** The line under the tiles before there is a change to show. An unnamed import is never saved, so it says so (C12). */
+export function sinceLastHint(saved: boolean): string {
+  return saved
+    ? 'Play a while, then import again under the same name to see what moved.'
+    : "This character has no name, so it isn't saved. Import it again with a name, play a while, then import once more to see what moved."
+}
+
 /** What moved since the last import, as four tiles. Opens the tab the way Defences opens with its glance card. */
-function SinceLastImport({ history }: { history: CharacterHistory }) {
+function SinceLastImport({ history, saved }: { history: CharacterHistory; saved: boolean }) {
   const { snapshots, diff } = history
   const better = diff?.changes.filter((c) => c.improved).length ?? 0
   const worse = diff ? diff.changes.length - better : 0
@@ -34,7 +41,7 @@ function SinceLastImport({ history }: { history: CharacterHistory }) {
         <Stat label="Got worse" value={diff ? String(worse) : '—'} tone={worse ? 'danger' : 'default'} />
       </div>
       {!diff ? (
-        <p className="mt-3 text-sm text-ink-dim">Play a while, then import again to see what moved.</p>
+        <p className="mt-3 text-sm text-ink-dim">{sinceLastHint(saved)}</p>
       ) : null}
     </section>
   )
@@ -45,7 +52,7 @@ export default function ProgressTab({ analysis: a, history }: PanelProps) {
   const short = targets.filter((r) => r.met === false).length
   return (
     <Panel id="progress" title="Progress">
-      <SinceLastImport history={history} />
+      <SinceLastImport history={history} saved={savedToHistory(a.identity)} />
       <Accordion
         id="progress-targets"
         title="Your targets"

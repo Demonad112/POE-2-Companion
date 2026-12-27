@@ -45,7 +45,9 @@ describe('overCapFocus', () => {
   it('flags only the spare part of a line, and says to keep it when removing it leaves a deficit (20 over, 34 line → 14 short)', () => {
     const f = overCapFocus([share('lightning', 20, [{ slotLabel: 'Off Hand', amount: 20, value: 34 }])], [], [res('lightning', 75, 75, 20)])!
     expect(f.type).toBe('lightning')
-    expect(f.headline).toBe('20% wasted lightning resistance')
+    // C7: the line has to stay, so the headline doesn't call it wasted.
+    expect(f.headline).toBe('20% over the lightning resistance cap')
+    expect(f.headline).not.toMatch(/wasted/)
     expect(f.swap).toBeNull()
     expect(f.advice.basic).toMatch(/^Keep the Off Hand lightning resistance line\./)
     expect(f.advice.basic).toMatch(/14% under the cap/)

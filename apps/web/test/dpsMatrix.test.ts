@@ -65,4 +65,12 @@ describe('Damage tab skill panels (Phase C)', () => {
     const withMix = renderToStaticMarkup(createElement(DpsMatrix, { dps: one, estMixBelow: true }))
     expect(withMix).toContain('see the ≈ est. mix under Damage per skill.')
   })
+
+  it('with no other skill in the code, says the code has no number for one, not that none deals damage (C8)', () => {
+    const bare = skill('Storm Wave', 420111, [])
+    const one = { ...dps, skills: [bare], hitSkills: [bare], primary: bare } as DpsSummary
+    const out = renderToStaticMarkup(createElement(DpsMatrix, { dps: one }))
+    expect(out).not.toContain('No other skill in this code deals damage')
+    expect(out).toContain('The code gives no damage number for another skill.')
+  })
 })

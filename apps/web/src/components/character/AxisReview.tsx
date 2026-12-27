@@ -27,11 +27,14 @@ function Letter({ letter, label }: { letter: string; label: string }) {
   )
 }
 
-/** The line under the gear grade. A line can be wasted with no stat to swap it for, so "no wasted lines" checks both. */
-export function gearVerdict({ swaps, report }: Pick<GearReview, 'swaps' | 'report'>): string {
+/**
+ * The line under the gear grade. A line can be wasted with no stat to swap it for, so "no wasted lines" checks both.
+ * `clear`: the build's next step is "Nothing urgent", so the card doesn't name an upgrade either (C10).
+ */
+export function gearVerdict({ swaps, report }: Pick<GearReview, 'swaps' | 'report'>, clear = false): string {
   if (swaps.length) return 'Fix the lines below first: each one is doing nothing for your build.'
   const wasted = report.slots.some((s) => s.wasted.length > 0)
-  return `${wasted ? 'No line has a clearly better swap.' : 'No wasted lines.'} Upgrade the lowest-graded slot next.`
+  return `${wasted ? 'No line has a clearly better swap.' : 'No wasted lines.'} ${clear ? 'Nothing on your gear needs changing now.' : 'Upgrade the lowest-graded slot next.'}`
 }
 
 function slotGrade(s: SlotScore) {
@@ -59,7 +62,7 @@ function SwapItem({ swap }: { swap: StatSwap }) {
 }
 
 /** Gear tab: the gear grade, each slot's grade or why it has none, and the stat swaps (biggest waste first). */
-export function GearReviewCard({ review, ready, failed }: { review: GearReview | null; ready: boolean; failed: 'item data' | 'gem data' | null }) {
+export function GearReviewCard({ review, ready, failed, clear = false }: { review: GearReview | null; ready: boolean; failed: 'item data' | 'gem data' | null; clear?: boolean }) {
   if (failed) {
     return (
       <section data-surface="data" className="card flex flex-wrap items-center gap-3 p-4 sm:p-5" data-gear-review="failed">
@@ -85,7 +88,7 @@ export function GearReviewCard({ review, ready, failed }: { review: GearReview |
         </h3>
       </div>
       <p className="mt-2 text-sm text-ink">
-        {gearVerdict(review)}
+        {gearVerdict(review, clear)}
       </p>
       <ProOnly>
         <p className="mt-1 text-xs leading-relaxed text-ink-mute">

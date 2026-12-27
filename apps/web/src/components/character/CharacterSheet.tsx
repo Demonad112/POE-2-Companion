@@ -275,7 +275,7 @@ export function CharacterSheet({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="life, fire, Storm Wave…"
-          className="min-w-0 flex-1 border border-line bg-[var(--data-fill)] px-2 py-1 text-sm text-ink"
+          className="min-h-11 min-w-0 flex-1 border border-line bg-[var(--data-fill)] px-2 py-1 text-sm text-ink"
           data-testid="sheet-search"
         />
       </label>

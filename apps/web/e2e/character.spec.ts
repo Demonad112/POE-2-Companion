@@ -127,6 +127,15 @@ test('F12: one paste box, with the config toggle and one Analyse button', async 
   await expect(page.getByRole('group', { name: 'Config the numbers use' })).toBeVisible()
 })
 
+test('C11: on a phone, Analyse code is on the first screen, above the tab bar', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone first screen only')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('character/')
+  const button = (await page.getByRole('button', { name: 'Analyse code' }).boundingBox())!
+  const bar = (await page.locator('.tab-bar').boundingBox())!
+  expect(button.y + button.height).toBeLessThanOrEqual(bar.y)
+})
+
 test('F10: while poe.ninja blocks imports the bar shows Paste alone, with no dead URL tab', async ({ page }) => {
   test.skip(URL_TAB_SHOWN, 'poe.ninja imports work again: the URL tab tests above cover the bar')
   await page.goto('character/')

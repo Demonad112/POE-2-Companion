@@ -13,6 +13,7 @@ import { critMultiplierText } from '@/lib/crit'
 import { Fragment, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
 import { Badge, CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
+import { termLinks } from './termLinks'
 import { cap } from './dmg'
 import { Detail } from '@/components/shared/Detail'
 import { RetryButton } from '@/components/shared/DataFailures'
@@ -184,15 +185,15 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         icon="defence"
         category="Defence"
         grade={<Grade letter={defence.letter} note={scoreNote} />}
-        headline={hit !== null ? `${whole(hit)} max ${hitType ?? ''} hit`.replace('  ', ' ') : 'Largest hit not reported'}
+        headline={hit !== null ? termLinks(`${whole(hit)} max ${hitType ?? ''} hit`.replace('  ', ' ')) : 'Largest hit not reported'}
         meta={[
-          notes.defence ? <>{cap(notes.defence)}</> : null,
+          notes.defence ? <>{termLinks(cap(notes.defence))}</> : null,
           pool.length ? (
             <>
               {pool.map(([k, v], i) => (
                 <Fragment key={k}>
                   {i ? ' · ' : ''}
-                  {k} <b>{whole(v)}</b>
+                  {termLinks(k)} <b>{whole(v)}</b>
                 </Fragment>
               ))}
             </>

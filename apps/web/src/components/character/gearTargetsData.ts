@@ -17,6 +17,16 @@ export function resistGaps(defense: Pick<DefenseSummary, 'resistances'>): Record
   return out
 }
 
+/**
+ * C9: the line under "Worth replacing". It speaks of resistance gaps only while one is open; with every known
+ * resistance capped it says so, and with resistances unread it claims neither.
+ */
+export function targetsIntro(defense: Pick<DefenseSummary, 'resistances'>): string {
+  if (Object.keys(resistGaps(defense)).length) return "Items that can close a resistance gap first. Each search weighs the resistances you're short of."
+  const known = defense.resistances.length > 0 && defense.resistances.every((r) => r.capped !== null)
+  return known ? 'Your resistances are capped, so items come in order of what they have left to gain.' : 'Items come in order of what they have left to gain.'
+}
+
 /** An item row is worth showing only when the ranking found something measurable to improve on it. */
 export const improvable = (r: Pick<ReplacementPriority, 'reasons'>): boolean => r.reasons.length > 0
 

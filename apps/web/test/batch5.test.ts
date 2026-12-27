@@ -65,6 +65,11 @@ describe('gear verdict', () => {
     expect(gearVerdict({ swaps: [], report: report([]) })).toBe('No wasted lines. Upgrade the lowest-graded slot next.')
     expect(gearVerdict({ swaps: [{} as never], report: report([{}]) })).toContain('Fix the lines below first')
   })
+
+  it("doesn't ask for an upgrade when the build's next step is nothing urgent (C10)", () => {
+    expect(gearVerdict({ swaps: [], report: report([]) }, true)).toBe('No wasted lines. Nothing on your gear needs changing now.')
+    expect(gearVerdict({ swaps: [], report: report([{}]) }, true)).not.toMatch(/Upgrade/)
+  })
 })
 
 describe('roadmap text', () => {
