@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   Badge, Callout, CharBanner, GradeCard, GradeTrio, HitChain, HomeHero, Icon, ICON_NAMES, Medallion, Meter, MeterList,
-  ModuleCard, ProgressStrip, SplitBar, StepList, ThreadRail, TopNav, V2Card, progressPercent, sortParts,
+  ModuleCard, ModuleGrid, SplitBar, StepList, TopNav, V2Card, sortParts,
 } from '@/components/v2'
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el)
@@ -204,26 +204,19 @@ describe('Callout and V2Card', () => {
 
 describe('Home pieces', () => {
   it('renders the hero over the star map with both lines and the actions', () => {
-    const out = html(<HomeHero lede="From your first act to a juiced Atlas." primary={<a className="btn btn-primary" href="/character">Analyse my character</a>} />)
+    const out = html(<HomeHero />)
     expect(out).toContain('<span class="hero-line-1">Path of Exile 2</span><span class="hero-line-2">Endgame Companion</span>')
     expect(out).toContain('url(/images/starmap.svg)')
     expect(out).toContain('<p class="hero-motto">Stay sane exile</p>')
   })
 
-  it('fills the progress strip from done / total', () => {
-    expect(progressPercent(8, 32)).toBe(25)
-    expect(progressPercent(0, 0)).toBe(0)
-    const out = html(<ProgressStrip label="Next: finish campaign" done={8} total={32} />)
-    expect(out).toContain('<span class="ps-count">8/32</span>')
-    expect(out).toContain('style="width:25%"')
-    expect(out).not.toContain('badge')
-  })
-
-  it('makes the whole module card the link and hangs one node per card', () => {
-    const card = (t: string) => <ModuleCard key={t} icon="map" title={t} desc="Acts 1–6 progress" count="1 saved" href="/campaign" />
-    const out = html(<ThreadRail>{[card('Campaign'), card('Character')]}</ThreadRail>)
-    expect(count(out, /class="thread-node"/)).toBe(2)
-    expect(out).toMatch(/<a class="module-card" href="\/campaign">.*<h2 class="module-title">Campaign<\/h2>.*Open <span aria-hidden="true">→<\/span><\/span><\/div><\/a>/)
+  it('makes the whole module card the link and gives each tool its own figure', () => {
+    const card = (t: 'campaign' | 'atlas') => <ModuleCard key={t} icon="map" figure={t} title={t} desc="Acts 1–6 progress" count="1 saved" href="/campaign" />
+    const out = html(<ModuleGrid>{[card('campaign'), card('atlas')]}</ModuleGrid>)
+    expect(out).toContain('<div class="module-grid" style="--n:2">')
+    expect(out).toMatch(/<a class="module-card" href="\/campaign">.*<h2 class="module-title">campaign<\/h2>.*Open <span aria-hidden="true">→<\/span><\/span><\/div><\/a>/)
+    const figures = out.match(/<svg class="module-deco".*?<\/svg>/g)!
+    expect(new Set(figures.map((f) => f.replace(/ data-figure="\w+"/, ''))).size).toBe(2)
   })
 })
 

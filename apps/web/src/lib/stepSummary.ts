@@ -3,6 +3,7 @@ import { commonMistakes } from "@/data/commonMistakes";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
 import { campaignActs, isRewardStep } from "@/data/campaign";
 import { ROADMAP_PHASE_LABELS } from "@/lib/constants";
+import type { HomeStep } from "@/lib/homeNext";
 import type { StepRef } from "@/lib/nextStep";
 import { orderedSteps } from "@/lib/roadmapOrder";
 import { isShown } from "@/lib/visibleRows";
@@ -40,9 +41,33 @@ export function stepSummaries(): StepSummary[] {
   }));
 }
 
-/** Every Campaign reward in play order, as Home's Next line and Campaign card need it: ids and titles only. The optional route zones are left out. */
+/** Every Campaign reward in play order, as Home's Campaign card needs it: ids and titles only. The optional route zones are left out. */
 export function campaignStepRefs(): StepRef[] {
   return campaignActs.flatMap((a) => a.steps.filter(isRewardStep).map(({ id, title }) => ({ id, title })));
+}
+
+/** A reward's title without the zone at either end of it, for a place that names the zone beside it. */
+function titleWithoutZone(title: string, zone: string): string {
+  const name = zone.replace(/^The /, "");
+  const short = title.replace(new RegExp(`^(The )?${name}: `), "").replace(new RegExp(` (in|at) (the )?${name}$`, "i"), "");
+  return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
+/** Every Campaign reward in play order, with the place and the reason Home's next-step panel shows. */
+export function campaignHomeSteps(): HomeStep[] {
+  return campaignActs.flatMap((a) =>
+    a.steps.filter(isRewardStep).map(({ id, title, zone, why }) => ({
+      id,
+      title: zone ? titleWithoutZone(title, zone) : title,
+      why: why ?? "",
+      group: zone ? `Act ${a.act}, ${zone}` : `Act ${a.act}`,
+    })),
+  );
+}
+
+/** The Checklist, the same way. */
+export function checklistHomeSteps(): HomeStep[] {
+  return stepSummaries().map(({ id, title, description, phaseLabel }) => ({ id, title, why: description, group: phaseLabel }));
 }
 
 /** Totals the home progress card and tool cards divide by. */

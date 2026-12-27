@@ -3,12 +3,12 @@ import { expect, test } from './fixtures'
 
 const VENOM = 'campaign-a3-venom-crypts'
 
-/** Home, Reliquary and Campaign each show this count and these four totals (Points, Spirit, Life, Resistances). */
+/** Home, Reliquary and Campaign each show this count and these four totals (Points, Spirit, Life, Resistances). Home leaves out the ones still at 0. */
 async function expectEverywhere(page: Page, lit: number, totals: string[]) {
   await page.goto('')
   const peek = page.getByTestId('reliquary-peek')
   await expect(peek).toContainText(`${lit} / 26`)
-  await expect(peek.locator('dd')).toHaveText(totals)
+  await expect(peek.locator('dd')).toHaveText(totals.filter((t) => t !== '0'))
   await page.goto('reliquary/')
   await expect(page.locator('[data-lit-count]')).toHaveText(`${lit} of 26 claimed`)
   await page.getByRole('button', { name: 'Edit claimed cards' }).click()

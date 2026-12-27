@@ -1,4 +1,4 @@
-/* Campaign Reliquary: the Precision Cathedral Arch card, Home's picture of the hand, and the live fans. Colours: tokens.css (--rel-*). */
+/* Campaign Reliquary: the Precision Cathedral Arch card and the live fans. Colours: tokens.css (--rel-*). */
 
 @layer components {
   .rel-card {
@@ -305,51 +305,6 @@
   .rel-card[data-mark='missed']::after {
     background: linear-gradient(155deg, var(--warn-ink), var(--warn-line) 55%, var(--warn-ink));
   }
-  .rel-fan-wrap {
-    position: relative;
-  }
-  /* How many lit cards a short fan leaves out. */
-  .rel-more {
-    position: absolute;
-    right: 4px;
-    bottom: 4px;
-    padding: 3px 8px;
-    border: 1px solid var(--line-gold);
-    border-radius: var(--radius-pill);
-    background: var(--rel-base);
-    color: var(--rel-gold-hi);
-    font-size: var(--fs-12);
-    font-weight: 600;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Home's fan. Each item sits in a flat row; the arc is a transform, so it never changes the layout. */
-  .rel-fan {
-    --fan-w: 96px;
-    --fan-overlap: 46px;
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    margin: 0;
-    /* Room above for the tilted corners, and below for the drop. */
-    padding: 24px 12px calc(var(--fan-w) * 0.3);
-    list-style: none;
-  }
-  .rel-fan > li {
-    position: relative;
-    flex: none;
-    width: var(--fan-w);
-    z-index: var(--z);
-    transform: rotate(var(--rot)) translateY(calc(var(--drop) * var(--fan-w)));
-    transform-origin: bottom center;
-  }
-  .rel-fan > li + li {
-    margin-left: calc(var(--fan-overlap) * -1);
-  }
-
   /* The fans to slide through. lib/fanMotion.ts places every card; until it runs they lie in one pile. */
   .live-fan-wrap {
     position: relative;

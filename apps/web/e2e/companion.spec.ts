@@ -66,7 +66,7 @@ test.describe('companion', () => {
     await expect(launcher(page)).toHaveAccessibleName('Companion guide: you have a tip')
     await launcher(page).click()
     await expect(bubble(page)).toContainText('Next: Know the three rules of the Atlas rush.')
-    await page.getByRole('link', { name: 'Show me' }).click()
+    await bubble(page).getByRole('link', { name: 'Show me' }).click()
     await expect(page).toHaveURL(/\/checklist\/#step-atlas-rules$/)
     await expect(launcher(page)).toHaveAccessibleName('Companion guide')
   })
@@ -78,7 +78,7 @@ test.describe('companion', () => {
     await page.goto('')
     await launcher(page).click()
     await expect(bubble(page)).toContainText('Next: Kill The Crowbell in the Hunting Grounds.')
-    await page.getByRole('link', { name: 'Show me' }).click()
+    await bubble(page).getByRole('link', { name: 'Show me' }).click()
     await expect(page).toHaveURL(/\/campaign\/#campaign-a1-crowbell$/)
   })
 
