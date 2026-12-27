@@ -36,6 +36,19 @@ describe("atlas-tree.json", () => {
     expect(tree.patches).toContainEqual(expect.objectContaining({ node: 53605, patch: "1.0.0c" }));
   });
 
+  it("has the 1.0.1 Armaments of Evil and On the Wind options (official patch applied over the 1.0 snapshot)", () => {
+    const armaments = (tree.nodes["59874"].s ?? []).join(" ");
+    expect(tree.nodes["59874"].n).toBe("Armaments of Evil");
+    expect(armaments).toMatch(/Select one effect/);
+    expect(armaments).toContain("1 Desecrated Modifier, a 10% chance of 2 Desecrated Modifiers, or maximum sockets");
+    expect(armaments).not.toMatch(/have a Desecrated Modifier/);
+    const wind = tree.nodes["45795"].s ?? [];
+    expect(tree.nodes["45795"].n).toBe("On the Wind");
+    expect(wind[0]).toBe("Select between faster, stable or trapped Azmeri Spirits");
+    expect(wind.join(" ")).toMatch(/trapped in brambles/);
+    for (const node of [59874, 45795]) expect(tree.patches).toContainEqual(expect.objectContaining({ node, patch: "1.0.1" }));
+  });
+
   it("places every node inside its extent", () => {
     const { minX, maxX, minY, maxY } = tree.extent;
     for (const n of Object.values(tree.nodes)) {

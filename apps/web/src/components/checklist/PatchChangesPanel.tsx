@@ -61,13 +61,13 @@ function DeltaPanel({
   );
 }
 
-/** What 1.0.1 (Dec 23) changed, from write-ups; GGG's own notes haven't been read for it. */
+/** What 1.0.1 (Dec 23) changed, checked against GGG's notes and Hotfixes 1 to 5. */
 export function OneZeroOneChangesPanel() {
   return (
     <DeltaPanel
       id="patch-1-0-1-changes"
       title="1.0.0c → 1.0.1: what changed"
-      summary="The December 23 patch made Sevira a full pinnacle boss, reworked two Atlas nodes and added a retry button to Conquerors battles. This list comes from summaries of the patch, not GGG's own notes."
+      summary="The December 23 patch made Sevira a full pinnacle boss, reworked two Atlas nodes and added a retry button to Conquerors battles. A later hotfix turned off the new Secrets of the Ancients room bonus for now, so it isn't listed."
       nowLabel="1.0.1"
       deltas={oneZeroOneDeltas}
     />

@@ -1,6 +1,6 @@
 import type { EssenceEntry, PatchDelta, RegexEntry, SourcedLine, TrialModifier } from "@/lib/types";
 import type { DetailText } from "@/lib/detailMode";
-import { digestSource, gameData10Source, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL, research10Source } from "./sourceMeta";
+import { digestSource, gameData10Source, ggg10Source, guides10Source, patchSource, PATCH_1_0_0C_URL, PATCH_1_0_1_URL, research10Source } from "./sourceMeta";
 
 /**
  * 0.5.5 endgame reference: what changed from 0.5.0, the Trial of Chaos rules,
@@ -238,8 +238,14 @@ export const oneZeroZeroCDeltas: PatchDeltaDetail[] = [
 ];
 
 const RESEARCH_1_0_1 = research10Source("Patch 1.0.1 (Dec 23), from PoE2DB's copy of the notes.", { asOfPatch: "1.0.1" });
+/** GGG's 1.0.1 notes, read on PoE2DB's and poepatchnotes.com's copies because GGG's own pages need a browser. */
+const NOTES_1_0_1 = `GGG's 1.0.1 patch notes (${PATCH_1_0_1_URL}, posted Dec 23), read on PoE2DB's and poepatchnotes.com's copies on 2026-12-27.`;
 
-/** What 1.0.1 (Dec 23) changed in the endgame. From research, not GGG's notes: CHECKED_GAME stays put until they are read. */
+/**
+ * What 1.0.1 (Dec 23) changed in the endgame, checked against GGG's notes and Hotfixes 1 to 5 on 2026-12-27. The
+ * tablet row's city-map advice is research. Secrets of the Ancients' new Restricted Room isn't listed: Hotfix 5 turned
+ * it off until GGG brings it back.
+ */
 export const oneZeroOneDeltas: PatchDeltaDetail[] = [
   {
     id: "delta-1-0-1-sevira",
@@ -249,7 +255,7 @@ export const oneZeroOneDeltas: PatchDeltaDetail[] = [
       basic: "Now a full pinnacle boss: 50% more life, unlimited revives and pinnacle loot.",
       pro: "Now a full pinnacle boss: 50% more life, Corrupted Blood on several skills, unlimited revives and pinnacle loot. You can't pause during the fight.",
     },
-    source: RESEARCH_1_0_1,
+    source: ggg10Source("1.0.1", NOTES_1_0_1),
   },
   {
     id: "delta-1-0-1-armaments",
@@ -257,9 +263,9 @@ export const oneZeroOneDeltas: PatchDeltaDetail[] = [
     before: "Always added a Desecrated modifier to Tier 5 rares from Abyssal monsters, so this site listed it as a trap.",
     now: {
       basic: "Now lets you choose one of three effects for those rares, so it's off the trap list.",
-      pro: "Now a Multi-Choice node with three effects for those rares, so it's off the trap list. The Atlas map here still shows its 1.0 text.",
+      pro: "Now a Multi-Choice node with three effects for those rares, so it's off the trap list.",
     },
-    source: RESEARCH_1_0_1,
+    source: ggg10Source("1.0.1", NOTES_1_0_1),
   },
   {
     id: "delta-1-0-1-on-the-wind",
@@ -267,16 +273,16 @@ export const oneZeroOneDeltas: PatchDeltaDetail[] = [
     before: "Had no option to hold Azmeri Spirits in place.",
     now: {
       basic: "Can now trap Azmeri Spirits in brambles until you release them.",
-      pro: "Has a new option that traps Azmeri Spirits in brambles until you release them. The Atlas map here still shows its 1.0 text.",
+      pro: "Has a new option that traps Azmeri Spirits in brambles until you release them.",
     },
-    source: RESEARCH_1_0_1,
+    source: ggg10Source("1.0.1", NOTES_1_0_1),
   },
   {
     id: "delta-1-0-1-mausoleum",
     system: "Mausoleum map boss",
     before: "A long Blighted Core phase came before the boss.",
     now: { basic: "That phase is gone, so you fight the Ravaging Blightfiend straight away." },
-    source: RESEARCH_1_0_1,
+    source: ggg10Source("1.0.1", NOTES_1_0_1),
   },
   {
     id: "delta-1-0-1-conquerors",
@@ -286,7 +292,7 @@ export const oneZeroOneDeltas: PatchDeltaDetail[] = [
       basic: "A Reattempt Battle button restarts a lost battle with all your troops. Commanders cost less, and Beckoning Warlords needs T15+ maps.",
       pro: "A Reattempt Battle button restarts a lost battle with all your troops. Sending Commanders to queued maps costs less power, and they resume queued maps once you meet the requirements. Beckoning Warlords needs T15+ maps.",
     },
-    source: RESEARCH_1_0_1,
+    source: ggg10Source("1.0.1", NOTES_1_0_1),
   },
   {
     id: "delta-1-0-1-tablets",

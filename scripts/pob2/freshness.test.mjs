@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkedGame, evaluate, newestPatch, patchKey, summaryTitle } from './freshness.mjs';
+import { checkedGame, evaluate, newestOnVersionPage, newestPatch, newestVersionLink, patchKey, summaryTitle } from './freshness.mjs';
 import { ROOT } from './run.mjs';
 
 const pin = { manifestVersion: '0.26.0', commit: 'a'.repeat(40) };
@@ -58,16 +58,40 @@ test('checkedGame reads the real CHECKED_GAME', () => {
   assert.ok(patchKey(c.patch, c.hotfix), `unparseable CHECKED_GAME: ${JSON.stringify(c)}`);
 });
 
-test('a source older than CHECKED_GAME says it cannot see 1.0, never that it matches', () => {
+test('a source older than CHECKED_GAME says it cannot see the newest patches, never that it matches', () => {
   for (const latestGame of [newestPatch('<a>0.5.5h Patch Notes</a>'), { patch: '1.0.0c', hotfix: 4 }]) {
     const r = evaluate({ ...base, latestGame });
     assert.deepEqual(r.errors, []);
     assert.equal(r.warnings.length, 1);
-    assert.match(r.warnings[0], /can't see 1\.0 patches, check by hand/);
+    assert.match(r.warnings[0], /can't see the newest patches, check by hand/);
     assert.ok(r.warnings[0].includes(latestGame.patch));
     assert.ok(!r.notes.some((n) => /matches/.test(n)));
     assert.equal(summaryTitle(r), '## Could not confirm the site data is current');
   }
   assert.equal(summaryTitle(evaluate(base)), '## Site data is current');
   assert.equal(summaryTitle(evaluate({ ...base, latestPob: 'v0.27.0' })), '## Site data is behind');
+});
+
+test('newestVersionLink picks the newest Version_ page on poe2db\'s home page', () => {
+  const html =
+    '<a href="https://poe2db.tw/us/Version_1.0.0C">Version 1.0.0C</a><a href="https://poe2db.tw/us/Version_1.0.1">Version 1.0.1</a>' +
+    '<a href="/us/Version_1.0.0B">Version 1.0.0B</a><a href="https://poe2db.tw/Version_1.0.0">Running for</a>';
+  assert.deepEqual(newestVersionLink(html, 'https://poe2db.tw/'), { patch: '1.0.1', url: 'https://poe2db.tw/us/Version_1.0.1' });
+  assert.deepEqual(newestVersionLink('<a href="/us/Version_1.0.0C">x</a>', 'https://poe2db.tw/'), {
+    patch: '1.0.0c',
+    url: 'https://poe2db.tw/us/Version_1.0.0C',
+  });
+  assert.equal(newestVersionLink('<html>Just a moment...</html>', 'https://poe2db.tw/'), null);
+});
+
+test('newestOnVersionPage reads the newest hotfix, numbered or not, and never takes an older patch\'s hotfix', () => {
+  assert.deepEqual(newestOnVersionPage('<h2>1.0.1 Patch Notes</h2><h2>1.0.1 Hotfix</h2><h2>1.0.1 Hotfix 5</h2><h2>1.0.1 Hotfix 3</h2>', '1.0.1'), {
+    patch: '1.0.1',
+    hotfix: 5,
+  });
+  assert.deepEqual(newestOnVersionPage('<h2>1.0.1 Patch Notes</h2><h3>Hotfix #4</h3><p>see 1.0.0c Hotfix 9</p>', '1.0.1'), { patch: '1.0.1', hotfix: 4 });
+  assert.deepEqual(newestOnVersionPage('<h2>Patch notes</h2>', '1.0.1'), { patch: '1.0.1', hotfix: 0 });
+  const r = evaluate({ ...base, checked: { patch: '1.0.1', hotfix: 5 }, latestGame: newestOnVersionPage('<h2>1.0.1 Hotfix 5</h2>', '1.0.1') });
+  assert.deepEqual(r.warnings, []);
+  assert.match(r.notes[1], /matches/);
 });
