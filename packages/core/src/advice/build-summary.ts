@@ -50,7 +50,8 @@ export interface StepFinding {
 }
 
 /**
- * Up to three steps, always three when the build has enough to say. Order: the top defence tip, the top gear swap,
+ * Up to three steps, always three when the build has enough to say. Order: the verdict's own fix when it is gear or
+ * damage (C3), then the top defence tip, the top gear swap,
  * the damage lever (when damage grades under an A), then a second defence tip on a different damage type (a chaos hit
  * tip and a chaos resistance tip are one fix), then the engine's ranked gear and damage findings, then whatever
  * defence tips are left.
@@ -65,6 +66,8 @@ export function nextSteps(i: {
   findings?: readonly StepFinding[]
   /** Areas whose data did not load: an empty list must not read as all fine. */
   unchecked?: readonly ('gear' | 'damage')[]
+  /** C3: the verdict's axis (`weakestAxis`). Its step comes first, so the headline and step 1 name the same fix. */
+  lead?: 'defence' | 'gear' | 'damage' | null
 }): NextStep[] {
   const known = (k: CostKind | null | undefined): { cost?: Exclude<CostKind, 'unknown'> } => (k && k !== 'unknown' ? { cost: k } : {})
   // A resistance tip is priced by the finding that raises the same resistance; a weak-hit tip has no one finding behind it.
@@ -80,9 +83,12 @@ export function nextSteps(i: {
   const push = (s: NextStep) => {
     if (!full() && !has(s.text)) steps.push(s)
   }
+  const damageStep = (): NextStep | null => (i.damageLever ? { area: 'damage', text: `Raise damage: ${i.damageLever}`, ...known(i.damageLeverCost) } : null)
+  if (i.lead === 'gear' && i.swaps[0]) push({ area: 'gear', text: i.swaps[0].plain, ...known(i.swaps[0].costKind) })
+  if (i.lead === 'damage' && i.damage && damageStep()) push(damageStep()!)
   if (tips[0]) push(defenceStep(tips[0]))
   if (i.swaps[0]) push({ area: 'gear', text: i.swaps[0].plain, ...known(i.swaps[0].costKind) })
-  if (i.damage && i.damage.score < DAMAGE_STEP_BELOW && i.damageLever) push({ area: 'damage', text: `Raise damage: ${i.damageLever}`, ...known(i.damageLeverCost) })
+  if (i.damage && i.damage.score < DAMAGE_STEP_BELOW && damageStep()) push(damageStep()!)
   for (const t of tips.slice(1)) if (!tipTypes().has(t.type)) push(defenceStep(t))
   const named = new Set(tips.map((t) => `${t.type}Resistance`))
   for (const f of i.findings ?? []) {

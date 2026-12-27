@@ -87,3 +87,20 @@ describe('rankReplacements', () => {
     }
   })
 })
+
+describe('rankReplacements with the gear grades (C3)', () => {
+  it('puts the lowest-graded item first and an ungraded one after every graded one', () => {
+    const labels = ranking.ranked.map((r) => r.slotLabel)
+    const [first, second, ...rest] = ranking.ranked
+    // Grade the current first item S and the last one D: the D leads, the S drops below the other graded items.
+    const scores = new Map<number, number | null>(ranking.ranked.map((r) => [r.slotId, 60]))
+    scores.set(first!.slotId, 95)
+    scores.set(rest[rest.length - 1]!.slotId, 20)
+    scores.set(second!.slotId, null)
+    const graded = rankReplacements(analysed, analysis.defense, analysis.attribution, undefined, scores).ranked.map((r) => r.slotLabel)
+    expect(graded[0]).toBe(rest[rest.length - 1]!.slotLabel)
+    expect(graded[graded.length - 1]).toBe(second!.slotLabel)
+    expect(graded[graded.length - 2]).toBe(first!.slotLabel)
+    expect([...graded].sort()).toEqual([...labels].sort())
+  })
+})

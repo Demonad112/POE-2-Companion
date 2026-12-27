@@ -63,6 +63,27 @@ test('what-if sliders and re-craft toggles recompute the largest hit', async ({ 
   await expect(whatIf).not.toContainText('→')
 })
 
+test('at 280 px the Defence pools and the What-if card are not cut off (C5, C6)', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 700 })
+  await page.goto(importUrl)
+  await openTab(page, 'defences')
+  const whatIf = page.locator('#what-if')
+  await expect(whatIf).toBeVisible({ timeout: 30_000 })
+  // C6: nothing inside the What-if card reaches past the card's own right edge.
+  const past = await whatIf.evaluate((el) => {
+    const edge = el.closest('section')!.getBoundingClientRect().right
+    return [...el.querySelectorAll<HTMLElement>('*')]
+      .filter((c) => c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().right > edge + 1)
+      .map((c) => c.textContent?.slice(0, 40) ?? c.tagName)
+  })
+  expect(past).toEqual([])
+  // C5: no pool figure or label is cut short.
+  const cut = await page.locator('.pools').evaluate((el) =>
+    [...el.querySelectorAll<HTMLElement>('div')].filter((d) => d.scrollWidth > d.clientWidth + 1).map((d) => d.textContent),
+  )
+  expect(cut).toEqual([])
+})
+
 test('the tab strip highlights the section being read', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(importUrl)

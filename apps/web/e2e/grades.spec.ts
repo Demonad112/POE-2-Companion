@@ -28,12 +28,15 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   await expect(why.locator('[data-damage-bands]')).toContainText('S at 0.2 s or less, A at 0.4 s or less, B at 0.8 s or less, C at 1.6 s or less, D slower than 1.6 s')
   await expect(why).not.toContainText('project judgement')
 
-  // Batch 3.5: the plain-words summary and at most three next steps, the first being the top defence tip.
+  // Batch 3.5: the plain-words summary and at most three next steps. C3: the first step is the verdict's own axis, so the
+  // headline and step 1 never name two different firsts; on a defence verdict that is the top defence tip.
   await expect(page.locator('#verdict-title')).toHaveText(/\.$/)
-  const steps = page.locator('[data-next-steps] li[data-step-area]')
+  const steps = page.locator('[data-next-steps]:not([data-pending]) li[data-step-area]')
   await expect(steps.first()).toBeVisible({ timeout: 30_000 })
   expect(await steps.count()).toBeLessThanOrEqual(3)
-  await expect(steps.first().locator('p')).toHaveText('Survive bigger physical hits: your largest is 5,182. Add life, energy shield or armour.')
+  const axis = await page.getByTestId('verdict').getAttribute('data-axis')
+  if (axis === 'defence') await expect(steps.first().locator('p')).toHaveText('Survive bigger physical hits: your largest is 5,182. Add life, energy shield or armour.')
+  else await expect(steps.first()).toHaveAttribute('data-step-area', axis ?? '')
 
   await openTab(page, 'defences')
   const tips = page.locator('[data-defence-tip]')

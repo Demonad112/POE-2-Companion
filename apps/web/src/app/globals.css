@@ -772,10 +772,16 @@ main [id] {
 
 /* Pools: 6 columns on desktop, 3 at 980px and below, 2 at 620px and below.
    A class, never an inline grid-template-columns, or the queries won't apply. */
+/* One column under 360px: two columns of a 280px screen are too narrow for "1,834" in the tile's mono figure (C5). */
 .pools {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (width >= 360px) {
+  .pools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (width >= 621px) {
   .pools {

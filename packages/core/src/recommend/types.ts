@@ -96,6 +96,11 @@ export interface Recommendation {
    * superseded: taking the lead option leaves the alternative's gap open (B1-2).
    */
   alsoCovers?: string[]
+  /**
+   * C1: every resistance the change moves, on the uncapped total, for the one swap the impact describes: the line it
+   * adds and the line it removes. Absent when the finding moves only its impact's stat.
+   */
+  resistanceChanges?: Partial<Record<'fire' | 'cold' | 'lightning' | 'chaos', number>>
 }
 
 /**

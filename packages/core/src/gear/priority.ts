@@ -76,7 +76,7 @@ export interface ReplacementRanking {
 }
 
 const ORDERED_BY =
-  'With the affix data, the resistance shortfall a replacement could close first. Then lines that need a new base to improve first, then total tiers below the top, then wasted lines, then open affix slots. ' +
+  'With the affix data, the resistance shortfall a replacement could close first. With the gear grades, the lowest-graded item next. Then lines that need a new base to improve first, then total tiers below the top, then wasted lines, then open affix slots. ' +
   'Ties go to the item whose removal opens the smaller resistance hole.'
 
 const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0)
@@ -160,7 +160,17 @@ export function rankReplacements(
   attribution: AttributionReport,
   /** The affix data. With it, items are ranked first by the shortfall a replacement could close (HG1-10). */
   tiers?: ModTiers,
+  /**
+   * C3: each slot's gear score (`GearReview.report.slots`), so "Replace first" follows the grades the page shows: after
+   * the shortfall a replacement closes, the lowest score first and an ungraded slot after every graded one.
+   */
+  scores?: ReadonlyMap<number, number | null>,
 ): ReplacementRanking {
+  const scoreOrder = (slotId: number) => {
+    if (!scores) return 0
+    const v = scores.get(slotId)
+    return typeof v === 'number' ? v : Number.POSITIVE_INFINITY
+  }
   const assessed = items.filter((i) => i.active).map((i) => assess(i, defense, attribution, tiers))
   const unranked = assessed.filter((a) => a.rarity === 'Unique')
   const ranked = assessed
@@ -168,6 +178,7 @@ export function rankReplacements(
     .sort(
       (a, b) =>
         sum(b.closes) - sum(a.closes) ||
+        scoreOrder(a.slotId) - scoreOrder(b.slotId) ||
         b.needsNewBase.length - a.needsNewBase.length ||
         b.tiersBelowTop - a.tiersBelowTop ||
         b.wasted.length - a.wasted.length ||
