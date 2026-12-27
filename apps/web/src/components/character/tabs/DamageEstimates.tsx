@@ -21,13 +21,14 @@ import { useRetryableLoad } from '@/lib/dataFailures'
 async function loadOffenceData(): Promise<{ data: OffenceData; catalog: SupportCatalog }> {
   const [bases, levels, skills, tree] = await Promise.all([
     loadDataFile<{ bases: OffenceData['bases'] }>('bases.json'),
-    loadDataFile<{ actives: OffenceData['skillLevels'] }>('skill-levels.json'),
+    loadDataFile<{ actives: OffenceData['skillLevels']; exposure?: OffenceData['exposure'] }>('skill-levels.json'),
     loadDataFile<PobSkillData & { supports: OffenceData['supports'] }>('pob-skills.json'),
     loadDataFile<{ nodes: OffenceData['treeNodes'] }>('passive-tree.json'),
   ])
   return { catalog: new SupportCatalog(skills), data: {
     bases: bases.bases,
     skillLevels: levels.actives,
+    exposure: levels.exposure,
     skillTypes: skills.actives,
     supports: skills.supports,
     treeNodes: tree.nodes,

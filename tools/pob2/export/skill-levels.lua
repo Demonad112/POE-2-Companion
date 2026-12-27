@@ -4,6 +4,9 @@
 -- constantStats, baseFlags, incrementalEffectiveness, stats and per-level stat values (statLevels: { level, values,
 -- interpolation }, values in `stats` order), and the gem's qualityStats. Only plain numbers, strings and booleans
 -- are kept.
+-- A trap gem's own effect is only the throw; the trap's hit is its first additional effect, which PoB shows first
+-- (Data/Gems.lua grantedEffectDisplayOrder). `hits` holds that effect per trap name, and `actives` also gets the throws
+-- that act_* does not define (item traps, in Data/Skills/other.lua).
 -- Feeds packages/data/scripts/build-skill-levels.mjs.
 local dir = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\]") or "."
 local L = dofile(dir .. "/lib.lua")
@@ -112,4 +115,29 @@ for _, file in ipairs({ "act_str", "act_dex", "act_int" }) do
 	end
 end
 out.actives = actives
+
+local skillTypeName = L.reverse(SkillType)
+local hits = L.object()
+for _, gemId in ipairs(L.sortedKeys(data.gems)) do
+	local gem = data.gems[gemId]
+	local throw = data.skills[gem.grantedEffectId]
+	local order = gem.grantedEffectDisplayOrder
+	if throw and throw.skillTypes and throw.skillTypes[SkillType.ThrowsTrap] and order and order[1] == 1 then
+		local hit = data.skills[gem.additionalGrantedEffectId1]
+		if hit and hit.statSets and hits[throw.name] == nil then
+			if actives[throw.name] == nil then
+				actives[throw.name] = effectRow(gem.grantedEffectId, throw)
+			end
+			local row = effectRow(gem.additionalGrantedEffectId1, hit)
+			local types = L.array()
+			for t, on in pairs(hit.skillTypes or {}) do
+				if on then types[#types + 1] = skillTypeName[t] or tostring(t) end
+			end
+			table.sort(types)
+			row.skillTypes = types
+			hits[throw.name] = row
+		end
+	end
+end
+out.hits = hits
 L.emit(out)

@@ -9,9 +9,10 @@
 
 import { ELEMENTS, parseModLine, type DamageType, type Mod } from './parse.js'
 import { zeroTypes, type TypeMap } from './conversion.js'
+import { accuracyAt } from './pass.js'
 import type { PassInput, PassSkill, Weapon } from './pass.js'
 import { typeExpressionMatches } from '../gems/catalog.js'
-import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, liveWeaponSet, splitTree, weaponSetSlotName, type PobGem, type PobSnapshot } from '../pob/snapshot.js'
+import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, liveWeaponSet, splitTree, weaponSetSlotName, type PobGem, type PobSnapshot, type PobSocketGroup } from '../pob/snapshot.js'
 
 export interface BaseRow {
   type: string
@@ -25,6 +26,10 @@ export interface SkillLevelRow {
   levels: [number, number, number?, number?, number?][]
   /** The gem's quality stats: [stat, value per 1% quality]. */
   quality?: [string, number][]
+  /** A trap's hit, when the gem's own effect is only the throw. PoB calculates the trap from it; it has no cooldown. */
+  hit?: { flags: string[]; constants: [string, number][]; types: string[]; levels: [number][]; alwaysHits?: true }
+  /** The hit can't be evaded (PoB's `cannotBeEvaded`). */
+  alwaysHits?: true
   /** A buff's per-level added damage per stack (min, max stats), indexed by gem level - 1. */
   buffStats?: { stats: string[]; levels: number[][] }
 }
@@ -59,6 +64,8 @@ export interface OffenceData {
   supports: SupportRow[]
   /** Passive node id → `{ s: stat lines }`. */
   treeNodes: Record<string, { n?: string; s?: string[] }>
+  /** Skill name → the Elemental Exposure it puts on the enemy (`skill-levels.json` `exposure`). */
+  exposure?: Record<string, number>
   /** Enemy resistance in percent when the code's config gives none; `DEFAULT_ENEMY_RESIST` when omitted. */
   defaultResist?: TypeMap
 }
@@ -75,7 +82,7 @@ const ENEMY_RESIST_KEYS = { lightning: 'enemyLightningResist', cold: 'enemyColdR
  * The enemy the code was calculated against: each field as the player typed it, else the placeholder PoB saved beside
  * it (the default it calculated with), else the game default. Armour Broken zeroes the armour, as PoB's config does.
  */
-export function enemyFromConfig(snap: PobSnapshot, fallback: Readonly<TypeMap> = DEFAULT_ENEMY_RESIST): { resist: TypeMap; armour: number; physicalReduction: number; fullyBroken: boolean; criticalWeaknessStacks: number } {
+export function enemyFromConfig(snap: PobSnapshot, fallback: Readonly<TypeMap> = DEFAULT_ENEMY_RESIST): { resist: TypeMap; armour: number; evasion: number; physicalReduction: number; fullyBroken: boolean; criticalWeaknessStacks: number } {
   const set = activeConfigSet(snap)
   const read = (key: string): number | null => {
     const v = set?.inputs[key] ?? set?.placeholders[key]
@@ -94,6 +101,7 @@ export function enemyFromConfig(snap: PobSnapshot, fallback: Readonly<TypeMap> =
   return {
     resist,
     armour: fullyBroken ? 0 : broken ? Math.max(0, armour - stacks) : armour,
+    evasion: Math.max(0, read('enemyEvasion') ?? 0),
     physicalReduction: read('enemyPhysicalReduction') ?? 0,
     fullyBroken,
     criticalWeaknessStacks: weak ? Math.min(10, Math.max(0, stackInput ?? 10)) : 0,
@@ -110,6 +118,21 @@ export interface SkillInput {
   /** Offence-relevant lines the calc could not read. */
   unread: string[]
   gemLevel: number
+}
+
+/** PoB2's `ExposureEffectOnSelf` on a boss: 50% less (ConfigOptions `enemyIsBoss`, which defaults to a Pinnacle boss). */
+const BOSS_EXPOSURE_EFFECT = 0.5
+
+/** The strongest Elemental Exposure an enabled skill puts on the enemy, as a resistance reduction (CalcPerform.lua:3777-3800). */
+function enemyExposure(groups: readonly PobSocketGroup[], data: OffenceData, boss: boolean): number {
+  const all = groups.filter((g) => g.enabled).flatMap((g) => g.gems.filter(isActive).map((x) => data.exposure?.[x.nameSpec] ?? 0))
+  return Math.floor(Math.max(0, ...all) * (boss ? BOSS_EXPOSURE_EFFECT : 1))
+}
+
+/** The weapon set a group is used with, as PoB's GetSocketGroupWeaponSet: the live set, else the first it is allowed in. */
+function groupWeaponSet(g: PobSocketGroup, live: 1 | 2 | 3): 1 | 2 | 3 {
+  if (g[`set${live}`]) return live
+  return ([1, 2, 3] as const).find((n) => g[`set${n}`]) ?? live
 }
 
 /** The config input ids that switch a condition on, and the condition each is. */
@@ -272,6 +295,8 @@ function supportMods(row: SupportRow, unread: string[], gates: Gates, skipCondit
     const unreadBefore = unread.length
     let skipped = false
     for (const m of e.mods) {
+      // Damage over time only (PoB ModFlag.Dot): never part of a hit.
+      if (m.flags.includes('Dot')) continue
       let value = e.value
       if (m.conditional) {
         // Evaluate PoB's own tags when this calc knows every one of them; otherwise every named condition must be on.
@@ -392,13 +417,22 @@ const isSupport = (g: PobGem): boolean => g.enabled && (g.skillId ?? '').startsW
 
 /** Every socket group's skill, as a mini-calc input or the reason it is not estimated. */
 export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInput[] {
+  const live = liveWeaponSet(snap)
+  const setOf = (activeSkillSet(snap)?.groups ?? []).map((g) => groupWeaponSet(g, live))
+  // The weapons and the tree's weapon-set passives differ per set, so each set in use is read on its own.
+  return [...new Set(setOf)]
+    .flatMap((set) => skillInputsForSet(snap, data, set).filter((s) => setOf[s.group - 1] === set))
+    .sort((a, b) => a.group - b.group)
+}
+
+function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 2 | 3): SkillInput[] {
   const itemSet = activeItemSet(snap)
   const itemById = new Map(snap.items.items.map((it) => [it.id, it]))
   const slotItem = (name: string) => {
     const id = itemSet?.slots.find((s) => s.name === name)?.itemId ?? 0
     return id > 0 ? itemById.get(id) : undefined
   }
-  const weaponSlot = weaponSetSlotName('Weapon 1', liveWeaponSet(snap))
+  const weaponSlot = weaponSetSlotName('Weapon 1', weaponSet)
   const mainHand = slotItem(weaponSlot)
 
   const unreadShared: string[] = []
@@ -407,7 +441,7 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
   const lines: string[] = []
   // The off-hand: a quiver or shield is read like any other item; a second weapon's lines are local to it, so they
   // are reported, not applied.
-  const offHand = slotItem(weaponSetSlotName('Weapon 2', liveWeaponSet(snap)))
+  const offHand = slotItem(weaponSetSlotName('Weapon 2', weaponSet))
   if (offHand) {
     if (findBase(offHand.raw, data.bases)?.weapon) {
       for (const line of itemLines(offHand.raw)) if (parseModLine(line)?.length !== 0) unreadShared.push(line)
@@ -419,7 +453,8 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
     if (it) lines.push(...itemLines(it.raw))
   }
   const spec = activeSpec(snap)
-  const live = new Set(splitTree(snap, spec).live)
+  const split = splitTree(snap, spec)
+  const live = new Set([...split.main, ...split[`weaponSet${weaponSet}`]].sort((a, b) => a - b))
   for (const id of live) lines.push(...(data.treeNodes[String(id)]?.s ?? []))
   for (const socket of spec?.sockets ?? []) {
     const it = socket.itemId > 0 && live.has(socket.nodeId) ? itemById.get(socket.itemId) : undefined
@@ -442,8 +477,8 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
     else for (const m of mods) global.push(m.kind === 'add' && m.stat === 'added' ? { ...m, global: true } : m)
   }
   // Only attacks are estimated, so spell-skill levels never apply.
-  const levelBonus = (melee: boolean, projectile: boolean) =>
-    global.filter((m) => m.kind === 'skillLevel' && m.scope !== 'spell' && (!m.melee || melee) && (!m.projectile || projectile)).reduce((a, m) => a + m.value, 0)
+  const levelBonus = (melee: boolean, projectile: boolean, types: readonly string[] = []) =>
+    global.filter((m) => m.kind === 'skillLevel' && m.scope !== 'spell' && (!m.skillType || types.includes(m.skillType)) && (!m.melee || melee) && (!m.projectile || projectile)).reduce((a, m) => a + m.value, 0)
 
   const conds = configConditions(snap)
   const counters = configCounters(snap)
@@ -472,6 +507,18 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
   const enemy = enemyFromConfig(snap, data.defaultResist)
   const out: SkillInput[] = []
   const groups = activeSkillSet(snap)?.groups ?? []
+  const exposure = enemyExposure(groups, data, cfgInputs.enemyIsBoss !== 'None')
+  for (const t of ELEMENTS) enemy.resist[t] -= exposure
+  groups.forEach((g, i) => {
+    if (!g.enabled || !g.gems.some((x) => isActive(x) && data.exposure?.[x.nameSpec])) return
+    for (const s of g.gems.filter(isSupport)) {
+      if (data.supports.find((x) => x.name === s.nameSpec)?.effects.some((e) => e.stat === 'exposure_effect_+%')) unread.push(`${s.nameSpec} (group ${i + 1}): changes the exposure effect`)
+    }
+  })
+  // PoB saves the main skill's accuracy; without it a hit is assumed to land, and the estimate says so.
+  const rating = snap.playerStats.MainHandAccuracy
+  const accuracy = rating === undefined ? undefined : accuracyAt(rating, distance)
+  if (accuracy === undefined) unread.push('Accuracy: not in the code, so every hit is assumed to land')
   // PoB applies a support's conditional "gain as extra damage" buff (Innervate, Blazing Critical, Ice Bite) from any
   // enabled socket group, not only the skill's own; the config's condition decides whether it is on.
   const buffUnread: string[] = []
@@ -526,19 +573,27 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
     const base: SkillInput = { group: i + 1, name: gem.nameSpec, supports: sups.map((s) => s.nameSpec), input: null, reason: null, unread: [], gemLevel: gem.level ?? 1 }
     const fail = (reason: string) => out.push({ ...base, reason })
 
-    const types = data.skillTypes[gem.nameSpec] ?? []
     const row = data.skillLevels[gem.nameSpec]
+    const hit = row?.hit
+    const types = [...new Set([...(data.skillTypes[gem.nameSpec] ?? []), ...(hit ? [...hit.types, 'ThrowsTrap'] : [])])]
     if (!types.includes('Attack') || !row) return fail('Not estimated: only attack skills are estimated')
     if (!w.weapon) return fail(`Not estimated: ${w.reason ?? 'no weapon'}`)
     const melee = types.includes('Melee')
     // A skill that consumes charges is paced by charge gain, not by attack speed.
     if (types.includes('ConsumesCharges')) return fail('Not estimated: this skill is paced by the charges it consumes')
     if (!row.levels.length) return fail('Not estimated: no level data for this skill')
-    const level = Math.min(row.levels.length, Math.max(1, (gem.level ?? 1) + levelBonus(melee, types.includes('Projectile'))))
-    const [baseMultiplier, attackSpeedMultiplier, cooldown = 0, storedUses = 1] = row.levels[level - 1]!
+    // PoB's `fakeHit` (Poison Trap): the trap leaves a cloud, and its hit exists only to size an ailment.
+    if (hit?.flags.includes('fakeHit')) return fail('Not estimated: this trap has no hit damage')
+    const level = Math.min(row.levels.length, Math.max(1, (gem.level ?? 1) + levelBonus(melee, types.includes('Projectile'), types)))
+    const [gemMultiplier, attackSpeedMultiplier, gemCooldown = 0, storedUses = 1] = row.levels[level - 1]!
+    const baseMultiplier = hit ? hit.levels[Math.min(hit.levels.length, level) - 1]![0] : gemMultiplier
+    const cooldown = hit ? 0 : gemCooldown
+    // PoB takes a trap's projectile damage from its hit's flags, not its types (CalcActiveSkill.lua:643).
+    const projectile = hit ? hit.flags.includes('projectile') : types.includes('Projectile')
     const skill: PassSkill = {
-      isAttack: true, isSpell: false, melee, area: types.includes('Area'), projectile: types.includes('Projectile'), types,
-      baseMultiplier, attackSpeedMultiplier, castTime: row.castTime, extraAttackTime: (row.constants.find(([k]) => k === 'total_attack_time_+_ms')?.[1] ?? 0) / 1000, conversion: conversionOf(row.constants),
+      isAttack: true, isSpell: false, melee, area: types.includes('Area'), projectile, types,
+      baseMultiplier, attackSpeedMultiplier, castTime: row.castTime, extraAttackTime: (row.constants.find(([k]) => k === 'total_attack_time_+_ms')?.[1] ?? 0) / 1000, conversion: conversionOf(hit?.constants ?? row.constants),
+      ...((hit ?? row).alwaysHits ? { alwaysHits: true } : {}),
     }
     const ancestralCallInterval = ancestralCallOf(sups, data, types)
     if (ancestralCallInterval) skill.ancestralCallInterval = ancestralCallInterval
@@ -563,7 +618,7 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
       ...base,
       gemLevel: level,
       unread: [...unread, ...supUnread, ...unsizedBuffs.filter((b) => b.group !== i + 1).map((b) => b.line)],
-      input: { weapon: w.weapon, skill, mods: [...global, ...supMods, ...buffMods, ...[...attackBuffs.values()].filter((b) => b.group !== i + 1).map((b) => b.mod)], conds, counters, enemy: { ...enemy, takenInc } },
+      input: { weapon: w.weapon, skill, mods: [...global, ...supMods, ...buffMods, ...[...attackBuffs.values()].filter((b) => b.group !== i + 1).map((b) => b.mod)], conds, counters, ...(accuracy === undefined ? {} : { accuracy }), enemy: { ...enemy, takenInc } },
     })
   })
   return out

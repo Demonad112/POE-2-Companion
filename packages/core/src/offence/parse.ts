@@ -188,8 +188,19 @@ export function parseModLine(raw: string): Mod[] | null {
   // Keystone Forced Outcome (PoE2 1.0): PoB ModParser.lua:3521 `["inevitable critical hits"] = { flag("InevitableCriticalHits") }`.
   if (/^inevitable critical hits$/i.test(text)) return [{ kind: 'flag', flag: 'InevitableCriticalHits', value: 1, text }]
 
+  // Resolute Technique and the like: PoB ModParser.lua `flag("CannotBeEvaded")`.
+  if (/^(?:your )?hits can't be evaded$/i.test(text)) return [{ kind: 'flag', flag: 'CannotBeEvaded', value: 1, text }]
+
+  // Trap skills and trap damage (PoB's Trap gem tag and KeywordFlag.Trap, set by ThrowsTrap; ModParser.lua "trap damage").
+  if ((m = /^\+(\d+) to level of all trap (?:skills|skill gems)$/i.exec(text)))
+    return [{ kind: 'skillLevel', value: Number(m[1]), skillType: 'ThrowsTrap', text }]
+  if ((m = /^(\d+(?:\.\d+)?)% (increased|reduced|more|less) trap damage$/i.exec(text)))
+    return [{ kind: /more|less/i.test(m[2]!) ? 'more' : 'inc', stat: 'damage', value: /reduced|less/i.test(m[2]!) ? -Number(m[1]) : Number(m[1]), skillType: 'ThrowsTrap', text }]
+
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []
+  // Traps are estimated, so a trap damage or crit line not read above is reported, not dropped.
+  if (/\btraps?\b/i.test(text) && /damage|critical/i.test(text)) return null
   if (NOT_OFFENCE.test(text) && !/penetrat|as extra|^adds \d|level of all|^legacy of/i.test(text) && !/^\d+(?:\.\d+)?% (?:increased|reduced|more|less) .*(?:damage|critical|speed)/i.test(text)) return []
   if (/movement speed|projectile speed|minions?\b|totem|trap|\bmine\b|damage taken|recovery/i.test(text)) return []
 

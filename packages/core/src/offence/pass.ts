@@ -6,8 +6,8 @@
  * penetration → crit chance and bonus → attack speed → DPS. Output names match PoB's (`TotalDPS`, `AverageHit`,
  * `Speed`, `CritChance`, `CritMultiplier`, `HitChance`, `<Type>HitAverage`).
  *
- * Not ported, by contract: ailments and damage over time, minions, totems/traps/mines, triggered skills, spells
- * (their base damage is a per-level table of its own), accuracy (`HitChance` is 100), armour (physical is unmitigated).
+ * Not ported, by contract: ailments and damage over time, minions, totems/mines, triggered skills, spells
+ * (their base damage is a per-level table of its own). A trap's hit is an attack to PoB, so it is ported.
  */
 
 import { ModList, type SkillContext } from './modifiers.js'
@@ -50,6 +50,8 @@ export interface PassSkill {
   ancestralCallInterval?: number
   /** The skill's PoB types. */
   types?: readonly string[]
+  /** The hit can't be evaded, whatever the accuracy. */
+  alwaysHits?: boolean
   /** `[from, to, percent]` conversions the skill itself carries. */
   conversion: [DamageType, DamageType, number][]
 }
@@ -61,7 +63,11 @@ export interface PassInput {
   conds: ReadonlySet<string>
   /** Config counters (`combo`, `rage`, ...). */
   counters?: Readonly<Record<string, number>>
+  /** The player's accuracy rating at the enemy's distance; absent: the hit always lands (`HitChance` 100). */
+  accuracy?: number
   enemy: {
+    /** Enemy evasion rating, rolled against `accuracy`. */
+    evasion?: number
     /** Enemy resistance per type, in percent. */
     resist: TypeMap
     /** Increased damage the enemy takes (shock), in percent. */
@@ -98,6 +104,23 @@ const ENEMY_PHYSICAL_REDUCTION_CAP = 75
 export function enemyPhysicalReduction(armour: number, hit: number, flat = 0): number {
   const fromArmour = armour > 0 && hit > 0 ? (armour / (armour + hit * ARMOUR_RATIO)) * 100 : 0
   return Math.min(Math.max(-100, flat + fromArmour), ENEMY_PHYSICAL_REDUCTION_CAP)
+}
+
+/** PoB2 `calcs.hitChance` (CalcDefence.lua:33-39): percent, rounded, between 5 and 100. */
+export function hitChance(evasion: number, accuracy: number): number {
+  if (accuracy < 0) return 5
+  if (accuracy + evasion <= 0) return 100
+  return Math.max(5, Math.min(100, Math.round(((accuracy * 1.25) / (accuracy + evasion * 0.3)) * 100)))
+}
+
+/** PoB2 `data.misc.AccuracyFalloffStart`, `AccuracyFalloffEnd` (units) and `MaxAccuracyRangePenalty` (percent). */
+const ACCURACY_FALLOFF = { start: 20, end: 90, penalty: 90 }
+
+/** Accuracy at an enemy `distance` units away: the rating falls linearly between the two falloff distances. */
+export function accuracyAt(accuracy: number, distance: number): number {
+  const d = Math.max(ACCURACY_FALLOFF.start, Math.min(ACCURACY_FALLOFF.end, distance))
+  const lost = ((d - ACCURACY_FALLOFF.start) / (ACCURACY_FALLOFF.end - ACCURACY_FALLOFF.start)) * (ACCURACY_FALLOFF.penalty / 100)
+  return Math.floor(accuracy * (1 - lost))
 }
 
 export type PassOutput = Record<string, number>
@@ -204,7 +227,7 @@ export function calcPass(input: PassInput): PassOutput {
     hit += avg
   }
   out.AverageHit = hit
-  out.HitChance = 100
+  out.HitChance = skill.isAttack && input.accuracy !== undefined && !skill.alwaysHits && !flags.has('CannotBeEvaded') ? hitChance(input.enemy.evasion ?? 0, input.accuracy) : 100
 
   // 5. Crit chance and bonus.
   const baseCrit = (weapon?.critChance ?? 0) + list.sum(ctx, 'base', 'critChance')
@@ -212,6 +235,8 @@ export function calcPass(input: PassInput): PassOutput {
   // Critical Weakness (PoE2 1.0) adds flat total crit chance after increased and more, before the cap.
   const weakness = Math.min(10, Math.max(0, input.enemy.criticalWeaknessStacks ?? 0))
   out.CritChance = Math.min(100, baseCrit * (1 + critInc / 100) * list.more(ctx, 'critChance') + weakness)
+  // A crit makes a second accuracy check; failing it leaves a normal hit (CalcOffence.lua:4160-4164).
+  out.CritChance *= out.HitChance / 100
   let critBonusMore = list.more(ctx, 'critBonus')
   // Inevitable Critical Hits (keystone Forced Outcome; PoB CalcOffence.lua:4072-4101): a non-crit re-rolls until it
   // crits, each re-roll costing 50% of the crit bonus (data.inevitableCritDamageBonusPerReroll, Data/Misc.lua:521)
