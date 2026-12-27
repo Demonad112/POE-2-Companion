@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { VERIFIED_REWARD_TOTALS, campaignActs, isPermanentReward } from "@/data/campaign";
 import { RELIQUARY_CARDS, RELIQUARY_CARD_IDS, largeArtWidth } from "@/data/reliquary";
 import { cardHow, pickNote } from "@/data/reliquaryDetails";
-import { FAN_MAX_DROP, FAN_MAX_TILT, cardFace, fanLayout, litCards, pickedOptions } from "@/lib/reliquary";
+import { cardFace, litCards, pickedOptions } from "@/lib/reliquary";
 import { reliquaryTotals, totalsRow } from "@/lib/reliquaryTotals";
 
 const cards = RELIQUARY_CARDS;
@@ -125,30 +125,5 @@ describe("reliquary totals", () => {
     expect(res()).toBe("0");
     expect(res("campaign-a1-beira")).toBe("Cold +10%");
     expect(res("campaign-a1-beira", "campaign-a3-blackjaw")).toBe("Cold, Fire +10%");
-  });
-});
-
-describe("fan geometry", () => {
-  it("handles no card and one card", () => {
-    expect(fanLayout(0)).toEqual([]);
-    expect(fanLayout(1)).toEqual([{ rot: 0, drop: 0 }]);
-  });
-
-  it.each([2, 3, 4, 5, 7, 8, 13, 26])("%i cards make an even, symmetric, capped arc", (n) => {
-    const fan = fanLayout(n);
-    expect(fan).toHaveLength(n);
-    fan.forEach((c, i) => {
-      const mirror = fan[n - 1 - i]!;
-      expect(c.rot).toBeCloseTo(-mirror.rot);
-      expect(c.drop).toBeCloseTo(mirror.drop);
-      expect(Math.abs(c.rot)).toBeLessThanOrEqual(FAN_MAX_TILT);
-      expect(c.drop).toBeLessThanOrEqual(FAN_MAX_DROP);
-      if (i > 0) expect(c.rot).toBeGreaterThan(fan[i - 1]!.rot);
-    });
-  });
-
-  it("keeps the mockup's 3.4 degree step for a hand of 7", () => {
-    const fan = fanLayout(7);
-    expect(fan[4]!.rot - fan[3]!.rot).toBeCloseTo(3.4);
   });
 });

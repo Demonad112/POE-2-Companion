@@ -2,27 +2,61 @@ import { Children, type AnchorHTMLAttributes, type ReactNode } from 'react'
 import Link from '@/components/shared/Link'
 import { Icon, type IconName } from './Icon'
 
-/** The faint constellation in a module card's corner (design system ModuleCard preview, verbatim). */
-function ModuleDeco() {
+export type ModuleFigure = 'campaign' | 'checklist' | 'character' | 'atlas' | 'dashboard'
+
+/** One constellation per tool, so the cards can be told apart by shape: a road, a check mark, a shield, a closed loop. */
+const STARS: Record<Exclude<ModuleFigure, 'atlas'>, readonly (readonly [number, number])[]> = {
+  campaign: [[28, 104], [52, 72], [78, 88], [100, 50], [126, 62], [148, 26]],
+  checklist: [[66, 66], [88, 92], [112, 62], [144, 24]],
+  character: [[76, 30], [108, 18], [140, 30], [136, 76], [108, 108], [80, 76], [76, 30]],
+  dashboard: [[84, 36], [122, 26], [146, 58], [124, 92], [86, 82], [84, 36]],
+}
+
+/** The Atlas keeps a compass rose of its own. */
+function AtlasRose() {
   return (
-    <svg className="module-deco" viewBox="0 0 170 140" fill="none" aria-hidden="true">
-      <circle cx="128" cy="40" r="34" stroke="#e3b341" strokeOpacity=".14" />
-      <circle cx="128" cy="40" r="62" stroke="#e3b341" strokeOpacity=".1" />
-      <circle cx="128" cy="40" r="92" stroke="#e3b341" strokeOpacity=".07" />
-      <path d="M48 22 92 36 108 78 126 92 118 120" stroke="#e3b341" strokeOpacity=".45" />
-      <g fill="#e3b341">
-        <path d="M48 16q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" />
-        <circle cx="92" cy="36" r="2.2" />
-        <path d="M108 72q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" fillOpacity=".9" />
-        <circle cx="126" cy="92" r="2.2" />
-        <path d="M118 114q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z" />
+    <>
+      <g stroke="var(--accent)">
+        <circle cx="116" cy="56" r="40" strokeOpacity=".4" />
+        <circle cx="116" cy="56" r="30" strokeOpacity=".25" />
+        <circle cx="116" cy="56" r="9" strokeOpacity=".4" />
+        <path d="M116 6v100M66 56h100M81 21l70 70M151 21l-70 70" strokeOpacity=".22" />
       </g>
+      <path d="M116 20l6 30 30 6-30 6-6 30-6-30-30-6 30-6z" fill="var(--accent)" fillOpacity=".75" />
+    </>
+  )
+}
+
+function Constellation({ stars }: { stars: readonly (readonly [number, number])[] }) {
+  return (
+    <>
+      <path d={`M${stars.map(([x, y]) => `${x} ${y}`).join(' ')}`} stroke="var(--accent)" strokeOpacity=".45" />
+      <g fill="var(--accent)">
+        {stars.map(([x, y], i) =>
+          i % 2 === 0 ? (
+            <path key={i} d={`M${x} ${y - 6}q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z`} />
+          ) : (
+            <circle key={i} cx={x} cy={y} r="2.4" />
+          ),
+        )}
+      </g>
+    </>
+  )
+}
+
+/** The faint figure in a module card's corner. */
+function ModuleDeco({ figure }: { figure: ModuleFigure }) {
+  return (
+    <svg className="module-deco" viewBox="0 0 170 140" fill="none" aria-hidden="true" data-figure={figure}>
+      {figure === 'atlas' ? <AtlasRose /> : <Constellation stars={STARS[figure]} />}
     </svg>
   )
 }
 
 export type ModuleCardProps = {
   icon: IconName
+  /** The tool's own drawing in the corner. */
+  figure: ModuleFigure
   title: ReactNode
   /** One line, at most ~60 characters. */
   desc: ReactNode
@@ -39,10 +73,10 @@ export type ModuleCardProps = {
  * Home launcher for a tool. The whole card is the link; its foot says what the tap does. Other anchor
  * attributes (`data-pulse`, `data-linkable`) pass through to the link.
  */
-export function ModuleCard({ icon, title, desc, count, href, action = 'Open', vt, className, ...rest }: ModuleCardProps) {
+export function ModuleCard({ icon, figure, title, desc, count, href, action = 'Open', vt, className, ...rest }: ModuleCardProps) {
   return (
     <Link {...rest} className={className ? `module-card ${className}` : 'module-card'} href={href}>
-      <ModuleDeco />
+      <ModuleDeco figure={figure} />
       <span className="module-icon">
         <Icon name={icon} />
       </span>
@@ -61,20 +95,13 @@ export function ModuleCard({ icon, title, desc, count, href, action = 'Open', vt
 }
 
 /**
- * The gold thread rail with one node per card, above the module grid. Columns come from the CSS (`--cols`: 4 on
- * desktop, 2 at 980px and below), so it is laid out for four cards. `--n` gives the desktop column count when fewer
- * cards show (Home while Farm is on hold).
+ * The tool cards in a row. Columns come from the CSS (`--cols`); `--n` gives the desktop column count, so a row with a
+ * card fewer (Home while Farm is on hold) still fills its width.
  */
-export function ThreadRail({ children }: { children: ReactNode }) {
-  const n = Children.count(children)
+export function ModuleGrid({ children }: { children: ReactNode }) {
   return (
-    <div style={{ ["--n" as string]: n }}>
-      <div className="thread-rail" aria-hidden="true">
-        {Array.from({ length: n }, (_, i) => (
-          <span key={i} className="thread-node" />
-        ))}
-      </div>
-      <div className="module-grid">{children}</div>
+    <div className="module-grid" style={{ ['--n' as string]: Children.count(children) }}>
+      {children}
     </div>
   )
 }

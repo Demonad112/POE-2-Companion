@@ -6,13 +6,13 @@ import { farmCardDesc, patchStory } from "@/lib/patch";
 import { TIER_LIST_PATCH } from "@/data/strategies";
 import { withoutFarmPlanner } from "@/lib/farmAvailability";
 import { CompactAlerts } from "@/components/compact/CompactAlerts";
-import { HomeProgress } from "@/components/home/HomeProgress";
 import { LastCharacterCard } from "@/components/home/LastCharacterCard";
-import { ReliquaryPeek } from "@/components/home/ReliquaryPeek";
+import { NextStepPanel } from "@/components/home/NextStepPanel";
+import { ReliquaryRow } from "@/components/home/ReliquaryRow";
 import { ToolStatus, type ToolStatusProps } from "@/components/home/ToolStatus";
-import { HomeHero, ModuleCard, ThreadRail, type ModuleCardProps } from "@/components/v2";
+import { HomeHero, ModuleCard, ModuleGrid, type ModuleCardProps } from "@/components/v2";
 import { strategyNames } from "@/lib/homeStats";
-import { campaignStepRefs, progressTotals, stepSummaries } from "@/lib/stepSummary";
+import { campaignHomeSteps, campaignStepRefs, checklistHomeSteps, progressTotals } from "@/lib/stepSummary";
 import { SITE_DESCRIPTION, jsonLdScript, webApplicationJsonLd } from "@/lib/structuredData";
 
 type Module = Pick<ModuleCardProps, "icon" | "title" | "desc" | "href" | "action"> & { status: ToolStatusProps };
@@ -65,50 +65,38 @@ function modules(): Module[] {
 }
 
 export default function Home() {
-  // The hero's star map is a CSS background, found only after the styles: it is Home's largest paint.
+  // The hero's star map is a CSS background, found only after the styles.
   preload(`${BASE_PATH}/images/starmap.svg`, { as: "image", fetchPriority: "high" });
   const story = patchStory(LIVE_PATCH, CURRENT_PATCH, TIER_LIST_PATCH);
-  const checklist = stepSummaries().map(({ id, title }) => ({ id, title }));
   return (
-    // Gilded Atlas v2 Home: the hero over the star map, one progress line, the Reliquary peek, the modules on the
-    // gold thread, then the last character. Compact mode keeps the progress line and the alerts.
+    // Home: a short hero over the star map, the next step, the Reliquary row, the last character, the tools, then which
+    // patch the guide is for. Compact mode keeps the next step and the alerts.
     <div className="home-v2 v2">
-      <HomeHero
-        data-draw-in
-        data-compact-hide
-        lede={story.lede}
-        primary={
-          <Link href="/character" className="btn btn-primary">
-            Analyse my character
-          </Link>
-        }
-        secondary={
-          <Link href="/checklist" className="btn btn-quiet">
-            Start the checklist
-          </Link>
-        }
-        line1={<span className="text-gradient-gold">Path of Exile 2</span>}
-      />
+      <HomeHero data-draw-in data-compact-hide line1={<span className="text-gradient-gold">Path of Exile 2</span>} />
 
       <div data-compact-keep>
-        <HomeProgress campaign={campaignStepRefs()} checklist={checklist} />
+        <NextStepPanel campaign={campaignHomeSteps()} checklist={checklistHomeSteps()} />
       </div>
 
       <div data-compact-hide>
-        <ReliquaryPeek />
-      </div>
-
-      <div className="home-modules" data-compact-hide>
-        <ThreadRail>
-          {modules().map(({ status, ...m }) => (
-            <ModuleCard key={m.href} {...m} vt={status.tool} count={<ToolStatus {...status} />} data-pulse />
-          ))}
-        </ThreadRail>
+        <ReliquaryRow />
       </div>
 
       <div className="home-last" data-compact-hide>
         <LastCharacterCard />
       </div>
+
+      <div className="home-modules" data-compact-hide>
+        <ModuleGrid>
+          {modules().map(({ status, ...m }) => (
+            <ModuleCard key={m.href} {...m} figure={status.tool} vt={status.tool} count={<ToolStatus {...status} />} data-pulse />
+          ))}
+        </ModuleGrid>
+      </div>
+
+      <p className="home-patch" data-compact-hide>
+        {story.lede}
+      </p>
       <CompactAlerts />
       {/* schema.org WebApplication for search engines: a data block, not a script that runs. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(webApplicationJsonLd(SITE_DESCRIPTION)) }} />

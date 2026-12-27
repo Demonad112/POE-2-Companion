@@ -9,36 +9,35 @@ export interface StepRef {
   title: string
 }
 
-export interface NextStep {
+export interface NextStep<T extends StepRef = StepRef> {
   list: 'campaign' | 'checklist'
-  step: StepRef
+  step: T
   /** False while the player has ticked nothing in either list. */
   started: boolean
   /** Campaign steps from earlier acts that are still open. Left out when there are none. */
-  missed?: StepRef[]
+  missed?: T[]
 }
 
 /**
- * Any Checklist step ticked: the next Checklist step. Only Campaign steps ticked: the next one (`campaignNext`), then the Checklist once
- * the Campaign is finished. Nothing ticked: the first Checklist step. Ids in neither list (retired steps) don't count.
- * Null once the Checklist is finished.
+ * Any Checklist step ticked: the next Checklist step. Otherwise the next Campaign step (`campaignNext`), from the first
+ * one when nothing is ticked, then the Checklist once the Campaign is finished. Ids in neither list (retired steps)
+ * don't count. Null once the Checklist is finished.
  */
-export function nextStep({
+export function nextStep<T extends StepRef>({
   campaign,
   checklist,
   campaignDone,
   checklistDone,
 }: {
-  campaign: readonly StepRef[]
-  checklist: readonly StepRef[]
+  campaign: readonly T[]
+  checklist: readonly T[]
   campaignDone: readonly string[]
   checklistDone: readonly string[]
-}): NextStep | null {
+}): NextStep<T> | null {
   const ticked = new Set([...campaignDone, ...checklistDone])
   const inChecklist = checklist.some((s) => ticked.has(s.id))
-  const inCampaign = campaign.some((s) => ticked.has(s.id))
-  const started = inChecklist || inCampaign
-  if (inCampaign && !inChecklist) {
+  const started = inChecklist || campaign.some((s) => ticked.has(s.id))
+  if (!inChecklist) {
     const rule = campaignNext(campaign.map((s) => s.id), ticked)
     const step = campaign.find((s) => s.id === rule.nextId)
     const missed = campaign.filter((s) => rule.missedIds.includes(s.id))
@@ -49,4 +48,4 @@ export function nextStep({
 }
 
 /** The in-app link to a step. */
-export const stepHref = (n: NextStep): string => `/${n.list}#${n.step.id}`
+export const stepHref = (n: Pick<NextStep, 'list' | 'step'>): string => `/${n.list}#${n.step.id}`

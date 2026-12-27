@@ -12,7 +12,7 @@ How the owner judges this site, written down so every session designs toward the
 - **Per-type damage bars.** Each skill's bar is split into physical, fire, cold, lightning and chaos. The split is the information; an all-gold bar hides it.
 - **Side-by-side defence on desktop.** Resistances and the largest hit you survive sit next to each other from 981px, stacked on phones.
 - **The detailed grade breakdown.** Holding up, gaps, the rubric and the cross-validated chip. Trust comes from showing the working.
-- **Home keeps the last-character card and the readiness list** (2026-12-16), under the v2 hero, progress strip and modules.
+- **Home keeps the last-character card and the readiness list** (2026-12-16), on Home under the next step. (The readiness list has since moved to About the data.)
 - **Everything already on the Overview stays** (2026-12-16). The redesign changes how it looks, not what is there.
 
 ## Brand commitments
@@ -55,6 +55,7 @@ How the owner judges this site, written down so every session designs toward the
 - 2026-12-22: On a phone, the thing to act on is on screen without scrolling or swiping sideways: filters fold behind one button that shows how many are on, tab rows wrap instead of scrolling, and the main button sticks above the tab bar. Desktop stays as it is.
 - 2026-12-26: Campaign Reliquary: real cards in a binder page by act, with the claimed cards fanned in the hand below and missed cards called out. Picked from 16 drafts.
 - 2026-12-26: Campaign cards, second look: nothing may cover the art, so the how-to text is on the back and the card turns over. Fans are there to go through, one card rising like a magician's. Campaign's rewards are rows with the card big and the steps always showing (picked over a one-card deck and a grid that turns in place). Copy build summary is gone.
+- 2026-12-27: Home opens on the next step: a short hero, then one gold-edged panel with the card, the reason and one gold button. Picked from three (the others: a fanned hand with the next card in front, and one path through Campaign, Checklist and Atlas). The gold thread over the tool cards is gone.
 
 ## How to use this file
 

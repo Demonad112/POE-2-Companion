@@ -1,17 +1,246 @@
-/* Home (app/page.tsx): the v2 hero, the progress line, the module grid, then the last character,
-   stacked. The pieces' own looks are in v2.css; this file is the page's spacing and its phone sizes. */
+/* Home (app/page.tsx): the short hero, the next step, the Reliquary row (reliquary-home.css), the last character, then
+   the tools, stacked. The shared pieces' own looks are in v2.css. */
 .home-v2 {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 /* The hero's star map is as wide as the page column; the title block clips sideways so a phone never scrolls. */
 .home-v2 .home-hero {
   overflow-x: clip;
 }
-.home-v2 .hero-lede {
+
+/* The next step: the one gold-edged panel on the page. The missed row runs under both columns. */
+.next-step {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 24px 44px;
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+  padding: 30px;
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 12% 40%, var(--accent-soft), transparent 60%), var(--surface);
+  box-shadow: var(--card-v2);
+}
+/* The server names a new player's first step. With saved ticks that would be wrong until they are read, so it stays hidden. */
+:root[data-progress] .next-step:not([data-ready]) > * {
+  visibility: hidden;
+}
+/* The card's shape, held before the card arrives. */
+.ns-art {
+  display: block;
+  aspect-ratio: 10 / 14.8;
+}
+.step-compass {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+}
+.sc-shade {
+  fill: var(--accent-dim);
+}
+.ns-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+}
+.ns-eyebrow {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--accent);
+}
+.ns-where {
+  display: block;
+  font-size: var(--fs-14);
+  font-weight: 400;
+  color: var(--ink-dim);
+}
+.ns-title {
+  margin: 10px 0 0;
+  font: var(--text-card-headline);
+  font-size: var(--fs-36);
+  line-height: 1.1;
+  color: var(--ink);
   text-wrap: balance;
 }
+.ns-why {
+  margin: 12px 0 0;
+  font-size: var(--fs-18);
+  line-height: 1.45;
+  color: var(--ink-dim);
+  text-wrap: pretty;
+}
+.ns-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 20px;
+  font-size: var(--fs-14);
+  color: var(--ink-dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ns-progress .meter-track {
+  flex: 1;
+}
+.ns-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.ns-actions .btn {
+  min-height: 48px;
+  padding-inline: 24px;
+  font-size: var(--fs-16);
+}
+.ns-past {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  margin-top: 6px;
+  font-size: var(--fs-14);
+  color: var(--ink-dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ns-past:hover {
+  color: var(--accent);
+}
+.ns-missed {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  font-size: var(--fs-14);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.ns-missed:hover {
+  border-color: var(--warn-ink);
+}
+.ns-missed::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  border: 1.5px solid var(--warn-ink);
+}
+.ns-missed-text {
+  flex: 1;
+  min-width: 0;
+}
+.ns-missed strong {
+  margin-right: 6px;
+  color: var(--warn-ink);
+}
+.ns-go {
+  flex: none;
+  font-weight: 500;
+  color: var(--accent);
+  white-space: nowrap;
+}
+@media (width < 981px) {
+  .home-v2 {
+    gap: 1.125rem;
+  }
+  .home-v2 .home-hero {
+    padding: 10px 0 0;
+  }
+  .home-v2 .home-hero .hero-motto {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .home-v2 .home-hero .hero-motto::before,
+  .home-v2 .home-hero .hero-motto::after {
+    width: 48px;
+  }
+  .next-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+  }
+  .ns-art {
+    width: 122px;
+    margin-inline: auto;
+  }
+  .ns-art:has(.step-compass) {
+    aspect-ratio: 1;
+  }
+  .ns-text {
+    align-items: center;
+    text-align: center;
+  }
+  .ns-title {
+    margin-top: 8px;
+    font-size: 28px;
+  }
+  .ns-why {
+    margin-top: 8px;
+    font-size: var(--fs-16);
+  }
+  .ns-progress {
+    margin-top: 14px;
+  }
+  .ns-actions {
+    justify-content: center;
+    width: 100%;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .ns-actions .btn {
+    flex: 1 1 auto;
+    max-width: 320px;
+    padding-inline: 8px;
+    font-size: var(--fs-14);
+  }
+  .ns-missed {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 10px 14px;
+  }
+  .ns-missed-text {
+    flex: 1 1 140px;
+  }
+  .ns-missed strong {
+    display: block;
+  }
+}
+/* The narrowest phones: words and the button fit the first screen without the picture. */
+@media (width < 340px) {
+  .home-v2 .home-hero .hero-line-1 {
+    font-size: 24px;
+  }
+  .home-v2 .home-hero .hero-line-2 {
+    font-size: 16px;
+  }
+  .ns-art {
+    display: none;
+  }
+}
+/* The second-monitor column is for reading at a glance: words and the button only. */
+:root[data-compact] .next-step {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px;
+}
+:root[data-compact] .ns-art {
+  display: none;
+}
+
 /* The counts here are words, longer than the mockup's figures: they wrap, the launch
    label never does. */
 .home-modules .module-foot {
@@ -21,31 +250,15 @@
   flex: none;
   white-space: nowrap;
 }
-.home-v2 .hero-ctas .btn {
-  min-height: var(--tap-min);
-}
-/* The rail's nodes sit straight above the cards: no gap between the progress line and the thread. */
-.home-modules {
-  margin-top: 0.5rem;
-}
-/* Four cards in a row need 1240px: below it the counts wrap and push into the description. Two columns get two rail
-   nodes, not four in two rows. */
+/* Four cards in a row need 1240px: below it the counts wrap and push into the description. */
 @media (width < 1240px) {
-  .home-modules .module-grid,
-  .home-modules .thread-rail {
+  .home-modules .module-grid {
     --cols: 2;
   }
-  .home-modules .thread-node:nth-child(n + 3) {
-    display: none;
-  }
 }
-/* A rail of four nodes over one column of cards would point at nothing: phones drop it. */
 @media (width < 560px) {
   .home-modules .module-grid {
     --cols: 1;
-  }
-  .home-modules .thread-rail {
-    display: none;
   }
   .home-modules .module-card {
     min-height: 0;
@@ -54,30 +267,13 @@
     margin-top: 20px;
   }
 }
-@media (width < 981px) {
-  .home-v2 .home-hero {
-    padding-block: 32px 8px;
-  }
-  .home-v2 .hero-lede {
-    font-size: 16px;
-  }
-  .home-v2 .home-hero .hero-motto::before,
-  .home-v2 .home-hero .hero-motto::after {
-    width: 48px;
-  }
-}
-/* The progress line wraps on a phone: the label on its own line, the track under it full width. */
-@media (width < 560px) {
-  .home-v2 .progress-strip {
-    flex-wrap: wrap;
-  }
-  .home-v2 .progress-strip > span:nth-child(2) {
-    flex: 1 1 calc(100% - 26px);
-    min-width: 0;
-  }
-  .home-v2 .progress-strip .meter-track {
-    flex-basis: 100%;
-  }
+/* Which patch the guide is for: a quiet last line. */
+.home-patch {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink-mute);
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Module cards keep the tool-card pulse (polish.css): its glow layer covers the whole card, over the bundle's empty
@@ -91,6 +287,13 @@
    the list below. */
 :root[data-returning] .home-last {
   min-height: 378px;
+}
+/* No character once the save is read: no gap between the Reliquary row and the tools. */
+.home-last:empty {
+  display: none;
+}
+:root[data-returning]:not(:has(.next-step[data-ready])) .home-last:empty {
+  display: block;
 }
 
 /* The readiness list (DataStatusList, on About the data). No chip frames, no letter-spaced capitals, no

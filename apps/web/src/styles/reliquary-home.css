@@ -1,96 +1,115 @@
-/* Home's Campaign Reliquary panel (components/home/ReliquaryPeek.tsx and ReliquaryPeekHand.tsx). The cards and the fan are in reliquary.css. */
-/* ReliquaryPeek's blank stand-in has the same boxes as the hand, so every height here is fixed by CSS. */
-.reliquary-peek,
-.rp-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.reliquary-peek {
-  width: 100%;
-  max-width: 760px;
-  margin-inline: auto;
-  padding: 16px;
-  border: 1px solid var(--line-gold);
-  border-radius: var(--radius-lg);
-  background: radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 68%), var(--surface);
-  box-shadow: var(--card-v2);
-  overflow: hidden;
-}
-.rp-head {
+/* Home's Reliquary row (components/home/ReliquaryRow.tsx and ReliquaryRowHand.tsx). The cards are in reliquary.css. */
+/* The heights hold the fullest row, so nothing under it moves when the saved cards arrive. */
+.reliquary-row {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 18px;
+  width: 100%;
+  max-width: 980px;
+  min-height: 90px;
+  margin-inline: auto;
+  padding: 10px 20px;
+  border: 1px solid var(--line-gold);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
-.rp-head .btn {
-  flex: none;
-  min-height: var(--tap-min);
-  white-space: nowrap;
+.reliquary-row:hover {
+  border-color: var(--accent-line);
 }
-.rp-title {
+/* The cards sit left of both lines of text. */
+.rr-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  align-content: center;
+}
+.rr-title,
+.rr-count,
+.rr-totals {
+  grid-column: 2;
+}
+.rr-title {
+  grid-row: 1;
   margin: 0;
   font: var(--text-panel-heading);
   color: var(--ink);
 }
-.rp-count {
+.rr-cards {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: center;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rr-cards > li + li {
+  margin-left: -10px;
+}
+.rr-cards .rel-card {
+  --rel-w: 40px;
+  border-radius: 5px;
+}
+/* At this size only the picture reads. */
+.rr-cards :is(.rel-stat, .rel-keystone) {
+  display: none;
+}
+.rr-body:not(:has(.rr-cards)) {
+  column-gap: 0;
+}
+.rr-count {
   margin: 0;
   font: var(--text-body-sm);
   color: var(--ink-dim);
   font-variant-numeric: tabular-nums;
 }
-.rp-count strong {
+.rr-count strong {
   color: var(--accent);
 }
-/* One height for the empty and the full hand. The fan runs to the panel's edges, so five cards fit a 360px phone. */
-.rp-fan {
-  display: grid;
-  align-items: center;
-  min-width: 0;
-  height: 200px;
-  margin-inline: -16px;
-}
-/* Keeps "+N" beside the cards on a wide panel. */
-.rp-fan .rel-fan-wrap {
-  width: min(100%, 400px);
-  margin-inline: auto;
-}
-.rp-fan .rel-fan {
-  padding-inline: 0;
-}
-.rp-fan .rel-more {
-  right: 12px;
-}
-.rp-empty {
+.rr-totals {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-/* The last column names elements ("Cold, Lightning +10%"), so it is wider, and its second line is kept free. */
-.rp-totals {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.2fr 2fr;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 0 14px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-}
-.rp-label {
-  font-size: var(--fs-12);
-  color: var(--ink-mute);
-}
-.rp-value {
-  min-height: 2lh;
-  margin: 2px 0 0;
-  font-size: var(--fs-14);
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--accent);
+  font: var(--text-body-sm);
+  color: var(--ink-dim);
   font-variant-numeric: tabular-nums;
 }
-@media (width >= 560px) {
-  .rp-value {
-    min-height: 1lh;
+.rr-totals > div {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 4px;
+}
+.rr-totals dd {
+  margin: 0;
+  color: var(--ink);
+}
+.rr-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  min-height: var(--tap-min);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--accent);
+}
+/* The whole row takes the tap. */
+.rr-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+@media (width < 981px) {
+  .reliquary-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 174px;
+    padding: 14px 16px 4px;
   }
 }

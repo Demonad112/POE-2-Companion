@@ -10,11 +10,11 @@ test.describe('motion allowed', () => {
     await page.goto('')
     const hero = page.locator('[data-draw-in]')
     await expect(hero).toHaveCount(1)
-    // E1: the title, the motto and the lede rise in, one after the other; the actions are there from the start.
-    for (const sel of ['h1', '.hero-motto', '.hero-lede']) {
+    // E1: the title and the motto rise in, one after the other; the next step is there from the start.
+    for (const sel of ['h1', '.hero-motto']) {
       expect(await animationOf(hero.locator(sel)), sel).toBe('hero-rise')
     }
-    expect(await animationOf(hero.locator('.hero-ctas'))).toBe('none')
+    expect(await animationOf(page.getByTestId('home-next'))).toBe('none')
   })
 
   test('tool cards carry the pulse hook and v2 rounded corners (radius-lg)', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('reduced motion', () => {
 
   test('hero is static', async ({ page }) => {
     const hero = page.locator('[data-draw-in]')
-    for (const sel of ['h1', '.hero-motto', '.hero-lede']) {
+    for (const sel of ['h1', '.hero-motto']) {
       expect(await animationOf(hero.locator(sel)), sel).toBe('none')
     }
   })
