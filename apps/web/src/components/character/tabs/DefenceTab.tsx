@@ -13,7 +13,7 @@ import type { PanelProps } from './types'
 export default function DefenceTab({ analysis: a, analysisOptions }: PanelProps) {
   return (
     <Panel id="defences" title="Defences">
-      <DefenceHeadline d={a.defense} axis={defenceAxis(a.assessment, a.defense)} />
+      <DefenceHeadline d={a.defense} axis={defenceAxis(a.assessment, a.defense, a.identity.level)} />
       <DefensePanel d={a.defense} />
       <Headroom defense={a.defense} level={a.identity.level} />
       <section data-surface="data" className="card" aria-label="Full checklist">

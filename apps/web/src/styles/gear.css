@@ -103,11 +103,16 @@
   display: none;
 }
 
-/* --- Relic grid: top two get the strong frame ------------------------------------------------------------ */
+/* --- Relic grid: the first gets the strong frame, the rest a quiet number ------------------------------------------------------------ */
 .relic-slot[data-top] {
   border: 1px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 7%, var(--sunken));
   box-shadow: var(--well-shadow);
+}
+/* Two attributes deep: relic.css draws the gold notch and may load after this file. */
+.relic-slot .relic-notch[data-quiet] {
+  background: var(--sunken);
+  color: var(--ink-dim);
 }
 .relic-strip {
   margin: 4px -10px -10px;
@@ -136,11 +141,6 @@
   margin: 14px 0 20px;
   font-size: var(--fs-14);
   color: var(--ink-dim);
-}
-.relic-why b {
-  color: var(--accent);
-  font-family: var(--font-label);
-  font-weight: 600;
 }
 @media (width >= 900px) {
   .relic-grid-wrap {

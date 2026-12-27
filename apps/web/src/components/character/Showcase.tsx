@@ -11,7 +11,7 @@
 
 import { critMultiplierText } from '@/lib/crit'
 import { Fragment, useMemo, useSyncExternalStore, type ReactNode } from 'react'
-import { dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
+import { belowEndgame, dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
 import { Badge, CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
 import { termLinks } from './termLinks'
 import { cap } from './dmg'
@@ -109,8 +109,8 @@ export function CharacterBanner({ analysis, actions, tabs }: { analysis: Analysi
 export function VerdictLine({ analysis, axes }: { analysis: Analysis; axes: AxesState }) {
   const settled = axes.gearState !== 'loading' && axes.damageReady
   const said = useMemo(
-    () => (settled ? verdict({ defence: axes.defence, defense: analysis.defense, gear: axes.gear, damage: axes.damage }) : null),
-    [settled, axes.defence, axes.gear, axes.damage, analysis.defense],
+    () => (settled ? verdict({ defence: axes.defence, defense: analysis.defense, gear: axes.gear, damage: axes.damage, level: analysis.identity.level }) : null),
+    [settled, axes.defence, axes.gear, axes.damage, analysis.defense, analysis.identity.level],
   )
   return (
     <section aria-labelledby="verdict-title" className="ov2-verdict" data-testid="verdict" data-axis={said?.axis ?? undefined}>
@@ -134,11 +134,12 @@ export function VerdictLine({ analysis, axes }: { analysis: Analysis; axes: Axes
 }
 
 /** "Grade A (84%)": the letter (`data-seal-letter`, the e2e hook) and what follows it. */
-function Grade({ letter, note }: { letter: string | null; note?: ReactNode }) {
+function Grade({ letter, note, endgame = false }: { letter: string | null; note?: ReactNode; /** The character is below map level, so the scale is named (CHAR-10). */ endgame?: boolean }) {
   return (
     <>
       Grade <span data-seal-letter>{letter ?? '—'}</span>
       {note != null ? <> ({note})</> : null}
+      {endgame && letter ? ' · endgame scale' : null}
     </>
   )
 }
@@ -150,6 +151,7 @@ function Grade({ letter, note }: { letter: string | null; note?: ReactNode }) {
 export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesState }) {
   const { defense, dps } = analysis
   const { defence, gear, gearState, gearFailed, damage, damageReady, damageFailed } = axes
+  const endgame = belowEndgame(analysis.identity.level)
   const notes = sealNotes({ defence, gear, damage })
 
   const hit = defense.lowestMaximumHit !== null && defense.lowestMaximumHit > 0 ? defense.lowestMaximumHit : null
@@ -184,7 +186,7 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         data-seal="defence"
         icon="defence"
         category="Defence"
-        grade={<Grade letter={defence.letter} note={scoreNote} />}
+        grade={<Grade letter={defence.letter} note={scoreNote} endgame={endgame} />}
         headline={hit !== null ? termLinks(`${whole(hit)} max ${hitType ?? ''} hit`.replace('  ', ' ')) : 'Largest hit not reported'}
         meta={[
           notes.defence ? <>{termLinks(cap(notes.defence))}</> : null,
@@ -204,7 +206,7 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         data-seal="gear"
         icon="gear"
         category="Gear"
-        grade={<Grade letter={graded?.grade ?? null} note={graded ? `${graded.graded}/${graded.total}` : null} />}
+        grade={<Grade letter={graded?.grade ?? null} note={graded ? `${graded.graded}/${graded.total}` : null} endgame={endgame} />}
         headline={
           graded
             ? focus
@@ -226,7 +228,7 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         data-seal="damage"
         icon="damage"
         category="Damage"
-        grade={<Grade letter={damage?.letter ?? null} />}
+        grade={<Grade letter={damage?.letter ?? null} endgame={endgame} />}
         headline={
           skill && headline ? (
             <>

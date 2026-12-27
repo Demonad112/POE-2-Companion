@@ -190,7 +190,7 @@ export function CharacterResults({
 }) {
   const props: PanelProps = { analysis: a, history, tiersState, treeState, catalogState, analysisOptions, pobCode: pobCode ?? outlineInput?.code ?? null }
   const { axis: damage, ready: damageReady, failed: damageFailed } = useDamageAxis(a)
-  const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense), [a])
+  const defAxis = useMemo(() => defenceAxis(a.assessment, a.defense, a.identity.level), [a])
   const health = useMemo(
     () => ({
       checks: healthChecks({ analysis: a, defence: defAxis, damage, damagePending: !damageReady, damageDataFailed: damageFailed, damageLever: damageLever(a.recommendations) }),

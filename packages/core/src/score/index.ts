@@ -130,6 +130,17 @@ function lowestCountedHit(
   return Math.min(...hits.map((h) => h.value))
 }
 
+/** Evasion is named as what the build leans on only when it has some (CHAR-9); unreported evasion isn't mentioned. */
+function thinMitigation(defense: Pick<DefenseSummary, 'evasion' | 'evadeChance'>, keystones: KeystoneEffects): string {
+  const { evasion, evadeChance } = defense
+  if (evasion === null) return 'Little armour or block'
+  if (!keystones.evasionIsArmour && (evasion > EVASION_SUBSTANTIAL || (evadeChance ?? 0) >= BLOCK_NEGLIGIBLE)) {
+    return 'Little armour or block — leaning on evasion and resistances alone'
+  }
+  const evade = evadeChance === null ? '' : ` (${Math.round(evadeChance)}% evade)`
+  return `Little armour or block, and ${evadeChance !== null && Math.round(evadeChance) > 0 ? 'little' : 'no real'} evasion${evade}`
+}
+
 export type Severity = 'critical' | 'warning'
 
 export interface Weakness {
@@ -318,7 +329,7 @@ export function assessBuild(input: BuildAssessmentInput): BuildAssessment {
   // Only when both were reported: an absent stat is missing, not little.
   if (armour !== null && defense.blockChance !== null && armour < ARMOUR_NEGLIGIBLE && defense.blockChance < BLOCK_NEGLIGIBLE) {
     weaknesses.push({
-      text: 'Little armour or block — leaning on evasion and resistances alone',
+      text: thinMitigation(defense, keystones),
       severity: 'warning',
     })
   }

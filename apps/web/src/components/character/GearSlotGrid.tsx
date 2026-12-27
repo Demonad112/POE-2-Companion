@@ -1,16 +1,15 @@
 'use client'
 
 /**
- * The Relic slot grid: the whole kit at a glance. The first two ranked items get a gold frame and a "Replace first"
- * strip; the rest keep a number, and items with nothing to improve (fine, or unique) are muted. Choosing a tile opens
- * that item's card in the list below, which is the one source of detail. One line under the grid says why for #1 and
- * #2; the full why sits behind Pro detail.
+ * The Relic slot grid: the whole kit at a glance. The first ranked item gets a gold frame and the one "Replace first"
+ * strip (CHAR-15); the rest keep a quiet number, and items with nothing to improve (fine, or unique) are muted. Choosing a tile opens
+ * that item's card in the list below, which is the one source of detail. One line under the grid says why for the
+ * first; the full why sits behind Pro detail.
  */
 
 import type { EquippedItem, ItemAnalysis, ReplacementPriority } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
-import { BUILDER_SLOTS } from '@poe2/core'
-import { tierSummary } from './gearImprovements'
+import { BUILDER_SLOTS, tierSummary } from '@poe2/core'
 
 const BUILDABLE = new Set(BUILDER_SLOTS.map((b) => b.slotId))
 
@@ -39,9 +38,11 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function whyLine(a: ItemAnalysis | undefined, r: ReplacementPriority): string {
   const { top, of } = a ? tierSummary(a) : { top: 0, of: 0 }
   const parts: string[] = []
+  if (r.swapLines.length) parts.push(`${plural(r.swapLines.length, 'line')} to swap`)
   if (of - top > 0) parts.push(`${plural(of - top, 'line')} below T1`)
   if (r.needsNewBase.length) parts.push(`${r.needsNewBase.length} ${r.needsNewBase.length === 1 ? 'needs' : 'need'} a new base`)
-  if (r.wasted.length) parts.push(`${r.wasted.length} over cap`)
+  const overCap = r.wasted.filter((w) => !r.swapLines.includes(w.text)).length
+  if (overCap) parts.push(`${overCap} over cap`)
   if (r.openSlots) parts.push(`${plural(r.openSlots, 'open slot')}`)
   if (r.corrupted) parts.push('corrupted')
   return `${r.itemName}: ${parts.join(', ') || 'worth a look'}`
@@ -64,7 +65,7 @@ export function GearSlotGrid({
   const placed = gridOrder(items, rows)
   if (!placed.length) return null
   const rank = new Map(rows.map((r, i) => [r.slotId, i]))
-  const top = rows.slice(0, 2)
+  const first = rows[0]
 
   return (
     <div className="relic-grid-wrap">
@@ -78,21 +79,21 @@ export function GearSlotGrid({
               <span className="relic-slot-label">{i.slotLabel}</span>
               <span className="relic-slot-name">{i.name || i.baseType}</span>
               {ranked ? (
-                <span className="relic-notch" aria-label={`Worth replacing, number ${n + 1}`}>
+                <span className="relic-notch" data-quiet={n > 0 || undefined} aria-label={`Worth replacing, number ${n + 1}`}>
                   {n + 1}
                 </span>
               ) : null}
-              {ranked && n < 2 ? <span className="relic-strip">Replace first</span> : null}
+              {n === 0 ? <span className="relic-strip">Replace first</span> : null}
             </>
           )
           return (
             <li key={i.slotId}>
               {onBuild && BUILDABLE.has(i.slotId) ? (
-                <button type="button" className="relic-slot" data-top={(ranked && n < 2) || undefined} style={style} aria-haspopup="dialog" data-testid={`relic-slot-${i.slotId}`} onClick={() => onBuild(i.slotId)}>
+                <button type="button" className="relic-slot" data-top={n === 0 || undefined} style={style} aria-haspopup="dialog" data-testid={`relic-slot-${i.slotId}`} onClick={() => onBuild(i.slotId)}>
                   {inner}
                 </button>
               ) : ranked ? (
-                <button type="button" className="relic-slot" data-top={n < 2 || undefined} style={style} onClick={() => onPick(i.slotId)}>
+                <button type="button" className="relic-slot" data-top={n === 0 || undefined} style={style} onClick={() => onPick(i.slotId)}>
                   {inner}
                 </button>
               ) : (
@@ -104,21 +105,17 @@ export function GearSlotGrid({
           )
         })}
       </ul>
-      {top.length ? (
+      {first ? (
         <div className="relic-why">
-          {top.map((r, i) => (
-            <p key={r.slotId}>
-              <b>#{i + 1}</b> {whyLine(analyses.get(r.slotId), r)}
-            </p>
-          ))}
+          <p>{whyLine(analyses.get(first.slotId), first)}</p>
           <ProOnly>
             <ul className="gear-reasons flex-col" aria-label="Full reasons">
-              {top.flatMap((r) => [
-                ...r.reasons.map((x) => <li key={`${r.slotId}-${x}`}>{`${r.itemName}: ${x}`}</li>),
-                ...Object.entries(r.removalCost).map(([t, v]) => (
-                  <li key={`${r.slotId}-rm-${t}`}>{`${r.itemName}: removing it costs ${Math.ceil(v)}% ${t} resistance`}</li>
-                )),
-              ])}
+              {first.reasons.map((x) => (
+                <li key={x}>{`${first.itemName}: ${x}`}</li>
+              ))}
+              {Object.entries(first.removalCost).map(([t, v]) => (
+                <li key={`rm-${t}`}>{`${first.itemName}: removing it costs ${Math.ceil(v)}% ${t} resistance`}</li>
+              ))}
             </ul>
           </ProOnly>
         </div>

@@ -54,6 +54,12 @@ export const RES_GAP_CRITICAL = 0.25
 export const EVASION_SUBSTANTIAL = 4000
 
 /**
+ * The grades compare a character with tier 15 and 16 maps. Below the level maps start at, the page says so and
+ * resistances come before damage (CHAR-10).
+ */
+export const ENDGAME_LEVEL = 65
+
+/**
  * Below both of these, the build leans on evasion and resistances alone —
  * armour points too low to matter, and no meaningful block chance either.
  * Both must hold: a low-armour, high-block build is not thin on mitigation,

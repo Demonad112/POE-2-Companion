@@ -9,14 +9,19 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
   analyzeItem,
+  isAffixLine,
+  rankImprovements,
   rankReplacements,
+  tierSummary,
   type AttributionReport,
   type DefenseSummary,
   type EquippedItem,
   type Analysis,
   type GearFit,
+  type Improvement,
   type ItemAnalysis,
   type ReplacementPriority,
+  type StatSwap,
 } from '@poe2/core'
 import { StatusChip } from '@/components/shared/Instruments'
 import { ProOnly } from '@/components/shared/ProToggle'
@@ -25,7 +30,7 @@ import { BASE_PATH } from '@/lib/basePath'
 import { TRADE_LEAGUE } from '@/lib/constants'
 import type { ModTiersState } from '@/lib/useModTiers'
 import { improvable, resistGaps, shownRows, targetsIntro, weightedTradeLink } from './gearTargetsData'
-import { abbrev, isAffixLine, KIND_LABEL, rankImprovements, tierSummary, type Improvement } from './gearImprovements'
+import { abbrev, KIND_LABEL } from './gearImprovements'
 import { useTradeMap } from './TopFixes'
 import { MapIcon } from '@/components/icons'
 import { GearSlotGrid } from './GearSlotGrid'
@@ -44,7 +49,9 @@ function ItemCard({
   index,
   fit,
   extra,
+  swaps,
 }: {
+  swaps?: readonly StatSwap[]
   fit?: GearFit
   extra?: React.ReactNode
   index: number
@@ -55,7 +62,7 @@ function ItemCard({
   onToggle: () => void
   next: boolean
 }) {
-  const improvements = item ? rankImprovements(item) : []
+  const improvements = item ? rankImprovements(item, swaps) : []
   const { top, of } = item ? tierSummary(item) : { top: 0, of: 0 }
   const first = improvements[0]
   const bodyId = `gear-card-body-${row.slotId}`
@@ -178,6 +185,7 @@ export function GearTargets({
   analysis,
   pobCode = null,
   slotScores,
+  swaps,
 }: {
   pobCode?: string | null
   analysis?: Analysis
@@ -188,17 +196,19 @@ export function GearTargets({
   league?: string | null
   /** C3: each slot's gear score, so "Replace first" follows the grades shown. Absent until the gear review is in. */
   slotScores?: ReadonlyMap<number, number | null>
+  /** CHAR-8: the gear review's swaps, so the list opens on the Overview's gear step. */
+  swaps?: readonly StatSwap[]
 }) {
   const { rows: ranked, analyses } = useMemo(() => {
     if (state.status !== 'ready') return { rows: null, analyses: new Map<number, ItemAnalysis>() }
     const analysed = items.filter((i) => i.active).map((i) => analyzeItem(i, state.tiers, defense))
     return {
       // With the affix data: the shortfall a replacement can close first (HG1-10).
-      rows: rankReplacements(analysed, defense, attribution, state.tiers, slotScores).ranked.filter(improvable),
+      rows: rankReplacements(analysed, defense, attribution, state.tiers, slotScores, swaps).ranked.filter(improvable),
       // ReplacementPriority has no per-line data, so the card joins it to the item analysis by slotId.
       analyses: new Map(analysed.map((a) => [a.slotId, a])),
     }
-  }, [items, defense, attribution, state, slotScores])
+  }, [items, defense, attribution, state, slotScores, swaps])
   const gaps = resistGaps(defense)
   // Unknown base: assume it can roll the stat, as before. A known weapon base can't roll resistances (B1-1).
   const rollable = (base: string) => (statId: string) => {
@@ -242,6 +252,7 @@ export function GearTargets({
             open={isOpen(r.slotId)}
             onToggle={() => toggle(r.slotId)}
             next={i === 0}
+            swaps={swaps}
             index={i + 1}
             fit={analysis?.gearFit?.items.find((f) => f.slotId === r.slotId)}
             extra={analysis ? <VetoNotes analysis={analysis} state={state} target={analyses.get(r.slotId)} analysed={[...analyses.values()]} /> : null}
