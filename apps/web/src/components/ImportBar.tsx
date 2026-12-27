@@ -492,6 +492,33 @@ export function ImportBar({
               aria-busy={busy}
               className="font-mono"
             />
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+              <div className="flex flex-1 flex-col gap-1">
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Character name (optional)"
+                  aria-label="Character name (optional)"
+                  aria-describedby="import-name-hint"
+                  autoComplete="off"
+                  maxLength={40}
+                />
+                <p id="import-name-hint" className="text-xs leading-relaxed text-ink-dim">
+                  {name.trim() ? 'Saved to your history under this name.' : "Add a name to save it to history; without one it won't be saved."}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 self-start">
+                <Button type="button" disabled={busy} onClick={() => void tryExample()}>
+                  Try an example character
+                </Button>
+                <Button type="submit" variant="primary" disabled={busy}>
+                  Analyse code
+                </Button>
+              </div>
+            </div>
+            {/* C11, C18: the main button comes before the config choice, so it is on a phone's first screen and nobody
+                has to decide on config before seeing a result. The caption says a new player can leave it. */}
+            <p className="mt-1 text-xs leading-relaxed text-ink-dim">Optional: the config the numbers use. If you aren&apos;t sure, leave it on poe.ninja config.</p>
             <Segmented
               kind="toggle"
               label="Config the numbers use"
@@ -522,30 +549,6 @@ export function ImportBar({
                 'No config is assumed. The sheet shows the numbers as your code has them.'
               )}
             </p>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-              <div className="flex flex-1 flex-col gap-1">
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Character name (optional)"
-                  aria-label="Character name (optional)"
-                  aria-describedby="import-name-hint"
-                  autoComplete="off"
-                  maxLength={40}
-                />
-                <p id="import-name-hint" className="text-xs leading-relaxed text-ink-dim">
-                  {name.trim() ? 'Saved to your history under this name.' : "Add a name to save it to history; without one it won't be saved."}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 self-start">
-                <Button type="button" disabled={busy} onClick={() => void tryExample()}>
-                  Try an example character
-                </Button>
-                <Button type="submit" variant="primary" disabled={busy}>
-                  Analyse code
-                </Button>
-              </div>
-            </div>
           </form>
         )}
 

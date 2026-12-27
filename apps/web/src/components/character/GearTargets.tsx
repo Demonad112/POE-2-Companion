@@ -24,7 +24,7 @@ import { Empty } from '../ui'
 import { BASE_PATH } from '@/lib/basePath'
 import { TRADE_LEAGUE } from '@/lib/constants'
 import type { ModTiersState } from '@/lib/useModTiers'
-import { improvable, resistGaps, shownRows, weightedTradeLink } from './gearTargetsData'
+import { improvable, resistGaps, shownRows, targetsIntro, weightedTradeLink } from './gearTargetsData'
 import { abbrev, isAffixLine, KIND_LABEL, rankImprovements, tierSummary, type Improvement } from './gearImprovements'
 import { useTradeMap } from './TopFixes'
 import { MapIcon } from '@/components/icons'
@@ -257,7 +257,7 @@ export function GearTargets({
           <h3 id="gear-targets-title" className="h3">
             Worth replacing
           </h3>
-          <p className="mt-1 text-xs text-ink-dim">Items that can close a resistance gap first. Each search weighs the resistances you&apos;re short of.</p>
+          <p className="mt-1 text-xs text-ink-dim">{targetsIntro(defense)}</p>
         </div>
         {rows?.length ? (
           <span className="tabular text-xs text-ink-mute">

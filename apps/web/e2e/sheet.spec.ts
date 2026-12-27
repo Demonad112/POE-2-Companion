@@ -28,6 +28,8 @@ for (const [name, code] of [['ninja-default', mainCode], ['pob2-own', ownCode]] 
     const sheet = page.getByTestId('character-sheet')
     await expect(sheet).toHaveAttribute('data-box', 'ninja')
     await expect(sheet).toHaveAttribute('data-config', 'ninja')
+    // C17: the Find box takes a 44 px tap.
+    expect((await page.getByTestId('sheet-search').boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await expectNoBlankCategory(page)
     // Read figures show as read; the ones a code cannot carry are listed, not blank.
     await expect(page.locator('[data-outline-field="life"]')).toContainText('1,494')

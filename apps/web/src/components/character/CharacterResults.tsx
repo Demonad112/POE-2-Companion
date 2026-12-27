@@ -5,7 +5,8 @@
 import { useEffect, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import type { Analysis, AnalyzeOptions } from '@poe2/core'
-import { defenceAxis, healthChecks, nextSteps, provenImmunities, sharePreview, weakestAxis, type DamageAxis, type DefenceAxis } from '@poe2/core'
+import { defenceAxis, healthChecks, provenImmunities, sharePreview, type DamageAxis, type DefenceAxis } from '@poe2/core'
+import { useNextSteps } from '@/lib/useNextSteps'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { ProToggle } from '@/components/shared/ProToggle'
 import { BuildScore } from '@/components/BuildScore'
@@ -30,7 +31,7 @@ import { V2Card } from '@/components/v2'
 import { Constellation } from './Constellation'
 import '@/styles/overview-v2.css'
 import { NextSteps } from './NextSteps'
-import { damageLever, damageLeverCost, stepFindings } from './topFixesData'
+import { damageLever } from './topFixesData'
 import type { OutlineInput } from './CharacterSheet'
 import { Panel } from './tabs/Panel'
 import type { PanelProps } from './tabs/types'
@@ -46,7 +47,8 @@ const lazyTab = (load: () => Promise<{ default: (p: PanelProps) => React.ReactNo
 const SheetTab = lazyTab(() => import('./tabs/SheetTab'))
 const DefenceTab = lazyTab(() => import('./tabs/DefenceTab'))
 const DamageTab = lazyTab(() => import('./tabs/DamageTab'))
-const GearTab = lazyTab(() => import('./tabs/GearTab'))
+// Gear also takes the axes, so its card agrees with the Next 3 steps (C10).
+const GearTab = dynamic(() => import('./tabs/GearTab'), { ssr: false, loading: () => <Skeleton /> })
 const ProgressTab = lazyTab(() => import('./tabs/ProgressTab'))
 const AdvancedTab = lazyTab(() => import('./tabs/AdvancedTab'))
 
@@ -93,12 +95,7 @@ function OverviewPanel({
   const returning = changedFor(a, history.snapshots).available
   const { proDetail } = usePrefs()
   const { review, ready, failed: gearFailed } = useGearReview(a, tiersState, catalogState)
-  const steps = useMemo(
-    () => nextSteps({ defence: defAxis, swaps: ready ? (review?.swaps ?? []) : [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations), unchecked: [...(gearFailed ? ['gear' as const] : []), ...(damageFailed ? ['damage' as const] : [])],
-        // C3: step 1 is the verdict's own fix, so the headline and the steps don't name two different firsts.
-        lead: weakestAxis({ defence: defAxis, defense: a.defense, gear: ready ? review : null, damage }) }),
-    [a, defAxis, review, ready, damage, gearFailed, damageFailed],
-  )
+  const steps = useNextSteps({ analysis: a, defAxis, review, ready, damage, gearFailed: !!gearFailed, damageFailed })
   // Gear is graded on load: "grading…" until the affix data and the gem data are in (or either failed, then it is not graded).
   const gearState = ready || gearFailed ? 'ready' : 'loading'
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
@@ -256,7 +253,7 @@ export function CharacterResults({
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
       {tab === 'damage' ? <DamageTab {...props} outlineInput={outlineInput} /> : null}
-      {tab === 'gear' ? <GearTab {...props} /> : null}
+      {tab === 'gear' ? <GearTab {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} damageFailed={damageFailed} /> : null}
       {tab === 'progress' && !reference ? <ProgressTab {...props} /> : null}
       {tab === 'advanced' ? <AdvancedTab {...props} /> : null}
     </CharacterTabs>
