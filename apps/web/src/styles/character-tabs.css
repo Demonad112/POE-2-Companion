@@ -118,7 +118,7 @@
 .char-status {
   display: grid;
   gap: 4px;
-  margin: 8px 0 12px;
+  margin: 8px 0;
   font-size: var(--fs-12);
   line-height: 1.45;
   color: var(--ink-mute);

@@ -14,6 +14,7 @@
  * they already socket. Lineage supports are listed apart as chase items.
  */
 
+import { useSay } from '@/lib/characterSlot'
 import { useMemo, useState } from 'react'
 import {
   analyzeItem,
@@ -90,6 +91,7 @@ export function DamageReview({
   /** False when the character is on a newer league line than the data (`Analysis.newerLine`): no crit-based advice. */
   critTrusted?: boolean
 }) {
+  const say = useSay()
   const damaging = dps.skills.filter((s) => s.totalDps > 0)
   const [skillName, setSkillName] = useState<string | undefined>(undefined)
   const { cap: savedCap, setCap } = useSupportTierCap()
@@ -191,7 +193,7 @@ export function DamageReview({
           <span className="text-[length:var(--fs-11)] text-ink-mute">
             {savedCap === undefined
               ? evidenceTier !== null
-                ? `Defaulted from your gems — you already socket a tier-${evidenceTier} support.`
+                ? say(`Defaulted from your gems — you already socket a tier-${evidenceTier} support.`)
                 : 'No limit until you choose one.'
               : (
                   <button type="button" onClick={() => setCap(undefined)} className="text-accent hover:underline">
@@ -251,7 +253,7 @@ export function DamageReview({
             </div>
           ) : (
             <p className="text-[length:var(--fs-11)] text-good">
-              No support is ruled out or called weakest, because these figures aren&apos;t measured on your build.
+              {say('No support is ruled out or called weakest, because these figures aren’t measured on your build.')}
             </p>
           )}
 

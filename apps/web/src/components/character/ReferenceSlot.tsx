@@ -85,12 +85,11 @@ export interface ReferenceResult {
   error: string | null
 }
 
-function sourceLine(ref: ReferenceBuild, a: Analysis | null): string {
-  const level = a?.identity.level
+function sourceLine(ref: ReferenceBuild): string {
   return [
-    ref.creator ? `by ${ref.creator}` : ref.source === 'manual' ? 'Pasted code' : null,
+    ref.creator ? `by ${ref.creator}` : null,
+    ref.source === 'manual' ? 'Pasted PoB code' : 'PoB code',
     ref.patch ? `Patch ${ref.patch}` : null,
-    level != null ? `Level ${level}` : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -117,6 +116,8 @@ export function ReferenceSlot({
   const [decoded, setDecoded] = useState<{ of: ReferenceBuild; model: unknown } | null>(null)
   const [result, setResult] = useState<{ of: ReferenceBuild; analysis: Analysis } | null>(null)
   const [failure, setFailure] = useState<{ of: ReferenceBuild; text: string } | null>(null)
+  /** "Change build" opens the list over the open build. */
+  const [choosing, setChoosing] = useState(false)
   const [tab, setTab] = useState<TabId>('overview')
   const [opened, setOpened] = useState<ReadonlySet<TabId>>(() => new Set<TabId>(['overview']))
   // One generation per build: a decode or analysis that finishes after the build changed is dropped.
@@ -134,6 +135,7 @@ export function ReferenceSlot({
     const gen = ++generation.current
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new build opens on its overview
     setTab('overview')
+    setChoosing(false)
     if (!reference) return
     void pobToCharModel(reference.pobCode).then(
       (model) => {
@@ -292,26 +294,38 @@ export function ReferenceSlot({
     </>
   )
 
+  const changeBuild = (
+    <Button
+      size="sm"
+      aria-expanded={choosing}
+      aria-controls="reference-choices"
+      onClick={() => {
+        setChoosing(!choosing)
+        if (!choosing) requestAnimationFrame(() => document.getElementById('reference-choices')?.scrollIntoView({ block: 'nearest' }))
+      }}
+    >
+      Change build
+    </Button>
+  )
+  const about = reference ? (
+    <span data-testid="reference-source">
+      {sourceLine(reference)}
+      {reference.guideUrl ? (
+        <>
+          {' · '}
+          <a href={reference.guideUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="link">
+            Open the guide
+          </a>
+        </>
+      ) : null}
+    </span>
+  ) : null
+
   return (
     <CharacterSlotContext.Provider value="reference">
-      <section aria-labelledby="reference-title" data-testid="reference-slot">
-        <div className="card" data-surface="data">
-          <h1 id="reference-title" className="title-sentence text-lg">
-            {title ?? 'Builds'}
-          </h1>
-          {reference ? (
-            <p className="mt-1 text-sm text-ink-dim" data-testid="reference-source">
-              {sourceLine(reference, analysis)}
-              {reference.guideUrl ? (
-                <>
-                  {' · '}
-                  <a href={reference.guideUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="link">
-                    Open the guide
-                  </a>
-                </>
-              ) : null}
-            </p>
-          ) : null}
+      <section aria-label="Builds" data-testid="reference-slot">
+        <div id="reference-choices" className="card mb-2" data-surface="data" hidden={reference !== null && !choosing && !readError}>
+          {reference ? <h2 className="title-sentence text-lg">Change build</h2> : <h1 className="title-sentence text-lg">Builds</h1>}
           <p className="mt-2 text-[length:var(--fs-12)] leading-relaxed text-ink-mute">
             <Detail text={ABOUT} />
           </p>
@@ -327,15 +341,19 @@ export function ReferenceSlot({
               </Button>
             </div>
           ) : null}
-          {reference ? (
-            <details key={reference.id} className="mt-3">
-              <summary className="flex min-h-[var(--tap-min)] cursor-pointer items-center text-sm text-accent">Choose another build</summary>
-              {choices}
-            </details>
-          ) : (
-            choices
-          )}
+          {choices}
         </div>
+
+        {/* One header (CHAR-7): the results' banner names the build. Until there are results this card does. */}
+        {reference && !analysis ? (
+          <div className="card flex flex-wrap items-center justify-between gap-3" data-surface="data">
+            <div className="min-w-0">
+              <h1 className="title-sentence text-lg">{title}</h1>
+              <p className="mt-1 text-sm text-ink-dim">{about}</p>
+            </div>
+            {changeBuild}
+          </div>
+        ) : null}
 
         <div className="mt-2">
           {decodeError ? (
@@ -362,6 +380,7 @@ export function ReferenceSlot({
                 onTab={onTab}
                 importOpen={false}
                 onLoadAnother={noop}
+                referenceHeader={{ about, actions: changeBuild }}
               />
             </PobEngineCode>
           ) : null}

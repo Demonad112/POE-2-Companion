@@ -141,6 +141,33 @@ export function overCapFocus(
   return { type, wasted, cap, swap, headline, advice }
 }
 
+export interface GearCard {
+  headline: string
+  advice: OverCapFocus['advice']
+  /** The over-cap resistance, when the card leads with another item. */
+  also: string | null
+}
+
+/**
+ * What the Overview's gear card says. It leads with the first swap, which is the first gear step, so the card and the
+ * steps never name two different items. A resistance over its cap elsewhere follows as a second line. Null when there is
+ * neither a swap nor an over-cap.
+ */
+export function gearCard({ swaps, focus }: Pick<GearReview, 'swaps' | 'focus'>): GearCard | null {
+  const swap = swaps[0]
+  if (!swap || focus?.swap === swap) return focus && { headline: focus.headline, advice: focus.advice, also: null }
+  const types = resistanceTypesOf(swap.line.statId)
+  const over = swap.kind === 'over-cap' && swap.line.wasted !== null
+  const headline =
+    over
+      ? `${swap.line.wasted}% wasted ${types.length === 1 ? `${types[0]} ` : ''}resistance`
+      : `A wasted line on the ${swap.slotLabel.toLowerCase()}`
+  const better = swap.candidates[0]
+  // The step below the cards has the whole sentence; the card keeps the item and what the line could be.
+  const basic = better ? `${over ? `${swap.slotLabel}: it` : 'It'} could be ${better.text ?? better.modId}.` : swap.plain
+  return { headline, advice: { basic, pro: swap.sentence }, also: focus && `${cap1(focus.type)} resistance ${focus.wasted}% over cap.` }
+}
+
 /** The resistance a recraft finding gains by taking out `type` on `slotLabel`, or null when none does. */
 function recraftOf(recrafts: readonly Pick<Recommendation, 'id' | 'resistanceChanges' | 'evidence'>[], type: string, slotLabel: string): string | null {
   for (const r of recrafts) {

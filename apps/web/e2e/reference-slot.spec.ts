@@ -39,7 +39,7 @@ test('a pasted reference build analyses on its own and leaves the saved characte
   expect(await page.evaluate(dump, Object.keys(PERSONAL))).toEqual(PERSONAL)
 
   // A bad paste keeps the current reference.
-  await slot.getByText('Choose another build').click()
+  await slot.getByRole('button', { name: 'Change build' }).click()
   await slot.getByLabel('Or paste your own build code').fill('not a build code')
   await slot.getByRole('button', { name: 'Analyse this code' }).click()
   await expect(slot.getByRole('alert').filter({ hasText: 'does not look like a PoB2 code' })).toBeVisible()
@@ -48,11 +48,43 @@ test('a pasted reference build analyses on its own and leaves the saved characte
   // A refresh keeps it (same tab), then Close build goes back to the list, still on Builds.
   await page.reload()
   await expect(page.getByTestId('reference-slot').locator('#verdict-title')).toBeVisible({ timeout: 30_000 })
-  await page.getByTestId('reference-slot').getByRole('button', { name: 'Close build' }).click()
+  await slot.getByRole('button', { name: 'Change build' }).click()
+  await slot.getByRole('button', { name: 'Close build' }).click()
   await expect(switcher.getByRole('button', { name: 'Builds' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('build-row').first()).toBeVisible()
   expect(await page.evaluate(() => window.sessionStorage.getItem('poe2c.character.reference.v1'))).toBeNull()
   expect(await page.evaluate(dump, Object.keys(PERSONAL))).toEqual(PERSONAL)
+})
+
+// CHAR-7: one header, and the answer on the first screen: verdict and grades everywhere, the first fix too on a desktop.
+for (const build of ['Fire Trap', 'Detonate Dead']) {
+  test(`first screen of a build: the verdict and grades (${build}, CHAR-7)`, async ({ page, isMobile }) => {
+    await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 })
+    await page.goto('character/#slot=reference')
+    const slot = page.getByTestId('reference-slot')
+    await slot.getByRole('button', { name: `Analyse ${build}` }).click()
+    await expect(slot.locator('#verdict-title:not(.sr-only)')).toBeVisible({ timeout: 30_000 })
+    await expect(slot.locator('[data-next-steps]:not([data-pending])')).toBeVisible({ timeout: 30_000 })
+    await expect(slot.getByRole('heading', { level: 1 })).toHaveCount(1)
+    const bottom = async (sel: string) => {
+      const box = (await slot.locator(sel).first().boundingBox())!
+      return box.y + box.height
+    }
+    // The phone's tab bar covers the foot of the screen.
+    const fold = isMobile ? (await page.getByRole('navigation', { name: 'Tools', exact: true }).boundingBox())!.y : 900
+    for (const axis of ['defence', 'gear', 'damage']) expect(await bottom(`[data-seal="${axis}"]`), axis).toBeLessThanOrEqual(fold)
+    if (!isMobile) expect(await bottom('[data-step-area]')).toBeLessThanOrEqual(fold)
+    await expect(slot).not.toContainText(/your (build|amulet)/i)
+  })
+}
+
+test('a build fits a 280px screen (CHAR-7)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone width only')
+  await page.setViewportSize({ width: 280, height: 700 })
+  await page.goto('character/#slot=reference')
+  await page.getByRole('button', { name: 'Analyse Fire Trap' }).click()
+  await expect(page.getByTestId('reference-slot').getByTestId('resistances')).toBeVisible({ timeout: 30_000 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(280)
 })
 
 test('the switcher fits a 360px phone and the paste box is reachable', async ({ page, isMobile }) => {
@@ -104,6 +136,7 @@ test('Compare lines up your character and a pasted build once both are analysed'
 
   // With the build closed there is nothing to compare: the tab stays open and asks for a pick.
   await switcher.getByRole('button', { name: 'Builds' }).click()
+  await slot.getByRole('button', { name: 'Change build' }).click()
   await slot.getByRole('button', { name: 'Close build' }).click()
   await compare.click()
   await expect(view).toHaveCount(0)
@@ -127,7 +160,7 @@ test('a listed build opens under its own name, compares, and leaves localStorage
   await expect(slot.locator('[data-verdict-plate] .vp-who', { hasText: 'Fire Trap' }).first()).toBeVisible({ timeout: 30_000 })
 
   // Compare from the list replaces the open build and names the new one, never the old.
-  await slot.getByText('Choose another build').click()
+  await slot.getByRole('button', { name: 'Change build' }).click()
   await slot.getByRole('button', { name: 'Compare Detonate Dead' }).click()
   await expect(switcher.getByRole('button', { name: 'Compare' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page).toHaveURL(/#slot=compare$/)

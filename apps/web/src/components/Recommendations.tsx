@@ -1,5 +1,6 @@
 'use client'
 
+import { useSay } from '@/lib/characterSlot'
 import { useState } from 'react'
 import { FOCUS_CHOICES, focusOf, type FocusChoice } from '@/lib/characterNotes'
 import { axisOf, focusView, type Cost, type Evidence, type Recommendation, type RecommendationReport } from '@poe2/core'
@@ -69,6 +70,7 @@ function ImpactBar({ r }: { r: Recommendation }) {
 }
 
 function Card({ r, rank }: { r: Recommendation; rank: number }) {
+  const say = useSay()
   const { proDetail } = usePrefs()
   // null follows the Pro detail switch until the player opens or closes this card themselves.
   const [open, setOpen] = useState<boolean | null>(null)
@@ -95,7 +97,7 @@ function Card({ r, rank }: { r: Recommendation; rank: number }) {
           {r.cost.currencyTier && r.cost.currencyTier !== 'unknown' ? ` · ${r.cost.currencyTier}` : ''}
         </Tag>
       </div>
-      <h3 className="title-sentence mt-2.5 text-[length:var(--fs-18)] text-ink">{r.action}</h3>
+      <h3 className="title-sentence mt-2.5 text-[length:var(--fs-18)] text-ink">{say(r.action)}</h3>
 
       <div className="mt-3">
         <ImpactBar r={r} />
@@ -114,8 +116,8 @@ function Card({ r, rank }: { r: Recommendation; rank: number }) {
         </button>
         {more ? (
           <div className="mt-2 space-y-2 border-l border-line pl-3">
-            <p className="text-[length:var(--fs-14)] leading-relaxed text-ink-dim"><Glossed>{r.rationale}</Glossed></p>
-            {r.detail ? <p className="text-xs leading-relaxed text-ink-dim">{r.detail}</p> : null}
+            <p className="text-[length:var(--fs-14)] leading-relaxed text-ink-dim"><Glossed>{say(r.rationale)}</Glossed></p>
+            {r.detail ? <p className="text-xs leading-relaxed text-ink-dim">{say(r.detail)}</p> : null}
             <p className="text-xs leading-relaxed text-ink-dim">
               <span className="label-field">Cost:</span> {r.cost.detail}
             </p>

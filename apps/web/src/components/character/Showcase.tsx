@@ -11,13 +11,14 @@
 
 import { critMultiplierText } from '@/lib/crit'
 import { Fragment, useMemo, useSyncExternalStore, type ReactNode } from 'react'
-import { belowEndgame, dataAge, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
-import { Badge, CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
+import { belowEndgame, dataAge, gearCard, headlineDps, sealNotes, verdict, type Analysis, type DamageAxis, type DefenceAxis, type GearReview } from '@poe2/core'
+import { CharBanner, GradeCard, SplitBar, type DamageType } from '@/components/v2'
 import { termLinks } from './termLinks'
 import { cap } from './dmg'
 import { Detail } from '@/components/shared/Detail'
 import { RetryButton } from '@/components/shared/DataFailures'
 import { characterName, sourceLabel } from '@/lib/characterName'
+import { useSay } from '@/lib/characterSlot'
 import '@/styles/buildcard.css'
 
 let mountedAt: number | null = null
@@ -63,7 +64,18 @@ export function VerdictText({ text }: { text: string }) {
  * The banner over every tab: name, class and level in the title (`.vp-who`, the hook the e2e waits on), the league or
  * source and the data's age under it, the actions at the right and the section tabs along the bottom.
  */
-export function CharacterBanner({ analysis, actions, tabs }: { analysis: Analysis; actions?: ReactNode; tabs?: ReactNode }) {
+export function CharacterBanner({
+  analysis,
+  about,
+  actions,
+  tabs,
+}: {
+  analysis: Analysis
+  /** A sample build's own line (its source, patch and guide), in place of the source. */
+  about?: ReactNode
+  actions?: ReactNode
+  tabs?: ReactNode
+}) {
   const { identity } = analysis
   const nowMs = useSyncExternalStore(subscribeNever, clientNow, serverNow)
   const age = nowMs === null ? null : dataAge(identity.updatedUtc, new Date(nowMs))
@@ -89,7 +101,7 @@ export function CharacterBanner({ analysis, actions, tabs }: { analysis: Analysi
         }
         meta={
           <span className="bc-source">
-            {source ? `${source}. ` : ''}
+            {about ?? (source ? `${source}. ` : '')}
             {age && age.hours !== null ? (
               <time className={age.stale ? 'text-danger' : undefined} dateTime={identity.updatedUtc ?? undefined}>
                 {cap(age.label)}
@@ -107,6 +119,7 @@ export function CharacterBanner({ analysis, actions, tabs }: { analysis: Analysi
 
 /** The verdict sentence under the banner, written once every axis has settled so it does not jump. */
 export function VerdictLine({ analysis, axes }: { analysis: Analysis; axes: AxesState }) {
+  const say = useSay()
   const settled = axes.gearState !== 'loading' && axes.damageReady
   const said = useMemo(
     () => (settled ? verdict({ defence: axes.defence, defense: analysis.defense, gear: axes.gear, damage: axes.damage, level: analysis.identity.level }) : null),
@@ -117,14 +130,14 @@ export function VerdictLine({ analysis, axes }: { analysis: Analysis; axes: Axes
       {said ? (
         <>
           <h2 id="verdict-title" className="vp-verdict title-sentence">
-            <VerdictText text={said.text} />
+            <VerdictText text={say(said.text)} />
           </h2>
-          {said.detail ? <p className="vp-detail">{said.detail}</p> : null}
+          {said.detail ? <p className="vp-detail">{say(said.detail)}</p> : null}
         </>
       ) : (
         <>
           <h2 id="verdict-title" className="sr-only">
-            Reading your build
+            {say('Reading your build')}
           </h2>
           <div className="vp-wait" aria-hidden />
         </>
@@ -133,25 +146,16 @@ export function VerdictLine({ analysis, axes }: { analysis: Analysis; axes: Axes
   )
 }
 
-/** "Grade A (84%)": the letter (`data-seal-letter`, the e2e hook) and what follows it. */
-function Grade({ letter, note, endgame = false }: { letter: string | null; note?: ReactNode; /** The character is below map level, so the scale is named (CHAR-10). */ endgame?: boolean }) {
-  return (
-    <>
-      Grade <span data-seal-letter>{letter ?? '—'}</span>
-      {note != null ? <> ({note})</> : null}
-      {endgame && letter ? ' · endgame scale' : null}
-    </>
-  )
-}
-
 /**
- * The three grade cards. Defence leads with the largest hit you survive, Gear with the biggest over-cap waste, Damage
- * with the main skill's DPS and its split. Each card keeps `data-seal` and core's short note (`sealNotes`).
+ * The three grade cards. Defence leads with the largest hit you survive, Gear with the item in the first gear step
+ * (core's `gearCard`), Damage with the main skill's DPS and its split. Each card keeps `data-seal` and core's short note
+ * (`sealNotes`): the score and the count are lines of their own, never in brackets beside the letter (CHAR-12).
  */
 export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesState }) {
   const { defense, dps } = analysis
   const { defence, gear, gearState, gearFailed, damage, damageReady, damageFailed } = axes
-  const endgame = belowEndgame(analysis.identity.level)
+  const say = useSay()
+  const scale = belowEndgame(analysis.identity.level) ? 'endgame scale' : undefined
   const notes = sealNotes({ defence, gear, damage })
 
   const hit = defense.lowestMaximumHit !== null && defense.lowestMaximumHit > 0 ? defense.lowestMaximumHit : null
@@ -162,12 +166,10 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
     defense.armour && defense.armour > 0 ? ['Armour', defense.armour] : null,
     defense.effectiveHealthPool && defense.effectiveHealthPool > 0 ? ['EHP', defense.effectiveHealthPool] : null,
   ].filter((x): x is [string, number] => x !== null)
-  const scoreNote = defence.score !== null ? `${Math.round(defence.score * 100)}%` : null
 
   const graded = gear?.axis.grade ? gear.axis : null
-  // Headline and advice come from the same resistance (core's `focus`, CHAR-01); with no over-cap, the top swap.
-  const focus = gear?.focus ?? null
-  const swap = focus ? null : (gear?.swaps[0] ?? null)
+  // Headline and advice come from the same line (CHAR-01).
+  const lead = gear ? gearCard(gear) : null
 
   const skill = dps.primary
   const headline = headlineDps(skill)
@@ -176,9 +178,10 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
     ? [
         skill.critChance !== null ? ['Crit chance', `${skill.critChance.toFixed(1)}%`] : null,
         multiplier !== null ? ['Crit damage', multiplier] : null,
-        skill.rate !== null ? ['Uses', `${Math.round(skill.rate * 100) / 100}/s`] : null,
       ].filter((x): x is [string, string] => x !== null)
     : []
+
+  const uses = skill && skill.rate !== null ? `${Math.round(skill.rate * 100) / 100}/s` : null
 
   return (
     <div className="ov2-grades" role="group" aria-label="Grades" data-axis-chips data-testid="grade-cards">
@@ -186,7 +189,8 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         data-seal="defence"
         icon="defence"
         category="Defence"
-        grade={<Grade letter={defence.letter} note={scoreNote} endgame={endgame} />}
+        letter={defence.letter}
+        scale={scale}
         headline={hit !== null ? termLinks(`${whole(hit)} max ${hitType ?? ''} hit`.replace('  ', ' ')) : 'Largest hit not reported'}
         meta={[
           notes.defence ? <>{termLinks(cap(notes.defence))}</> : null,
@@ -206,12 +210,11 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         data-seal="gear"
         icon="gear"
         category="Gear"
-        grade={<Grade letter={graded?.grade ?? null} note={graded ? `${graded.graded}/${graded.total}` : null} endgame={endgame} />}
+        letter={graded?.grade ?? null}
+        scale={graded ? scale : undefined}
         headline={
           graded
-            ? focus
-              ? focus.headline
-              : notes.gear ?? `${graded.graded} of ${graded.total} items graded`
+            ? (lead?.headline ?? 'No wasted lines')
             : gearFailed
               ? `Not graded, couldn't load ${gearFailed}`
               : gearState === 'loading'
@@ -220,19 +223,27 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
                 ? 'No item could be graded'
                 : 'Not graded'
         }
-        meta={gearFailed ? [<RetryButton key="retry" />] : focus ? [<span key="focus" data-over-cap-focus={focus.type}><Detail text={focus.advice} /></span>] : swap ? [<span key="swap">{swap.plain}</span>] : undefined}
-        foot={graded && focus ? <Badge>Graded: {graded.graded} / {graded.total} slots</Badge> : undefined}
-        footRule={false}
+        open={!!gearFailed}
+        meta={
+          gearFailed
+            ? [<RetryButton key="retry" />]
+            : [
+                lead ? <Detail key="lead" text={{ basic: say(lead.advice.basic), pro: lead.advice.pro && say(lead.advice.pro) }} /> : null,
+                graded ? [`${notes.gear}.`, lead?.also].filter(Boolean).join(' ') : null,
+              ].filter((x) => x !== null)
+        }
       />
       <GradeCard
         data-seal="damage"
         icon="damage"
         category="Damage"
-        grade={<Grade letter={damage?.letter ?? null} endgame={endgame} />}
+        letter={damage?.letter ?? null}
+        scale={damage ? scale : undefined}
+        open={damageFailed}
         headline={
           skill && headline ? (
             <>
-              {skill.name} · {whole(headline.value)} DPS
+              {skill.name}{'\u00a0· '}<span className="whitespace-nowrap">{whole(headline.value)} DPS</span>
             </>
           ) : damageReady ? (
             'No main-skill DPS in this code'
@@ -243,7 +254,18 @@ export function GradeCards({ analysis, axes }: { analysis: Analysis; axes: AxesS
         chart={skill?.damageSplit.length ? <SplitBar parts={skill.damageSplit.map((p) => ({ type: p.type as DamageType, percent: p.percent }))} legend={false} /> : undefined}
         meta={[
           damageFailed ? <>Not graded, couldn&apos;t load monster data</> : null,
-          notes.damage ? <>{notes.damage}{headline?.includesDot ? ', incl. damage over time' : ''}</> : null,
+          notes.damage || uses ? (
+            <>
+              {notes.damage}
+              {notes.damage && headline?.includesDot ? ', incl. damage over time' : ''}
+              {notes.damage && uses ? ' · ' : ''}
+              {uses ? (
+                <>
+                  Uses: <b>{uses}</b>
+                </>
+              ) : null}
+            </>
+          ) : null,
           crit.length ? (
             <>
               {crit.map(([k, v], i) => (

@@ -1,0 +1,7 @@
+# Character critique, part 3: header and grades
+
+- **Done:** Character critique part 3 (branch `claude/fervent-feynman-xf5eys`): CHAR-7, 11, 12, 13, 14 and two extras. A build's analysis has one header with "Change build"; the verdict, grades and first step fit 1440 × 900, and the verdict and grades fit 390 × 844. One grade mark everywhere, no score or count in brackets, bars keep their damage colour, "this build" instead of "your build", no sideways scroll at 280 px, and the Gear card leads with the same item as the first gear step.
+- **Now:** on phones the working under each grade opens from a chevron. "Close build" is inside "Change build". A listed build's source reads "PoB code · Patch 1.0".
+- **Open:** item 21: parts 4 and 5 are left; part 4 (builds list, CHAR-23) is next.
+- **Settled:** the share-card image keeps its own grade stamp; it is a picture, not page UI (2026-12-27).
+- **Settled:** the production build on Cloudflare skips pushes that change only `*.md` or `docs/*`, so a docs-only merge has no Workers Builds check and the site stays on the last code deploy. A preview build that shows as failed within seconds of a merge was cancelled because its branch was deleted (checked 2026-12-27).

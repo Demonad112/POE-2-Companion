@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { gearReview } from '../src/advice/gear-review.js'
+import { gearCard, gearReview } from '../src/advice/gear-review.js'
 import { nextSteps } from '../src/advice/build-summary.js'
 import { verdict, weakestAxis } from '../src/advice/verdict.js'
 import { analyzeCharacter } from '../src/analyze.js'
@@ -52,6 +52,18 @@ const REFERENCES = [
 describe.each(REFERENCES)('%s', async (name) => {
   const { review, items, ranked, steps } = await load(name)
   const swap = review.swaps[0]
+
+  it('the gear grade card leads with the item in the first gear step, and still says what is over the cap', () => {
+    const card = gearCard(review)
+    if (swap) {
+      const step = steps.find((s) => s.area === 'gear')!.text
+      expect(`${card!.headline} ${card!.advice.basic}`).toMatch(new RegExp(swap.slotLabel, 'i'))
+      expect(step.startsWith(`${swap.slotLabel}: `)).toBe(true)
+      expect(step).toContain(swap.candidates[0]!.text!)
+      expect(card!.advice.basic).toContain(swap.candidates[0]!.text!)
+    }
+    if (review.focus) expect(`${card!.headline} ${card!.also ?? ''}`).toContain(`${review.focus.wasted}%`)
+  })
 
   it('Gear puts the item in the first gear step first, and marks that line as change 1 (CHAR-8)', () => {
     if (!swap) {

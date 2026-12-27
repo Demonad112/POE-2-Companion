@@ -12,7 +12,7 @@ import { cap } from './dmg'
 const whole = (n: number): string => Math.round(n).toLocaleString()
 const RES_TYPES = ['fire', 'cold', 'lightning', 'chaos'] as const
 
-/** Each resistance against its cap; one short of it turns into the warn badge "53 / 75 · needs 22% to cap". */
+/** Each resistance against its cap; one short of it carries the warn badge "53 / 75 · needs 22% to cap". */
 export function ResistanceCard({ analysis }: { analysis: Analysis }) {
   const { resistances } = analysis.defense
   return (
@@ -57,7 +57,7 @@ export function MaxHitCard({ analysis }: { analysis: Analysis }) {
     <V2Card title="Max Effective Hit Taken" aside={<HitChain steps={chain} />} data-testid="max-hits">
       <MeterList>
         {hits.map((h) => (
-          <Meter key={h.type} label={`${cap(h.type)} max hit`} value={whole(h.value)} percent={(h.value / top) * 100} tone={(h.isLowest ? 'warn' : h.type) as MeterTone} />
+          <Meter key={h.type} label={`${cap(h.type)} max hit`} value={whole(h.value)} percent={(h.value / top) * 100} tone={h.type as MeterTone} weakest={h.isLowest && hits.length > 1} />
         ))}
       </MeterList>
     </V2Card>

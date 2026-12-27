@@ -61,19 +61,42 @@
   .subtabs a[aria-current="page"] { color: var(--accent); background: linear-gradient(180deg, var(--accent-clear), var(--accent-soft)); }
   .subtabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
 
-  /* -- Medallion: diamond badge that straddles a card's top edge -- */
-  .medallion { position: relative; width: var(--medallion); height: var(--medallion); display: grid; place-items: center; }
-  .medallion::before { content: ""; position: absolute; inset: 8px; transform: rotate(45deg); border: 1.5px solid var(--accent); border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--medal-hi), var(--medal-lo)); box-shadow: var(--medallion-glow), inset 0 0 0 3px var(--medal-gap), inset 0 0 0 4px var(--accent-line); }
-  .medallion img { position: relative; width: 28px; height: 28px; }
+  /* -- Grade mark: the one way a grade is drawn -- */
+  .grade-mark { --size: 40px; position: relative; flex: none; display: inline-grid; place-items: center; width: var(--size); height: var(--size); color: var(--ink-mute); }
+  .grade-mark[data-size="sm"] { --size: 32px; }
+  .grade-mark[data-size="lg"] { --size: 64px; }
+  /* A square of side size / √2, turned 45°, fills the box corner to corner. */
+  .grade-mark::before { content: ""; position: absolute; inset: 14.65%; transform: rotate(45deg); border: 1.5px solid var(--accent); background: linear-gradient(135deg, var(--medal-hi), var(--medal-lo)); }
+  .grade-mark[data-size="lg"]::before { box-shadow: var(--medallion-glow), inset 0 0 0 3px var(--medal-gap), inset 0 0 0 4px var(--accent-line); }
+  .grade-mark > [data-seal-letter] { position: relative; font: 800 calc(var(--size) * .5)/1 var(--font-heading); font-variant-numeric: lining-nums; }
+  .grade-mark[data-range] > [data-seal-letter] { font-size: calc(var(--size) * .27); }
+  .grade-mark[data-tone="good"] { color: var(--good); }
+  .grade-mark[data-tone="gold"] { color: var(--accent); }
+  .grade-mark[data-tone="warn"] { color: var(--warn); }
+  .grade-mark[data-tone="danger"] { color: var(--danger); }
 
   /* -- GradeCard -- */
-  .grade-card { position: relative; padding: calc(var(--medallion) / 2 + 14px) var(--card-pad-v2) var(--card-pad-v2); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--card-hi), var(--card)); box-shadow: var(--card-v2); text-align: center; }
-  .grade-card > .medallion { position: absolute; top: calc(var(--medallion) / -2); left: 50%; margin-left: calc(var(--medallion) / -2); }
-  .grade-eyebrow { margin: 0; font: var(--text-card-eyebrow); color: var(--accent); }
-  .grade-headline { margin: 6px 0 0; font: var(--text-card-headline); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-  .grade-meta { margin: 6px 0 0; font: var(--text-body-sm); color: var(--ink-mute); }
+  .grade-card { padding: 14px 16px; border: 1px solid var(--line-gold); border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--card-hi), var(--card)); box-shadow: var(--card-v2); }
+  .grade-lead { display: flex; align-items: center; gap: 12px; }
+  .grade-lead > div { flex: 1; min-width: 0; }
+  .grade-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0; font: var(--text-body-sm); color: var(--accent); }
+  .grade-headline { margin: 2px 0 0; font: var(--text-section-title); line-height: 1.15; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+  .grade-body { margin-top: 10px; }
+  .grade-meta { margin: 4px 0 0; font: var(--text-body-sm); color: var(--ink-mute); }
   .grade-meta b { font-weight: 500; color: var(--ink); }
   .grade-meta .warn { color: var(--warn-ink); }
+  .grade-toggle { display: none; }
+  .grade-toggle > span { width: 9px; height: 9px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+  .grade-toggle[aria-expanded="true"] > span { transform: translateY(2px) rotate(225deg); }
+  /* Phones: one row each, so three grades fit the first screen; the working opens from the row. */
+  @media (width < 621px) {
+    .grade-card { padding: 6px 4px 6px 12px; }
+    .grade-lead .grade-mark { --size: 48px; }
+    .grade-headline { font-size: var(--fs-18); }
+    .grade-toggle { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+    .grade-body { margin: 6px 8px 6px 0; }
+    .grade-body[data-folded] { display: none; }
+  }
   .grade-foot { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   .grade-card { container-type: inline-size; }
   .grade-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; text-align: left; }
@@ -98,6 +121,8 @@
   .meter-fill[data-tone="warn"] { background: linear-gradient(90deg, var(--meter-warn-lo), var(--warn-ink)); }
   .meter-fill[data-tone="gold"] { background: var(--gold-gradient); }
   .meter-list { display: grid; gap: 14px; }
+  /* The badge takes its own line where it can't sit beside the label. */
+  @media (width < 360px) { .meter:has(.meter-label + .badge) { grid-template-columns: minmax(0, 1fr); justify-items: start; } .meter:has(.meter-label + .badge) .meter-track { width: 100%; } }
 
   /* -- SplitBar: share of a whole by damage type -- */
   .split-bar { display: flex; gap: 3px; height: 8px; }

@@ -9,6 +9,7 @@
  * when the code carries no split for it, and the row says so. Each skill is listed once.
  */
 
+import { useSay } from '@/lib/characterSlot'
 import { critMultiplierText } from '@/lib/crit'
 import { useState, type CSSProperties } from 'react'
 import { SPLIT_MINOR_BELOW, SPLIT_ORDER, USE_RATE_LABELS, describePobConfig, headlineDps, killLine, mainSkillDps, skillsFromPobCalc, splitLead, type DamageAxis, type DpsSummary, type PobConfig, type SkillDamage } from '@poe2/core'
@@ -102,6 +103,7 @@ function Mini({ label, value, sub, title }: { label: string; value: string; sub?
 
 /** C1: the primary skill, first and largest on the tab. */
 function Primary({ skill, dps, damage, source, estMixBelow }: { skill: SkillDamage; dps: DpsSummary; damage: DamageAxis | null; source: string; estMixBelow: boolean }) {
+  const say = useSay()
   const seen = useFirstView<HTMLDivElement>()
   const said = [splitLead(orderedSplit(skill)).lead, killLine(damage)].filter(Boolean).join(' ')
   const hit = mainSkillDps(dps)
@@ -114,7 +116,7 @@ function Primary({ skill, dps, damage, source, estMixBelow }: { skill: SkillDama
           </h3>
           {said ? <p className="dm-lead">{said}</p> : null}
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-ink-mute">Your primary skill.</span>
+            <span className="text-sm text-ink-mute">{say('Your primary skill.')}</span>
             <Tag tone="accent">{source}</Tag>
           </div>
         </div>
@@ -213,6 +215,7 @@ export function DpsMatrix({
   /** Whether the "≈ est." list below shows the main skill's mix, so a primary without a split can point at it. */
   estMixBelow?: boolean
 }) {
+  const say = useSay()
   const [showAll, setShowAll] = useState(false)
   const seen = useFirstView<HTMLUListElement>()
 
@@ -237,8 +240,8 @@ export function DpsMatrix({
   const where = !fromCode
     ? 'Read from poe.ninja, not recalculated.'
     : anyCalc
-      ? 'Main skill read from your PoB code; others calculated by PoB.'
-      : 'Read from your PoB code, not recalculated.'
+      ? say('Main skill read from your PoB code; others calculated by PoB.')
+      : say('Read from your PoB code, not recalculated.')
   const goldBars = others.some((s) => orderedSplit(s).length === 0)
 
   return (
@@ -247,7 +250,7 @@ export function DpsMatrix({
       <section data-surface="data" className="card dm-others" aria-labelledby="dm-others-title">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 id="dm-others-title" className="h3 flex-1">
-            {primary ? 'Your other skills' : 'Damage per skill'}
+            {primary ? say('Your other skills') : 'Damage per skill'}
           </h3>
           {primary && others.length ? <span className="text-sm text-ink-dim">Scaled against {primary.name}. Each skill listed once.</span> : null}
         </div>

@@ -6,6 +6,7 @@
  * Pro detail. Trust comes from showing the working, not from repeating the fixes.
  */
 
+import { useSay } from '@/lib/characterSlot'
 import type { CSSProperties } from 'react'
 import { GEAR_SCORE, type BuildAssessment, type DamageAxis, type DefenceAxis, type KeystoneEffects } from '@poe2/core'
 import { ProOnly } from './shared/ProToggle'
@@ -100,6 +101,7 @@ export function BuildScore({
   /** PoB's own stats were read and agree with the analysis (`Analysis.pobStats`). */
   crossValidated?: boolean
 }) {
+  const say = useSay()
   return (
     <details id="assessment" className="v2-card group min-w-0" open>
       <summary className="v2-card-title cursor-pointer list-none [&::-webkit-details-marker]:hidden">
@@ -150,7 +152,7 @@ export function BuildScore({
                   {n.pobSupport && n.pobSupport !== 'full' ? (
                     <span className="ml-2 text-xs text-ink-mute">{n.pobSupport === 'none' ? 'PoB does not calculate this' : 'PoB only partly calculates this'}</span>
                   ) : null}
-                  <p className="mt-0.5 text-xs leading-relaxed text-ink-dim">{n.text}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-dim">{say(n.text)}</p>
                 </li>
               ))}
             </ul>
@@ -158,13 +160,13 @@ export function BuildScore({
         ) : null}
 
         <KeystoneList
-          title="Contradicted by your stats"
+          title={say('Contradicted by your stats')}
           intro="Ignored: the stats rule these out. Re-import once poe.ninja reindexes the character after a tree change."
           items={keystones.unverified.filter((u) => u.kind === 'contradicted')}
         />
         <KeystoneList
           title="Not confirmed"
-          intro="On your tree, but poe.ninja didn’t report the stat that would confirm them, so they were left out. Check them in-game."
+          intro={say('On your tree, but poe.ninja didn’t report the stat that would confirm them, so they were left out. Check them in-game.')}
           items={keystones.unverified.filter((u) => u.kind !== 'contradicted')}
         />
       </div>

@@ -2,7 +2,7 @@
 
 // The character page below the import box, as tabs (PX4). Overview is in this chunk, so the build card and Next 3 steps paint
 // without waiting for anything else; each other tab is its own chunk, fetched when the tab first opens (PX9).
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import type { Analysis, AnalyzeOptions } from '@poe2/core'
 import { defenceAxis, healthChecks, provenImmunities, sharePreview, type DamageAxis, type DefenceAxis } from '@poe2/core'
@@ -166,6 +166,7 @@ export function CharacterResults({
   onTab,
   importOpen,
   onLoadAnother,
+  referenceHeader,
 }: {
   analysis: Analysis
   sourceUrl: string | null
@@ -187,6 +188,8 @@ export function CharacterResults({
   /** Whether the import box ("Load another character") is open, and the banner button that toggles it. */
   importOpen: boolean
   onLoadAnother: () => void
+  /** The Builds tab's own banner line and actions, so the page has one header (CHAR-7). */
+  referenceHeader?: { about: ReactNode; actions: ReactNode }
 }) {
   const props: PanelProps = { analysis: a, history, tiersState, treeState, catalogState, analysisOptions, pobCode: pobCode ?? outlineInput?.code ?? null }
   const { axis: damage, ready: damageReady, failed: damageFailed } = useDamageAxis(a)
@@ -199,10 +202,9 @@ export function CharacterResults({
     [a, defAxis, damage, damageReady, damageFailed],
   )
   const code = pobCode ?? outlineInput?.code
-  // A reference build is never shared from here (no `#pob=` link carries its code) and has its own load and clear
-  // controls above the results.
+  // A reference build is never shared from here (no `#pob=` link carries its code) and brings its own controls.
   const reference = useCharacterSlot() === 'reference'
-  const actions = reference ? null : (
+  const actions = reference ? referenceHeader?.actions : (
     <>
       {code ? <CopyLink url={sourceUrl} code={code} box={outlineInput?.box} config={outlineInput?.config} ninja={outlineInput?.ninja} name={a.identity.name} preview={sharePreview(a)} /> : null}
       <ShareCard analysis={a} health={health} shareLink={(href) => characterShareLink(href, { url: sourceUrl, code, box: outlineInput?.box, config: outlineInput?.config, ninja: outlineInput?.ninja })} diff={history.diff} />
@@ -244,7 +246,7 @@ export function CharacterResults({
       onSelect={onTab}
       frame={(tablist) => (
         <>
-          <CharacterBanner analysis={a} actions={actions} tabs={tablist} />
+          <CharacterBanner analysis={a} about={referenceHeader?.about} actions={actions} tabs={tablist} />
           <CharacterStatus analysis={a} />
         </>
       )}

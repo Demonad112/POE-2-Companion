@@ -11,7 +11,7 @@ export const ICON_NAMES = [
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
-/** 16 in meters and buttons, 20 inline, 28 in tiles and medallions, 32 in callouts. */
+/** 16 in meters and buttons, 20 inline, 28 in tiles and the avatar, 32 in callouts. */
 export type IconSize = 16 | 20 | 28 | 32
 
 const SIZE_CLASS: Record<IconSize, string> = { 16: 'icon icon-sm', 20: 'icon', 28: 'icon icon-lg', 32: 'icon' }
@@ -22,7 +22,7 @@ export const iconUrl = (name: IconName): string => `${BASE_PATH}/icons/v2/${name
 /**
  * One duotone icon as an `<img>` (the files don't take currentColor, so they are never inlined or recoloured).
  * Decorative by default (`alt=""`): next to a word the word says it; alone in a button, label the button.
- * Inside a v2 container (medallion, callout, hit step, module tile, avatar) the container sets the drawn size.
+ * Inside a v2 container (callout, hit step, module tile, avatar) the container sets the drawn size.
  */
 export function Icon({ name, size = 20, alt = '', className }: { name: IconName; size?: IconSize; alt?: string; className?: string }) {
   return (

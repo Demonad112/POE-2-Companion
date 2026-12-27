@@ -156,10 +156,8 @@
     row-gap: 2px;
     text-align: start;
   }
-  .df-seal .seal {
+  .df-seal .grade-mark {
     grid-row: 1 / span 2;
-    /* The rotated square's corners need (√2 − 1) / 2 of its side on every edge, sideways too. */
-    margin: calc(var(--size) * 0.21);
   }
   .df-seal .seal-name {
     align-self: end;

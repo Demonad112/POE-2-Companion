@@ -21,14 +21,16 @@ export type MeterProps = {
   tone: MeterTone
   /** 16px icon before the label (damage types on grade cards). */
   icon?: IconName
-  /** Short of cap: the value becomes a warn Badge "53 / 75 · needs 22% to cap" and the fill turns warn. */
+  /** The lowest of its list: a "Weakest" Badge after the label. The fill keeps its damage colour (CHAR-13). */
+  weakest?: boolean
+  /** Short of cap: the value becomes a warn Badge "53 / 75 · needs 22% to cap". The fill keeps its damage colour. */
   short?: { needs: ReactNode }
 }
 
 export const clampPercent = (p: number): number => (Number.isFinite(p) ? Math.min(100, Math.max(0, p)) : 0)
 
 /** Label, value and a rounded track; the fill grows once on first view. The value text always carries the meaning. */
-export function Meter({ label, value, cap, capNote, percent, tone, icon, short }: MeterProps) {
+export function Meter({ label, value, cap, capNote, percent, tone, icon, weakest, short }: MeterProps) {
   const seen = useFirstView<HTMLDivElement>()
   const figure = cap != null ? <>{value} / {cap}</> : value
   return (
@@ -36,6 +38,7 @@ export function Meter({ label, value, cap, capNote, percent, tone, icon, short }
       <span className="meter-label">
         {icon ? <Icon name={icon} size={16} /> : null}
         {label}
+        {weakest ? <Badge tone="warn">Weakest</Badge> : null}
       </span>
       {short ? (
         <Badge tone="warn">
@@ -48,7 +51,7 @@ export function Meter({ label, value, cap, capNote, percent, tone, icon, short }
         </span>
       )}
       <span className="meter-track" aria-hidden="true">
-        <span className="meter-fill" data-tone={short ? 'warn' : tone} style={{ width: `${clampPercent(percent)}%` }} />
+        <span className="meter-fill" data-tone={tone} style={{ width: `${clampPercent(percent)}%` }} />
       </span>
     </div>
   )

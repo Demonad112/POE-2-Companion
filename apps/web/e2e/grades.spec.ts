@@ -53,7 +53,7 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
 
   await openTab(page, 'gear')
   await expect(page.locator('[data-gear-review="ready"]')).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByLabel('Gear grade B')).toBeVisible()
+  await expect(page.locator('[data-gear-review="ready"] [data-seal-letter]').first()).toHaveText('B')
   await expect(page.locator('[data-slot-grade="Gloves"]')).toContainText('not graded')
   await expect(page.locator('[data-slot-grade="Helmet"]')).toContainText('A · 79')
   const swaps = page.locator('[data-swap]')
