@@ -1,6 +1,8 @@
 /**
- * CHAR-8, 9, 10, 15: every tab gives the same first fix. Run on the shipped reference codes, because the
- * disagreements only showed on real characters.
+ * CHAR-8, 9, 10, 15: every tab gives the same first fix. Run on the exact codes the Builds tab ships
+ * (`pob2/poe2db-1-0`; web's starterBuilds test keeps the copies equal), so the figures are the ones the page shows. The
+ * re-saved copies in `reference/` can differ: PoB 0.27.0 and later ignore the quest rewards an older code carries, so
+ * the Fire Trap has 10% less cold resistance and 20 less life there.
  */
 
 import { readFileSync } from 'node:fs'
@@ -25,7 +27,7 @@ const catalog = new SupportCatalog(data('pob-skills.json') as ConstructorParamet
 const { life } = data('monster-stats.json') as { life: Record<string, number> }
 
 async function load(name: string) {
-  const code = readFileSync(fileURLToPath(new URL(`reference/${name}/code.txt`, import.meta.url)), 'utf8').trim()
+  const code = readFileSync(fileURLToPath(new URL(`pob2/poe2db-1-0/${name}.code.txt`, import.meta.url)), 'utf8').trim()
   const a = await analyzeCharacter(await pobToCharModel(code), { source: 'pob-export', tiers, catalog })
   const level = a.identity.level
   const review = gearReview({ analysis: a, tiers, skillTypes: a.dps.primary ? catalog.activeTypes(a.dps.primary.name) : null })
@@ -40,11 +42,11 @@ async function load(name: string) {
 }
 
 const REFERENCES = [
-  'poe2db-lich-despair-96',
-  'poe2db-lich-essence-drain-96',
-  'poe2db-oracle-detonate-dead-90',
-  'poe2db-shadow-fire-trap-22',
-  'poe2db-smith-of-kitava-shield-wall-99',
+  'lich-despair-96',
+  'lich-essence-drain-96',
+  'oracle-detonate-dead-90',
+  'shadow-fire-trap-22',
+  'smith-of-kitava-shield-wall-99',
 ]
 
 describe.each(REFERENCES)('%s', async (name) => {
@@ -66,7 +68,7 @@ describe.each(REFERENCES)('%s', async (name) => {
 })
 
 describe('the Detonate Dead build', async () => {
-  const { a, review } = await load('poe2db-oracle-detonate-dead-90')
+  const { a, review } = await load('oracle-detonate-dead-90')
 
   it('has a line to swap, so the agreement test above is not empty', () => {
     expect(review.swaps[0]?.slotLabel).toBe('Amulet')
@@ -79,7 +81,7 @@ describe('the Detonate Dead build', async () => {
 })
 
 describe('while a resistance is short', async () => {
-  const { a, items, scores, ranked } = await load('poe2db-oracle-detonate-dead-90')
+  const { a, items, scores, ranked } = await load('oracle-detonate-dead-90')
 
   it('an item that can close it still comes before a swap on one that cannot (HG1-10)', () => {
     const closes = (r: (typeof ranked)[number]) => Object.keys(r.closes).length > 0
@@ -93,17 +95,17 @@ describe('while a resistance is short', async () => {
 })
 
 describe('the level 22 Fire Trap build (CHAR-10)', async () => {
-  const { said, steps } = await load('poe2db-shadow-fire-trap-22')
+  const { said, steps } = await load('shadow-fire-trap-22')
 
   it('is told to raise a resistance before maps, not how slowly it kills an endgame rare', () => {
     expect(said).toEqual({
       axis: 'defence',
-      text: 'Cold resistance is −46%. Raise it before maps.',
+      text: 'Lightning resistance is −41%. Raise it before maps.',
       detail: 'This build is level 22, and the grades compare it with endgame.',
     })
   })
 
   it('opens the steps with the same resistance', () => {
-    expect(steps[0]).toMatchObject({ area: 'defence', tip: { kind: 'res-gap', type: 'cold' } })
+    expect(steps[0]).toMatchObject({ area: 'defence', tip: { kind: 'res-gap', type: 'lightning' } })
   })
 })
