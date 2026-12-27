@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MAPPED_STATS, URL_MAX_LENGTH } from '@poe2/core'
-import { improvable, resistGaps, shownRows, weightedTradeLink } from '../src/components/character/gearTargetsData'
+import { improvable, resistGaps, shownRows, targetsIntro, weightedTradeLink } from '../src/components/character/gearTargetsData'
 
 const map = Object.fromEntries(MAPPED_STATS.map((m, i) => [m.internalId, `explicit.stat_${i}`]))
 
@@ -77,5 +77,15 @@ describe('gear slot grid order (B1-8)', () => {
     expect(shownRows(rows, {}, () => null)).toHaveLength(2)
     // The trade map is still loading: nothing to judge yet.
     expect(shownRows(rows, { fire: 5 }, null)).toHaveLength(2)
+  })
+
+  it('speaks of a resistance gap only while one is open (C9)', () => {
+    const r = (type: string, value: number | null, underCap: number | null) => ({ type, value, max: 75, overCap: 0, underCap, capped: value === null ? null : underCap === 0 })
+    expect(targetsIntro({ resistances: [r('fire', 60, 15), r('cold', 75, 0)] } as never)).toMatch(/close a resistance gap first/)
+    const capped = targetsIntro({ resistances: [r('fire', 75, 0), r('cold', 75, 0)] } as never)
+    expect(capped).not.toMatch(/gap|short of/)
+    expect(capped).toMatch(/resistances are capped/)
+    const unread = targetsIntro({ resistances: [r('fire', null, null)] } as never)
+    expect(unread).not.toMatch(/gap|capped/)
   })
 })

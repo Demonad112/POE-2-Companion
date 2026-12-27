@@ -109,6 +109,8 @@ export function overCapFocus(
   const over = `${cap1(type)} is ${wasted}% over its ${cap}% cap`
   const line = sh.lines[0]
   let advice: OverCapFocus['advice']
+  // A line that has to stay isn't "wasted": the headline says only that the resistance is over the cap (C7).
+  let headline = `${wasted}% wasted ${type} resistance`
   if (swap) {
     advice = { basic: swap.plain, pro: `${swap.sentence} ${over}; all ${swap.line.value}% of this line is spare, so ${type} stays capped.` }
   } else if (line && line.amount < line.value && recraftOf(recrafts, type, line.slotLabel)) {
@@ -120,6 +122,7 @@ export function overCapFocus(
     }
   } else if (line && line.amount < line.value) {
     const short = line.value - line.amount
+    headline = `${wasted}% over the ${type} resistance cap`
     advice = {
       basic: `Keep the ${line.slotLabel} ${type} resistance line. Only ${line.amount} of its ${line.value}% is spare, so taking it off would leave you ${short}% under the cap.`,
       pro: `${over}. The ${line.slotLabel} line gives ${line.value}%, so without it ${type} would sit ${short}% under the cap. Spare points are counted once across your items, biggest line first.`,
@@ -135,7 +138,7 @@ export function overCapFocus(
       pro: `${over}, and none of it is on an item line.`,
     }
   }
-  return { type, wasted, cap, swap, headline: `${wasted}% wasted ${type} resistance`, advice }
+  return { type, wasted, cap, swap, headline, advice }
 }
 
 /** The resistance a recraft finding gains by taking out `type` on `slotLabel`, or null when none does. */

@@ -258,7 +258,8 @@ export function DpsMatrix({
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-ink-mute">No other skill in this code deals damage.</p>
+          // The list under it can still name other skills it couldn't estimate (C8).
+          <p className="mt-3 text-sm text-ink-mute">The code gives no damage number for another skill.</p>
         )}
 
         {hidden > 0 ? (
