@@ -57,6 +57,7 @@ How the owner judges this site, written down so every session designs toward the
 - 2026-12-26: Campaign cards, second look: nothing may cover the art, so the how-to text is on the back and the card turns over. Fans are there to go through, one card rising like a magician's. Campaign's rewards are rows with the card big and the steps always showing (picked over a one-card deck and a grid that turns in place). Copy build summary is gone.
 - 2026-12-27: Campaign is a gold route line through the six acts (picked over a next-reward hero and a two-column list). The next reward is the one big panel with the one gold button, claimed rewards fold to a line, and a reward left behind is called missed. A first set drawn without the site's own cards and header was sent back.
 - 2026-12-27: Home opens on the next step: a short hero, then one gold-edged panel with the card, the reason and one gold button. Picked from three (the others: a fanned hand with the next card in front, and one path through Campaign, Checklist and Atlas). The gold thread over the tool cards is gone.
+- 2026-12-27: Character page: keep today's layout and fix the critique's findings in place. Three new layouts (verdict plate, mirror, build shelf) were turned down.
 - 2026-12-27: Campaign Reliquary is an open book: the next card big on the left page with its reward as the headline, its act on the right, tabs on the edge. Picked over a table and a shelf of six acts.
 
 ## How to use this file

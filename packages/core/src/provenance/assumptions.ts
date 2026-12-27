@@ -54,6 +54,7 @@ const NOTES: Readonly<Record<string, Note>> = {
   'MAX_HIT_SCORE.fullAt': judgement('Defence score, max-hit part', 'Old 4,000/6,000 pool bands moved onto max hit (audit item 12)'),
   RES_GAP_CRITICAL: judgement('Critical resistance gap, as extra damage taken'),
   EVASION_SUBSTANTIAL: judgement('Evasion named as a strength'),
+  ENDGAME_LEVEL: judgement('Level from which the endgame grades are read as they are'),
   ARMOUR_NEGLIGIBLE: judgement('"Thin mitigation" finding'),
   BLOCK_NEGLIGIBLE: judgement('"Thin mitigation" finding'),
   WEAK_HIT_RATIO: judgement('Weak damage type finding (character against itself)'),

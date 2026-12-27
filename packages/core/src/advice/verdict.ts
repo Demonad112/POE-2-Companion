@@ -10,7 +10,7 @@
 import type { Grade } from '../gear/grade.js'
 import type { DefenseSummary } from '../defense/index.js'
 import { killSecs, type DamageAxis } from '../score/damage-axis.js'
-import type { DefenceAxis } from '../score/defence-axis.js'
+import { belowEndgame, type DefenceAxis } from '../score/defence-axis.js'
 import type { GearReview } from './gear-review.js'
 import { resistanceTypesOf } from '../gear/score.js'
 
@@ -30,6 +30,8 @@ export interface VerdictInput {
   defense: Pick<DefenseSummary, 'maxHits' | 'resistances'>
   gear: { axis: Pick<GearReview['axis'], 'score' | 'grade'>; swaps: readonly Pick<GearReview['swaps'][number], 'slotLabel' | 'kind' | 'line' | 'candidates'>[]; report: { slots: readonly { slotLabel: string; grade: Grade | null; score: number | null }[] } } | null
   damage: Pick<DamageAxis, 'score' | 'grade' | 'rows' | 'sentence'> | null
+  /** The character's level: below map level a short resistance leads and the text names the endgame scale. */
+  level?: number | null
 }
 
 const RANK: Record<Grade, number> = { D: 0, C: 1, B: 2, A: 3, S: 4 }
@@ -51,6 +53,8 @@ function graded(i: VerdictInput): { axis: VerdictAxis; grade: Grade; score: numb
 
 export function weakestAxis(i: VerdictInput): VerdictAxis | null {
   const all = graded(i)
+  // Every endgame grade is low while levelling, so the resistance the player can fix now leads (CHAR-10).
+  if (belowEndgame(i.level) && i.defence?.tips[0]?.kind === 'res-gap') return 'defence'
   all.sort((a, b) => RANK[a.grade] - RANK[b.grade] || a.score - b.score || ORDER.indexOf(a.axis) - ORDER.indexOf(b.axis))
   return all[0]?.axis ?? null
 }
@@ -67,6 +71,9 @@ function defenceVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
     return { text: `${cap(tip.type)} hits kill you first${at}.`, detail: fix || tip.text }
   }
   const r = i.defense.resistances.find((x) => x.type === tip.type)
+  if (r && typeof r.value === 'number' && belowEndgame(i.level)) {
+    return { text: `${cap(tip.type)} resistance is ${r.value < 0 ? '−' : ''}${Math.abs(r.value)}%. Raise it before maps.`, detail: null }
+  }
   const short = r && typeof r.value === 'number' && typeof r.max === 'number' ? r.max - r.value : null
   return { text: short !== null && short > 0 ? `${cap(tip.type)} resistance is ${short}% under the cap.` : `${cap(tip.type)} resistance is under the cap.`, detail: tip.text }
 }
@@ -95,15 +102,18 @@ function gearVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
 function damageVerdict(i: VerdictInput): Omit<Verdict, 'axis'> {
   const d = i.damage!
   const hardest = d.rows.reduce((a, b) => (b.score < a.score ? b : a))
-  return { text: `A tier ${hardest.tier} rare takes you ${killSecs(hardest.ttk)} s to kill.`, detail: null }
+  const scale = belowEndgame(i.level) ? 'On the endgame scale, a' : 'A'
+  return { text: `${scale} tier ${hardest.tier} rare takes you ${killSecs(hardest.ttk)} s to kill.`, detail: null }
 }
 
 /** The verdict: the weakest graded axis's top finding, as one short sentence. */
 export function verdict(i: VerdictInput): Verdict {
   const axis = weakestAxis(i)
-  if (axis === 'gear') return { axis, ...gearVerdict(i) }
-  if (axis === 'damage') return { axis, ...damageVerdict(i) }
-  if (axis === 'defence') return { axis, ...defenceVerdict(i) }
+  const said = axis === 'gear' ? gearVerdict(i) : axis === 'damage' ? damageVerdict(i) : axis === 'defence' ? defenceVerdict(i) : null
+  if (said) {
+    const scale = belowEndgame(i.level) ? `This build is level ${i.level}, and the grades compare it with endgame.` : null
+    return { axis, text: said.text, detail: [said.detail, scale].filter(Boolean).join(' ') || null }
+  }
   return { axis: null, text: 'Not enough in this code to grade the build.', detail: null }
 }
 

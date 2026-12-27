@@ -25,10 +25,15 @@
  * over what the item rolls now, capped at the shortfall. A weapon that can't
  * roll resistance closes nothing, so it no longer heads the list while the
  * character is short.
+ *
+ * CHAR-8: with the stat swaps, the item the first swap names leads, so "Replace
+ * first" and the Overview's gear step are one piece of advice. An item that
+ * closes nothing still waits while another can close a shortfall.
  */
 
 import { resistanceShortfalls, type DefenseSummary } from '../defense/index.js'
 import type { AttributionReport } from '../model/attribution.js'
+import type { StatSwap } from '../advice/swaps.js'
 import { AFFIX_CAPACITY, OCCUPIES_AFFIX_SLOT, RESIST_STAT, type ItemAnalysis } from './analyze.js'
 import type { ModTiers } from './tiers.js'
 import { removalDeficits } from './replace.js'
@@ -43,6 +48,8 @@ export interface ReplacementPriority {
   /** 1 = replace first. Null for items that aren't ranked (uniques). */
   rank: number | null
   wasted: { text: string; reason: string }[]
+  /** Lines a stat swap would trade for a stat the build uses, as printed. Empty without the swaps. */
+  swapLines: string[]
   /** Lines with a better tier only on a higher item-level base. */
   needsNewBase: string[]
   /** Sum of (tier - 1) over the item's tiered lines. */
@@ -76,7 +83,7 @@ export interface ReplacementRanking {
 }
 
 const ORDERED_BY =
-  'With the affix data, the resistance shortfall a replacement could close first. With the gear grades, the lowest-graded item next. Then lines that need a new base to improve first, then total tiers below the top, then wasted lines, then open affix slots. ' +
+  'With the affix data, items that could close a resistance shortfall first. With the stat swaps, the item whose line they trade next, in their order. Then the bigger shortfall closed. With the gear grades, the lowest-graded item next. Then lines that need a new base to improve first, then total tiers below the top, then wasted lines, then open affix slots. ' +
   'Ties go to the item whose removal opens the smaller resistance hole.'
 
 const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0)
@@ -98,8 +105,9 @@ function closable(item: ItemAnalysis, defense: DefenseSummary, tiers: ModTiers |
   return out
 }
 
-function assess(item: ItemAnalysis, defense: DefenseSummary, attribution: AttributionReport, tiers?: ModTiers): ReplacementPriority {
+function assess(item: ItemAnalysis, defense: DefenseSummary, attribution: AttributionReport, tiers?: ModTiers, swaps: readonly Pick<StatSwap, 'slotId' | 'line'>[] = []): ReplacementPriority {
   const wasted = item.mods.filter((m) => m.waste).map((m) => ({ text: m.text, reason: m.waste!.reason }))
+  const swapLines = swaps.filter((s) => s.slotId === item.slotId).map((s) => s.line.text)
   const needsNewBase = item.mods
     .filter((m) => m.upgrades.length && !m.upgrades.some((u) => u.reachableOnThisItem))
     .map((m) => m.text)
@@ -127,6 +135,7 @@ function assess(item: ItemAnalysis, defense: DefenseSummary, attribution: Attrib
   const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
   const closing = Object.entries(closes)
   if (closing.length) reasons.push(`a replacement can close ${closing.map(([t, v]) => `${v}% ${t}`).join(' and ')} of your resistance shortfall`)
+  if (swapLines.length) reasons.push(`${plural(swapLines.length, 'line')} to swap for a stat the build uses`)
   if (needsNewBase.length) reasons.push(`${plural(needsNewBase.length, 'line')} can only improve on a higher item-level base`)
   if (tiersBelowTop) reasons.push(`${plural(tiersBelowTop, 'tier')} below the top, across its lines`)
   if (wasted.length) reasons.push(`${plural(wasted.length, 'line')} with resistance over the cap`)
@@ -142,6 +151,7 @@ function assess(item: ItemAnalysis, defense: DefenseSummary, attribution: Attrib
     corrupted: item.corrupted,
     rank: null,
     wasted,
+    swapLines,
     needsNewBase,
     tiersBelowTop,
     openSlots,
@@ -165,18 +175,27 @@ export function rankReplacements(
    * the shortfall a replacement closes, the lowest score first and an ungraded slot after every graded one.
    */
   scores?: ReadonlyMap<number, number | null>,
+  /** CHAR-8: `GearReview.swaps`, in order, the list the Overview's gear step comes from. */
+  swaps: readonly Pick<StatSwap, 'slotId' | 'line'>[] = [],
 ): ReplacementRanking {
+  const closesAny = (r: ReplacementPriority) => Number(sum(r.closes) > 0)
+  const swapOrder = (slotId: number) => {
+    const at = swaps.findIndex((s) => s.slotId === slotId)
+    return at === -1 ? swaps.length : at
+  }
   const scoreOrder = (slotId: number) => {
     if (!scores) return 0
     const v = scores.get(slotId)
     return typeof v === 'number' ? v : Number.POSITIVE_INFINITY
   }
-  const assessed = items.filter((i) => i.active).map((i) => assess(i, defense, attribution, tiers))
+  const assessed = items.filter((i) => i.active).map((i) => assess(i, defense, attribution, tiers, swaps))
   const unranked = assessed.filter((a) => a.rarity === 'Unique')
   const ranked = assessed
     .filter((a) => a.rarity !== 'Unique')
     .sort(
       (a, b) =>
+        closesAny(b) - closesAny(a) ||
+        swapOrder(a.slotId) - swapOrder(b.slotId) ||
         sum(b.closes) - sum(a.closes) ||
         scoreOrder(a.slotId) - scoreOrder(b.slotId) ||
         b.needsNewBase.length - a.needsNewBase.length ||

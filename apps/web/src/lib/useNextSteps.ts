@@ -33,7 +33,7 @@ export function useNextSteps({
         findings: stepFindings(a.recommendations),
         unchecked: [...(gearFailed ? ['gear' as const] : []), ...(damageFailed ? ['damage' as const] : [])],
         // C3: step 1 is the verdict's own fix, so the headline and the steps don't name two different firsts.
-        lead: weakestAxis({ defence: defAxis, defense: a.defense, gear: ready ? review : null, damage }),
+        lead: weakestAxis({ defence: defAxis, defense: a.defense, gear: ready ? review : null, damage, level: a.identity.level }),
       }),
     [a, defAxis, review, ready, damage, gearFailed, damageFailed],
   )
