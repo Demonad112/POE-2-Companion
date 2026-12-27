@@ -18,7 +18,7 @@ const step = (id: string) => roadmapSteps.find((s) => s.id === id)!;
 const gate = (id: string) => benchmarkGates.find((g) => g.id === id)!;
 
 describe("1.0.1 changes", () => {
-  it("list the six changes, dated 1.0.1, and don't claim GGG's notes as the source", () => {
+  it("list the six changes, dated 1.0.1, from GGG's notes apart from the tablet row's research", () => {
     expect(oneZeroOneDeltas.map((d) => d.id)).toEqual([
       "delta-1-0-1-sevira",
       "delta-1-0-1-armaments",
@@ -28,13 +28,15 @@ describe("1.0.1 changes", () => {
       "delta-1-0-1-tablets",
     ]);
     for (const d of oneZeroOneDeltas) {
-      expect(d.source, d.id).toMatchObject({ asOfPatch: "1.0.1", sourceDoc: "guides-1.0", verified: "confirmed" });
-      expect(d.source.note, d.id).toContain("weren't opened");
+      const research = d.id === "delta-1-0-1-tablets";
+      expect(d.source, d.id).toMatchObject({ asOfPatch: "1.0.1", sourceDoc: research ? "guides-1.0" : "patch-notes-1.0", verified: "confirmed" });
+      if (!research) expect(d.source.note, d.id).toContain("community/post/24252");
+      expect(JSON.stringify(d.now), d.id).not.toMatch(/still shows its 1\.0 text/);
     }
   });
 
-  it("leave the checked patch alone until someone reads the notes", () => {
-    expect(CHECKED_GAME.patch).toBe("1.0.0c");
+  it("move the checked patch to 1.0.1 Hotfix 5 once its notes are read", () => {
+    expect(CHECKED_GAME).toMatchObject({ patch: "1.0.1", hotfix: 5 });
   });
 
   it("take Armaments of Evil off the trap list and out of its search string", () => {

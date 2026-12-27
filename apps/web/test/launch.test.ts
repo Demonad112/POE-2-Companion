@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseLaunchAt } from "@/lib/constants";
 import { DAY_MS, formatLaunchLocal, launchPhase, launchText } from "@/lib/launch";
-import { CHECKED_GAME, DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL, gameDataState } from "@/data/dataStatus";
+import { DATA_STATUS, SHIPPED_RELEASE, STATE_LABEL, gameDataState } from "@/data/dataStatus";
 import dataVersion from "../../../packages/data/generated/version.json";
 import { engineTreeText } from "@poe2/core";
 
@@ -52,7 +52,7 @@ describe("NEXT_PUBLIC_LAUNCH_AT parsing", () => {
 describe("release status", () => {
   it("distinguishes a matching snapshot, a point-patch gap and an incompatible tree", () => {
     expect(gameDataState(dataVersion, dataVersion.gameVersion)).toBe("current");
-    expect(gameDataState(dataVersion, CHECKED_GAME.patch)).toBe("partial");
+    expect(gameDataState({ ...dataVersion, gameVersion: "1.0.1" }, "1.0.0c")).toBe("partial");
     expect(gameDataState(dataVersion, "1.1.0")).toBe("stale");
     expect(gameDataState({}, "1.0.0")).toBe("stale");
   });

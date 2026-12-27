@@ -15,6 +15,39 @@
         "Rare Monster Packs in Desert Areas have a 15% increased chance to have an Additional Rare Monster",
         "Rare Monsters in Desert Areas have a 20% increased chance of Monster Modifiers"
       ]
+    },
+    {
+      "node": 59874,
+      "name": "Armaments of Evil",
+      "patch": "1.0.1",
+      "source": "https://pathofexile2.com/community/post/24252",
+      "checked": "2026-12-27",
+      "wording": "From the 1.0.1 patch notes (read on PoE2DB's copy); the in-game lines may be worded differently.",
+      "remove": [
+        "Tier 5 Rare Equipment dropped by Abyssal monsters have a Desecrated Modifier"
+      ],
+      "add": [
+        "Select one effect for Tier 5 Rare Equipment dropped by Abyssal monsters",
+        "1 Desecrated Modifier, a 10% chance of 2 Desecrated Modifiers, or maximum sockets"
+      ]
+    },
+    {
+      "node": 45795,
+      "name": "On the Wind",
+      "patch": "1.0.1",
+      "source": "https://pathofexile2.com/community/post/24252",
+      "checked": "2026-12-27",
+      "wording": "The new option is from the 1.0.1 patch notes (read on PoE2DB's copy) and may be worded differently in game. The Faster and Stable lines are the 1.0 text, split one option per line.",
+      "remove": [
+        "Select between faster or stable Azmeri Spirits",
+        "\nAzmeri Spirits have 50% increased Movement Speed\nAzmeri Spirits no longer dematerialise when there are no players nearby"
+      ],
+      "add": [
+        "Select between faster, stable or trapped Azmeri Spirits",
+        "Faster: Azmeri Spirits have 50% increased Movement Speed",
+        "Stable: Azmeri Spirits no longer dematerialise when there are no players nearby",
+        "Trapped: Azmeri Spirits are trapped in brambles and don't influence any monsters until released"
+      ]
     }
   ]
 }

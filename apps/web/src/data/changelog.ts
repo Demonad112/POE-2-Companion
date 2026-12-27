@@ -18,6 +18,20 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '1.0.1',
+    date: '2026-12-27',
+    items: [
+      {
+        kind: 'game',
+        text: {
+          basic: 'The guide is now checked against patch 1.0.1 and its five hotfixes. The Atlas map shows the new Armaments of Evil and On the Wind options.',
+          pro: 'The guide is now checked against GGG’s 1.0.1 notes and Hotfixes 1 to 5. The Atlas map shows Armaments of Evil’s three choices and On the Wind’s new bramble option. Secrets of the Ancients keeps its 1.0 text, because Hotfix 5 turned its new effect off for now.',
+        },
+        source: { label: 'GGG’s 1.0.1 patch notes', href: 'https://pathofexile2.com/community/post/24252' },
+      },
+    ],
+  },
+  {
+    patch: '1.0.1',
     date: '2026-12-26',
     items: [
       {

@@ -8,7 +8,7 @@ test('the status list on About the data says what works, with a text label per s
   const list = page.getByRole('region', { name: 'What works right now' })
   await expect(list).toBeVisible()
   const versions = list.getByTestId('release-versions')
-  await expect(versions).toContainText('1.0.0c Hotfix 5')
+  await expect(versions).toContainText('1.0.1 Hotfix 5')
   await expect(versions).toContainText(`${dataVersion.gameVersion} · Extracted ${dataVersion.extractedAt}`)
   await expect(versions).toContainText(`PoB2 ${dataVersion.pobVersion} · pob-calc-v`)
   await expect(list.getByRole('link', { name: /Paste a Path of Building code/ })).not.toContainText('Partial')

@@ -3,19 +3,21 @@
 // Fails with a plain message when the site is behind:
 //   - PoB: the latest PathOfBuilding-PoE2 release vs vendor/pob2/PIN.json, generated/version.json and the browser
 //     engine lock (apps/web/pob-calc.lock.json). These three also have to agree with each other.
-//   - Game: the newest patch on GGG's patch-notes forum vs CHECKED_GAME in apps/web/src/data/checkedGame.ts.
-//     A newer letter patch or league line fails; a newer hotfix only warns. If the forum can't be read (blocked,
+//   - Game: the newest patch and hotfix on PoE2DB vs CHECKED_GAME in apps/web/src/data/checkedGame.ts. PoE2DB's home
+//     page links a Version_<patch> page per patch, and that page carries the notes and every hotfix. GGG's own pages
+//     need a browser, and its old Early Access forum stopped at 0.5.5h.
+//     A newer letter patch or league line fails; a newer hotfix only warns. If a page can't be read (blocked,
 //     challenge page, layout change) the game half warns instead of failing, so a bad fetch never reads as "current".
-//     The same goes for a forum whose newest patch is older than CHECKED_GAME: it can't see the patches that matter.
+//     The same goes for a source whose newest patch is older than CHECKED_GAME: it can't see the patches that matter.
 // No issues, no PRs: a failed scheduled run is the notification.
-// Usage: node scripts/pob2/freshness.mjs   (env: GITHUB_TOKEN, POB_RELEASE_REPO, PATCH_NOTES_URL)
+// Usage: node scripts/pob2/freshness.mjs   (env: GITHUB_TOKEN, POB_RELEASE_REPO, PATCH_INDEX_URL)
 import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const POB_RELEASE_REPO = process.env.POB_RELEASE_REPO ?? 'PathOfBuildingCommunity/PathOfBuilding-PoE2';
-export const PATCH_NOTES_URL = process.env.PATCH_NOTES_URL ?? 'https://www.pathofexile.com/forum/view-forum/2212';
+export const PATCH_INDEX_URL = process.env.PATCH_INDEX_URL ?? 'https://poe2db.tw/';
 
 /** "v0.27.0" / "pob-calc-v0.27.0-1" / "0.27.0" → [0, 27, 0]; null if none. */
 export function semver(text) {
@@ -49,6 +51,34 @@ export function newestPatch(html) {
     const key = patchKey(found.patch, found.hotfix);
     if (key && (!best || compareKeys(key, patchKey(best.patch, best.hotfix)) > 0)) best = found;
   }
+  return best;
+}
+
+/** PoE2DB's home page → the newest Version_<patch> link as { patch, url }, or null. Links write the letter in capitals. */
+export function newestVersionLink(html, base) {
+  let best = null;
+  for (const m of String(html).matchAll(/href=["']([^"']*\/Version_(\d+\.\d+\.\d+[a-z]?))["']/gi)) {
+    const patch = m[2].toLowerCase();
+    const key = patchKey(patch);
+    if (key && (!best || compareKeys(key, patchKey(best.patch)) > 0)) best = { patch, url: new URL(m[1], base).href };
+  }
+  return best;
+}
+
+/**
+ * A PoE2DB Version_<patch> page → that patch with its newest hotfix. Takes "1.0.1 Hotfix 5" and a bare "Hotfix 5"
+ * heading; a hotfix named for another patch never counts, and a newer patch named on the page wins.
+ */
+export function newestOnVersionPage(html, patch) {
+  let best = { patch: patch.toLowerCase(), hotfix: 0 };
+  const consider = (found) => {
+    const key = patchKey(found.patch, found.hotfix);
+    if (key && compareKeys(key, patchKey(best.patch, best.hotfix)) > 0) best = found;
+  };
+  const named = newestPatch(html);
+  if (named) consider(named);
+  for (const m of String(html).matchAll(/(?<!\d+\.\d+\.\d+[a-z]?\s*)\bHotfix\s*#?\s*(\d+)/gi))
+    consider({ patch: patch.toLowerCase(), hotfix: Number(m[1]) });
   return best;
 }
 
@@ -88,15 +118,15 @@ export function evaluate({ pin, version, lock, checked, latestPob, latestGame })
     else notes.push(`PoB ${pin.manifestVersion} is the latest release (${latestPob}).`);
   }
 
-  if (latestGame == null) warnings.push(`Could not read the patch-notes forum (${PATCH_NOTES_URL}), so the game patch was not checked. Last hand check: ${label(checked)}.`);
+  if (latestGame == null) warnings.push(`Could not read PoE2DB's patch pages (${PATCH_INDEX_URL}), so the game patch was not checked. Last hand check: ${label(checked)}.`);
   else {
     const have = patchKey(checked.patch, checked.hotfix);
     const live = patchKey(latestGame.patch, latestGame.hotfix);
     if (!have) errors.push(`CHECKED_GAME.patch "${checked.patch}" is not a patch like 1.0.0c.`);
     else if (compareKeys(live.slice(0, 4), have.slice(0, 4)) > 0)
-      errors.push(`The game is a patch ahead of the site: GGG has posted ${label(latestGame)}, and the site was last checked against ${label(checked)}. Review the patch notes, update the content, then CHECKED_GAME in apps/web/src/data/checkedGame.ts.`);
+      errors.push(`The game is a patch ahead of the site: PoE2DB lists ${label(latestGame)}, and the site was last checked against ${label(checked)}. Review the patch notes, update the content, then CHECKED_GAME in apps/web/src/data/checkedGame.ts.`);
     else if (compareKeys(live, have) < 0)
-      warnings.push(`The patch-notes forum's newest patch is ${label(latestGame)}, older than the checked ${label(checked)}, so this check can't see 1.0 patches, check by hand on GGG's site.`);
+      warnings.push(`PoE2DB's newest patch is ${label(latestGame)}, older than the checked ${label(checked)}, so this check can't see the newest patches, check by hand on GGG's site.`);
     else if (live[4] > have[4])
       warnings.push(`A newer hotfix is out: ${label(latestGame)} (site checked against ${label(checked)}). Read it and bump CHECKED_GAME.hotfix if nothing needs changing.`);
     else notes.push(`Game patch ${label(checked)} matches the newest patch notes (${label(latestGame)}).`);
@@ -123,10 +153,16 @@ async function latestPobRelease() {
 }
 
 async function latestGamePatch() {
+  const get = async (url) => {
+    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (poe2-companion freshness check)' } });
+    return res.ok ? res.text() : null;
+  };
   try {
-    const res = await fetch(PATCH_NOTES_URL, { headers: { 'user-agent': 'Mozilla/5.0 (poe2-companion freshness check)' } });
-    if (!res.ok) return null;
-    return newestPatch(await res.text());
+    const home = await get(PATCH_INDEX_URL);
+    const link = home && newestVersionLink(home, PATCH_INDEX_URL);
+    if (!link) return null;
+    const page = await get(link.url);
+    return page ? newestOnVersionPage(page, link.patch) : null;
   } catch {
     return null;
   }

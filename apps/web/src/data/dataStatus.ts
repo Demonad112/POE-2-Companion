@@ -75,10 +75,10 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
     id: "endgame-guides",
     label: "Endgame Checklist and Atlas",
     state: "partial",
-    contentPatch: "1.0.0c",
+    contentPatch: "1.0.1",
     note: {
       basic: "Follow the Checklist into maps, then use Atlas to plan your points.",
-      pro: "The progression guide covers 1.0 and the Atlas notes include 1.0.0c changes. The graph is a separate snapshot. See the individual steps for sources and verification.",
+      pro: "The progression guide covers 1.0 and the Atlas notes include 1.0.1 changes. The graph is a separate snapshot. See the individual steps for sources and verification.",
     },
     href: "/checklist",
   },
