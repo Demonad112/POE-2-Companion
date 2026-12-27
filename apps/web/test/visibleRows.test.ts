@@ -29,8 +29,60 @@ import { defaultState, parsePersisted } from "@/lib/storage";
 import { isShown } from "@/lib/visibleRows";
 
 const HIDDEN_STEP = "step-build-strength-fork";
+// Batch 7 hid the steps no 1.0 page backs (checked 2026-12-27).
+const HIDDEN_STEPS = [
+  "step-hilda-contract",
+  "step-build-strength-fork",
+  "step-doryani-revival",
+  "step-delirium-part1",
+  "step-abyss-breach",
+  "step-level85-ascendancy",
+  "step-spend-full-tree",
+  "step-close-out-tree",
+  "step-chain-hilda",
+  "step-chain-vaal-temple",
+  "step-juiced-loop",
+];
 const HIDDEN_MISTAKE = "m-ritual-tablets-during-bodach-parts";
+const BATCH7_MISTAKES = [
+  "m-defenses-before-tiers",
+  "m-spread-atlas-points",
+  "m-ignore-waystone-sustain",
+  "m-rush-t15",
+  "m-skip-fortress",
+  "m-master-swap",
+  "m-burn-tablets-early",
+  "m-overstack-rarity",
+  "m-corrupt-last-map",
+  "m-difficulty-nodes",
+  "m-golden-rule-tablets-while-questing",
+  "m-atlas-trap-nodes",
+  "m-clearing-maps-pre-atlas",
+  "m-clearing-fortress-nodes",
+  "m-quest-divinity-expectation",
+  "m-boss-before-mechanic",
+  "m-lineage-nodes-late",
+  "m-alch-low-tiers",
+];
+const BATCH7_CLUSTERS = [
+  "cluster-essence-corrupted-zone",
+  "cluster-magic-monster-cleansed-area",
+  "cluster-lineage-support-nodes",
+  "cluster-doryani-exploration",
+  "cluster-generic-quantity-rarity",
+  "cluster-closeout-sequencing",
+  "cluster-undergeared-opener",
+  "cluster-breach-monster-count",
+  "cluster-abyss-rogue-exile",
+  "cluster-delirium-part1-willow",
+  "cluster-delirium-part2-simulacrum",
+  "cluster-ritual-subtree",
+  "cluster-ritual-tablet-reroll",
+  "cluster-ritual-tablet-sacrifice",
+  "cluster-ritual-tablet-omens",
+];
 const HIDDEN_DELTAS = ["delta-hall-spawns", "delta-rakiata", "delta-azmeri"];
+const BATCH7_DELTAS = ["delta-fortress-unlock", "delta-boss-resists", "delta-expedition", "delta-delirium"];
 const HIDDEN_LEAGUE = [
   "campaign-league-a4-blood-behind-bars",
   "campaign-league-a5-blood-beneath-the-tombs",
@@ -42,21 +94,21 @@ const hiddenIn = <T extends Parameters<typeof isShown>[0] & { id: string }>(rows
 
 describe("what stays hidden after batch 6", () => {
   it("is exactly the rows with no 1.0 source", () => {
-    expect(hiddenIn(roadmapSteps)).toEqual([HIDDEN_STEP]);
-    expect(hiddenIn(commonMistakes)).toEqual([HIDDEN_MISTAKE]);
-    expect(hiddenIn(patchDeltas)).toEqual(HIDDEN_DELTAS);
-    expect(hiddenIn(atlasClusters)).toEqual([]);
+    expect(hiddenIn(roadmapSteps)).toEqual(HIDDEN_STEPS);
+    expect(hiddenIn(commonMistakes).sort()).toEqual([HIDDEN_MISTAKE, ...BATCH7_MISTAKES].sort());
+    expect(hiddenIn(patchDeltas).sort()).toEqual([...HIDDEN_DELTAS, ...BATCH7_DELTAS].sort());
+    expect(hiddenIn(atlasClusters).sort()).toEqual([...BATCH7_CLUSTERS].sort());
     expect(hiddenIn(memoryForks)).toEqual([]);
     expect(hiddenIn(leagueRows)).toEqual(HIDDEN_LEAGUE);
     expect(hiddenIn(essences)).toEqual([]);
-    expect(hiddenIn(tierBreakpoints.map((r) => ({ ...r, id: r.tier })))).toEqual([]);
+    expect(hiddenIn(tierBreakpoints.map((r) => ({ ...r, id: r.tier })))).toEqual(["T11"]);
   });
 
-  it("leaves 31 steps, 42 Atlas entries, 18 mistakes, 7 patch rows and 15 league rows", () => {
-    expect(orderedSteps).toHaveLength(31);
-    expect(progressTotals().atlasTotal).toBe(42);
-    expect(commonMistakes.filter(isShown)).toHaveLength(18);
-    expect(patchDeltas.filter(isShown)).toHaveLength(7);
+  it("leaves 21 steps, 27 Atlas entries, no mistakes, 3 patch rows and 15 league rows", () => {
+    expect(orderedSteps).toHaveLength(21);
+    expect(progressTotals().atlasTotal).toBe(27);
+    expect(commonMistakes.filter(isShown)).toHaveLength(0);
+    expect(patchDeltas.filter(isShown)).toHaveLength(3);
     expect(leagueRows.filter(isShown)).toHaveLength(15);
   });
 
@@ -72,7 +124,7 @@ describe("what stays hidden after batch 6", () => {
       ...progressGroups().flatMap((g) => g.ids),
       ...searchIndex.map((e) => e.id),
     ];
-    for (const id of [HIDDEN_STEP, HIDDEN_MISTAKE]) expect(listed, id).not.toContain(id);
+    for (const id of [...HIDDEN_STEPS, HIDDEN_MISTAKE, ...BATCH7_MISTAKES, ...BATCH7_CLUSTERS]) expect(listed, id).not.toContain(id);
   });
 
   it("keeps saved ticks on hidden ids, without counting them", () => {
@@ -89,14 +141,14 @@ describe("what stays hidden after batch 6", () => {
 });
 
 describe("shown step numbers", () => {
-  it("run 1..31 with no gap, matching the Next step card's position", () => {
+  it("run 1..21 with no gap, matching the Next step card's position", () => {
     const shown = orderedSteps.map((step) => {
       const row = createElement(ChecklistStep, { step, gates: [], avoid: [], isNext: false });
       const html = renderToStaticMarkup(createElement(PersistedStateProvider, null, row));
       return Number(html.match(/>#(?:<!-- -->)?(\d+)</)?.[1]);
     });
-    expect(shown).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
-    // NextStepCard counts "Step n of 31" by position in these summaries.
+    expect(shown).toEqual(Array.from({ length: 21 }, (_, i) => i + 1));
+    // NextStepCard counts "Step n of 21" by position in these summaries.
     expect(stepSummaries().map((s) => s.id)).toEqual(orderedSteps.map((s) => s.id));
   });
 });
@@ -124,8 +176,6 @@ describe("single unverified sentences", () => {
   const step = (id: string) => orderedSteps.find((s) => s.id === id)!;
 
   it("are gone while their rows stay", () => {
-    expect(step("step-doryani-revival").tips ?? []).toEqual([]);
-    expect(step("step-juiced-loop").tips ?? []).toEqual([]);
     expect(ATLAS_POINT_SOURCES.pro).not.toContain("Precursor Tower");
     expect(step("step-chain-ritual").tips ?? []).toEqual([]);
     expect(JSON.stringify(step("step-enigma-chambers").tips)).not.toContain("portal out");

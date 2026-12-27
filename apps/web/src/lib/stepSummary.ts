@@ -32,7 +32,7 @@ export function stepSummaries(): StepSummary[] {
     description: step.why ?? step.description,
     actionItems: step.actionItems ?? [],
     gates: benchmarkGates
-      .filter((g) => step.benchmarkGateIds?.includes(g.id))
+      .filter((g) => isShown(g) && step.benchmarkGateIds?.includes(g.id))
       .map((g) => ({ id: g.id, label: g.label, hard: g.severity === "hard-gate" })),
     avoid: commonMistakes
       .filter((m) => isShown(m) && step.relatedMistakeIds?.includes(m.id))

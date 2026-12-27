@@ -77,8 +77,9 @@ describe("other rows a source settles", () => {
     expect(row.description).not.toContain("King in the Mists →");
   });
 
-  it("shows the Delirium and Trial reward patch rows", () => {
-    expect(patchDeltas.filter(isShown).map((d) => d.id)).toEqual(expect.arrayContaining(["delta-delirium", "delta-trials-bonuses"]));
+  it("shows the Trial reward patch row (batch 7 hid the 0.5.5 Delirium row)", () => {
+    expect(patchDeltas.filter(isShown).map((d) => d.id)).toContain("delta-trials-bonuses");
+    expect(patchDeltas.filter(isShown).map((d) => d.id)).not.toContain("delta-delirium");
     expect(patchDeltas.find((d) => d.id === "delta-trials-bonuses")!.now).not.toContain("Exceptional");
   });
 
@@ -88,7 +89,8 @@ describe("other rows a source settles", () => {
   });
 
   it("shows the tier table with 35% movement speed above T15", () => {
-    expect(tierBreakpoints.filter(isShown)).toHaveLength(4);
+    // Batch 7 hid the T11 row, which only 0.5.x videos back.
+    expect(tierBreakpoints.filter(isShown).map((t) => t.tier)).toEqual(["T1", "T6–T7", "T15"]);
     expect(tierBreakpoints.find((t) => t.tier === "T15")!.unlocks).toContain("item level 82");
   });
 

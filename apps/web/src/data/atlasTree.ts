@@ -135,7 +135,7 @@ export const atlasClusters: AtlasCluster[] = [
     order: 12,
     group: "early-progression",
     description: "Essence path into corrupted-zone passives (Cataclysm's Wake / Heart of Corruption in 1.0).",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-magic-monster-cleansed-area",
@@ -143,7 +143,7 @@ export const atlasClusters: AtlasCluster[] = [
     order: 13,
     group: "early-progression",
     description: "Magic-monster path (Evolving Throngs) into cleansed-area passives (Gift of the Cleansed / Healing the Land).",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-mountain-mastery-tablets",
@@ -175,7 +175,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "early-progression",
     description:
       "Chance for extra Lineage Support gems from anomaly maps (Forest Mastery in 1.0 also offers +60% Lineage Support chance). Allocate before running any anomaly map or Jado quest.",
-    source: video05Source(["VSeDfybR3Cc@21:17", "lsu7-ITJe_M@17:08"]),
+    source: video05Source(["VSeDfybR3Cc@21:17", "lsu7-ITJe_M@17:08"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-propagating-secrets",
@@ -199,7 +199,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "general",
     description:
       "Stitch the Flesh (+1 revive), Hidden Patterns, Remnants of the Greatness, then Map Irradiation or Volatile Connection. Path outward from a Fortress wall tower in one direction only, clearing corrupted nexuses for Doryani points, to find a Matriarch/Patriarch Hall pair outside the walls for the non-quest Origin Core.",
-    source: video05Source(["VSeDfybR3Cc@22:18", "uMHfOL8sT6I@10:40"]),
+    source: video05Source(["VSeDfybR3Cc@22:18", "uMHfOL8sT6I@10:40"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-generic-quantity-rarity",
@@ -208,7 +208,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "general",
     description:
       "Remaining points once the Precursor Fortress is complete go here before finishing out mechanic sub-trees. Fubgun: search \"rare\" and \"tablet\" in the tree and take them all. Leave the city/middle-region nodes for last if you farm outside cities.",
-    source: video05Source(["-R5KjDJQu9w@09:04", "-R5KjDJQu9w@08:19", "VSeDfybR3Cc@24:20"]),
+    source: video05Source(["-R5KjDJQu9w@09:04", "-R5KjDJQu9w@08:19", "VSeDfybR3Cc@24:20"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-closeout-sequencing",
@@ -217,7 +217,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "general",
     description:
       "Recommended order: Ritual → Vaal Temple → Delirium (hardest last). Past ~120 total points, allocation order stops mattering much.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
 
   {
@@ -227,7 +227,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "general",
     description:
       "Shrine cluster → magic-monster circle → Eons of Contamination (irradiated tablets, T6+/area 70+) → Chosen Path (Rogue Exiles) → Journey Ahead. (0.5.5 nodes No Simple Battles, Valuable Paths, Specialized Seeker, Archaeological Interest were removed in 1.0.)",
-    source: video05Source(["jOU2zNgLxJ0@08:22", "jOU2zNgLxJ0@10:07"]),
+    source: video05Source(["jOU2zNgLxJ0@08:22", "jOU2zNgLxJ0@10:07"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-desert-adept",
@@ -273,7 +273,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "breach",
     description: "Increases monster count in breach encounters for more Hiveblood.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-breach-sole-purpose",
@@ -306,7 +306,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "abyss",
     description: "Rogue Exile nodes paired with Abyss tablets.",
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-abyss-balance-of-power",
@@ -329,7 +329,7 @@ export const atlasClusters: AtlasCluster[] = [
     mechanic: "delirium",
     description:
       "Do at T11, mid-progression. Kill 5 map bosses with delirium mirror fog active to unlock amulet anointing.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-delirium-part1-emotions",
@@ -350,7 +350,7 @@ export const atlasClusters: AtlasCluster[] = [
     mechanic: "delirium",
     description:
       "Save for last — hardest mechanic. Kill the map boss's mirrored copy alongside the original, spread fog to spawn a Simulacrum (7-stage fight), then bring the Raven's Reflection key to the Withered Willow to fight Tangmazu for the remaining tree points.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
 
   // --- Mechanic sub-trees: Ritual ---
@@ -363,7 +363,8 @@ export const atlasClusters: AtlasCluster[] = [
     description:
       "Defer Tribute to fish Omens/chase uniques. 0.5.5 fixed Invigorated Sacrifices granting far more Tribute than intended, so Tribute totals from pre-0.5.5 guides may run high.",
     source: strategySource({
-      note: "Invigorated Sacrifices fix is from the 0.5.5 patch notes.",
+      verified: "unverified",
+      note: "Invigorated Sacrifices fix is from the 0.5.5 patch notes. Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27.",
     }),
   },
   {
@@ -384,7 +385,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "ritual",
     description: "Mandatory tablet modifier — aim for 28-30% if running only one.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-ritual-tablet-sacrifice",
@@ -393,7 +394,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "ritual",
     description: "Secondary tablet modifier priority.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "cluster-ritual-tablet-omens",
@@ -402,7 +403,7 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "ritual",
     description: "Tablet modifier priority for Omen-focused setups.",
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
 
   {

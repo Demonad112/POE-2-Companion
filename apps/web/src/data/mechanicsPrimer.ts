@@ -1,23 +1,23 @@
 import type { PrimerFact, SourceRef, TierBreakpoint } from "@/lib/types";
-import { guides10Source, video05Source, videoSource } from "./sourceMeta";
+import { guides10Source, research10Source, video05Source } from "./sourceMeta";
 
 /** "Before your first map" facts — the rules the endgame never explains. */
 export const primerFacts: PrimerFact[] = [
   {
     id: "primer-tiers",
     topic: "Tiers and area level",
-    short: "Each tier makes the map harder and the loot better. T11–15 (red) is real endgame.",
+    short: "Each tier makes the map harder and the loot better.",
     detail:
-      "T1 is area level 65 and each tier adds 1, up to T15 at 79; T1–5 are white, T6–10 yellow, T11–15 red. T16 (area 80) only comes from Vaal-corrupting a T15, which can also drop it to T14.",
-    source: video05Source(["jOU2zNgLxJ0@08:22", "5Vp_3gUFbwI@00:45"]),
+      "T1 is area level 65 and each tier adds 1, up to T16 at 80. T16 only comes from Vaal-corrupting a T15, which can also drop it to T14.",
+    source: research10Source("Overgear's 1.0 endgame guide (Dec 18) for the area levels; the Vaal Orb rule from the research."),
   },
   {
     id: "primer-mods",
     topic: "Waystone modifiers",
     short: "Waystone mods make the map harder and cost you a revive each. Add only what you can handle.",
     detail:
-      "Mods only make the map harder; the Waystone's built-in stat is what raises rewards. Each mod also removes one of your 6 revives, so a 6-mod map gives one attempt.",
-    source: video05Source(["zMFBAr1a6SA@02:04", "yHLuC_pnFco@05:24"]),
+      "Mods only make the map harder; the Waystone's built-in stat is what raises rewards. Each mod also removes one of your 6 revives, so a 6-mod map has none left.",
+    source: research10Source("ConquestCapped (Dec 12) and EZG (Dec 24) 1.0 endgame guides; revive count from the research."),
   },
   {
     id: "primer-boss-death",
@@ -25,7 +25,7 @@ export const primerFacts: PrimerFact[] = [
     short: "Die to the boss and the rest of the map is gone. Do side content first.",
     detail:
       "The boss resets to full life and the rest of the map empties. Do side objectives before the boss.",
-    source: video05Source(["yHLuC_pnFco@06:56"]),
+    source: video05Source(["yHLuC_pnFco@06:56"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "primer-tablet-slots",
@@ -33,7 +33,7 @@ export const primerFacts: PrimerFact[] = [
     short: "More Waystone mods means more tablet slots: magic holds 1, rare 2, six mods 3.",
     detail:
       "A magic Waystone holds 1 tablet. A rare with 3+ mods (Alchemy, or Transmute + Augment + Regal) holds 2, and six mods (Alchemy + 2 Exalts) holds 3.",
-    source: video05Source(["yHLuC_pnFco@09:14"]),
+    source: research10Source("Slot counts from the research; EZG's 1.0 endgame guide (Dec 24) confirms that slots depend on the Waystone and its modifiers."),
   },
   {
     id: "primer-tablet-mods",
@@ -41,17 +41,15 @@ export const primerFacts: PrimerFact[] = [
     short: "Tablets get more mods as you beat the Arbiters. Every tablet mod is pure upside.",
     detail:
       "Tablets start with 2 mods, rise to 3 after Arbiter of Ash and to 4 with Divine Power, an Atlas passive you can reach after Arbiter of Divinity. Every tablet mod is a pure bonus, unlike Waystone mods.",
-    source: video05Source(["lsu7-ITJe_M@12:07", "lsu7-ITJe_M@13:08"], {
-      note: "Divine Power (+1 Maximum Modifier) is from the 1.0 Atlas tree data; it replaced 0.5.5's node.",
-    }),
+    source: research10Source("Mod caps from the research; Divine Power (+1 Maximum Modifier) from the 1.0.1 Atlas tree data."),
   },
   {
     id: "primer-powerful-boss",
     topic: "Climbing tiers",
-    short: "To climb tiers, kill Powerful Map Bosses (red icon) or use the 3-for-1 bench.",
+    short: "To climb tiers, kill Powerful Map Bosses or use the 3-for-1 bench.",
     detail:
-      "Only Powerful Map Boss nodes (red demon icon) drop a Waystone one tier higher, and the 3-for-1 Forgemaster's Bench is the only other way up. Doryani sells one tier below your best map and restocks each level-up.",
-    source: videoSource(["uMHfOL8sT6I@03:03", "uMHfOL8sT6I@01:32"]),
+      "Only a Powerful Map Boss drops a Waystone one tier higher, and the 3-for-1 Forgemaster's Bench is the only other way up. Doryani sells Waystones one tier below your highest completed map.",
+    source: guides10Source("ConquestCapped (Dec 12), Overgear (Dec 18) and EZG (Dec 24) 1.0 endgame guides."),
   },
   {
     id: "primer-atlas-points",
@@ -92,7 +90,7 @@ export const tierBreakpoints: TierBreakpoint[] = [
     unlocks:
       "T1 flat damage (rings/gloves), T1–2 life, T2 resistances/defences, +3 amulets, T2 weapon physical, level-18 gems",
     purpose: "The gearing checkpoint — best power per risk; park here until geared",
-    source: video05Source(["VSeDfybR3Cc@09:07", "VSeDfybR3Cc@10:07"]),
+    source: video05Source(["VSeDfybR3Cc@09:07", "VSeDfybR3Cc@10:07"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     tier: "T15",

@@ -137,7 +137,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     category: "Strategy",
     href: "/dashboard",
   })),
-  ...pinnacleBosses.map((b): SearchEntry => ({
+  ...pinnacleBosses.filter(isShown).map((b): SearchEntry => ({
     id: b.id,
     title: b.name,
     subtitle: b.notes ?? b.gatingRequirements[0] ?? "",

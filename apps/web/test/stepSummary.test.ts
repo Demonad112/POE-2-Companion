@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { orderedSteps } from "@/lib/roadmapOrder";
 import { progressTotals, stepSummaries } from "@/lib/stepSummary";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
+import { benchmarkGates } from "@/data/benchmarks";
+import { commonMistakes } from "@/data/commonMistakes";
 import { isShown } from "@/lib/visibleRows";
 
 describe("stepSummaries", () => {
@@ -13,11 +15,13 @@ describe("stepSummaries", () => {
     summaries.forEach((s, i) => expect(s.actionItems).toEqual(orderedSteps[i]!.actionItems ?? []));
   });
 
-  it("resolves every gate and mistake a step names", () => {
+  it("resolves every shown gate and mistake a step names", () => {
+    const shownGates = new Set(benchmarkGates.filter(isShown).map((g) => g.id));
+    const shownMistakes = new Set(commonMistakes.filter(isShown).map((m) => m.id));
     const summaries = stepSummaries();
     orderedSteps.forEach((step, i) => {
-      expect(summaries[i]!.gates.map((g) => g.id).sort()).toEqual([...(step.benchmarkGateIds ?? [])].sort());
-      expect(summaries[i]!.avoid.map((m) => m.id).sort()).toEqual([...(step.relatedMistakeIds ?? [])].sort());
+      expect(summaries[i]!.gates.map((g) => g.id).sort()).toEqual([...(step.benchmarkGateIds ?? [])].filter((id) => shownGates.has(id)).sort());
+      expect(summaries[i]!.avoid.map((m) => m.id).sort()).toEqual([...(step.relatedMistakeIds ?? [])].filter((id) => shownMistakes.has(id)).sort());
     });
   });
 

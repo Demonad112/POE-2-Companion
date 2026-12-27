@@ -14,7 +14,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Endgame is a survival check, not just a DPS check — gear resistances and life before chasing higher Waystone tiers.",
     appliesToStage: ["roadmap", "dashboard"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-spread-atlas-points",
@@ -22,7 +22,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "The good nodes sit deep in each sub-tree. Finish one mechanic before starting another.",
     appliesToStage: ["roadmap", "atlas"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-ignore-waystone-sustain",
@@ -30,7 +30,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Spending every good Waystone without securing sustain nodes/backups stalls your progression entirely.",
     appliesToStage: ["roadmap"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-rush-t15",
@@ -38,7 +38,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Gear up at T11 first. Higher tiers drop better loot, but only pay off if you still clear quickly.",
     appliesToStage: ["roadmap"],
-    source: video05Source(["VSeDfybR3Cc@09:07", "uMHfOL8sT6I@03:03"]),
+    source: video05Source(["VSeDfybR3Cc@09:07", "uMHfOL8sT6I@03:03"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-skip-fortress",
@@ -46,7 +46,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "The Precursor Fortress is your Atlas-point engine, not a side mechanic — don't neglect it in favor of farming loops.",
     appliesToStage: ["roadmap", "atlas"],
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-master-swap",
@@ -54,7 +54,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Running empty maps without the right Master (Jado/Doryani/Hilda) for the activity wastes monster-scaling and reward nodes.",
     appliesToStage: ["dashboard"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-burn-tablets-early",
@@ -62,7 +62,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Mixing tablet types across mechanics in one session, or spending high-roll tablets before your setup can use them, wastes their value.",
     appliesToStage: ["atlas", "dashboard"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-overstack-rarity",
@@ -70,7 +70,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "On high-level gear, Runic Ward replaces some of your defences instead of adding to them.",
     appliesToStage: ["dashboard"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-corrupt-last-map",
@@ -78,7 +78,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Only corrupt surplus Waystones — Vaal Orb corruption has under a 5% success chance to reach T16 and can downgrade to T14.",
     appliesToStage: ["dashboard"],
-    source: strategySource(),
+    source: strategySource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-difficulty-nodes",
@@ -86,7 +86,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "These nodes give more loot but tougher monsters. Skip them if your build struggles.",
     appliesToStage: ["atlas"],
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-golden-rule-tablets-while-questing",
@@ -95,7 +95,7 @@ export const commonMistakes: CommonMistake[] = [
       "Tablets add more of a mechanic and slow its quest. Finish the quest first, then juice.",
     appliesToStage: ["atlas", "roadmap"],
     relatedMechanics: ["abyss", "breach"],
-    source: atlasSource(),
+    source: atlasSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-atlas-trap-nodes",
@@ -104,7 +104,7 @@ export const commonMistakes: CommonMistake[] = [
       "Atlas points can't be refunded. Check the Traps tab on the Atlas page before you spend one.",
     appliesToStage: ["atlas", "roadmap"],
     relatedMechanics: ["abyss", "breach"],
-    source: videoSource(["uMHfOL8sT6I@07:37", "uMHfOL8sT6I@08:23", "5Vp_3gUFbwI@09:12"]),
+    source: videoSource(["uMHfOL8sT6I@07:37", "uMHfOL8sT6I@08:23", "5Vp_3gUFbwI@09:12"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-clearing-maps-pre-atlas",
@@ -112,7 +112,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Mechanics are weak without Atlas points. Boss-rush every map (Essences and Shrines only) while you path to the Fortress icon maps and quest objectives that give core points in 1.0.",
     appliesToStage: ["roadmap"],
-    source: videoSource(["5Vp_3gUFbwI@01:31", "uMHfOL8sT6I@04:35"]),
+    source: videoSource(["5Vp_3gUFbwI@01:31", "uMHfOL8sT6I@04:35"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-clearing-fortress-nodes",
@@ -120,7 +120,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Only path to quest objectives and Fortress maps marked with an icon. In 1.0 only those give core Atlas points, and the Fortress is no longer completed for you.",
     appliesToStage: ["roadmap", "atlas"],
-    source: video05Source(["jOU2zNgLxJ0@02:15", "VSeDfybR3Cc@05:03"]),
+    source: video05Source(["jOU2zNgLxJ0@02:15", "VSeDfybR3Cc@05:03"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-quest-divinity-expectation",
@@ -128,7 +128,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "The first kill doesn't unlock the full tree. In 0.5.5 a second kill did; in 1.0 no kill does. Each kill gives some Atlas points, and the rest of the 75 come from Fortress icon maps and quest rewards.",
     appliesToStage: ["roadmap", "atlas"],
-    source: videoSource(["uMHfOL8sT6I@05:20", "5Vp_3gUFbwI@07:39"]),
+    source: videoSource(["uMHfOL8sT6I@05:20", "5Vp_3gUFbwI@07:39"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-boss-before-mechanic",
@@ -136,7 +136,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "On Atlas-point maps, finish the mechanic before the boss, or the point may not count.",
     appliesToStage: ["roadmap"],
-    source: video05Source(["zMFBAr1a6SA@14:11", "zMFBAr1a6SA@16:14"]),
+    source: video05Source(["zMFBAr1a6SA@14:11", "zMFBAr1a6SA@16:14"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-lineage-nodes-late",
@@ -144,7 +144,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Allocate the anomaly-map Lineage Support drop nodes before any Jado anomaly map — Lineage gems are expensive and the nodes can double the drop.",
     appliesToStage: ["atlas", "roadmap"],
-    source: video05Source(["VSeDfybR3Cc@21:17", "lsu7-ITJe_M@17:08"]),
+    source: video05Source(["VSeDfybR3Cc@21:17", "lsu7-ITJe_M@17:08"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-alch-low-tiers",
@@ -152,7 +152,7 @@ export const commonMistakes: CommonMistake[] = [
     description:
       "Extra mods add little loot while you boss-rush and cost revives. Save Rare Waystones for Powerful Boss nodes.",
     appliesToStage: ["roadmap"],
-    source: videoSource(["uMHfOL8sT6I@03:49", "5Vp_3gUFbwI@02:18"]),
+    source: videoSource(["uMHfOL8sT6I@03:49", "5Vp_3gUFbwI@02:18"], { verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "m-ritual-tablets-during-bodach-parts",
