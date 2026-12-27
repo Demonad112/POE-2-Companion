@@ -2,10 +2,10 @@
  * The mini-calc against PoB on the 1.0 reference codes, with the 1.0 game data (packages/data/generated).
  * Oracles: test/reference/<name>/groups.oracle.json, written by headless PoB2 at vendor/pob2/PIN.json (npm run pob2:oracle).
  *
- * Acceptance bar (unchanged from Batch 3.1): the main skill within 25% of the code's TotalDPS, calibrated. No 1.0
- * reference code meets it today; each one is a known gap below with its PoB reason, and its error is the recorded
- * baseline. Per skill, the uncalibrated estimate's error against PoB's group row is recorded too, so a regression or
- * an improvement shows in the diff. Never widen a baseline without saying why in the PR.
+ * Acceptance bar (unchanged from Batch 3.1): the main skill within 25% of the code's TotalDPS, calibrated. The two trap
+ * codes meet it (STATE item 16, phase 1); each other code is a known gap below with its PoB reason. Every error is the
+ * recorded baseline. Per skill, the uncalibrated estimate's error against PoB's group row is recorded too, so a
+ * regression or an improvement shows in the diff. Never widen a baseline without saying why in the PR.
  */
 
 import { readFileSync } from 'node:fs'
@@ -25,6 +25,7 @@ function data(): OffenceData {
   return {
     bases: gen('bases').bases,
     skillLevels: gen('skill-levels').actives,
+    exposure: gen('skill-levels').exposure,
     skillTypes: ps.actives,
     supports: ps.supports,
     treeNodes: gen('passive-tree').nodes,
@@ -35,16 +36,15 @@ function data(): OffenceData {
 const NOT_ATTACK = 'Not estimated: only attack skills are estimated'
 
 /**
- * Main skill per 1.0 reference code: the recorded error (null: no estimate) and why it misses the 25% bar.
+ * Main skill per 1.0 reference code: the recorded error (null: no estimate) and, past the 25% bar, why it misses.
  * `reason` is core's own reason when it makes no estimate.
  */
 const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | undefined; why: string }> = {
-  'pob2-1-0': { errorPct: null, reason: NOT_ATTACK, why: 'Shrapnel Trap: trap skills are not attacks in core; skill-levels.json has no level row for it' },
-  // PoB2 0.27.0 flags trap skills' stat sets `attack` (exported from the game data), so skill-levels.json carries Fire
-  // Trap and core now estimates it, far under PoB: core applies no trap damage modifiers.
-  'poe2db-shadow-fire-trap-22': { errorPct: -96, reason: undefined, why: 'Fire Trap: core applies no trap damage modifiers (estimated since PoB2 0.27.0 flags it an attack)' },
-  // The main active skill (3) is Dark Consequences, granted by Despair rather than socketed: core lists no input for it.
-  'poe2db-lich-despair-96': { errorPct: null, reason: undefined, why: "the main skill is Despair's granted Dark Consequences, a spell" },
+  'pob2-1-0': { errorPct: -9, reason: undefined, why: 'Shrapnel Trap: within the bar' },
+  'poe2db-shadow-fire-trap-22': { errorPct: -4, reason: undefined, why: 'Fire Trap: within the bar' },
+  // The main active skill (3) is Dark Consequences, granted by the group's support Doedre's Undoing rather than
+  // socketed (PoB Data/Skills/sup_int.lua ChaosFrogExplosionPlayer): core lists no input for it.
+  'poe2db-lich-despair-96': { errorPct: null, reason: undefined, why: "the main skill is Doedre's Undoing's granted Dark Consequences, a triggered spell" },
   'poe2db-lich-essence-drain-96': { errorPct: null, reason: NOT_ATTACK, why: 'Essence Drain is a spell DoT (PoB TotalDPS 0, TotalDotDPS 993,454)' },
   'poe2db-oracle-detonate-dead-90': { errorPct: null, reason: NOT_ATTACK, why: 'Detonate Dead is a spell' },
   'poe2db-smith-of-kitava-shield-wall-99': {
@@ -59,27 +59,42 @@ const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | unde
 
 /** Uncalibrated estimate vs PoB's group row, in percent rounded to a whole number, for every skill core estimates. */
 const SKILL_BASELINE: Record<string, Record<string, number>> = {
-  // PoB2 0.27.0 flags more 1.0 skills `attack` (traps, Blade of Night, Ethereal Knives, Shroud, Viper Strike), so core
-  // now estimates them. Recorded as first baselines, not tuned: traps miss most (core has no trap damage modifiers).
-  // PoB2 0.28.0: Concussive Trap -83 to -85, since PoB's row rose 12.5% with patch 1.0.1's skill data.
-  'pob2-1-0': { 'Blade of Night': 44, 'Concussive Trap': -85, 'Ethereal Knives': 86, 'Freezing Trap': -89, Shroud: -17, 'Viper Strike': 33 },
+  // Hit chance (STATE item 16, phase 1) took out an overestimate that hid other gaps. A likely one: with a dagger in each
+  // hand PoB averages both, and core reads the main hand only (Viper Strike, Blade of Night, Ethereal Knives).
+  // Shroud always hits. Frost Bomb's exposure raises it 18%; without that it would read -3 on the level 22 code, so the
+  // exposure uncovered an overestimate elsewhere in that row, not yet traced.
+  // A later group of the same skill is keyed with its number; PoB folds it into the first, so its row is the first's.
+  'pob2-1-0': {
+    'Blade of Night': -26,
+    'Concussive Trap': -7,
+    'Ethereal Knives': -4,
+    'Freezing Trap': -15,
+    'Shrapnel Trap': -9,
+    'Shrapnel Trap (group 4)': -46,
+    Shroud: -3,
+    'Viper Strike': -31,
+  },
   'poe2db-shadow-fire-trap-22': {
-    'Blade of Night': 34,
-    'Concussive Trap': -91,
-    'Ethereal Knives': 50,
-    'Fire Trap': -96,
-    'Freezing Trap': -94,
-    Shroud: -2,
-    'Viper Strike': 9,
+    'Blade of Night': -26,
+    'Concussive Trap': -4,
+    'Ethereal Knives': 7,
+    'Fire Trap': -4,
+    'Freezing Trap': -4,
+    'Shrapnel Trap': -3,
+    'Shrapnel Trap (group 5)': -37,
+    Shroud: 14,
+    'Viper Strike': -22,
   },
   'poe2db-lich-despair-96': {},
   'poe2db-lich-essence-drain-96': {},
   'poe2db-oracle-detonate-dead-90': {},
-  // Unconfirmed causes (no PoB mechanic isolated yet): Pounce is a wolf minion's attack, core prices it as the player's;
-  // Leap Slam and Shield Charge differ in speed (core 2.44/s vs PoB 1.34/s and 3.05/s) and miss Resolute Technique.
+  // Pounce is used with weapon set 2: its talisman, level and speed now match PoB, and Infernal Cry's added fire and
+  // the "against Burning Enemies" and "within 2 metres" lines are missing. It read 10 with set 1's mace, by chance.
+  // Unconfirmed: Leap Slam and Shield Charge differ in speed (core 2.44/s vs PoB 1.34/s and 3.05/s) and miss
+  // Resolute Technique.
   // Moved at PoB2 0.27.0 with the re-captured group rows and the re-saved code (quest rewards left the Config tab):
-  // Pounce 21 to 10, Leap Slam -25 to -35.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: 10, 'Leap Slam': -35, 'Shield Charge': -76, 'Shield Wall': -96 },
+  // Leap Slam -25 to -35.
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -68, 'Leap Slam': -35, 'Shield Charge': -76, 'Shield Wall': -96 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)
@@ -118,7 +133,7 @@ describe.each(REFS)('mini-calc accuracy (1.0): %s', (name) => {
       if (!s.input) continue
       const truth = rows.find((r) => r.group === s.group && r.skill === s.name)?.TotalDPS
       expect(truth, `${s.name} (group ${s.group}) has a PoB row`).toBeGreaterThan(0)
-      got[s.name] = Math.round((calcPass(s.input).TotalDPS! / truth! - 1) * 100)
+      got[s.name in got ? `${s.name} (group ${s.group})` : s.name] = Math.round((calcPass(s.input).TotalDPS! / truth! - 1) * 100)
     }
     expect(got).toEqual(SKILL_BASELINE[name])
   })

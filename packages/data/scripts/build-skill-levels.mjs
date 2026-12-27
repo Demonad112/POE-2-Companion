@@ -10,6 +10,11 @@
  *              stack (Charged Staff: `charged_staff_attack_{minimum,maximum}_added_lightning_damage_per_stack`), which
  *              PoB adds to other attacks. Only flat values (statInterpolation 1) are kept; any other fails the build.
  *
+ *   hit?       a trap's hit, when the gem's own effect is only the throw: { flags, constants, types (PoB skill types),
+ *              levels: [[baseMultiplier], ...] }. PoB calculates a trap from this effect, which has no cooldown.
+ *   alwaysHits? true when the hit can't be evaded (the `global_always_hit` stat, PoB's cannotBeEvaded); also on `hit`.
+ *   exposure{} skill name -> the Elemental Exposure it puts on the enemy (its constant magnitude).
+ *
  * Only skills whose first stat set is flagged `attack` are kept: an attack's hit is the weapon's damage times
  * `baseMultiplier`, so the table is all the calc needs. Spells, whose base damage is a per-level table of its own,
  * are left out and the mini-calc reports them as "not estimated". Supports are read from pob-skills.json (their
@@ -41,6 +46,12 @@ function buffStatsOf(name, set) {
   return { stats: idx.map((i) => set.stats[i]), levels }
 }
 
+/** Constant stats PoB maps to Fire, Cold and Lightning Exposure (Data/SkillStatMap.lua). */
+const EXPOSURE_STATS = ['active_skill_all_elemental_exposure_magnitude', 'all_exposure_on_hit_magnitude']
+
+/** `{ alwaysHits: true }` for a stat set PoB reads as unevadable (SkillStatMap.lua `global_always_hit`). */
+const alwaysHits = (set) => (set.stats.includes('global_always_hit') ? { alwaysHits: true } : {})
+
 const exported = pobExport('skill-levels')
 const actives = {}
 for (const name of Object.keys(exported.actives).sort()) {
@@ -53,14 +64,32 @@ for (const name of Object.keys(exported.actives).sort()) {
     constants: set.constantStats,
     quality: a.qualityStats ?? [],
     levels: a.levels.map((l) => [l.baseMultiplier ?? 1, l.attackSpeedMultiplier ?? 0, l.cooldown ?? 0, l.storedUses ?? 1, l.levelRequirement ?? 0]),
+    ...alwaysHits(set),
   }
   const buffStats = buffStatsOf(name, set)
   if (buffStats) actives[name].buffStats = buffStats
+  const hit = exported.hits[name]
+  if (hit?.statSet?.baseFlags.includes('attack')) {
+    actives[name].hit = {
+      flags: hit.statSet.baseFlags,
+      constants: hit.statSet.constantStats,
+      types: hit.skillTypes,
+      levels: hit.levels.map((l) => [l.baseMultiplier ?? 1]),
+      ...alwaysHits(hit.statSet),
+    }
+  }
+}
+
+const exposure = {}
+for (const name of Object.keys(exported.actives).sort()) {
+  const row = exported.actives[name].statSet?.constantStats.find(([stat]) => EXPOSURE_STATS.includes(stat))
+  if (row) exposure[name] = row[1]
 }
 
 const out = {
   source: { repo: 'PathOfBuilding-PoE2', commit: pobCommit, license: 'MIT (Path of Building Community)', generatedAt: pobCommitDate },
   actives,
+  exposure,
 }
 writeFileSync(join(outDir, 'skill-levels.json'), JSON.stringify(out))
 writeDataVersion(outDir)
