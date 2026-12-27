@@ -23,23 +23,23 @@ export function CompareCharacters({
   theirName: string
 }) {
   return (
-    <section data-testid="compare-saved" aria-labelledby="compare-saved-title" className="mt-2">
+    <section data-testid="compare-saved" data-surface="data" aria-labelledby="compare-saved-title" className="card mt-2 px-3 sm:px-6">
       <h2 id="compare-saved-title" className="text-base font-semibold text-ink">
         {mineName} and {theirName}
       </h2>
       <p className="mt-1 text-sm text-ink-dim">Saved characters compare as of their last import.</p>
-      <div className="mt-3 border border-line">
-        <table className="tabular w-full text-sm">
-          <thead className="border-b border-line bg-surface-sunken">
+      <div className="mt-3">
+        <table className="w-full text-sm tabular-nums">
+          <thead className="border-b border-line-strong">
             <tr className="text-left text-xs text-ink-mute">
-              <th scope="col" className="px-3 py-2 font-normal">
+              <th scope="col" className="px-2 py-2 font-normal">
                 Stat
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium break-words text-ink-dim">
+              <th scope="col" className="px-2 py-2 text-right font-medium break-words text-ink-dim">
                 {mineName}
                 <span className="block font-normal text-ink-mute">Now</span>
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium break-words text-ink-dim">
+              <th scope="col" className="px-2 py-2 text-right font-medium break-words text-ink-dim">
                 {theirName}
                 <span className="block font-normal text-ink-mute">{when(theirs.at)}</span>
               </th>
@@ -49,13 +49,13 @@ export function CompareCharacters({
             {compareSnapshots(mine, theirs).map((row) => {
               const unit = PERCENT.has(row.metric) ? '%' : ''
               const cell = (v: number | null, side: 'a' | 'b') => (
-                <td className={`px-3 py-1.5 text-right ${row.ahead === side ? 'font-semibold text-ink' : 'text-ink-dim'}`}>
+                <td className={`px-2 py-2 text-right ${row.ahead === side ? 'font-semibold text-ink' : 'text-ink-dim'}`}>
                   {v === null ? '—' : `${fmt(v)}${unit}`}
                 </td>
               )
               return (
                 <tr key={row.metric} className="border-t border-line first:border-t-0">
-                  <th scope="row" className="px-3 py-1.5 text-left font-normal text-ink-mute">
+                  <th scope="row" className="px-2 py-2 text-left font-normal text-ink-mute">
                     {row.label}
                   </th>
                   {cell(row.a, 'a')}

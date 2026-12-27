@@ -85,16 +85,18 @@ test('Compare lines up your character and a pasted build once both are analysed'
   const view = page.getByTestId('compare-both')
   await expect(view).toBeVisible()
   await expect(compare).toHaveAttribute('aria-pressed', 'true')
-  // Phones get stacked rows, wider screens the table; the other layout is hidden.
-  const shown = isMobile ? view.getByRole('list', { name: 'Comparison' }) : view.getByRole('table')
+  const shown = view.getByRole('table')
   await expect(shown.getByText(/levels? \(context\)/)).toBeVisible()
   await expect(shown.getByText('Fire resistance')).toBeVisible()
+  await expect(shown.getByText('Energy shield')).toBeVisible()
+  await expect(shown.getByText('Largest hit survived')).toBeVisible()
   // The same build on both sides: every comparable figure is even, never a fabricated gap.
   await expect(view.getByText(/build higher|yours higher/)).toHaveCount(0)
+  await expect(view.getByTestId('compare-verdict')).toHaveText('Even on every figure both sides report.')
   expect(page.url()).not.toContain(mainCode.slice(0, 40))
 
   if (isMobile) {
-    const box = (await view.getByRole('list', { name: 'Comparison' }).boundingBox())!
+    const box = (await shown.boundingBox())!
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(360)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
@@ -132,6 +134,8 @@ test('a listed build opens under its own name, compares, and leaves localStorage
   const view = page.getByTestId('compare-both')
   await expect(view.getByRole('heading', { name: /and Detonate Dead$/ })).toBeVisible({ timeout: 30_000 })
   await expect(view).not.toContainText('Fire Trap')
+  // It opens on the biggest gap, and the first row is that gap (CHAR-3).
+  await expect(view.getByTestId('compare-verdict')).toHaveText(/^Biggest gap: /)
 
   // And from the picker.
   await page.getByLabel('Compare with').selectOption({ value: 'build:catalog-shadow-fire-trap-22' })
