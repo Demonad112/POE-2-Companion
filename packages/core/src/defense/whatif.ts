@@ -87,3 +87,51 @@ export function whatIfModel(model: CharModel, overrides: WhatIfOverrides): CharM
   if (moved && after.lowestMaximumHit !== null) stats.lowestMaximumHitTaken = after.lowestMaximumHit
   return { ...model, defensiveStats: stats as NinjaDefensiveStats }
 }
+
+/** The part of a finding the what-if needs: its headline gain, and every resistance the change moves (C1). */
+export interface WhatIfRecraft {
+  impact: { stat: string; delta: number } | null
+  resistanceChanges?: Partial<Record<ResistanceState['type'], number>>
+}
+
+const RES_STAT = /^(fire|cold|lightning|chaos)Resistance$/
+
+/**
+ * C1: the resistances to try, from the sliders plus the ticked re-crafts. A re-craft both adds a line and removes one,
+ * so a type it touches starts from the real uncapped total (the over-cap is slack) and takes every change, gain and
+ * loss: a swap that removes a 38% fire line on 18% spare takes fire under the cap, and two swaps spend that spare once.
+ * A finding that names no changes moves only its impact's stat. Only types that end up different are returned.
+ */
+export function whatIfResistanceOverrides(
+  defense: Pick<DefenseSummary, 'resistances'>,
+  sliders: Partial<Record<ResistanceState['type'], number | null>>,
+  ticked: readonly WhatIfRecraft[],
+): WhatIfOverrides {
+  const moves: WhatIfOverrides = {}
+  for (const rec of ticked) {
+    let changes = rec.resistanceChanges
+    if (!changes) {
+      const type = rec.impact ? RES_STAT.exec(rec.impact.stat)?.[1] : undefined
+      changes = type && rec.impact ? { [type]: rec.impact.delta } : {}
+    }
+    for (const [type, delta] of Object.entries(changes) as [ResistanceState['type'], number][]) {
+      if (Number.isFinite(delta)) moves[type] = (moves[type] ?? 0) + delta
+    }
+  }
+  const out: WhatIfOverrides = {}
+  for (const r of defense.resistances) {
+    if (r.value === null) continue
+    const slider = sliders[r.type] ?? r.value
+    const move = moves[r.type] ?? 0
+    let next = slider
+    if (move !== 0) {
+      const max = r.max ?? RES_CAP_DEFAULT
+      // An untouched slider stands for the code's own total, over-cap included; a moved one is what the reader set.
+      const total = slider === r.value ? r.value + (r.overCap ?? 0) : slider
+      next = total + move
+      if (slider <= max) next = Math.min(next, max)
+    }
+    if (next !== r.value) out[r.type] = next
+  }
+  return out
+}

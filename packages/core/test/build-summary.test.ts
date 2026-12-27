@@ -99,3 +99,19 @@ describe('nextSteps with data that did not load (C2)', () => {
     expect(steps.map((s) => s.text)).toEqual(['Do x.'])
   })
 })
+
+describe('nextSteps lead with the verdict\'s axis (C3)', () => {
+  const swaps = [{ sentence: 'Swap fire for chaos (tier 2).', plain: 'Recraft the amulet fire line as chaos.' }] as never
+  it('leads with the gear swap when the verdict is about gear', () => {
+    const steps = nextSteps({ defence: defence(['Bigger physical hits.']), swaps, damage: damage(40), damageLever: lever, lead: 'gear' })
+    expect(steps.map((s) => s.area)).toEqual(['gear', 'defence', 'damage'])
+  })
+  it('leads with the damage lever when the verdict is about damage, even at a passing grade', () => {
+    const steps = nextSteps({ defence: defence(['a']), swaps, damage: damage(80), damageLever: lever, lead: 'damage' })
+    expect(steps[0]).toMatchObject({ area: 'damage', text: `Raise damage: ${lever}` })
+  })
+  it('keeps the usual order for a defence verdict', () => {
+    const steps = nextSteps({ defence: defence(['a']), swaps, damage: damage(40), damageLever: lever, lead: 'defence' })
+    expect(steps.map((s) => s.area)).toEqual(['defence', 'gear', 'damage'])
+  })
+})

@@ -12,6 +12,7 @@ import { analyzeItem } from '../gear/analyze.js'
 import { gradeFor, resistanceTypesOf, scoreGear, type GearScoreReport, type Grade } from '../gear/score.js'
 import type { ModTiers } from '../gear/tiers.js'
 import { GEAR_SCORE } from '../thresholds.js'
+import type { Recommendation } from '../recommend/types.js'
 import { findStatSwaps, type StatSwap } from './swaps.js'
 
 export interface OverCapShare {
@@ -51,7 +52,7 @@ export interface GearReview {
 }
 
 export interface GearReviewInput {
-  analysis: Pick<Analysis, 'items' | 'defense' | 'model'>
+  analysis: Pick<Analysis, 'items' | 'defense' | 'model'> & { recommendations?: Pick<Analysis['recommendations'], 'recommendations'> }
   tiers: ModTiers
   /** The main skill's tags (`SupportCatalog.activeTypes`). Null when the catalogue has not loaded. */
   skillTypes: ReadonlySet<string> | null
@@ -79,7 +80,7 @@ export function gearReview({ analysis, tiers, skillTypes }: GearReviewInput): Ge
     overCap.push({ type: r.type, overCap: r.overCap, lines, other, sentence: `${cap(r.type)} is ${r.overCap}% over the cap: ${parts.join(', ')}.` })
   }
 
-  const focus = overCapFocus(overCap, swaps, resistances)
+  const focus = overCapFocus(overCap, swaps, resistances, analysis.recommendations?.recommendations)
   return { report, axis: { score: mean, grade: mean === null ? null : gradeFor(mean), graded: graded.length, total: report.slots.length }, swaps, overCap, focus }
 }
 
@@ -87,7 +88,13 @@ export function gearReview({ analysis, tiers, skillTypes }: GearReviewInput): Ge
  * The resistance most over its cap (ties go to one with a swap to offer), with advice about that resistance only.
  * Null when nothing is over a known cap.
  */
-export function overCapFocus(shares: readonly OverCapShare[], swaps: readonly StatSwap[], resistances: readonly ResistanceState[]): OverCapFocus | null {
+export function overCapFocus(
+  shares: readonly OverCapShare[],
+  swaps: readonly StatSwap[],
+  resistances: readonly ResistanceState[],
+  /** The ranked findings: a recraft that takes the same line makes the card name that trade, not "keep it" (C2). */
+  recrafts: readonly Pick<Recommendation, 'id' | 'resistanceChanges' | 'evidence'>[] = [],
+): OverCapFocus | null {
   const swapFor = (type: OverCapShare['type']) => swaps.find((s) => s.kind === 'over-cap' && resistanceTypesOf(s.line.statId).includes(type)) ?? null
   const known = shares
     .map((sh) => ({ sh, r: resistances.find((r) => r.type === sh.type), swap: swapFor(sh.type) }))
@@ -104,6 +111,13 @@ export function overCapFocus(shares: readonly OverCapShare[], swaps: readonly St
   let advice: OverCapFocus['advice']
   if (swap) {
     advice = { basic: swap.plain, pro: `${swap.sentence} ${over}; all ${swap.line.value}% of this line is spare, so ${type} stays capped.` }
+  } else if (line && line.amount < line.value && recraftOf(recrafts, type, line.slotLabel)) {
+    const short = line.value - line.amount
+    const gain = recraftOf(recrafts, type, line.slotLabel)!
+    advice = {
+      basic: `Only ${line.amount} of the ${line.slotLabel} ${type} resistance line's ${line.value}% is spare. Recrafting it for ${gain} resistance, as the findings suggest, leaves ${type} ${short}% under the cap.`,
+      pro: `${over}. The ${line.slotLabel} line gives ${line.value}%, so the recraft for ${gain} resistance trades it away and ${type} would sit ${short}% under the cap. Spare points are counted once across your items, biggest line first.`,
+    }
   } else if (line && line.amount < line.value) {
     const short = line.value - line.amount
     advice = {
@@ -122,6 +136,18 @@ export function overCapFocus(shares: readonly OverCapShare[], swaps: readonly St
     }
   }
   return { type, wasted, cap, swap, headline: `${wasted}% wasted ${type} resistance`, advice }
+}
+
+/** The resistance a recraft finding gains by taking out `type` on `slotLabel`, or null when none does. */
+function recraftOf(recrafts: readonly Pick<Recommendation, 'id' | 'resistanceChanges' | 'evidence'>[], type: string, slotLabel: string): string | null {
+  for (const r of recrafts) {
+    const changes = r.resistanceChanges as Record<string, number> | undefined
+    if (!r.id.startsWith('gear-swap-') || !changes || !((changes[type] ?? 0) < 0)) continue
+    if (!r.evidence.some((e) => e.kind === 'item' && e.slotLabel === slotLabel)) continue
+    const gained = Object.entries(changes).find(([, v]) => v > 0)?.[0]
+    if (gained) return gained
+  }
+  return null
 }
 
 const cap1 = (s: string) => s[0]!.toUpperCase() + s.slice(1)

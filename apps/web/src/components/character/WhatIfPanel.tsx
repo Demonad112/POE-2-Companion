@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   analyzeCharacter,
   whatIfModel,
+  whatIfResistanceOverrides,
   type Analysis,
   type AnalyzeOptions,
   defenceAxis,
@@ -96,17 +97,11 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
 
   const recrafts = useMemo(() => resistanceRecrafts(analysis.recommendations.recommendations), [analysis])
 
-  const overrides = useMemo(() => {
-    const o: WhatIfOverrides = {}
-    for (const t of TYPES) {
-      const start = base[t]
-      if (start === null || vals[t] === null) continue
-      const bonus = recrafts.filter((r) => r.type === t && ticked.has(r.rec.id)).reduce((n, r) => n + r.delta, 0)
-      const effective = (vals[t] as number) + bonus
-      if (effective !== start) o[t] = effective
-    }
-    return o
-  }, [base, vals, recrafts, ticked])
+  // C1: core applies each ticked re-craft whole, the line it removes as well as the one it adds.
+  const overrides: WhatIfOverrides = useMemo(
+    () => whatIfResistanceOverrides(analysis.defense, vals, recrafts.filter((r) => ticked.has(r.rec.id)).map((r) => r.rec)),
+    [analysis.defense, vals, recrafts, ticked],
+  )
 
   const key = JSON.stringify(overrides)
   const changed = Object.keys(overrides).length > 0
@@ -152,15 +147,16 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
       }
       className="scroll-mt-24"
     >
-      <div id="what-if" className="grid gap-5 lg:grid-cols-2">
+      {/* minmax(0, 1fr): without it the one column grows to its widest child and runs off a 280 px screen (C6). */}
+      <div id="what-if" className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div className="space-y-1">
           {TYPES.map((t) => {
             const start = base[t]
-            const bonus = recrafts.filter((r) => r.type === t && ticked.has(r.rec.id)).reduce((n, r) => n + r.delta, 0)
+            const shown = overrides[t] ?? vals[t]
             const cap = d0.resistances.find((r) => r.type === t)?.max ?? 75
             return (
               <label key={t} className="block">
-                <span className="flex items-center justify-between text-sm">
+                <span className="flex flex-wrap items-center justify-between gap-x-2 text-sm">
                   <span className="flex items-center gap-2 capitalize">
                     <span className={`size-2.5 ${COLOR[t]}`} aria-hidden />
                     {t}
@@ -170,8 +166,8 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                       'not reported'
                     ) : (
                       <>
-                        {vals[t]! + bonus}% <span className="text-ink-mute">/ cap {cap}%</span>
-                        {vals[t]! + bonus !== start ? <span className="text-accent"> ({start}% now)</span> : null}
+                        {shown}% <span className="text-ink-mute">/ cap {cap}%</span>
+                        {shown !== start ? <span className="text-accent"> ({start}% now)</span> : null}
                       </>
                     )}
                   </span>
@@ -191,8 +187,8 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
         </div>
 
         <div aria-live="polite" className="space-y-3">
-          <div className="grid grid-cols-3 gap-2">
-            <div className="border border-line bg-surface-sunken p-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2">
+            <div className="min-w-0 border border-line bg-surface-sunken p-3">
               <div className="label-metric">Largest hit</div>
               <div className="mt-1 text-lg font-semibold">
                 <Delta before={d0.lowestMaximumHit} after={d1.lowestMaximumHit} />
@@ -201,7 +197,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                 {d1.lowestMaximumHitType ?? 'unknown'} kills first
               </div>
             </div>
-            <div className="border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 border border-line bg-surface-sunken p-3">
               <div className="label-metric">Grade</div>
               <div className="mt-1 text-lg font-semibold">
                 <span className={grade(analysis) === grade(after) ? '' : 'text-ink-mute'}>
@@ -221,7 +217,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                 <CountUp value={after.assessment.defence} format={fmtDefence} /> / 0.50 defence
               </div>
             </div>
-            <div className="border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 border border-line bg-surface-sunken p-3">
               <div className="label-metric">Findings</div>
               <div className="mt-1 text-lg font-semibold">
                 <Delta before={f0.length} after={f1.length} />
@@ -235,9 +231,9 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
               const was = d0.maxHits.find((m) => m.type === h.type)?.value ?? null
               const widest = Math.max(...d1.maxHits.map((m) => m.value), 1)
               return (
-                <li key={h.type} className="flex items-center gap-2">
-                  <span className="w-20 capitalize text-ink-dim">{h.type}</span>
-                  <span className="relative h-1.5 flex-1 bg-surface-sunken">
+                <li key={h.type} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="w-16 capitalize text-ink-dim">{h.type}</span>
+                  <span className="relative h-1.5 min-w-12 flex-1 bg-surface-sunken">
                     <span
                       className={`block h-full transition-[width] duration-200 ease-out ${COLOR[h.type as ResType] ?? 'bg-physical'}`}
                       style={{ width: `${(h.value / widest) * 100}%` }}
@@ -251,7 +247,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                       />
                     ) : null}
                   </span>
-                  <span className="w-28 text-right font-mono">
+                  <span className="ml-auto text-right font-mono">
                     <Delta before={was} after={h.value} />
                   </span>
                   {h.isLowest ? <Tag tone="warn">weakest</Tag> : null}
@@ -300,6 +296,11 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                     <span className="font-medium text-ink capitalize">
                       {delta > 0 ? '+' : ''}
                       {delta}% {type}
+                      {/* C1: what the swap gives up, so the tick doesn't read as a free gain. */}
+                      {Object.entries(rec.resistanceChanges ?? {})
+                        .filter(([, v]) => v < 0)
+                        .map(([t, v]) => `, ${v}% ${t}`)
+                        .join('')}
                     </span>
                     <span className="text-ink-dim"> · {rec.action}</span>
                   </span>

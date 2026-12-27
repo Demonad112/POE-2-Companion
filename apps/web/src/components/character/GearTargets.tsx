@@ -177,6 +177,7 @@ export function GearTargets({
   league,
   analysis,
   pobCode = null,
+  slotScores,
 }: {
   pobCode?: string | null
   analysis?: Analysis
@@ -185,17 +186,19 @@ export function GearTargets({
   attribution: AttributionReport
   state: ModTiersState
   league?: string | null
+  /** C3: each slot's gear score, so "Replace first" follows the grades shown. Absent until the gear review is in. */
+  slotScores?: ReadonlyMap<number, number | null>
 }) {
   const { rows: ranked, analyses } = useMemo(() => {
     if (state.status !== 'ready') return { rows: null, analyses: new Map<number, ItemAnalysis>() }
     const analysed = items.filter((i) => i.active).map((i) => analyzeItem(i, state.tiers, defense))
     return {
       // With the affix data: the shortfall a replacement can close first (HG1-10).
-      rows: rankReplacements(analysed, defense, attribution, state.tiers).ranked.filter(improvable),
+      rows: rankReplacements(analysed, defense, attribution, state.tiers, slotScores).ranked.filter(improvable),
       // ReplacementPriority has no per-line data, so the card joins it to the item analysis by slotId.
       analyses: new Map(analysed.map((a) => [a.slotId, a])),
     }
-  }, [items, defense, attribution, state])
+  }, [items, defense, attribution, state, slotScores])
   const gaps = resistGaps(defense)
   // Unknown base: assume it can roll the stat, as before. A known weapon base can't roll resistances (B1-1).
   const rollable = (base: string) => (statId: string) => {

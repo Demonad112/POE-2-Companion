@@ -71,6 +71,8 @@ describe('siteLinkError', () => {
     const { siteLinkError } = await import('../src/components/ImportBar')
     expect(siteLinkError('https://pobb.in/AbCdEf123')).toMatch(/^Open the pobb\.in link, copy its PoB code/)
     expect(siteLinkError('https://poe.ninja/poe2/pob/1a2b')).toMatch(/poe\.ninja link/)
+    // C4: a pasted character page gets a next step, not "isn't a Path of Building code".
+    expect(siteLinkError('https://poe.ninja/poe2/profile/Acc-1/vaal/character/Name')).toMatch(/^Open the poe\.ninja link, copy its PoB code/)
     expect(siteLinkError('eNr' + 'A'.repeat(120))).toBeNull()
   })
 })

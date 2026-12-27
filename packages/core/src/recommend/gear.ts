@@ -553,8 +553,17 @@ export function gearRecommendations({
       coverId: `res-${shortfall.type}-under-cap`,
     })
 
+    // C1: what this one swap moves, gain and loss, for the what-if. A removed line of unknown roll is left out.
+    const resistanceChanges: NonNullable<Recommendation['resistanceChanges']> = {}
+    for (const lost of best.removes) {
+      if (lost.value !== null) resistanceChanges[lost.type] = (resistanceChanges[lost.type] ?? 0) - lost.value
+    }
+    const gainType = shortfall.type as keyof typeof resistanceChanges
+    resistanceChanges[gainType] = (resistanceChanges[gainType] ?? 0) + candidate.closesShortfall
+
     out.push({
       id,
+      resistanceChanges,
       category: 'gear',
       action:
         `Swap a suffix on ${best.itemName} for "${candidate.affix ?? candidate.id}" — it replaces ${best.replace.text} ` +

@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import type { Analysis, AnalyzeOptions } from '@poe2/core'
-import { defenceAxis, healthChecks, nextSteps, provenImmunities, sharePreview, type DamageAxis, type DefenceAxis } from '@poe2/core'
+import { defenceAxis, healthChecks, nextSteps, provenImmunities, sharePreview, weakestAxis, type DamageAxis, type DefenceAxis } from '@poe2/core'
 import { useDamageAxis } from '@/lib/useDamageAxis'
 import { ProToggle } from '@/components/shared/ProToggle'
 import { BuildScore } from '@/components/BuildScore'
@@ -94,7 +94,9 @@ function OverviewPanel({
   const { proDetail } = usePrefs()
   const { review, ready, failed: gearFailed } = useGearReview(a, tiersState, catalogState)
   const steps = useMemo(
-    () => nextSteps({ defence: defAxis, swaps: ready ? (review?.swaps ?? []) : [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations), unchecked: [...(gearFailed ? ['gear' as const] : []), ...(damageFailed ? ['damage' as const] : [])] }),
+    () => nextSteps({ defence: defAxis, swaps: ready ? (review?.swaps ?? []) : [], damage, damageLever: damageLever(a.recommendations), damageLeverCost: damageLeverCost(a.recommendations), findings: stepFindings(a.recommendations), unchecked: [...(gearFailed ? ['gear' as const] : []), ...(damageFailed ? ['damage' as const] : [])],
+        // C3: step 1 is the verdict's own fix, so the headline and the steps don't name two different firsts.
+        lead: weakestAxis({ defence: defAxis, defense: a.defense, gear: ready ? review : null, damage }) }),
     [a, defAxis, review, ready, damage, gearFailed, damageFailed],
   )
   // Gear is graded on load: "grading…" until the affix data and the gem data are in (or either failed, then it is not graded).

@@ -38,6 +38,8 @@ export class PobDecodeError extends Error {
 const BUILD_SITES: readonly (readonly [site: string, pattern: RegExp])[] = [
   ['pobb.in', /(^|\/\/|\.)pobb\.in\//i],
   ['poe.ninja', /(^|\/\/|\.)poe\.ninja\/.*pob/i],
+  // C4: a character page carries a PoB export too, so it gets the same "copy its code" answer.
+  ['poe.ninja', /(^|\/\/|\.)poe\.ninja\/poe2\/(?:profile|builds)\/.*character\//i],
   ['maxroll.gg', /(^|\/\/|\.)maxroll\.gg\//i],
   ['poe2db.tw', /(^|\/\/|\.)poe2db\.tw\//i],
   ['pastebin.com', /(^|\/\/|\.)pastebin\.com\//i],

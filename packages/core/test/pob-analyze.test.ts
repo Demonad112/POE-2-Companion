@@ -89,6 +89,11 @@ describe('looksLikePobCode and pobSiteLink', () => {
     expect(pobSiteLink(code)).toBeNull()
     expect(looksLikePobCode('https://pobb.in/' + 'A'.repeat(120))).toBe(false)
   })
+  it('names a poe.ninja character page, in both link forms, so the paste box can say what to copy (C4)', () => {
+    expect(pobSiteLink('https://poe.ninja/poe2/profile/Some-1234/character/Hero')).toBe('poe.ninja')
+    expect(pobSiteLink('https://poe.ninja/poe2/builds/vaal/character/Some-1234/Hero')).toBe('poe.ninja')
+    expect(pobSiteLink('poe.ninja/poe2/builds/character/Some-1234/Hero?i=0')).toBe('poe.ninja')
+  })
 })
 
 describe('parseBuildSiteLink', () => {

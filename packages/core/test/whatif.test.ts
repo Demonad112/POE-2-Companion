@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { analyzeDefense } from '../src/defense/index.js'
-import { whatIfDefense, whatIfModel } from '../src/defense/whatif.js'
+import { whatIfDefense, whatIfModel, whatIfResistanceOverrides } from '../src/defense/whatif.js'
 
 const base = analyzeDefense({
   defensiveStats: {
@@ -83,5 +83,41 @@ describe('whatIfModel', () => {
     expect(next.defensiveStats.coldMaximumHitTaken).toBe(Math.round(1428 * (0.7 / 0.25)))
     expect(next.defensiveStats.lowestMaximumHitTaken).toBe(2000)
     expect(next.defensiveStats.fireMaximumHitTaken).toBe(4000)
+  })
+})
+
+describe('whatIfResistanceOverrides (C1)', () => {
+  // Fire is 75% shown, 93% uncapped: 18 points spare.
+  const overcapped = analyzeDefense({
+    defensiveStats: { fireResistance: 75, fireResistanceMax: 75, fireResistanceOverCap: 18, chaosResistance: 39, chaosResistanceMax: 75 },
+  } as never)
+  const sliders = { fire: 75, chaos: 39 }
+  const swap = {
+    impact: { stat: 'chaosResistance', delta: 24 },
+    resistanceChanges: { fire: -38, chaos: 24 },
+  }
+
+  it('takes what the swap removes off the uncapped total, not only adds the gain', () => {
+    expect(whatIfResistanceOverrides(overcapped, sliders, [swap])).toEqual({ fire: 55, chaos: 63 })
+  })
+
+  it('keeps a resistance at its cap while the spare points cover the loss', () => {
+    const small = { impact: { stat: 'chaosResistance', delta: 24 }, resistanceChanges: { fire: -10, chaos: 24 } }
+    expect(whatIfResistanceOverrides(overcapped, sliders, [small])).toEqual({ chaos: 63 })
+  })
+
+  it('spends the spare points once when two swaps remove the same resistance', () => {
+    const a = { impact: { stat: 'chaosResistance', delta: 10 }, resistanceChanges: { fire: -10, chaos: 10 } }
+    const b = { impact: { stat: 'chaosResistance', delta: 12 }, resistanceChanges: { fire: -12, chaos: 12 } }
+    expect(whatIfResistanceOverrides(overcapped, sliders, [a, b])).toEqual({ fire: 71, chaos: 61 })
+  })
+
+  it('falls back to the impact alone for a finding that names no changes', () => {
+    expect(whatIfResistanceOverrides(overcapped, sliders, [{ impact: { stat: 'chaosResistance', delta: 5 } }])).toEqual({ chaos: 44 })
+  })
+
+  it('returns only the moved sliders when nothing is ticked', () => {
+    expect(whatIfResistanceOverrides(overcapped, { fire: 75, chaos: 50 }, [])).toEqual({ chaos: 50 })
+    expect(whatIfResistanceOverrides(overcapped, sliders, [])).toEqual({})
   })
 })
