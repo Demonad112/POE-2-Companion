@@ -7,6 +7,7 @@ import { ProOnly } from "@/components/shared/ProToggle";
 import { usePrefs } from "@/hooks/usePrefs";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { TIER_LIST_PATCH } from "@/data/strategies";
+import { StrategyTierBadge } from "./StrategyTierBadge";
 import { Segmented } from "@/components/shared/controls";
 import { LevelPill } from "@/components/shared/Pill";
 
@@ -17,26 +18,6 @@ const SORTS = [
   { value: "risk", label: "Safest" },
 ] as const satisfies readonly { value: SortKey; label: string }[];
 const TIER_ORDINAL: Record<string, number> = { low: 0, medium: 1, high: 2 };
-
-const STRATEGY_TIER_STYLES: Record<string, string> = {
-  S: "gold-surface border-[var(--accent)]",
-  A: "border-good/40 bg-good/10 text-[var(--good)]",
-  B: "border-line bg-surface-sunken text-ink-dim",
-  C: "border-line bg-surface-sunken text-ink-mute",
-};
-
-function StrategyTierBadge({ tier }: { tier?: string }) {
-  return (
-    <span
-      title={tier ? `${tier} tier on the ${TIER_LIST_PATCH} creator tier list` : `Not ranked by a ${TIER_LIST_PATCH} source`}
-      className={`inline-flex size-6 shrink-0 items-center justify-center border font-mono text-xs font-bold ${
-        tier ? STRATEGY_TIER_STYLES[tier] : "border-line text-ink-mute"
-      }`}
-    >
-      {tier ?? "–"}
-    </span>
-  );
-}
 
 /**
  * Ranked strategies as one-line rows: tier, name, mechanics, investment and

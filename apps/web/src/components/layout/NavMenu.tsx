@@ -1,15 +1,22 @@
 'use client'
 
 import Link from '@/components/shared/Link'
+import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCloseOnBack } from '@/lib/closeOnBack'
 import { CURRENT_PATCH, LEAGUE_LABEL } from '@/lib/constants'
-import { CHANGELOG, KIND_LABEL } from '@/data/changelog'
 import { applyCompact, compactMode } from '@/lib/compactMode'
 import { useLocalStore } from '@/lib/localStore'
 import { returnFocus } from '@/lib/focus'
 import { Icon } from '@/components/v2/Icon'
-import { Detail, DetailToggle } from '@/components/shared/Detail'
+import { DetailToggle } from '@/components/shared/Detail'
+
+// The changelog is on every page's header but read only here, so it loads when the menu opens. If it can't, the link
+// to every change is still under it.
+const MenuChanges = dynamic(() => import('./MenuChanges').catch(() => ({ default: () => null })), {
+  ssr: false,
+  loading: () => <p className="mt-2 text-xs text-ink-mute">Loading…</p>,
+})
 
 /** Opens the Patch menu from elsewhere (the phone patch notice's ⓘ). */
 export const OPEN_PATCH_MENU_EVENT = 'poe2:open-patch-menu'
@@ -99,27 +106,7 @@ export function NavMenu() {
             <DetailToggle />
           </div>
           <h2 className="eyebrow mt-3 border-t border-line pt-3">What changed</h2>
-          {/* It scrolls, so keyboard users need to reach it (axe scrollable-region-focusable). */}
-          <ol tabIndex={0} aria-label="What changed, newest first" className="mt-2 max-h-72 space-y-3 overflow-y-auto">
-            {CHANGELOG.map((entry) => (
-              <li key={`${entry.patch}-${entry.date}`}>
-                <div className="font-mono text-xs text-ink-dim">
-                  Patch {entry.patch} · {entry.date}{entry.patch.startsWith("0.5.") ? " · Historical" : ""}
-                </div>
-                <ul className="mt-1 space-y-1 text-xs">
-                  {entry.items.map((item) => (
-                    <li key={typeof item.text === 'string' ? item.text : item.text.basic} className={item.kind === 'caveat' ? 'text-warn' : 'text-ink-dim'}>
-                      <span className="eyebrow mr-1.5">{KIND_LABEL[item.kind]}</span>
-                      {typeof item.text === 'string' ? item.text : <Detail text={item.text} />}
-                      {item.source ? (
-                        <> <a className="text-accent underline" href={item.source.href}>{item.source.label}</a></>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
+          <MenuChanges />
           <Link
             href="/methodology/#latest-changes"
             onClick={() => setOpen(false)}

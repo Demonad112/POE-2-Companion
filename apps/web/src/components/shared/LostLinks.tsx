@@ -4,7 +4,7 @@ import { withoutHidden } from '@/lib/pageAvailability'
 const TOOLS = withoutHidden([
   { href: '/checklist', label: 'Checklist', note: 'Campaign end to a full Atlas, step by step' },
   { href: '/atlas', label: 'Atlas Tree', note: 'Where the passive points go, and in what order' },
-  { href: '/dashboard', label: 'Dashboard', note: 'Farming strategies, bosses and milestones' },
+  { href: '/dashboard', label: 'Farm', note: 'Ten farming strategies, ranked' },
   { href: '/character', label: 'Character', note: 'Import a character and see what kills it first' },
 ])
 

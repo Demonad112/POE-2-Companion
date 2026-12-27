@@ -32,6 +32,8 @@ export interface SourceRef {
    * links so a player can check the exact moment a creator says it.
    */
   citations?: string[];
+  /** The tier lists that rank this row (keys of `TIER_LISTS_10`). */
+  tierLists?: string[];
 }
 
 export type RoadmapPhase =

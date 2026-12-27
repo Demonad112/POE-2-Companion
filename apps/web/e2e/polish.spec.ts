@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { FARM_PUBLIC } from '../src/lib/farmAvailability'
+import { FARM_LIST_PUBLIC, FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 /**
  * True when a tap 11px above and below the control's centre still lands on it:
@@ -25,7 +25,7 @@ test.describe('small controls have a 24px tap area', () => {
     await page.goto('')
     expect(await tapsWithin24px(page.getByRole('button', { name: 'Reset all progress' }))).toBe(true)
     const footer = page.locator('footer')
-    for (const name of ['Campaign', 'Character', 'Checklist', 'Atlas Tree', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', 'About the data']) {
+    for (const name of ['Campaign', 'Character', 'Checklist', 'Atlas Tree', ...(FARM_PUBLIC || FARM_LIST_PUBLIC ? ['Farm'] : []), 'Trade search', 'About the data']) {
       expect(await tapsWithin24px(footer.getByRole('link', { name, exact: true })), name).toBe(true)
     }
     expect(await tapsWithin24px(footer.locator('label', { hasText: 'Dim sky behind blocks' }))).toBe(true)

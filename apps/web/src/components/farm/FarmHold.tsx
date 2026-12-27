@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 /**
- * The /dashboard/ page while Farm is hidden (`FARM_PUBLIC`, src/lib/farmAvailability.ts): no planner, Quick Picks,
- * rankings, bosses, meta or milestones, only the way to the visible endgame guides. Saved loadouts stay in this browser.
+ * The foot of /dashboard/ while the planner is hidden (`FARM_PUBLIC`, src/lib/farmAvailability.ts): the way to the
+ * visible endgame guides. Saved loadouts stay in this browser.
  */
 export function FarmHold() {
   return (

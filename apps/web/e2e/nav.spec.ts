@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { FARM_PUBLIC } from '../src/lib/farmAvailability'
+import { FARM_LIST_PUBLIC, FARM_PUBLIC } from '../src/lib/farmAvailability'
 
 const tabBar = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Tools' })
 
@@ -25,7 +25,7 @@ test('the tool tab bar shows on phones and the header keeps brand, Patch and Men
   expect(footer.y + footer.height).toBeLessThanOrEqual(barBox.y + 1)
 })
 
-const MORE_LINKS = ['Atlas Tree', 'Campaign Reliquary', ...(FARM_PUBLIC ? ['Farm'] : []), 'Trade search', 'About the data']
+const MORE_LINKS = ['Atlas Tree', 'Campaign Reliquary', ...(FARM_PUBLIC || FARM_LIST_PUBLIC ? ['Farm'] : []), 'Trade search', 'About the data']
 
 test('More opens the pages without a tab, and Search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

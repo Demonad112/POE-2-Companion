@@ -28,6 +28,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         },
         source: { label: 'GGG’s 1.0.1 patch notes', href: 'https://pathofexile2.com/community/post/24252' },
       },
+      {
+        kind: 'app',
+        text: 'Farming strategies are back: ten ways to farm the endgame, ranked from 1.0 tier lists. Find them under Farm.',
+      },
     ],
   },
   {

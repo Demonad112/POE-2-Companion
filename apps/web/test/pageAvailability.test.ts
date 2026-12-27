@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { FARM_PUBLIC } from '@/lib/farmAvailability'
+import { FARM_LIST_PUBLIC, FARM_PUBLIC } from '@/lib/farmAvailability'
 import { BUILDS_PUBLIC, START_PUBLIC, isHiddenHref, withoutHidden } from '@/lib/pageAvailability'
 import { MORE_SECTIONS, PHONE_TABS, PRIMARY_LINKS } from '@/components/layout/navLinks'
 import { SHOWN_STATUS } from '@/data/dataStatus'
@@ -16,7 +16,7 @@ describe('hidden pages', () => {
   it.runIf(!START_PUBLIC && !BUILDS_PUBLIC)('matches the two pages in every spelling, and nothing else', () => {
     for (const h of ['/start', '/start/', '/start/#stage', '/builds', '/builds/', '/builds?leaguestart=1']) expect(isHiddenHref(h), h).toBe(true)
     for (const h of ['/', '/starters', '/builds-old', '/campaign', '/character/#slot=reference', '/checklist#start']) expect(isHiddenHref(h), h).toBe(false)
-    expect(withoutHidden([{ href: '/start' }, { href: '/atlas' }, { href: '/builds' }, { href: '/dashboard' }])).toHaveLength(FARM_PUBLIC ? 2 : 1)
+    expect(withoutHidden([{ href: '/start' }, { href: '/atlas' }, { href: '/builds' }, { href: '/dashboard' }])).toHaveLength(FARM_PUBLIC || FARM_LIST_PUBLIC ? 2 : 1)
   })
 
   it.runIf(!START_PUBLIC && !BUILDS_PUBLIC)('stay out of the nav, search, status rows, sitemap and companion', () => {

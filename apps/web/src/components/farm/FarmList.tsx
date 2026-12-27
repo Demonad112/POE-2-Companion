@@ -1,0 +1,56 @@
+import { StrategyTierBadge } from "@/components/dashboard/StrategyTierBadge";
+import { Detail, DetailToggle } from "@/components/shared/Detail";
+import { TIER_LISTS_10, TIER_LISTS_10_FETCHED } from "@/data/sourceMeta";
+import { rankedStrategies } from "@/data/strategies";
+
+type TierListId = keyof typeof TIER_LISTS_10;
+
+const listsOf = (s: (typeof rankedStrategies)[number]) => (s.source.tierLists ?? []) as TierListId[];
+/** "Maxroll 1.0 endgame farming tier list (Dec 17)" → "Maxroll". */
+const siteName = (id: TierListId) => TIER_LISTS_10[id].name.split(" 1.0")[0];
+const USED = (Object.keys(TIER_LISTS_10) as TierListId[]).filter((id) => rankedStrategies.some((s) => listsOf(s).includes(id)));
+
+/**
+ * The ranked farming strategies with a 1.0 source (`FARM_LIST_PUBLIC`): `summary` in Basic, `atlasSetup` in Pro. The
+ * investment and risk ratings stay off it, because no 1.0 source backs them.
+ */
+export function FarmList() {
+  return (
+    <section data-testid="farm-list" className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <DetailToggle />
+      </div>
+      <ol data-surface="data" className="card overflow-hidden p-0!">
+        {rankedStrategies.map((s) => (
+          <li id={s.id} key={s.id} className="flex scroll-mt-24 gap-3 border-b border-line p-4 last:border-b-0 sm:gap-4 sm:p-5">
+            <StrategyTierBadge tier={s.tier} />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <h2 className="title-sentence text-ink">{s.name}</h2>
+              <p className="text-ink">
+                <Detail text={{ basic: s.summary ?? s.atlasSetup, pro: s.atlasSetup }} />
+              </p>
+              <p className="text-sm text-ink-mute">Ranked by {listsOf(s).map(siteName).join(", ")}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm leading-relaxed text-ink-dim">
+        S is best. Ranks are a rough 1.0 order from these tier lists, read {TIER_LISTS_10_FETCHED}:
+      </p>
+      <ul className="flex flex-col text-sm">
+        {USED.map((id) => (
+          <li key={id}>
+            <a
+              href={TIER_LISTS_10[id].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center text-accent underline"
+            >
+              {TIER_LISTS_10[id].name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
