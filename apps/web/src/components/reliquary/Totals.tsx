@@ -7,6 +7,9 @@ import { totalsRow, type ReliquaryTotals } from "@/lib/reliquaryTotals";
 import { ReliquaryIcon } from "./ReliquaryIcon";
 import { Sheet } from "./Sheet";
 
+/** The two figures with a most you can have, which get a meter. */
+const MOST = { points: 24, spirit: 100 } as const;
+
 /** The four shared figures (`totalsRow`), then what they leave out: Mana, the charm slot and picked bonuses. */
 export function TotalsList({ totals }: { totals: ReliquaryTotals }) {
   const extras = [
@@ -17,13 +20,17 @@ export function TotalsList({ totals }: { totals: ReliquaryTotals }) {
   return (
     <>
       <ul className="rlq-totals" aria-label="Bonus totals">
-        {totalsRow(totals).map((t) => (
-          <li key={t.key} className="rlq-total" data-total={t.key}>
-            <span className="rlq-total-icon" aria-hidden><ReliquaryIcon icon={t.icon} /></span>
-            <strong>{t.value}</strong>
-            <span>{t.label}{t.key === "points" ? " of 24" : t.key === "spirit" ? " of 100" : ""}</span>
-          </li>
-        ))}
+        {totalsRow(totals).map((t) => {
+          const most = t.key === "points" || t.key === "spirit" ? { of: MOST[t.key], have: totals[t.key] } : null;
+          return (
+            <li key={t.key} className="rlq-total" data-total={t.key}>
+              <span className="rlq-total-icon" aria-hidden><ReliquaryIcon icon={t.icon} /></span>
+              <strong>{t.value}</strong>
+              <span>{t.label}{most ? ` of ${most.of}` : ""}</span>
+              {most ? <span className="rlq-meter" aria-hidden><span style={{ width: `${(most.have / most.of) * 100}%` }} /></span> : null}
+            </li>
+          );
+        })}
       </ul>
       {extras.length ? (
         <ul className="rlq-extras" aria-label="Other bonuses" data-extras>

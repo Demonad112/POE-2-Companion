@@ -18,6 +18,25 @@ export interface BigCardProps {
   nameId: string;
 }
 
+/** The front: the whole picture with the name under it. Without a `reward` the plate holds the name alone. */
+export function BigFront({ card, reward, nameId, inert }: { card: ReliquaryCardData; reward?: string; nameId?: string; inert?: boolean }) {
+  const Name = nameId ? "h2" : "span";
+  return (
+    <div className="big-face" inert={inert}>
+      <span className="big-keystone" aria-hidden />
+      <div className="big-art">
+        {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP from public/ */}
+        <img src={cardArt(card.id, "lg")} alt="" width={640} height={800} decoding="async" draggable={false} />
+      </div>
+      <div className="big-plate">
+        <Name id={nameId} className="big-name">{card.name}</Name>
+        {reward ? <p><ReliquaryIcon icon={card.icon} /><span>{reward}</span></p> : null}
+      </div>
+      <span className="big-shine" aria-hidden />
+    </div>
+  );
+}
+
 /** One card, large. The front is the whole picture with the name under it; the back says how to get it and holds the picks. */
 export function BigCard({ card, lit, picks, turned, onPick, nameId }: BigCardProps) {
   const inner = useRef<HTMLDivElement>(null);
@@ -46,18 +65,7 @@ export function BigCard({ card, lit, picks, turned, onPick, nameId }: BigCardPro
     <div className="big-card" data-lit={lit} data-card-sheet={card.id}>
       <div ref={inner} className="big-inner" data-turned={turned || undefined}>
         {/* The side facing away is inert, so Tab and screen readers skip it. */}
-        <div className="big-face" inert={turned}>
-          <span className="big-keystone" aria-hidden />
-          <div className="big-art">
-            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP from public/ */}
-            <img src={cardArt(card.id, "lg")} alt="" width={640} height={800} decoding="async" draggable={false} />
-          </div>
-          <div className="big-plate">
-            <h2 id={nameId}>{card.name}</h2>
-            <p><ReliquaryIcon icon={card.icon} /><span>{face.reward}</span></p>
-          </div>
-          <span className="big-shine" aria-hidden />
-        </div>
+        <BigFront card={card} reward={face.reward} nameId={nameId} inert={turned} />
         <div className="big-face big-back" data-pairs={pairs || undefined} inert={!turned}>
           <svg className="big-etch" viewBox="0 0 100 148" fill="none" stroke="currentColor" strokeWidth=".35" aria-hidden="true">
             <path d="M5 143V28Q5 5 50 5Q95 5 95 28V143Z" />

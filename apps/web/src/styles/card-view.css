@@ -172,12 +172,15 @@
     justify-content: center;
     gap: 2px;
   }
-  .big-plate > h2 {
+  .big-name {
     color: var(--rel-title);
     font-family: var(--font-heading);
     font-size: 26px;
     font-weight: 700;
     line-height: 1.05;
+  }
+  .big-card[data-lead] .big-name {
+    font-size: max(11px, 8.8cqw);
   }
   .big-plate > p {
     display: flex;

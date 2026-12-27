@@ -264,6 +264,12 @@
   --rel-sub-off: #918671;
   --rel-life: #f2b866;
   --rel-mana: #7fa8f0;
+  --rel-page: #14120d; /* the open book's pages (styles/reliquary-page.css) */
+  --rel-page-lamp: #2b2416; /* the light on the left page */
+  --rel-page-edge: #3d3526; /* the edges of the pages underneath */
+  --rel-page-gap: #0c0b08; /* the shadow between two of them */
+  --rel-page-fold: #000b; /* the shade where the pages meet */
+  --rel-tab-hi: #1a1710;
 
   /* Layers (B7): one scale for everything that stacks over the page. Atlas full screen (the phone map view too) sits
      above the phone tab bar. */
