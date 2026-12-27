@@ -1,4 +1,4 @@
-import type { CampaignAct, CampaignStep, Element, Reward, RewardChoice } from "@/data/campaign";
+import { isRewardStep, type CampaignAct, type CampaignStep, type Element, type Reward, type RewardChoice } from "@/data/campaign";
 
 /** Display text for the campaign reward badges and tracker. Rendering only: the sums live in `sumRewards()`. */
 
@@ -27,9 +27,6 @@ export function rewardLabel(r: Reward): string {
       return BENCH_NAME[r.bench];
   }
 }
-
-/** A step that grants something permanent: a stat, a choice bonus or a bench unlock. Route-only steps are not. */
-export const isRewardStep = (s: CampaignStep): boolean => Boolean(s.choice) || (s.rewards?.length ?? 0) > 0;
 
 /** Reward steps claimed in one act, for the act picker. */
 export function actRewardCount(act: CampaignAct, done: ReadonlySet<string>): { claimed: number; total: number } {

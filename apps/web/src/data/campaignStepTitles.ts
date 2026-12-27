@@ -1,9 +1,9 @@
 import type { StepTitle } from './stepTitles'
 
 /**
- * Campaign step ids and titles, in play order: the companion needs only these, and importing the campaign data would
+ * Campaign reward ids and titles, in play order, without the optional route zones: the companion needs only these, and importing the campaign data would
  * pull the guide text into the companion chunk. test/stepTitles.test.ts fails when this drifts from
- * src/data/campaign.ts; regenerate it from `campaignActs` then.
+ * src/data/campaign.ts; regenerate it from the `isRewardStep` steps of `campaignActs` then.
  */
 export const CAMPAIGN_STEP_TITLES: readonly StepTitle[] = [
   { id: "campaign-a1-beira", title: "Kill Beira of the Rotten Pack in Clearfell" },
@@ -28,30 +28,10 @@ export const CAMPAIGN_STEP_TITLES: readonly StepTitle[] = [
   { id: "campaign-a4-yama", title: "Kill Yama the White and meet Hinekora" },
   { id: "campaign-a4-kaimana", title: "Bring the Great White One's fin to Kaimana" },
   { id: "campaign-a4-goddess-of-justice", title: "Pray to the Goddess of Justice in the Abandoned Prison" },
-  { id: "campaign-a5-oriath-harbour", title: "Oriath Harbour: free Cedrus and kill Odyg" },
-  { id: "campaign-a5-hideaway", title: "The Hideaway: talk to Cedrus, the Hooded One and Elwynian" },
-  { id: "campaign-a5-slums", title: "Slums of Theopolis: find the Cisterns" },
   { id: "campaign-a5-cisterns", title: "The Cisterns: kill the Vermin Lord and claim the vial" },
-  { id: "campaign-a5-plaza-of-patrons", title: "Plaza of Patrons: summon Cedrus" },
   { id: "campaign-a5-grand-arena", title: "The Grand Arena: kill Thrax and return Veronica" },
-  { id: "campaign-a5-eternal-pantheon", title: "Eternal Pantheon: reach the Temple of Innocence" },
-  { id: "campaign-a5-hallowed-tombs", title: "The Hallowed Tombs: pass through" },
   { id: "campaign-a5-blighted-crypt", title: "Blighted Crypt: destroy the Heart of the Blight" },
-  { id: "campaign-a5-gardens-of-cecilia", title: "Gardens of Cecilia: cross to the Fallen Estates" },
-  { id: "campaign-a5-fallen-estates", title: "Fallen Estates: open the gate" },
   { id: "campaign-a5-den-of-pleasure", title: "Den of Pleasure: kill Armando, the Showman" },
-  { id: "campaign-a5-estate-of-the-high-templar", title: "Estate of the High Templar: kill Siro" },
-  { id: "campaign-a5-undercroft", title: "The Undercroft: find the way to the Cradle of the Nine" },
-  { id: "campaign-a5-cradle-of-the-nine", title: "Cradle of the Nine: kill Paulius" },
-  { id: "campaign-a5-procession-hall", title: "The Procession Hall: kill Nero" },
-  { id: "campaign-a5-noble-terraces", title: "Noble Terraces: kill Magnus and open the Sea Gate" },
-  { id: "campaign-a5-square-of-the-saviour", title: "Square of the Saviour: kill Lumerius" },
-  { id: "campaign-a6-corrupted-expanse", title: "Corrupted Expanse: open the three dreams" },
-  { id: "campaign-a6-asala-dream", title: "Asala's Dream: kill Asala, the Divine Sekhema" },
-  { id: "campaign-a6-doryani-dream", title: "Doryani's Dream: kill Doryani, the Prodigium" },
-  { id: "campaign-a6-tavakai-dream", title: "Tavakai's Dream: kill Tavakai, the Ngakuramakoi" },
   { id: "campaign-a6-oriana", title: "Kill Oriana, the Fractured" },
-  { id: "campaign-a6-domain-of-the-beast", title: "Domain of the Beast: reach the Nexus of Nightmare" },
-  { id: "campaign-a6-nexus-of-nightmare", title: "Nexus of Nightmare: kill The Beast" },
   { id: "campaign-a6-doryani", title: "Speak to Doryani in The Ziggurat Refuge" },
 ]

@@ -5,7 +5,8 @@ import type { SourceRef } from "@/lib/types";
  * Campaign checklist content (F5), rebuilt for 1.0.
  *
  * Each act lists the steps you can actually claim: one step per permanent reward (26 in all, plus two bench
- * unlocks), and in Act 5 one step per zone of the main route (18 zones; the four reward zones carry their reward).
+ * unlocks). Acts 5 and 6 also list every zone of the main route in play order; the page folds those without a reward
+ * (`isRewardStep` is false) into one section under the cards, and no progress count includes them.
  * Generic leveling advice lives in the act's `tips`, not as steps.
  *
  * Verification bar: a step is `confirmed` when two or more 1.0 sources agree (named in `sources`). Anything with
@@ -82,12 +83,10 @@ export interface CampaignStep {
   choice?: RewardChoice;
   /** Short names of the sources that back this row. */
   sources?: string[];
-  /** Sourced reference pages shown beside the step. Reading material only: never an objective, never counted. */
-  links?: StepLink[];
 }
 
-/** A reference page next to a step: who published it and the date it was checked against 1.0. */
-export interface StepLink {
+/** A reference page for an act's rewards. Reading material only: never an objective, never counted. */
+export interface GuideLink {
   label: string;
   href: string;
 }
@@ -102,8 +101,8 @@ export interface CampaignAct {
   steps: CampaignStep[];
   /** Short general tips for the act (the old generic advice steps, folded down). */
   tips?: string[];
-  /** Direct campaign guide for the act’s reward hand-ins. */
-  rewardGuide?: { label: string; href: string };
+  /** Guides for the act’s reward hand-ins, shown once under its steps. */
+  rewardGuides?: GuideLink[];
   /** The one common mistake this act. */
   mistake?: string;
   /**
@@ -126,9 +125,9 @@ const ROUTE_SOURCES = ["poe2db", "ConquestCapped"];
 const ACT6_ROUTE_SOURCES = ["poe2db", "ConquestCapped"];
 
 /** GameRiv's 1.0 Act 5 bonus list (Dec 13, 2026): all four Act 5 rewards with amounts, zones and hand-ins. */
-const ACT5_BONUS_LINK: StepLink = { label: "GameRiv: Act 5 permanent bonuses (1.0, Dec 13)", href: "https://gameriv.com/path-of-exile-2-act-5-permanent-bonuses/" };
+const ACT5_BONUS_LINK: GuideLink = { label: "GameRiv: Act 5 reward walkthrough (1.0, Dec 13)", href: "https://gameriv.com/path-of-exile-2-act-5-permanent-bonuses/" };
 /** GameRiv's 1.0 Act 6 bonus list (Dec 14, 2026): Oriana confirmed, Doryani +2 listed (it called it reported). */
-const ACT6_BONUS_LINK: StepLink = { label: "GameRiv: Act 6 permanent bonuses (1.0, Dec 14)", href: "https://gameriv.com/path-of-exile-2-act-6-permanent-bonuses/" };
+const ACT6_BONUS_LINK: GuideLink = { label: "GameRiv: Act 6 permanent bonuses (1.0, Dec 14)", href: "https://gameriv.com/path-of-exile-2-act-6-permanent-bonuses/" };
 
 /**
  * Elemental resistance penalty by act: -10% for each new act (none in Act 1, -50% in Act 6) and -60% from area level 65,
@@ -488,7 +487,6 @@ const actsInput: ActInput[] = [
           "Kill The Vermin Lord. Destroy the Roach Nests on the Waterwheel, then drink Elwynian's Mysterious Vial in the Hideaway.",
         why: "+5% increased maximum Life, permanent.",
         rewards: [{ kind: "life-percent", amount: 5 }],
-        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-plaza-of-patrons",
@@ -510,7 +508,6 @@ const actsInput: ActInput[] = [
         description: "A dead-end side area off the Plaza of Patrons. Kill Thrax, then bring Veronica back to the Hideaway.",
         why: "+2 weapon set passive points.",
         rewards: [points()],
-        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-eternal-pantheon",
@@ -542,7 +539,6 @@ const actsInput: ActInput[] = [
         description: "A dead-end side area off the Hallowed Tombs. Summon Elwynian, destroy the Heart of the Blight and consume the Gemcrust Skull.",
         why: "+40 Spirit, the largest Spirit reward in the campaign.",
         rewards: [{ kind: "spirit", amount: 40 }],
-        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-gardens-of-cecilia",
@@ -574,7 +570,6 @@ const actsInput: ActInput[] = [
         description: "A side area off the Fallen Estates. Kill Armando, then read the Book of Specialisation.",
         why: "+2 weapon set passive points.",
         rewards: [points()],
-        links: [ACT5_BONUS_LINK],
       }),
       route({
         id: "campaign-a5-estate-of-the-high-templar",
@@ -637,7 +632,7 @@ const actsInput: ActInput[] = [
         why: "Ends Act 5.",
       }),
     ],
-    rewardGuide: { label: "Act 5 reward walkthrough", href: ACT5_BONUS_LINK.href },
+    rewardGuides: [ACT5_BONUS_LINK],
     tips: ["The Grand Arena and the Blighted Crypt are dead ends: claim the reward, then go back the way you came."],
     source: guides("Route checked against poe2db and ConquestCapped; rewards against three 1.0 guide sites."),
   },
@@ -688,7 +683,6 @@ const actsInput: ActInput[] = [
         why: "+2 weapon set passive points.",
         tips: ["The reward is confirmed by three guides; poe2db and ConquestCapped agree on the area level."],
         rewards: [points()],
-        links: [ACT6_BONUS_LINK],
       }),
       act6Route({
         id: "campaign-a6-domain-of-the-beast",
@@ -720,17 +714,19 @@ const actsInput: ActInput[] = [
         ],
         coreTips: [0],
         rewards: [points()],
-        links: [ACT6_BONUS_LINK],
       },
     ],
     tips: [
       "The three dreams open from the Corrupted Expanse and can be done in any order. Oriana's Dream opens after all three.",
       "Cap your fire, cold and lightning resistances before Oriana and The Beast.",
     ],
-    rewardGuide: { label: "Act 6 reward walkthrough", href: "https://conquestcapped.com/guides/path-of-exile-2/act-6/" },
+    rewardGuides: [{ label: "ConquestCapped: Act 6 reward walkthrough", href: "https://conquestcapped.com/guides/path-of-exile-2/act-6/" }, ACT6_BONUS_LINK],
     source: guides("Rewards checked against three 1.0 guide sites. Zones, area levels and bosses checked against poe2db (Dec 22, 2026) and ConquestCapped (Dec 12, 2026)."),
   },
 ];
+
+/** A step that grants something permanent: a stat, a choice bonus or a bench unlock. Route-only steps are not. */
+export const isRewardStep = (s: CampaignStep): boolean => Boolean(s.choice) || (s.rewards?.length ?? 0) > 0;
 
 /** A step that grants a permanent stat or choice (not a bench unlock or a plain route step). */
 export const isPermanentReward = (s: CampaignStep): boolean =>

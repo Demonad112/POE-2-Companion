@@ -6,7 +6,7 @@ import { CampaignChecklist } from "@/components/campaign/CampaignChecklist";
 import { FORGEMARK_GUIDE_ID, leagueQuestsActive, UPGRADING_FORGEMARKS } from "@/data/leagueQuests";
 import { Detail } from "@/components/shared/Detail";
 
-export const metadata: Metadata = pageMeta("Campaign", "Every permanent campaign reward in Acts 1 to 6, plus the Act 5 route, checked against 1.0 guides.");
+export const metadata: Metadata = pageMeta("Campaign", "Every permanent campaign reward in Acts 1 to 6, plus the Act 5 and 6 routes, checked against 1.0 guides.");
 
 export default function CampaignPage() {
   return (

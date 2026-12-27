@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { campaignActs } from '@/data/campaign'
+import { campaignActs, isRewardStep } from '@/data/campaign'
 import { CAMPAIGN_STEP_TITLES } from '@/data/campaignStepTitles'
 import { STEP_TITLES } from '@/data/stepTitles'
 import { capLine } from '@/lib/companionTree'
@@ -10,8 +10,8 @@ describe('stepTitles', () => {
     expect(STEP_TITLES).toEqual(orderedSteps.map(({ id, title }) => ({ id, title })))
   })
 
-  it('matches the Campaign ids, titles and order', () => {
-    expect(CAMPAIGN_STEP_TITLES).toEqual(campaignActs.flatMap((a) => a.steps.map(({ id, title }) => ({ id, title }))))
+  it('matches the Campaign reward ids, titles and order, without the route zones', () => {
+    expect(CAMPAIGN_STEP_TITLES).toEqual(campaignActs.flatMap((a) => a.steps.filter(isRewardStep).map(({ id, title }) => ({ id, title }))))
   })
 
   it('fits every Campaign line in the companion cap uncut', () => {

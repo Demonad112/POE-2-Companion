@@ -209,6 +209,60 @@
   color: var(--accent);
 }
 
+/* --- Act 5 and 6 route ---------------------------------------------------------------------------------------- */
+.act-route {
+  border-block: 1px solid var(--line-gold);
+}
+.act-route > summary {
+  position: relative;
+  display: flex;
+  min-height: var(--tap-min);
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 28px 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.act-route > summary::-webkit-details-marker {
+  display: none;
+}
+.act-route > summary::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--ink-dim);
+  border-bottom: 1.5px solid var(--ink-dim);
+  transform: rotate(-45deg);
+}
+.act-route[open] > summary::after {
+  transform: rotate(45deg);
+}
+.act-route-title {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: var(--fs-18);
+  font-weight: 700;
+}
+.act-route > summary:hover .act-route-title {
+  color: var(--accent);
+}
+.act-route-note {
+  color: var(--ink-mute);
+  font-size: var(--fs-14);
+}
+.act-route-reward {
+  display: flex;
+  min-height: var(--tap-min);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding-left: 40px;
+  font-size: var(--fs-14);
+}
+
 /* Phones: the six acts fit on one line, so the first tick stays near the top under the share card. */
 @media (width < 640px) {
   .act-tab {

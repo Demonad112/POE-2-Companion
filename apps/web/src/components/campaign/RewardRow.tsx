@@ -13,7 +13,7 @@ import { zoneLine } from "./rewardLabels";
 /**
  * A reward step beside its card. What to do is always in view; pressing the card opens it at full size, with the longer
  * text and the bonus picks on its back. A step with a bonus still to pick opens there first. `children` are the step's
- * tips, links and sources, when it has any.
+ * tips and sources, when it has any.
  */
 export function RewardRow({
   step,

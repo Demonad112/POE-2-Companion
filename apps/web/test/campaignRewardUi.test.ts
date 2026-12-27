@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_REWARD_TOTALS, REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, VERIFIED_REWARD_TOTALS, campaignActs, sumRewards } from "@/data/campaign";
+import { CAMPAIGN_REWARD_TOTALS, REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, VERIFIED_REWARD_TOTALS, campaignActs, isRewardStep, sumRewards } from "@/data/campaign";
 import { RELIQUARY_CARDS } from "@/data/reliquary";
 import { litPercent } from "@/components/campaign/ShareCard";
-import { actRewardCount, choiceNote, isRewardStep, rewardLabel, zoneLine } from "@/components/campaign/rewardLabels";
+import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "@/components/campaign/rewardLabels";
 
 const allSteps = campaignActs.flatMap((a) => a.steps);
 const rewardSteps = allSteps.filter(isRewardStep);
@@ -85,13 +85,15 @@ describe("campaign reward tracker and badges", () => {
     expect(VERIFIED_REWARD_TOTALS.passivePoints + REPORTED_REWARD_TOTALS.passivePoints).toBe(CAMPAIGN_REWARD_TOTALS.passivePoints);
   });
 
-  it("keeps reference links off the objective list: https only, and never a reward on their own", () => {
-    const linked = allSteps.filter((s) => s.links?.length);
-    expect(linked.length).toBeGreaterThan(0);
-    for (const s of linked) {
-      expect(isRewardStep(s)).toBe(true);
-      for (const l of s.links!) expect(l.href).toMatch(/^https:\/\//);
-    }
+  it("has route zones in Acts 5 and 6 only, so every other act is rewards from top to bottom", () => {
+    expect(campaignActs.map((a) => a.steps.filter((s) => !isRewardStep(s)).length)).toEqual([0, 0, 0, 0, 14, 6]);
+    expect(campaignActs.map((a) => actRewardCount(a, new Set()).total)).toEqual([6, 4, 6, 6, 4, 2]);
+  });
+
+  it("lists each act's reward guides once, https only, without dropping a site", () => {
+    const guides = campaignActs.map((a) => (a.rewardGuides ?? []).map((l) => l.href));
+    for (const href of guides.flat()) expect(href).toMatch(/^https:\/\//);
+    expect(guides.map((g) => g.map((href) => new URL(href).hostname))).toEqual([[], [], [], [], ["gameriv.com"], ["conquestcapped.com", "gameriv.com"]]);
   });
 
   it("marks the Venom and Shark Fin picks changeable on the Passive Skill screen (GGG + two guides)", () => {
