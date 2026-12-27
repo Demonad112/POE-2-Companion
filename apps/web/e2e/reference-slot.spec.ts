@@ -60,6 +60,8 @@ test('a pasted reference build analyses on its own and leaves the saved characte
 for (const build of ['Fire Trap', 'Detonate Dead']) {
   test(`first screen of a build: the verdict and grades (${build}, CHAR-7)`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 })
+    // The fixture answers the engine files with a 404, and a failed engine opens its notice above the verdict. Held here, it stays loading, as on the site.
+    await page.route(/\/pob-calc\//, () => {})
     await page.goto('character/#slot=reference')
     const slot = page.getByTestId('reference-slot')
     await slot.getByRole('button', { name: `Analyse ${build}` }).click()
