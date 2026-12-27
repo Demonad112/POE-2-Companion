@@ -1,4 +1,4 @@
-import { isRewardStep, type CampaignAct, type CampaignStep, type Element, type Reward, type RewardChoice } from "@/data/campaign";
+import type { CampaignStep, Element, Reward, RewardChoice } from "@/data/campaign";
 
 /** Display text for the campaign reward badges and tracker. Rendering only: the sums live in `sumRewards()`. */
 
@@ -26,12 +26,6 @@ export function rewardLabel(r: Reward): string {
     case "bench":
       return BENCH_NAME[r.bench];
   }
-}
-
-/** Reward steps claimed in one act, for the act picker. */
-export function actRewardCount(act: CampaignAct, done: ReadonlySet<string>): { claimed: number; total: number } {
-  const steps = act.steps.filter(isRewardStep);
-  return { claimed: steps.filter((s) => done.has(s.id)).length, total: steps.length };
 }
 
 /** Where the step happens: "Clearfell", "The Mausoleum · Level 56", "Town". */

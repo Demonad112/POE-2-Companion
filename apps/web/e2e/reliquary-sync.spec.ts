@@ -14,8 +14,9 @@ async function expectEverywhere(page: Page, lit: number, totals: string[]) {
   await page.getByRole('button', { name: 'Edit claimed cards' }).click()
   await expect(page.getByRole('dialog').locator('[data-total] strong')).toHaveText(totals)
   await page.goto('campaign/')
-  await expect(page.locator('[data-share-count]')).toContainText(`${lit} / 26 lit`)
-  await expect(page.locator('[data-share-total] dd')).toHaveText(totals)
+  await expect(page.locator('[data-share-count]')).toContainText(`${lit} of 26 cards`)
+  // Campaign's box is one line, with no totals, until there is a card.
+  await expect(page.locator('[data-share-total] dd')).toHaveText(lit ? totals : [])
 }
 
 test('one save: a tick on Campaign or the Reliquary changes the count, totals and cards on all three pages', async ({ page }) => {
@@ -44,7 +45,8 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   await expect(page.locator(`[data-campaign-step="${VENOM}"] [data-reward-badge]`)).toHaveText('+25% Stun Threshold')
 
   // Unticking on Campaign takes the card out everywhere.
-  await page.goto('campaign/')
+  // Its act is behind the next reward's, so the link opens it.
+  await page.goto('campaign/#campaign-a1-beira')
   await beira.click()
   await expectEverywhere(page, 2, ['+2', '0', '0', '0'])
 })

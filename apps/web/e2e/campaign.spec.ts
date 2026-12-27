@@ -1,6 +1,11 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { campaignActs, isRewardStep } from '../src/data/campaign'
+
+/** League quests are folded to one line under the act. */
+async function openLeague(page: Page) {
+  await page.locator('[data-league-quests] > summary').click()
+}
 
 /** The full reward totals are folded to one line under the act, on every width. */
 async function openTotals(tracker: Locator) {
@@ -21,7 +26,7 @@ test('campaign shows the 1.0 rewards, with the Act 5 route folded under them, an
 
   const acts = page.getByRole('navigation', { name: 'Acts' })
   await acts.getByRole('button', { name: /Act 5/ }).click()
-  await expect(page.getByRole('region', { name: 'Act 5' })).toContainText('New in 1.0')
+  await expect(page.getByRole('region', { name: 'Act 5 notes' })).toContainText('New in 1.0')
   // Reward cards only, as in Acts 1 to 4: the route is closed under them, and the league rows are counted separately.
   await expect(page.locator('.reward-row')).toHaveCount(4)
   await expect(page.locator('[data-act-route]')).not.toHaveAttribute('open')
@@ -81,6 +86,7 @@ test('league-only quest rows show under their own tag and leave the act progress
   const league = page.locator('[data-league-quests]')
   await expect(league.locator('[data-league-tag]')).toContainText('Conquerors of Wraeclast only')
   const forged = page.locator('[data-campaign-step="campaign-league-a1-forged-in-blood"]')
+  await openLeague(page)
   await expect(forged).toBeVisible()
   await forged.locator('summary').click()
   await expect(forged).toContainText('Sanguar Resin')
@@ -88,6 +94,7 @@ test('league-only quest rows show under their own tag and leave the act progress
   await forged.getByRole('button', { name: /^Done:/ }).click()
   await expect(forged.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
   await page.reload()
+  await openLeague(page)
   await expect(forged.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(act1).toContainText('0/')
   await openTotals(page.locator('[data-reward-tracker]'))
@@ -189,16 +196,17 @@ test('an optional detour shows once, and the zone line stays on one line on a ph
 test('a tick lights its card, and the share card counts it', async ({ page }) => {
   await page.goto('campaign/')
   const share = page.locator('[data-share-card]')
-  await expect(share.locator('[data-share-count]')).toContainText('0 / 26 lit')
-  await expect(share.locator('[data-share-total]')).toHaveCount(4)
-  await expect(share.getByRole('link', { name: /^Open the binder: *Campaign Reliquary$/ })).toHaveAttribute('href', /\/reliquary\/?$/)
+  await expect(share.locator('[data-share-count]')).toContainText('0 of 26 cards')
+  // One line until there is a card to show.
+  await expect(share.locator('[data-share-total]')).toHaveCount(0)
+  await expect(share.getByRole('link', { name: /^Open the binder: *Reliquary$/ })).toHaveAttribute('href', /\/reliquary\/?$/)
   await expect(share.getByRole('button', { name: 'Copy build summary' })).toHaveCount(0)
 
   const beira = page.locator('[data-campaign-step="campaign-a1-beira"]')
   await beira.getByRole('button', { name: /^Done:/ }).click()
   await expect(beira).toHaveAttribute('data-lit', '')
-  await expect(share.locator('[data-share-count]')).toContainText('1 / 26 lit')
-  await expect(share.locator('[data-share-percent]')).toHaveText('3%')
+  await expect(share.locator('[data-share-count]')).toContainText('1 of 26 cards')
+  await expect(share.locator('[data-share-total]')).toHaveCount(4)
   await expect(share.locator('[data-share-total="resistance"]')).toContainText('10%')
   await expect(share.getByRole('button', { name: /^Beira: .*Open card$/ })).toBeVisible()
 })
@@ -236,4 +244,49 @@ test('a bonus is picked on the back of its card before the claim, and the pick s
   await page.reload()
   await done.click()
   await expect(done).toHaveAttribute('aria-pressed', 'true')
+})
+
+const seed = (page: Page, ids: string[]) =>
+  page.addInitScript((doneStepIds) => {
+    if (localStorage.getItem('poe2-endgame-companion:v1')) return
+    localStorage.setItem('poe2-endgame-companion:v1', JSON.stringify({ version: 1, prefs: { currentAct: 1 }, campaign: { doneStepIds } }))
+  }, ids)
+const act1 = campaignActs[0].steps.map((s) => s.id)
+
+for (const [size, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]] as const) {
+  test(`the next reward and its button are on the first ${size} screen, with one reward missed`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await seed(page, [...act1.filter((id) => id !== 'campaign-a1-crowbell'), 'campaign-a2-kabala'])
+    await page.goto('campaign/')
+    // The act of the next reward opens, not the one saved before.
+    const next = page.locator('.reward-row[data-state="next"]')
+    await expect(next).toHaveAttribute('data-campaign-step', 'campaign-a2-charm-altar')
+    const gold = page.locator('main .btn-primary')
+    await expect(gold).toHaveCount(1)
+    const box = (await gold.boundingBox())!
+    // Clear of the phone's tab bar.
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - (size === 'phone' ? 56 : 0))
+    await expect(page.locator('[data-missed-step="campaign-a1-crowbell"]')).toContainText('Missed in Act 1')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
+  })
+}
+
+test('claiming folds the row, keeps the keyboard there, and can be taken back', async ({ page }) => {
+  await seed(page, act1.slice(1))
+  await page.goto('campaign/')
+  const count = page.locator('[data-campaign-count]')
+  await expect(count).toHaveText(/^\s*5 of 28/)
+  const beira = page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ })
+  await beira.press('Enter')
+  await expect(count).toHaveText(/^\s*6 of 28/)
+  await expect(beira).toHaveAttribute('aria-pressed', 'true')
+  await expect(beira).toBeFocused()
+  await beira.press('Enter')
+  await expect(count).toHaveText(/^\s*5 of 28/)
+  await expect(beira).toHaveAttribute('aria-pressed', 'false')
+  await beira.press('Enter')
+  // Act 1 is finished: the end of its route leads on with the gold button.
+  await page.locator('[data-route-on]').getByRole('button', { name: /On to Act 2/ }).click()
+  await expect(page.locator('.reward-row[data-state="next"]')).toBeInViewport()
+  await expect(page.getByRole('navigation', { name: 'Acts' }).getByRole('button', { name: /Act 2/ })).toBeFocused()
 })

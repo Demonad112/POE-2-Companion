@@ -24,7 +24,7 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='hand']) {
+  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='lead'], [data-size='hand']) {
     --rel-w: 100%;
     --rel-inset: 5px;
     border-radius: 9px;
@@ -253,7 +253,7 @@
   }
 
   /* Binder cards are about 106 px wide on a phone: small stat plate, Garamond name (Cinzel is too wide here), text at 12 px or more. */
-  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='hand']) .rel-stat {
+  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='lead'], [data-size='hand']) .rel-stat {
     top: 6px;
     left: 6px;
     gap: 3px;
@@ -261,7 +261,7 @@
     padding: 4px;
     border-radius: 6px;
   }
-  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='hand']) :is(.rel-icon, .rel-check) {
+  .rel-card:is([data-size='binder'], [data-size='row'], [data-size='lead'], [data-size='hand']) :is(.rel-icon, .rel-check) {
     width: 13px;
     height: 13px;
   }

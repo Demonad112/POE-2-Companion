@@ -3,8 +3,8 @@ import { cardFace } from "@/lib/reliquary";
 import { shortReward } from "@/lib/reliquaryBinder";
 import { ReliquaryIcon } from "./ReliquaryIcon";
 
-/** Drawn widths: binder and row fill their slot (binder 106 to 200 px, row 132 px on a phone), hand 124 px, peek 96 px, deal 84 px. */
-export type CardSize = "binder" | "row" | "hand" | "peek" | "deal";
+/** Drawn widths: binder, row and lead fill their slot (binder 106 to 200 px; row 92 px and lead 126 px on a phone, lead 212 px on desktop), hand 124 px, peek 96 px, deal 84 px. */
+export type CardSize = "binder" | "row" | "lead" | "hand" | "peek" | "deal";
 
 export interface ReliquaryCardProps {
   card: ReliquaryCardData;
@@ -23,7 +23,8 @@ export interface ReliquaryCardProps {
 /** The drawn width of each size that can need the large file. Peek and deal always take the small one. */
 const SIZES: Partial<Record<CardSize, string>> = {
   binder: "(width < 981px) 170px, 200px",
-  row: "146px",
+  row: "92px",
+  lead: "(width < 981px) 126px, 212px",
   hand: "146px",
 };
 

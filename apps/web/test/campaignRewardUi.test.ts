@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_REWARD_TOTALS, REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, VERIFIED_REWARD_TOTALS, campaignActs, isRewardStep, sumRewards } from "@/data/campaign";
+import { CAMPAIGN_REWARD_TOTALS, REPORTED_REWARD_STEPS, REPORTED_REWARD_TOTALS, VERIFIED_REWARD_TOTALS, campaignActs, isRewardStep, sumRewards, type CampaignAct } from "@/data/campaign";
 import { RELIQUARY_CARDS } from "@/data/reliquary";
-import { litPercent } from "@/components/campaign/ShareCard";
-import { actRewardCount, choiceNote, rewardLabel, zoneLine } from "@/components/campaign/rewardLabels";
+import { choiceNote, rewardLabel, zoneLine } from "@/components/campaign/rewardLabels";
+import { campaignRoute } from "@/lib/campaignRoute";
 
+const actRewardCount = (act: CampaignAct, done: ReadonlySet<string>) => {
+  const { claimed, steps } = campaignRoute(done).acts[act.act - 1]!;
+  return { claimed, total: steps.length };
+};
 const allSteps = campaignActs.flatMap((a) => a.steps);
 const rewardSteps = allSteps.filter(isRewardStep);
 
@@ -105,14 +109,8 @@ describe("campaign reward tracker and badges", () => {
   });
 });
 
-describe("campaign share card", () => {
+describe("campaign cards", () => {
   it("gives every choice step a card row, since plain rows no longer list a choice", () => {
     for (const s of allSteps) if (s.choice) expect(RELIQUARY_CARDS.find((c) => c.id === s.id)?.choices?.length).toBeGreaterThan(0);
-  });
-
-  it("reads 100 percent only when every card is lit", () => {
-    expect(litPercent(0, 26)).toBe(0);
-    expect(litPercent(25, 26)).toBe(96);
-    expect(litPercent(26, 26)).toBe(100);
   });
 });
