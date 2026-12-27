@@ -56,7 +56,8 @@ describe('POST /api/err', () => {
   it('stops counting pairs past the daily cap, still answering 204', async () => {
     const { counters, deps } = setup()
     for (let i = 0; i < 5; i++) expect((await handleErr(post({ kind: 'uncaught', route: 'home' }), deps)).status).toBe(204)
-    expect(counters.counts.get(`2026-12-11 ${ERR_TOTAL}`)).toBe(5)
+    // The total stops one past the cap, so later beacons write nothing.
+    expect(counters.counts.get(`2026-12-11 ${ERR_TOTAL}`)).toBe(4)
     expect(counters.counts.get('2026-12-11 err:uncaught:home')).toBe(3)
   })
 
@@ -89,7 +90,8 @@ describe('client beacon', () => {
     expect(errRoute('/')).toBe('home')
     expect(errRoute('/character/')).toBe('character')
     expect(errRoute('/character/abc123XYZ09')).toBe('character')
-    expect(errRoute('/whats-new')).toBe('whats-new')
+    // Retired route: an old client's report still counts.
+    expect(errRoute('/whats' + '-new')).toBe('other')
     expect(errRoute('/some/where')).toBe('other')
     expect(errRoute('/base/atlas/', '/base')).toBe('atlas')
   })

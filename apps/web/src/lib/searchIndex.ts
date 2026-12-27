@@ -61,7 +61,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
   },
   {
     id: "methodology",
-    title: "Methodology",
+    title: "About the data",
     subtitle:
       "What data the site runs on, how a Path of Building code is read and graded, how guide facts are sourced, and what is never guessed",
     category: "Page",
@@ -69,11 +69,19 @@ export const searchIndex: SearchEntry[] = withoutHidden([
   },
   ...METHODOLOGY_SECTIONS.map((s): SearchEntry => ({
     id: s.id,
-    title: `Methodology: ${s.title}`,
+    title: `About the data: ${s.title}`,
     subtitle: s.summary,
     category: "Page",
     href: "/methodology",
   })),
+  {
+    id: "latest-changes",
+    title: "About the data: Latest changes",
+    subtitle: "Every app change and data regeneration, newest first",
+    aliases: ["What's new", "Changelog"],
+    category: "Page",
+    href: "/methodology",
+  },
   {
     id: "trade",
     title: "Trade search",
@@ -87,13 +95,6 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     subtitle: "All 26 permanent campaign rewards as cards: claim them, pick bonuses, see your totals",
     category: "Page",
     href: "/reliquary",
-  },
-  {
-    id: "whats-new",
-    title: "What's new",
-    subtitle: "Every app change and data regeneration, newest first",
-    category: "Page",
-    href: "/whats-new",
   },
   ...(leagueQuestsActive() ? [{
     id: FORGEMARK_GUIDE_ID,

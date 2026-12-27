@@ -1,5 +1,5 @@
 /**
- * Batch 1, "hide unfinished content" (docs/plans/master-plan.md): guide rows that aren't `confirmed` don't show.
+ * Batch 1, "hide unfinished content" (master plan, in git history): guide rows that aren't `confirmed` don't show.
  * Atlas traps and search strings are the one exception.
  */
 import { createElement } from "react";

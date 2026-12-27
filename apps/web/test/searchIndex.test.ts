@@ -12,10 +12,10 @@ describe("search index", () => {
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 
-  it("lists the Methodology and What's new pages, and every Methodology section", () => {
+  it("lists About the data, its latest changes and every section", () => {
     const hrefs = new Map(searchIndex.map((e) => [e.id, e.href]));
     expect(hrefs.get("methodology")).toBe("/methodology");
-    expect(hrefs.get("whats-new")).toBe("/whats-new");
+    expect(hrefs.get("latest-changes")).toBe("/methodology");
     for (const s of METHODOLOGY_SECTIONS) expect(hrefs.get(s.id)).toBe("/methodology");
   });
 });

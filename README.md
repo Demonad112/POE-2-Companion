@@ -2,7 +2,7 @@
 
 An unofficial Path of Exile 2 endgame companion. Paste a Path of Building 2 code and get a ranked, evidence-backed read of the character (gear, skills, defences, damage), along with a campaign and endgame checklist, an Atlas planner, build guides and trade search. The farming dashboard is hidden until its 1.0 values are verified. Not affiliated with or endorsed by Grinding Gear Games.
 
-Static Next.js site; all state lives in the browser (`localStorage`). What is live, open and planned next is in [STATE.md](STATE.md).
+Static Next.js site; all state lives in the browser (`localStorage`). What is live, open and planned next is in [STATE.md](STATE.md), plus the newer notes in [docs/state](docs/state/README.md).
 
 ## Layout
 
@@ -70,9 +70,9 @@ Static files are served straight from assets. The Worker (`apps/web/worker`) onl
 
 Tables are in `apps/web/migrations`. The Workers Builds deploy command applies pending migrations before deploying (`npx wrangler d1 migrations apply poe2-shares --remote --config apps/web/wrangler.jsonc && npx wrangler deploy --config apps/web/wrangler.jsonc`), so a merged migration goes live with its code. Keep migrations additive (`IF NOT EXISTS`): the old Worker version serves against the new schema until the deploy finishes. To check for drift, `npx wrangler d1 migrations list poe2-shares --remote --config apps/web/wrangler.jsonc` lists migrations not yet applied to the remote database (none means it matches `apps/web/migrations`). Previews don't apply migrations, and `d1 migrations apply` can't resolve `poe2-shares-preview` (it's only listed under `previews`, wrangler 4.169.1), so apply every new migration to it by hand in the same PR: run the file through the D1 query API (`POST /accounts/{id}/d1/database/0bd40ae9-c772-4d4b-ab52-3bbcb4710696/query`), then `INSERT INTO d1_migrations (name) VALUES ('<file name>')`.
 
-Per-client burst limits (`ratelimits` in `wrangler.jsonc`: 5 share creates, 10 beacons, 20 link reads per IP per minute) answer 429 with `Retry-After`; the link import backs off on its own and Copy link falls back to the long link.
+Per-client burst limits (`ratelimits` in `wrangler.jsonc`: 5 share creates, 10 beacons, 20 link reads per IPv4 address or IPv6 /64 per minute) answer 429 with `Retry-After`; the link import backs off on its own and Copy link falls back to the long link.
 
-Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget during 1.0 launch week (still at that size; `STATE.md` item 14).
+Daily caps are Worker vars in `wrangler.jsonc` (`SHARE_DAILY_CAP`, `ERR_DAILY_CAP`, `POB_LINK_DAILY_CAP`), sized to stay under the free-plan D1 write budget with all three maxed; refused requests write nothing.
 
 Build-site link import is on: KV namespace `poe2-cache` is pinned as `CACHE` in `apps/web/wrangler.jsonc`, and Workers Builds sets `NEXT_PUBLIC_NINJA_PROXY_BASE=https://poe2-companion.demonad.workers.dev`. Unset that variable and retry the build to turn it off. poe.ninja import stays off (`NINJA_IMPORT_BLOCKED` in `apps/web/src/lib/proxy.ts`).
 

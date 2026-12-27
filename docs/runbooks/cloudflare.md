@@ -40,6 +40,7 @@ This is the release half. Regenerate the data and oracles first: [PoB upgrade](p
 
 - **Cache:** KV `poe2-cache` (`CACHE`), key `pob-link:v1:<site>:<id>`. TTLs: **30 days** for 200 hits (codes are immutable), **10 min** for 404 misses, never cache 429/5xx.
 - **Abuse limits:** D1 `daily_counts` table (`0002_daily_counts.sql`) tracks `pob-link:fetch` against `POB_LINK_DAILY_CAP` (cache hits do not count). Without `0002`, `/api/pob-link` and `/api/err` fail closed with `503`.
+- **Invocation logs are off and query strings redacted** (`observability` in `wrangler.jsonc`), so no IP or location is stored; the Worker's own lines below are what is kept.
 - **Logging (PR #11):** `apps/web/worker/pobLink.ts` emits one structured `console.log({ pobLink: <outcome>, site, cache? })` per request (outcomes `hit`, `hit-missing`, `capped`, `code`, `missing`, `busy`, `failed`; no id or IP; `cache` is false when KV is not bound) and `console.warn` on KV get/put errors.
 - **Disable link import:** unset `NEXT_PUBLIC_NINJA_PROXY_BASE` in Workers Builds and retry the build.
 - **KV scope:** use D1 for counters, rate limits, TTLs, and cron purges; use KV only for edge-cached, eventually consistent reads.
@@ -47,7 +48,7 @@ This is the release half. Regenerate the data and oracles first: [PoB upgrade](p
 ## 3. Operational Gotchas
 
 - **Never `wrangler versions upload` a test build:** with `preview_urls: true`, its version URL runs against production bindings. Branch testing goes through `wrangler preview` only.
-- **Previews inherit nothing:** any new binding or var the Worker reads must be duplicated under `previews` in `apps/web/wrangler.jsonc`. Previews use rate-limit namespaces `3001–3003` (prod: `2001–2003`) and caps `500/500/200`, sharing the account's 100k/day free D1 write budget.
+- **Previews inherit nothing:** any new binding or var the Worker reads must be duplicated under `previews` in `apps/web/wrangler.jsonc`. Previews use rate-limit namespaces `3001–3003` (prod: `2001–2003`) and caps `500/500/200` (production: `5000/10000/5000`), sharing the account's 100k/day free D1 write budget.
 - **Preview D1 migrations are manual:** `wrangler d1 migrations apply` resolves names only from top-level `d1_databases`, never `previews`. Apply new SQL files to `poe2-shares-preview` via the D1 query API and insert matching `d1_migrations` rows.
 - **Propagation lag:** deploys take ~10 s to reach all colos; requests right after deploy can briefly hit the previous Worker version.
 - **Optional unverified check (requires owner OK — prod traffic):** `GET /api/pob-link?site=pobbin&id=_f7tT-Q58NvD` twice (verify KV hit without bumping `pob-link:fetch`) and a random nonexistent id twice within 10 min (verify negative cache).

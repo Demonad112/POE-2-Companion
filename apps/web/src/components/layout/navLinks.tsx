@@ -159,8 +159,7 @@ export const MORE_SECTIONS: NavSection[] = [
       { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
       { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
       { href: "/trade", label: "Trade search", short: "Trade", icon: <TradeIcon /> },
-      { href: "/whats-new", label: "What's new", short: "New", icon: <ChecklistIcon /> },
-      { href: "/methodology", label: "Methodology", short: "Method", icon: <ChecklistIcon /> },
+      { href: "/methodology", label: "About the data", short: "Data", icon: <ChecklistIcon /> },
     ]),
   },
 ];

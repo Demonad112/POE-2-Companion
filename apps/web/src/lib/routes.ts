@@ -15,7 +15,6 @@ export const SITE_ROUTES = [
   'character',
   'methodology',
   'trade',
-  'whats-new',
 ] as const
 
 export type SiteRoute = (typeof SITE_ROUTES)[number]

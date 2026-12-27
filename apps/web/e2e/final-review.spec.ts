@@ -76,7 +76,7 @@ test('Trade: the link card gets out of the way of an open list', async ({ page }
 
 test('How it works: the status notes have the full width', async ({ page }) => {
   await page.goto('methodology/')
-  const note = page.locator('#data-contract dl dd').first()
+  const note = page.locator('#data-contract .ds-note').first()
   expect((await note.boundingBox())!.width).toBeGreaterThan(200)
 })
 

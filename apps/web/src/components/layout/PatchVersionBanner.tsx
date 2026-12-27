@@ -16,8 +16,8 @@ export function PatchVersionBanner() {
           {DATA_MAY_BE_OUTDATED ? (
             <>
               <strong className="font-semibold text-warn">New patch:</strong> some data may be outdated.{" "}
-              <Link href="/whats-new" className="text-accent underline underline-offset-2 hover:text-ink">
-                What’s new
+              <Link href="/methodology/#latest-changes" className="text-accent underline underline-offset-2 hover:text-ink">
+                What changed
               </Link>
             </>
           ) : null}

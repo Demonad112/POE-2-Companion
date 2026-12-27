@@ -7,6 +7,12 @@ const STEPS = new Map<string, CampaignStep>(campaignActs.flatMap((a) => a.steps.
 /** One or two sentences on how to earn the card. */
 export const cardHow = (id: string): string => STEPS.get(id)?.description ?? "";
 
+/** The one tip a player needs before the choice, if the guide has one. */
+export function cardTip(id: string): string | undefined {
+  const step = STEPS.get(id);
+  return step?.coreTips?.map((i) => step.tips?.[i]).join(" ") || undefined;
+}
+
 /** Whether and where the picked bonus can be changed later. Undefined for a card with no pick. */
 export function pickNote(id: string): string | undefined {
   const choice = STEPS.get(id)?.choice;

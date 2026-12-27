@@ -1,8 +1,16 @@
 {
   "attribution": {
+    "commit": "Co-Authored-By: Claude <noreply@anthropic.com>",
     "sessionUrl": false
   },
   "permissions": {
+    "deny": ["Edit(/vendor/pob2/**)"],
+    "ask": [
+      "Bash(npx playwright test *)",
+      "Bash(npm run e2e *)",
+      "PowerShell(npx playwright test *)",
+      "PowerShell(npm run e2e *)"
+    ],
     "allow": [
       "Bash(npm run check *)",
       "Bash(npm run typecheck *)",
@@ -14,6 +22,7 @@
       "Bash(npm run js-budget *)",
       "Bash(npm test *)",
       "Bash(npm ci *)",
+      "Bash(bash scripts/preflight.sh *)",
       "Bash(npx vitest *)",
       "Bash(npx tsc *)",
       "Bash(npx eslint *)",
@@ -28,6 +37,7 @@
       "PowerShell(npm run js-budget *)",
       "PowerShell(npm test *)",
       "PowerShell(npm ci *)",
+      "PowerShell(bash scripts/preflight.sh *)",
       "PowerShell(npx vitest *)",
       "PowerShell(npx tsc *)",
       "PowerShell(npx eslint *)",
@@ -35,6 +45,18 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/session-summary.mjs"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

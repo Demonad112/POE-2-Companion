@@ -25,7 +25,6 @@ export default function ReliquaryPeekHand() {
         <CardFan
           cards={litCards(lit)}
           picks={picks}
-          size="peek"
           max={PEEK_MAX}
           label="Your newest lit cards"
           empty={

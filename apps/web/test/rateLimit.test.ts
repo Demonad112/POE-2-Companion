@@ -64,3 +64,19 @@ describe('checkLimit', () => {
     spy.mockRestore()
   })
 })
+
+// One home or phone connection holds a whole IPv6 /64, so a key on the full address is reset by picking another.
+describe('checkLimit client key', () => {
+  const keysFor = async (...ips: string[]) => {
+    const { limiter, seen } = fakeLimiter(99)
+    for (const ip of ips) await checkLimit(limiter, 'err', ip, deps)
+    return [...seen.keys()]
+  }
+  it('counts one IPv6 /64 as one client, however the address is written', async () => {
+    expect(await keysFor('2001:db8:1:2:aaaa::1', '2001:0DB8:0001:0002:ffff:ffff:ffff:ffff', '2001:db8:1:2::')).toEqual(['err:2001:db8:1:2'])
+    expect(await keysFor('2001:db8::1', '2001:db8:0:1::1')).toEqual(['err:2001:db8:0:0', 'err:2001:db8:0:1'])
+  })
+  it('keeps IPv4 whole, including IPv4 written as IPv6', async () => {
+    expect(await keysFor('203.0.113.1', '::ffff:203.0.113.2')).toEqual(['err:203.0.113.1', 'err:203.0.113.2'])
+  })
+})

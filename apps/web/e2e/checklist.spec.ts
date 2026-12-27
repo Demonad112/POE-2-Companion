@@ -66,3 +66,19 @@ test('nothing on the checklist frames the second Arbiter kill as finishing the A
   await expect(body).not.toContainText(/2 kills|Kill #2/)
   await expect(body).toContainText('Repeat the Arbiter of Divinity for more Atlas points')
 })
+
+test('the footer link lands on the backup box, which says what the file holds', async ({ page }) => {
+  await page.goto('methodology/')
+  await page.locator('footer').getByRole('link', { name: 'Back up progress' }).click()
+  await expect(page).toHaveURL(/\/checklist\/#backup$/)
+  const box = page.locator('#backup')
+  await expect(box).toBeInViewport()
+  await expect(box).toContainText('Campaign, Checklist and Atlas')
+  await expect(box).toContainText('Saved characters are not in the file.')
+})
+
+test('the footer link brings the backup box back when the address already names it', async ({ page }) => {
+  await page.goto('checklist/#backup')
+  await page.locator('footer').getByRole('link', { name: 'Back up progress' }).click()
+  await expect(page.locator('#backup')).toBeInViewport()
+})

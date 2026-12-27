@@ -5,7 +5,7 @@ import type { DetailText } from "@/lib/detailMode";
  * says what was regenerated and — just as important — what was not checked
  * against the current patch.
  */
-interface ChangelogEntry {
+export interface ChangelogEntry {
   /** Game patch the entry applies to, or the app release it shipped under. */
   patch: string
   date: string
@@ -16,6 +16,16 @@ interface ChangelogEntry {
 export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game: 'Game' } as const
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    patch: '1.0.1',
+    date: '2026-12-26',
+    items: [
+      {
+        kind: 'app',
+        text: 'What’s new and Methodology are now one page, About the data: how current the data is, the latest changes, how the numbers work, then older changes.',
+      },
+    ],
+  },
   {
     patch: '1.0.1',
     date: '2026-12-25',

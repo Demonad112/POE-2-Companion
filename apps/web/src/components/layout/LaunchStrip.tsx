@@ -46,7 +46,7 @@ export function LaunchStrip() {
           {phase === "live" ? (
             <>
               <strong className="font-semibold text-accent">1.0 is live</strong> ·{" "}
-              <Link href="/whats-new" className="text-accent underline underline-offset-2 hover:text-ink">
+              <Link href="/methodology/#latest-changes" className="text-accent underline underline-offset-2 hover:text-ink">
                 what changed
               </Link>
             </>

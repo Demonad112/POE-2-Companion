@@ -121,7 +121,7 @@ export function NavMenu() {
             ))}
           </ol>
           <Link
-            href="/whats-new"
+            href="/methodology/#latest-changes"
             onClick={() => setOpen(false)}
             className="mt-3 flex min-h-[var(--tap-min)] items-center border-t border-line pt-3 text-xs text-accent hover:text-ink"
           >

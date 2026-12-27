@@ -30,22 +30,13 @@ function Row({ row }: { row: DataStatusRow }) {
   );
 }
 
-/** Home shows a compact summary on phones. The changelog always shows the full module list. */
-export function DataStatusList({
-  heading = "What works right now",
-  note = null,
-  forceOpen = false,
-}: {
-  heading?: string;
-  note?: string | null;
-  forceOpen?: boolean;
-}) {
+/** What works right now, on About the data: the versions behind the site and how current each part is. */
+export function DataStatusList() {
   return (
-    <section aria-labelledby="data-status-h" className="card" data-surface="data">
-      <h2 id="data-status-h" className="text-base text-ink">
-        {heading}
-      </h2>
-      {note ? <p className="mt-1 text-sm text-ink-dim" data-status-note>{note}</p> : null}
+    <section aria-labelledby="data-status-h">
+      <h3 id="data-status-h" className="text-base text-ink">
+        What works right now
+      </h3>
       <dl className="mt-2 grid gap-2 text-sm text-ink-dim" data-testid="release-versions">
         <div>
           <dt className="font-semibold text-ink">Checked game patch</dt>
@@ -63,18 +54,11 @@ export function DataStatusList({
           <dd>PoB2 {SHIPPED_RELEASE.pobVersion} · {SHIPPED_RELEASE.engineTag}</dd>
         </div>
       </dl>
-      <ul className={forceOpen ? "ds-list mt-4 grid" : "ds-list mt-4 hidden sm:grid"} data-testid="data-status-list">
+      <ul className="ds-list mt-4 grid" data-testid="data-status-list">
         {SHOWN_STATUS.map((row) => (
           <Row key={row.id} row={row} />
         ))}
       </ul>
-      {forceOpen ? null : (
-        <p className="mt-2 text-sm text-ink-dim sm:hidden">
-          <Link href="/whats-new" className="text-accent underline underline-offset-2">
-          See the list
-          </Link>
-        </p>
-      )}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 # Review later
 
-What the [master plan](master-plan.md) leaves out on purpose. Nothing here blocks finishing the site. A number such as "STATE 8" is the item in [STATE.md](../../STATE.md). Batches add to this list when they find something out of scope.
+What the finished master plan (`git show f91e4d0:docs/plans/master-plan.md`) left out on purpose. Nothing here blocks finishing the site. A number such as "STATE 8" is the item in [STATE.md](../../STATE.md). Batches add to this list when they find something out of scope.
 
 ## Needs a 1.0 source (left after batch 6)
 

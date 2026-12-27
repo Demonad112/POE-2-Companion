@@ -19,3 +19,10 @@ describe('URL_TAB_SHOWN', () => {
     expect(URL_TAB_SHOWN).toBe(!NINJA_IMPORT_BLOCKED)
   })
 })
+
+// A "Never break" rule in AGENTS.md: the tests above follow the flag, this one pins it.
+describe('NINJA_IMPORT_BLOCKED', () => {
+  it('keeps poe.ninja import off', () => {
+    expect(NINJA_IMPORT_BLOCKED).toBe(true)
+  })
+})

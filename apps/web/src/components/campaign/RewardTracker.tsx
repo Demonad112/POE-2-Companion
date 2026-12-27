@@ -44,7 +44,7 @@ function Stat({ label, got, total, unit = "", swatch, id }: { label: string; got
  * Permanent rewards claimed so far, summed from the ticked confirmed steps: weapon set points, Spirit (of 100), the
  * three resistances, Life, Mana, the Charm Slot and the bench unlocks. Totals come from the data, never typed here.
  * Reported (unconfirmed) rows and choice bonuses are listed apart and never added to a total.
- * One line until it is opened: the share card above already shows the main four, and the act's ticks stay near the top.
+ * One line until it is opened: the share card already shows the main four, and it sits under the act, so the ticks stay near the top.
  */
 export function RewardTracker({ done }: { done: ReadonlySet<string> }) {
   const [open, setOpen] = useState(false);

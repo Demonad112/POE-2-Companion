@@ -19,6 +19,6 @@ Paths are under `apps/web/src`. Uses `nextStep` and `stepHref` from batch 2.
 - The dialog names Campaign ticks and saved characters as well as what it names now, and offers "Back up first" (closes the dialog, opens the backup box). `useResetProgress` does not change. Name only what the reset really deletes: check whether the recent-characters list survives and word it to match.
 
 ### Task 5: specs, records, PR
-- `companion`, `interactions`, `layout`, `checklist`. `STATE.md`.
+- `companion`, `interactions`, `layout`, `checklist`. A `docs/state/` file.
 
 **Done when** a player with only Campaign ticks is sent to their next Campaign step, and a backup restores those ticks after a reset.
