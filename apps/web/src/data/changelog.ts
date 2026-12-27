@@ -30,7 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'app',
-        text: 'Farming strategies are back: ten ways to farm the endgame, ranked from 1.0 tier lists. Find them under Farm.',
+        text: 'Farm is back: ten strategies, ranked.',
       },
     ],
   },

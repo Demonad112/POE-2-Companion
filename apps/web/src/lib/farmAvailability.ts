@@ -23,7 +23,7 @@ export function isFarmHref(href: string): boolean {
 
 /** `items` without the ones that link to Farm while neither the list nor the planner is public. */
 export function withoutHiddenFarm<T extends { href: string }>(items: readonly T[]): T[] {
-  return FARM_PUBLIC || FARM_LIST_PUBLIC ? [...items] : items.filter((i) => !isFarmHref(i.href))
+  return FARM_LIST_PUBLIC ? [...items] : withoutFarmPlanner(items)
 }
 
 /** For places that only show Farm with its planner: the header's five links and Home's four cards. */
