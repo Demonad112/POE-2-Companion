@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { withoutFarmPlanner } from "@/lib/farmAvailability";
 import { withoutHidden } from "@/lib/pageAvailability";
 
 /* The header (NavBar, above 980px) uses PRIMARY_LINKS. The phone tab bar
@@ -122,7 +123,7 @@ export interface NavLink {
 }
 
 /** The header's plain links, above 980px. */
-export const PRIMARY_LINKS: NavLink[] = withoutHidden([
+export const PRIMARY_LINKS: NavLink[] = withoutFarmPlanner(withoutHidden([
   { href: "/start", label: "Start here", short: "Start", icon: <StartIcon /> },
   { href: "/campaign", label: "Campaign", short: "Campaign", icon: <CampaignIcon />, also: ["/reliquary"] },
   { href: "/checklist", label: "Checklist", short: "Checklist", icon: <ChecklistIcon /> },
@@ -131,7 +132,7 @@ export const PRIMARY_LINKS: NavLink[] = withoutHidden([
   { href: "/builds", label: "Builds", short: "Builds", icon: <BuildsIcon /> },
   { href: "/character", label: "Character", short: "Character", icon: <CharacterIcon /> },
   { href: "/trade", label: "Trade", short: "Trade", icon: <TradeIcon /> },
-]);
+]));
 
 export const MORE_ICON = <MoreIcon />;
 

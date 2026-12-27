@@ -6,6 +6,7 @@ import { commonMistakes } from "@/data/commonMistakes";
 import { currencyMilestones } from "@/data/currencyMilestones";
 import { patchDeltas } from "@/data/endgameUpdate";
 import { primerFacts, tierBreakpoints } from "@/data/mechanicsPrimer";
+import { farmingStrategies } from "@/data/strategies";
 import { pinnacleBosses } from "@/data/bosses";
 import { glossary } from "@/data/glossary";
 import { roadmapSteps } from "@/data/roadmap";
@@ -26,7 +27,7 @@ describe("batch 7: roadmap and bosses rest on 1.0", () => {
   it("shows no other guide row whose source is only 0.5.x", () => {
     const rows = [
       ...benchmarkGates, ...primerFacts, ...atlasClusters, ...commonMistakes, ...biomes, ...currencyMilestones,
-      ...patchDeltas, ...tierBreakpoints.map((r) => ({ ...r, id: r.tier })),
+      ...patchDeltas, ...farmingStrategies, ...tierBreakpoints.map((r) => ({ ...r, id: r.tier })),
     ];
     for (const row of rows.filter(isShown)) expect(row.source.asOfPatch, row.id).toMatch(/^1\.0/);
   });

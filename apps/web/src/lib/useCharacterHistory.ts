@@ -42,6 +42,9 @@ export interface CharacterHistory {
  * life a keystone fixed at 1 — and then record the corrected figure a moment
  * later as a second row, inventing a change the player never made.
  */
+/** Whether an import is kept in history: one with no account or name isn't (C12 reads this too). */
+export const savedToHistory = (identity: Pick<Analysis['identity'], 'account' | 'name'>): boolean => !!identity.account && !!identity.name
+
 export function useCharacterHistory(analysis: Analysis | null): CharacterHistory {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
@@ -49,7 +52,7 @@ export function useCharacterHistory(analysis: Analysis | null): CharacterHistory
     if (!analysis) return
     // Guard on the account/name being present: an analysis with neither would
     // key every character to the same empty string and merge their histories.
-    if (!analysis.identity.account || !analysis.identity.name) return
+    if (!savedToHistory(analysis.identity)) return
 
     const next = toSnapshot(analysis, new Date().toISOString(), analysis.keystones, CURRENT_PATCH)
     setPersistedState((prev) => {

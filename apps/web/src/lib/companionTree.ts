@@ -29,8 +29,11 @@ export interface TreeNode {
   choices: Choice[]
 }
 
-import { FARM_PUBLIC } from './farmAvailability'
+import { FARM_LIST_PUBLIC, FARM_PUBLIC } from './farmAvailability'
 import { stepHref, type NextStep, type StepRef } from './nextStep'
+
+/** /dashboard/ has something to farm from: the ranked list, or the whole planner. */
+const FARM_OPEN = FARM_PUBLIC || FARM_LIST_PUBLIC
 
 const BACK: Choice = { label: 'Something else', to: 'menu' }
 const SKIP: Choice = { label: 'Skip the tour', to: 'menu' }
@@ -41,7 +44,7 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
     choices: [
       { label: 'What next', to: 'next' },
       { label: 'Fix my character', to: 'fix' },
-      { label: FARM_PUBLIC ? 'Farm or plan my Atlas' : 'Plan my Atlas', to: 'plan' },
+      { label: FARM_OPEN ? 'Farm or plan my Atlas' : 'Plan my Atlas', to: 'plan' },
       { label: 'Questions', to: 'questions' },
     ],
   },
@@ -62,11 +65,11 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
       BACK,
     ],
   },
-  // While Farm is hidden (`FARM_PUBLIC`), the farm node is what /dashboard/ opens on: it points to the visible guides.
-  farm: FARM_PUBLIC
+  // The farm node is what /dashboard/ opens on; with Farm hidden it points to the visible guides.
+  farm: FARM_OPEN
     ? {
         text: 'Pick a strategy that fits your build and budget.',
-        choices: [{ label: 'Open the farm dashboard', href: '/dashboard/' }, BACK],
+        choices: [{ label: 'Open the farming strategies', href: '/dashboard/' }, BACK],
       }
     : {
         text: 'For endgame, follow the checklist and plan your Atlas tree.',
@@ -84,11 +87,11 @@ export const TREE: Record<Exclude<NodeId, 'start'>, TreeNode> = {
       BACK,
     ],
   },
-  plan: FARM_PUBLIC
+  plan: FARM_OPEN
     ? {
         text: 'Farm for currency, or plan your Atlas tree one node at a time.',
         choices: [
-          { label: 'Open the farm dashboard', href: '/dashboard/' },
+          { label: 'Open the farming strategies', href: '/dashboard/' },
           { label: 'Open the Atlas planner', href: '/atlas/' },
           BACK,
         ],

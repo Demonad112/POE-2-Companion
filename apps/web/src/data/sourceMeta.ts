@@ -143,5 +143,6 @@ export function tierList10Source(ids: (keyof typeof TIER_LISTS_10)[], reason: st
   const names = ids.map((id) => TIER_LISTS_10[id].name).join("; ");
   return guides10Source(`${reason} Rough 1.0 rank from ${names}; fetched ${TIER_LISTS_10_FETCHED}.`, {
     verified: ids.length > 1 ? "confirmed" : "unverified",
+    tierLists: ids,
   });
 }

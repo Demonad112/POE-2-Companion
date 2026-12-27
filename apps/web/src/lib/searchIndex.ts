@@ -1,7 +1,7 @@
 import { roadmapSteps } from "@/data/roadmap";
 import { isShown } from "@/lib/visibleRows";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
-import { farmingStrategies } from "@/data/strategies";
+import { farmingStrategies, rankedStrategies } from "@/data/strategies";
 import { pinnacleBosses } from "@/data/bosses";
 import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { commonMistakes } from "@/data/commonMistakes";
@@ -44,12 +44,12 @@ const STAGE_HREF: Record<Stage, string> = {
   dashboard: "/dashboard",
 };
 function hrefForMistake(stages: Stage[]): string {
-  // While Farm is on hold, a mistake shown on another page links there; a Farm-only one drops out with the rest.
+  // While the planner is on hold, a mistake shown on another page links there; a Farm-only one drops out below.
   const visible = FARM_PUBLIC ? stages : stages.filter((s) => s !== "dashboard");
   return STAGE_HREF[(visible[0] ?? stages[0])] ?? "/checklist";
 }
 
-// Farm entries (strategies, bosses, meta builds, Farm-only mistakes) drop out while Farm is on hold.
+// The ranked list shows ten strategies; the other Farm entries (bosses, meta builds, Farm-only mistakes) need the planner.
 export const searchIndex: SearchEntry[] = withoutHidden([
   {
     id: "character-import",
@@ -130,21 +130,29 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     category: "Atlas",
     href: "/atlas",
   })),
-  ...farmingStrategies.map((s): SearchEntry => ({
+  {
+    id: "farm",
+    title: "Farming strategies",
+    subtitle: "Ten ways to farm the endgame, ranked from the 1.0 tier lists",
+    aliases: ["Farm", "Currency"],
+    category: "Page",
+    href: "/dashboard",
+  },
+  ...(FARM_PUBLIC ? farmingStrategies : rankedStrategies).map((s): SearchEntry => ({
     id: s.id,
     title: s.name,
-    subtitle: s.expectedReturn,
+    subtitle: FARM_PUBLIC ? s.expectedReturn : (s.summary ?? s.name),
     category: "Strategy",
     href: "/dashboard",
   })),
-  ...pinnacleBosses.filter(isShown).map((b): SearchEntry => ({
+  ...(FARM_PUBLIC ? pinnacleBosses.filter(isShown) : []).map((b): SearchEntry => ({
     id: b.id,
     title: b.name,
     subtitle: b.notes ?? b.gatingRequirements[0] ?? "",
     category: "Boss",
     href: "/dashboard",
   })),
-  ...META_BUILDS.current.map((m): SearchEntry => ({
+  ...(FARM_PUBLIC ? META_BUILDS.current : []).map((m): SearchEntry => ({
     id: m.id,
     title: m.name,
     subtitle: m.role,
@@ -158,7 +166,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     category: "Atlas",
     href: "/atlas",
   })),
-  ...biomes.map((b): SearchEntry => ({
+  ...biomes.filter(isShown).map((b): SearchEntry => ({
     id: b.id,
     title: `Biome: ${b.name}`,
     subtitle: `${b.gives} — pick ${b.recommendedPick}`,
@@ -179,7 +187,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     category: "Checklist",
     href: "/checklist",
   })),
-  ...commonMistakes.filter(isShown).map((m): SearchEntry => ({
+  ...commonMistakes.filter((m) => isShown(m) && (FARM_PUBLIC || m.appliesToStage.some((s) => s !== "dashboard"))).map((m): SearchEntry => ({
     id: m.id,
     title: m.title,
     subtitle: m.description,

@@ -19,7 +19,7 @@ const ROUTES = [
   { path: 'reliquary/', heading: 'Campaign Reliquary' },
   { path: 'checklist/', heading: 'Progression Checklist' },
   { path: 'atlas/', heading: /Atlas/ },
-  { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /Start your endgame/ },
+  { path: 'dashboard/', heading: FARM_PUBLIC ? /Dashboard/ : /Farming Strategies/ },
   { path: 'character/', heading: /Character/ },
   { path: 'methodology/', heading: /About the data/ },
 ]
@@ -103,40 +103,48 @@ test('a cross-page search result lands on its section', async ({ page }) => {
   await expect(page.locator('#step-campaign-end')).toBeVisible()
 })
 
-test('Farm on hold: search and old dashboard links show only the short endgame page', async ({ page }) => {
-  test.skip(FARM_PUBLIC, 'only while Farm is on hold')
+test('the Farm list: ten ranked strategies, no planner, and saved farm data untouched', async ({ page }) => {
+  test.skip(FARM_PUBLIC, 'only while the planner is on hold')
+  const saved = JSON.stringify({ version: 1, farm: { loadouts: {}, current: 'abyss-amanamu' }, dashboard: { lastQuizAnswers: {}, pinnedStrategyId: 'ritual-city' } })
   await page.goto('')
-  const search = await openSearch(page)
-  for (const q of ['Xesht', 'Abyss', 'Delirium']) {
-    await search.fill(q)
-    await expect(page.getByRole('dialog').locator('a[href*="dashboard"]')).toHaveCount(0)
-  }
+  await page.evaluate((v) => localStorage.setItem('poe2-endgame-companion:v1', v), saved)
   // Direct URL, an old planner hash, a Quick Pick hash and an old dashboard reference (a search result's) hash.
   for (const path of ['dashboard/', 'dashboard/#farm-abyss-amanamu', 'dashboard/#quick-abyss', 'dashboard/#xesht']) {
     await page.goto(path)
-    await expect(page.getByTestId('farm-hold')).toBeVisible()
+    await expect(page.getByTestId('farm-list').locator('ol > li')).toHaveCount(10)
     await expect(page.getByTestId('quick-picks')).toHaveCount(0)
     await expect(page.getByTestId('farm-setup')).toHaveCount(0)
     await expect(page.getByRole('tablist')).toHaveCount(0)
     await expect(page.locator('#xesht')).toHaveCount(0)
   }
+  const after = JSON.parse((await page.evaluate(() => localStorage.getItem('poe2-endgame-companion:v1')))!)
+  expect(after.farm).toMatchObject({ current: 'abyss-amanamu' })
+  expect(after.dashboard).toMatchObject({ pinnedStrategyId: 'ritual-city' })
   await page.getByTestId('farm-hold').getByRole('link', { name: 'Open the checklist' }).click()
   await expect(page).toHaveURL(/checklist\/?$/)
-  await page.goto('dashboard/')
-  await page.getByTestId('farm-hold').getByRole('link', { name: 'Open the Atlas planner' }).click()
-  await expect(page).toHaveURL(/atlas\/?$/)
 })
 
-test('Farm on hold: no Farm link in the header, More sheet, footer or 404', async ({ page, isMobile }) => {
-  test.skip(FARM_PUBLIC, 'only while Farm is on hold')
+test('search finds a farming strategy and lands on it, but no bosses', async ({ page }) => {
+  test.skip(FARM_PUBLIC, 'only while the planner is on hold')
   await page.goto('')
-  await expect(page.locator('header a[href*="dashboard"], nav a[href*="dashboard"], footer a[href*="dashboard"], main a[href*="dashboard"]')).toHaveCount(0)
+  const search = await openSearch(page)
+  await search.fill('Xesht')
+  await expect(page.getByRole('dialog').locator('a[href*="dashboard"]')).toHaveCount(0)
+  await search.fill('Vaal Temple')
+  await page.getByRole('dialog').getByText("Atziri's Temple (Vaal Temple)").first().click()
+  await expect(page).toHaveURL(/dashboard\/?#vaal-temple-atziri/)
+  await expect(page.locator('#vaal-temple-atziri')).toBeInViewport()
+})
+
+test('Farm is in the More sheet, footer and 404, not the header', async ({ page, isMobile }) => {
+  test.skip(FARM_PUBLIC, 'only while the planner is on hold')
+  await page.goto('')
+  await expect(page.locator('header a[href*="dashboard"]')).toHaveCount(0)
+  await expect(page.locator('footer a[href*="dashboard"]')).toHaveCount(1)
   if (isMobile) {
     await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'More' }).click()
-    const more = page.getByRole('region', { name: 'More' })
-    await expect(more.getByRole('link', { name: 'Atlas Tree' })).toBeVisible()
-    await expect(more.locator('a[href*="dashboard"]')).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'More' }).getByRole('link', { name: 'Farm', exact: true })).toBeVisible()
   }
   await page.goto('no-such-page/')
-  await expect(page.locator('a[href*="dashboard"]')).toHaveCount(0)
+  await expect(page.locator('main a[href*="dashboard"]')).toHaveCount(1)
 })

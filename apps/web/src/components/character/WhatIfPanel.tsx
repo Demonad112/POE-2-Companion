@@ -35,7 +35,9 @@ const SLIDER_MAX = 90
 
 const RES_STAT = /^(fire|cold|lightning|chaos)Resistance$/
 
-const fmtDefence = (n: number | null) => (n === null ? '—' : n.toFixed(2))
+/** C15: the defence score as the percent the rest of the page shows (0.46 of 0.50 reads 92%), not the raw part. */
+export const defenceScore = (a: Pick<Analysis, 'assessment' | 'defense'>): number | null => defenceAxis(a.assessment, a.defense).score
+export const fmtDefence = (n: number | null) => (n === null ? '—' : `${Math.round(n * 100)}%`)
 
 /** The headline grade: the defence axis (Batch 2.4); a range only when the max hit went unreported. */
 function grade(a: Pick<Analysis, 'assessment' | 'defense'>): string {
@@ -214,7 +216,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                 ) : null}
               </div>
               <div className="text-[length:var(--fs-11)] text-ink-mute tabular">
-                <CountUp value={after.assessment.defence} format={fmtDefence} /> / 0.50 defence
+                Defence <CountUp value={defenceScore(after)} format={fmtDefence} />
               </div>
             </div>
             <div className="min-w-0 border border-line bg-surface-sunken p-3">

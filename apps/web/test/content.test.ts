@@ -9,7 +9,7 @@ import { roadmapSteps } from "@/data/roadmap";
 import { benchmarkGates } from "@/data/benchmarks";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
-import { farmingStrategies } from "@/data/strategies";
+import { farmingStrategies, rankedStrategies } from "@/data/strategies";
 import { pinnacleBosses } from "@/data/bosses";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { biomes } from "@/data/biomes";
@@ -170,6 +170,36 @@ describe("strategies", () => {
       expect(t, s.id).toBeGreaterThanOrEqual(last);
       last = t;
     }
+  });
+});
+
+describe("ranked strategy list (batch 6)", () => {
+  it("holds exactly the ten 1.0-sourced strategies, best first", () => {
+    expect(rankedStrategies.map((s) => s.id)).toEqual([
+      "expedition-runes-of-aldur",
+      "abyss-amanamu",
+      "boss-rush-tablet-rush",
+      "ritual-city",
+      "breach-genesis-budget",
+      "delirium-lineage-rush",
+      "breach-rares",
+      "trial-of-chaos-soul-cores",
+      "currency-abyss-hardwell",
+      "vaal-temple-atziri",
+    ]);
+  });
+
+  it("shows no 0.5.x or unverified text", () => {
+    for (const s of rankedStrategies) {
+      const text = [s.name, s.summary, s.atlasSetup, s.expectedReturn].join(" ");
+      expect(text, s.id).not.toMatch(/0\.5|unverified|\bspec\b|Runes of Aldur|Fubgun/i);
+    }
+  });
+
+  it("gives the Irradiated Tablet's extra map modifiers as 1, the confirmed 1.0 value", () => {
+    const exp = rankedStrategies.find((s) => s.id === "expedition-runes-of-aldur")!;
+    expect(exp.atlasSetup).toMatch(/1 additional random map modifier/);
+    expect(exp.atlasSetup).not.toMatch(/2 additional/);
   });
 });
 

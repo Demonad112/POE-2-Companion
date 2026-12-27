@@ -65,15 +65,16 @@ describe("release status", () => {
     expect(DATA_STATUS.find((r) => r.id === "game-data")?.contentPatch).toBe(dataVersion.gameVersion);
   });
 
-  it("has unique ids, a label and content patch for every row, and a linkless Farm hold", () => {
+  it("has unique ids, a label and content patch for every row, and the Farm list without its planner", () => {
     expect(new Set(DATA_STATUS.map((r) => r.id)).size).toBe(DATA_STATUS.length);
     for (const r of DATA_STATUS) {
       expect(STATE_LABEL[r.state]).toBeTruthy();
       expect(r.contentPatch).toBeTruthy();
     }
     const farm = DATA_STATUS.find((r) => r.id === "farm");
-    expect(farm?.state).toBe("archived");
-    expect(farm?.href).toBeUndefined();
+    expect(farm?.label).toBe("Farming strategies");
+    expect(farm?.state).toBe("current");
+    expect(farm?.href).toBe("/dashboard");
   });
 });
 
