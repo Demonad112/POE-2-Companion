@@ -1,6 +1,6 @@
 # STATE
 
-The one status file: what is live, what is open, what is settled, what is done. Verified against git, the code, CI and the live site at `main` @ `f80d860` (#144) on 2026-12-22 (trimmed and fragments folded 2026-12-26, not re-verified). PRs don't edit it: they add a file in [docs/state](docs/state/README.md), folded in here later. Read both.
+The one status file: what is live, what is open, what is settled, what is done. Checked against git, CI and the live site at `main` @ `9b01be2` (#182) on 2026-12-27: the nine public pages at 390 and 1440 px, the redirects, the share preview tags and the Character audit. Items 4, 8, 9, 10, 16 and 17 were not re-checked. PRs don't edit it: they add a file in [docs/state](docs/state/README.md), folded in here later. Read both.
 
 Finished plans are deleted, not archived here: git history has them (`git log --diff-filter=D -- docs/plans`).
 
@@ -11,52 +11,51 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Browser calculator:** on, `pob-calc-v0.28.0-1` (`e149e23`), the same PoB2 commit as the data. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded. How to move both: [PoB upgrade](docs/runbooks/pob-upgrade.md).
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
 - **Off on purpose:** Farm (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`), and the Start here and Builds pages (`START_PUBLIC` / `BUILDS_PUBLIC` = false in `lib/pageAvailability.ts`; `public/_redirects` sends `/start` to Campaign and `/builds` to Character's builds). To bring a page back, flip its flag and delete its redirect rows.
-- **GitHub:** the last freshness run recorded here (2026-12-21) was green, but see item 1.
+- **GitHub:** `ci-gate` is a required check on `main`. The last freshness run (2026-12-26) was green, but see item 1. Two PRs are open, both with conflicts: #174 and #166 (batch 3).
+- **Worker limits and logs:** daily caps are 5,000 shares, 10,000 error reports and 5,000 link reads, sized so all three maxed fit the free plan (#184). Workers Logs keep only the Worker's own lines, so request paths and IPs aren't stored.
 - **Campaign and Reliquary:** Campaign ticks and Reliquary claims are the same data (`e2e/reliquary-sync.spec.ts`). Rules for current, next and missed cards are in `lib/reliquaryBinder.ts`; `/reliquary/` sits under More with Campaign as the current tab. The hand holds every claimed card. A reward with a bonus pick asks for it before it can be claimed. Permanent rewards sit below the open act.
 - **JS budget:** Campaign glossary links and the Home card hand (`ReliquaryPeekHand`) load after the page to stay inside it.
 - **About the data:** `/methodology/` holds data status and the changelog; `public/_redirects` sends the old changelog page there.
 
 ## Open work, in priority order
 
-**Next:** before the site is finished, the Discord card check (My steps 6). Leftovers from the UI batch are under "UI batch" in [review-later](docs/plans/review-later.md).
+**Next:** [the finish plan](docs/plans/finish.md), batches 2 to 8. Addy starts each one.
 
-"Goes to" is **Later** ([review-later.md](docs/plans/review-later.md)) or a step under My steps. Item numbers are never reused.
+"Goes to" is a batch in the finish plan, **Later** ([review-later.md](docs/plans/review-later.md)) or a step under My steps. Item numbers are never reused.
 
 | # | Priority | Goes to | Item | Where | Done when |
 |---|---|---|---|---|---|
-| **1** | High | Later | **Freshness check cannot see 1.0 patches.** It reads GGG's "Early Access Patch Notes" forum, whose newest numbered patch is 0.5.5h. Since C2 it warns "can't see 1.0 patches, check by hand" and the run summary no longer says "current", but 1.0.1 was spotted by hand. The 2026-12-24 research says PoE2DB has a page per patch (`https://poe2db.tw/Version_1.0.1`) a script can read; not tried yet. | `scripts/pob2/freshness.mjs` (`PATCH_NOTES_URL`) and its test | It reads where GGG posts 1.0.x notes |
+| **1** | High | Batch 2 | **Freshness check cannot see 1.0 patches.** It reads GGG's "Early Access Patch Notes" forum, whose newest numbered patch is 0.5.5h. Since C2 it warns "can't see 1.0 patches, check by hand" and the run summary no longer says "current", but 1.0.1 was spotted by hand. A plain fetch of `https://poe2db.tw/us/` lists every `Version_<patch>` page, and the 1.0.1 page lists Hotfixes 1 to 5 (tried 2026-12-27). | `scripts/pob2/freshness.mjs` (`PATCH_NOTES_URL`) and its test | It sees 1.0.x patches and hotfixes |
 | 4 | High | Later | **Farm values.** 41 of the 48 tablet modifiers are confirmed for 1.0 (#133, batch 6). Still 0.5.5 rolls: `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress`, and all 15 Waystone modifiers (1.0 has different Waystone mods). "Tier 16 by corruption, area level = tier + 64" is also unverified. The 6 / 10 Waystone modifier limit and Expedition stacking are confirmed. | `apps/web/src/data/farm/tablets-1.0.json` | Each value has a 1.0 source, or is removed |
-| 5 | High | Later | **Bring Farm back.** Farm stays hidden; `/dashboard` is a short endgame page since batch 1. Ten strategies are sourced and could be a ranked list; the planner waits for item 4. The Expedition strategy text still says Irradiated Tablets roll 2 extra map modifiers; the confirmed value is 1 (`t-extra-modifiers`), so fix that line first. Four strategies have no 1.0 source and stay out (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`). The old "Div/hr" returns are gone (#133). | `lib/farmAvailability.ts`, `data/strategies.ts`, `public/manifest.webmanifest`, `components/farm/*`, 6 e2e specs (all in `apps/web`) | The list is live. Planner: flag is true, install shortcut is back, the skipped Farm tests pass (31 `test()` blocks), Quick Picks and the map select are checked |
+| 5 | High | Batch 6 (list) | **Bring Farm back.** Farm stays hidden; `/dashboard` is a short endgame page since batch 1. Ten strategies are sourced and become a ranked list (Addy, 2026-12-27); the planner stays hidden and waits for item 4. The Expedition strategy text still says Irradiated Tablets roll 2 extra map modifiers; the confirmed value is 1 (`t-extra-modifiers`), so fix that line first. Four strategies have no 1.0 source and stay out (`breach-delirium-200`, `abyss-delirium-ritual-hybrid`, `forbidden-rites-ritual`, `azmerian-wisps`). The old "Div/hr" returns are gone (#133). | `lib/farmAvailability.ts`, `data/strategies.ts`, `public/manifest.webmanifest`, `components/farm/*`, 6 e2e specs (all in `apps/web`) | The list is live. Planner: flag is true, install shortcut is back, the skipped Farm tests pass (31 `test()` blocks), Quick Picks and the map select are checked |
 | 8 | Medium | Later | **Does a Breach Hive still waste Breach Tablet charges?** GGG's 1.0.0c note doesn't say. Expedition does still award Atlas points: 6 per Aberration kill, with no number for the other bosses. | `apps/web/src/data/trapNodes.ts:23`, `endgameUpdate.ts`, `bosses.ts:81` | Confirmed or removed |
-| 9 | Medium | Later | **Guide rows still sourced from 0.5.x.** The site labels them; nobody has re-read them for 1.0, apart from the rows the 2026-12-24 research corrected. Bosses, roadmap, mechanics, benchmarks, biomes, currency milestones and common mistakes. Batch 6 confirmed the Trial of Chaos modifiers and wagers, the essences and three tier rows. | `apps/web/src/data/*.ts` rows using the 0.5 helpers in `sourceMeta.ts` | Re-sourced on 1.0, or retired |
+| 9 | Medium | Batch 7 | **Guide rows still sourced from 0.5.x.** The site labels them; nobody has re-read them for 1.0, apart from the rows the 2026-12-24 research corrected. Bosses, roadmap, mechanics, benchmarks, biomes, currency milestones and common mistakes. Batch 6 confirmed the Trial of Chaos modifiers and wagers, the essences and three tier rows. | `apps/web/src/data/*.ts` rows using the 0.5 helpers in `sourceMeta.ts` | Re-sourced on 1.0, or retired |
 | 10 | Low | Later | **Campaign rows still hidden:** the Act 4 and Act 5 Blood Basin quests. Act 4 has two answers (Ichor of Isolation, Solitary Confinement); Act 5 has only a guess. The Act 6 route has its second source (#134). | `leagueQuests.ts` | Second source or a live run agrees |
-| 13 | Low | Later | **Two code comments still point at `f13-proposal.md`.** Its sources have to move to `sourceMeta.ts` before it can go. "finish-1-0" stays in `monster-map-levels.json` on purpose, because the data build reads that file. | `startClasses.ts`, `sourceMeta.ts` (both in `apps/web/src/data`) | The file and both comments are gone |
-| 14 | Low | My steps 3 | **Launch-week daily caps are still on.** The config says to lower `SHARE_DAILY_CAP` from 15000 to 5000 once launch traffic settles. | `apps/web/wrangler.jsonc` (`vars`) | Lowered, or kept on purpose |
-| 15 | Low | My steps 6 | **Checks never confirmed live:** share-link preview tags (#89), and the link-import cache hit (runbook §3, uses production traffic). The project skills and `scripts/cloud/setup.sh` were seen working in a new cloud session on 2026-12-22. | Live site | Each seen working once |
+| 13 | Low | Batch 8 | **Two code comments still point at `f13-proposal.md`.** Its sources have to move to `sourceMeta.ts` before it can go. "finish-1-0" stays in `monster-map-levels.json` on purpose, because the data build reads that file. | `startClasses.ts`, `sourceMeta.ts` (both in `apps/web/src/data`) | The file and both comments are gone |
+| 15 | Low | My steps 4 | **Checks never confirmed live:** the share card in Discord itself (the page already serves the right title, text and image to Discord's bot, seen 2026-12-27), and the link-import cache hit (runbook §3, uses production traffic). | Live site | Each seen working once |
 | 16 | Later | Later, no research needed | **Spell, trap and shield damage in core.** No 1.0 reference build meets the 25% bar: spells and granted skills get no estimate, Fire Trap and Shield Wall read 96% low. 292 of 628 supports have a stat core can't read. The calculator covers this; core is the fallback. | `packages/core/src/offence`, gaps listed in `test/offence-accuracy.test.ts` | Main skill within 25% of PoB, bar not loosened |
 | 17 | Low | Later | **Saved farm plans keep old rolls.** A plan that uses one of the 12 modifiers whose values changed in #133 is called out of range until the player edits it. Hidden with the planner. | `apps/web/src/lib/farm/` | A plan saved before #133 loads without a false error |
 
 Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to Farm (sources in [f13-proposal](docs/plans/f13-proposal.md)).
 
-- **Character page audit (2026-12-24):** the 8 major issues are fixed (#157); 13 minor and 5 polish findings are untouched. The over-reserved spirit message wasn't seen on the live site (a core test covers it).
+- **Character page audit:** the [2026-12-26 audit](docs/plans/audits/2026-12-26-character.md) replaces the 2026-12-24 one. Re-checked 2026-12-27: 16 of its 18 findings are real, 6 of them major. Batches 4 and 5. The over-reserved spirit message wasn't seen on the live site (a core test covers it).
 - **Card art:** Beira and Oriana exist only at 450 px wide, so they look soft at full size. They need a larger export.
-- **1.0.1 Atlas node text.** Armaments of Evil, On the Wind and Secrets of the Ancients still show their 1.0 text on the map. `atlas-tree-patches.json` needs the exact lines from the 1.0.1 notes.
+- **1.0.1 Atlas node text (batch 2).** Armaments of Evil and On the Wind still show their 1.0 text on the map; poe2db has the new text. Secrets of the Ancients is right as it is, because 1.0.1 Hotfix 5 turned its new effect off.
 
 ## Blockers
 
-- **Sources (1, 4, 8, 9, 10):** answered on 2026-12-24; the result per question is in [research-1-0](docs/plans/research-1-0.md). `poe2db.tw` answered from cloud sessions on 2026-12-23, including its tablet, essence, Ultimatum and Atlas passive pages. What batch 6 did not find is listed in [review-later](docs/plans/review-later.md). GGG's pages need a real browser: a plain fetch gets only a JavaScript shell. What is still missing is a page that states the fact.
-- **Cloud session limits:** `gh pr` and `gh issue` get a 403 (use `gh api`). Tag pushes and branch deletes were refused in earlier sessions. Playwright's Chromium did run in a planning session on 2026-12-22, so try it before assuming e2e runs only in CI.
+- **Sources (4, 8, 9, 10):** answered on 2026-12-24; the result per question is in [research-1-0](docs/plans/research-1-0.md). `poe2db.tw` answered from cloud sessions on 2026-12-23, including its tablet, essence, Ultimatum and Atlas passive pages. What batch 6 did not find is listed in [review-later](docs/plans/review-later.md). GGG's pages need a real browser: a plain fetch gets only a JavaScript shell. What is still missing is a page that states the fact.
+- **Cloud session limits:** `gh pr` and `gh issue` get a 403 (use `gh api`). Tag pushes and branch deletes were refused in earlier sessions. Playwright's Chromium works there against the live site (2026-12-27).
 
 ## My steps (Addy)
 
-1. **Hosts:** nothing to do for the planned batches. `poe2db.tw`, `pathofexile2.com`, `maxroll.gg` and `pobb.in` are open. On 2026-12-22 `www.poe2wiki.net` and `mobalytics.gg` answered a plain fetch with 403.
-2. **Workers Builds variables:** make sure `NEXT_PUBLIC_LIVE_PATCH` and `NEXT_PUBLIC_LEAGUES` are unset for Production and Previews. If `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` was set for Production, unset it once the 0.28.0 update is live: the data is on 1.0.1. Leave `NEXT_PUBLIC_NINJA_PROXY_BASE` alone. Production looked right from outside on 1.0.0 data (patch 1.0.0, current leagues, no outdated banner); Previews were not checked.
-3. **Daily caps (item 14):** say whether launch traffic has settled.
-4. **In game:** the loot filter menu path on `/start`. The site covers phone and desktop browsers only, so the Xbox check is dropped (2026-12-24).
-5. **Delete leftover branches** when you like; none has work `main` needs: `claude/constellation-6a4ea0` (replaced by #45), `claude/eloquent-shannon-83ysk9` (merged as #87), `claude/preview-smoke-test` (throwaway), `dependabot/weekly-8a7fb94cf5` (replaced by #88), `gemini/fix-101-102-blockers` (replaced by #104), `claude/tonight-card` (closed as #136), `claude/exciting-cray-yz1gq1` (#145, replaced by the master plan).
-6. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (the example character) into Discord once and check that the card shows. This is the one step of batch 5 left.
-7. **Delete the empty release** `pob-calc-v0.28.0` and its tag when you like. Its name lacks the `-N` the release build needs, so it holds no files. The real one is `pob-calc-v0.28.0-1`.
-8. **Require `ci-gate` on `main`** if it isn't already (auto-merge doesn't wait without it). Widen the environment's network allowlist only if wanted. Paste the findings-first sentence from `docs/working-with-claude.md` into personal preferences.
+1. **Workers Builds variables:** make sure `NEXT_PUBLIC_LIVE_PATCH`, `NEXT_PUBLIC_LEAGUES` and `NEXT_PUBLIC_DATA_MAY_BE_OUTDATED` are unset for Production and Previews. Leave `NEXT_PUBLIC_NINJA_PROXY_BASE` alone. Production looks right from outside (patch 1.0.1, current leagues, no outdated banner); Previews were not checked.
+2. **Cloudflare:** finish the account steps from the #184 audit, and decide whether version and preview URLs need Cloudflare Access.
+3. **In game:** the loot filter menu path on `/start`. That page is hidden, so this can wait. The Xbox check is dropped (2026-12-24).
+4. **Share-link preview (item 15):** paste https://poe2-companion.demonad.workers.dev/character/K4tEPcZzs5T (a Shield Wall build) into Discord once and check that the card shows.
+5. **Delete the empty release** `pob-calc-v0.28.0` and its tag when you like. Its name lacks the `-N` the release build needs, so it holds no files. The real one is `pob-calc-v0.28.0-1`.
+6. **Beira and Oriana art:** export both larger if you want them sharp at full size.
+7. **Personal preferences:** paste the findings-first sentence from `docs/working-with-claude.md`, if you haven't.
 
 ## Settled, don't reopen without new evidence
 
@@ -89,7 +88,8 @@ Ideas not planned: add Trial of the Sekhemas and Conquerors Castle & Treasury to
 - Campaign rewards are rows, not a one-card deck or a grid (Addy, 2026-12-26). Card motion runs on phones although their automatic effects tier is Still, because it answers the player's own tap or drag; reduced motion and a picked Still stop it.
 - Gilded Atlas v2: live sky and astrolabe on every page, `starmap.svg` only in the Home hero and character banner, no fake data. One main breakpoint, 980px, in range syntax.
 - TypeScript stays on 5.9.x until typescript-eslint supports 7; `@types/node` stays on 22.x to match Node.
-- Simpler site (Addy, 2026-12-24; plan in [simpler-site](docs/plans/simpler-site/README.md)): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on About the data only.
+- Simpler site (Addy, 2026-12-24; all four batches live, #162, #163, #175, #176): Start here and Builds are hidden, not deleted. The header is five plain links for everyone, whatever `playerStage` is saved. Home's Next line follows Campaign while only Campaign steps are ticked (`lib/nextStep.ts`). The status list is on About the data only.
+- Finishing the site (Addy, 2026-12-27): Farm comes back as a ranked list only, the card kit in #166 is kept as a trimmed copy, and audit findings are checked before anyone fixes them.
 
 **Dropped**
 - Web audit: preloading Cinzel, raising 11px text to 12px, retuning `--dmg-*` colours, moving the CSP into the header, more rate limits on `/api/pob-link` (it has them), removing `'wasm-unsafe-eval'` (the calculator needs it).
@@ -104,13 +104,13 @@ The last five batches. For older ones: `git log`, or the full table in `git show
 
 | Batch | PRs | What it did |
 |---|---|---|
-| Campaign Reliquary binder | `claude/reliquary-binder` | Reliquary page rebuilt for phones: next card, act tabs, missed-card bar, card sheet with picks, act window; the filter deck and inspector are gone |
-| Workflow setup | `claude/workflow-setup-14` | One `ci-gate` check that also reports on docs-only PRs, auto-merge rule, state fragments, shorter `STATE.md`, never-break rules in root `AGENTS.md`, open-PR summary at session start |
-| Agent docs | `claude/serene-edison-djld1m` | Standard header on `CLAUDE.md`, single web test command, `page-audit` skill (findings go in `docs/plans/audits/`) |
-| Playwright launch | `claude/serene-edison-djld1m` | `phone-ui-checker` and `page-audit` name the Chromium binary, because cloud machines have an older browser build than the repo's Playwright wants |
-| Campaign cards, second look | `claude/reliquary-card-motion` | Live fans on Campaign and the Reliquary, full-size cards that turn over, Campaign rewards as rows; Copy build summary removed, the share card title links to the binder |
+| Playwright launch | #180 | `phone-ui-checker` and `page-audit` name the Chromium binary, because cloud machines have an older browser build than the repo's Playwright wants; first Character page audit |
+| Campaign cards, second look | #181 | Live fans on Campaign and the Reliquary, full-size cards that turn over, Campaign rewards as rows; Copy build summary removed, the share card title links to the binder |
+| Cloudflare audit fixes | #184 | Share cap 15000 → 5000, over-cap requests write no D1 row, burst limits count an IPv6 /64 as one client, no invocation logs or query strings, one `Cache-Control` on the engine manifest |
+| Agent instructions | #182 | One "Done" section in `AGENTS.md`; patch and data notes moved to the package `AGENTS.md` files; e2e commands prompt; edits to `vendor/pob2` are denied; a test pins poe.ninja import off |
+| Status check | `claude/gifted-newton-kxrcl7` | Live site and records checked, Character audit re-checked, finish plan written, simpler-site plan removed |
 
-Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped). See My steps 5.
+Closed without merging: #48, #82, #103, #145 and #151 (each replaced), #136 (dropped).
 
 Labels code comments and tests use, and the PRs behind them:
 
