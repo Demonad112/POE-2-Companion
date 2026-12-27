@@ -28,7 +28,7 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 5. **Guide rows written for 0.5.x** (STATE 9): not re-read row by row. Now batch 7 in [finish](finish.md).
 6. **Farm values** (STATE 4): `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress` are not on poe2db's 1.0 tablet pages. 1.0 Waystone modifiers are different mods (hybrids with more Rarity or Pack size), so the planner needs a rebuild, not new values.
 7. **Expedition Atlas points** for bosses other than The Aberration. Its 6 rests on the two guides in `bosses.ts`; ConquestCapped's pinnacle page gives no number.
-8. **Trial of the Sekhemas and Conquerors Castle** strategy details (Farm is hidden).
+8. **Trial of the Sekhemas and Conquerors Castle** strategy details (Farm is hidden). Both rank in 1.0 but are not on the site. Sekhemas: A on [Maxroll](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-17), B on [ConquestCapped](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-12). Conquerors: [MMOEXP](https://www.mmoexp.com/News/poe2-1-0-currency-farming-guide-best-methods-atlas-strategies-trading-tips.html) (2026-12-11); troop Gold costs halved in 1.0.0c per [poe2k patch notes](https://poe2k.com/db/patch-notes). All fetched 2026-12-18.
 
 ## Can wait
 

@@ -1,7 +1,7 @@
 'use client'
 
 import type { BuilderState } from '@poe2/core'
-import { createLocalStore, useLocalStore } from './localStore'
+import { createLocalStore } from './localStore'
 
 /**
  * The last item-builder plan per slot, kept on this device. Each plan carries a signature of the item that was
@@ -18,8 +18,6 @@ type Plans = Record<string, SavedPlan>
 const isPlans = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 export const itemBuilderStore = createLocalStore<Plans>('poe2c.itemBuilder.v1', {}, isPlans)
-
-export const useItemBuilderPlans = (): Plans => useLocalStore(itemBuilderStore)
 
 /** The equipped item as the plan's signature: name, base and item level. */
 export const planSignature = (item: { name: string; baseType: string; itemLevel: number | null } | null): string =>

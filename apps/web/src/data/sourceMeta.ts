@@ -124,8 +124,8 @@ export function ggg10Source(asOfPatch: string, note: string, overrides: Partial<
 }
 
 /**
- * The dated 1.0 tier lists behind the F13 re-rank (docs/plans/f13-proposal.md §1), all fetched 2026-12-18 UTC.
- * Keys match the proposal's source ids.
+ * The dated 1.0 tier lists behind the F13 re-rank of `/start` and the Farm tiers (#105), all fetched 2026-12-18 UTC.
+ * Ranks are rough: bump a row's `asOfPatch` only with a dated source for that patch.
  */
 export const TIER_LISTS_10 = {
   S1: { name: "TimeSaver.gg 1.0 experience ladder tier list (Dec 17)", url: "https://timesaver.gg/guides/poe-2/tier-list" },

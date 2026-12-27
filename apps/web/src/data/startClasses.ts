@@ -15,7 +15,7 @@ export interface StartClass {
   newIn?: "1.0";
   /** Ascendancy names, listed for the classes new in 1.0. */
   ascendancies?: string[];
-  /** Rough 1.0 league-starter rank (F13, docs/plans/f13-proposal.md). */
+  /** Rough 1.0 league-starter rank (F13), from the tier lists in `TIER_LISTS_10` (sourceMeta.ts). */
   starterRank?: "S" | "A" | "B" | "C";
   /** One line on how the ascendancies rank as starters, e.g. "Infiltrator S, Assassin B". */
   ascendancyRanks?: string;
