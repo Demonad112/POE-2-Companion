@@ -16,10 +16,10 @@ test('ticking an Atlas node moves the allocation bar and the command bar to the 
   await page.goto('atlas/')
   await expect(page.locator('[aria-label^="Atlas passive tree:"]')).toBeAttached()
   const steps = atlasSteps(page)
-  await expect(steps).toContainText('1 of 17')
+  await expect(steps).toContainText('1 of 14')
   await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
   await expect(page.getByRole('tab', { name: /Path 1\/17/ })).toBeVisible()
-  await expect(steps).toContainText('2 of 17')
+  await expect(steps).toContainText('2 of 14')
 })
 
 test('Help me choose marks suggested farms once every answer is given', async ({ page }) => {
@@ -57,7 +57,7 @@ test('"Hide completed" hides a ticked step, and reset clears progress', async ({
   await expect(confirm).toContainText('Campaign ticks')
   await expect(confirm).toContainText('saved character history')
   await confirm.getByRole('button', { name: 'Reset progress' }).click()
-  await expect(page.getByText('Step 1 of 31 · 0 done')).toBeVisible()
+  await expect(page.getByText('Step 1 of 21 · 0 done')).toBeVisible()
 })
 
 test('"Back up first" closes the reset dialog and goes to the backup box', async ({ page }) => {
@@ -122,7 +122,8 @@ test('the checklist carries the change tables, Trial of Chaos and essence panels
     await page.locator(`${id} > summary`).click()
   }
   await expect(page.locator('#delta-1-0-failable-maps')).toContainText('Derelict Mansion')
-  await expect(page.getByText('Arbiter of Divinity ×5').first()).toBeVisible()
+  // Batch 7 hid the 0.5.5 Fortress-unlock row (its 'Arbiter of Divinity ×5' line).
+  await expect(page.locator('#delta-fortress-unlock')).toHaveCount(0)
   await expect(page.getByText('Wager of the Future').first()).toBeVisible()
   await expect(page.getByText('Omen of Sinistral Crystallisation').first()).toBeVisible()
   await expect(page.locator('#delta-rakiata')).toHaveCount(0)

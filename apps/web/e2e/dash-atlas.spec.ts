@@ -79,7 +79,7 @@ test.describe('atlas map panel', () => {
     await page.goto('atlas/')
     const card = page.getByRole('region', { name: 'Next allocation' })
     await expect(card).toBeVisible()
-    await expect(card).toContainText('1 of 17')
+    await expect(card).toContainText('1 of 14')
     await expect(card.getByRole('heading', { name: 'Edict\'s Aftermath' })).toBeVisible()
     await expect(card.getByRole('button', { name: 'View in tree' })).toBeVisible()
     await expect(page.locator('#atlas-map')).toBeHidden()
@@ -93,13 +93,13 @@ test.describe('atlas map panel', () => {
     if (await nav.count()) expect(row!.y + row!.height).toBeLessThanOrEqual((await nav.boundingBox())!.y + 1)
     // Next and Prev only move the card; nothing is ticked without the Tick button.
     await card.getByRole('button', { name: 'Next step' }).click()
-    await expect(card).toContainText('2 of 17')
+    await expect(card).toContainText('2 of 14')
     await card.getByRole('button', { name: 'Prev step' }).click()
-    await expect(card).toContainText('1 of 17')
+    await expect(card).toContainText('1 of 14')
     await expect(page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' })).not.toBeChecked()
     await card.getByRole('button', { name: 'Tick Edict\'s Aftermath' }).click()
     await expect(page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' })).toBeChecked()
-    await expect(card).toContainText('2 of 17')
+    await expect(card).toContainText('2 of 14')
   })
 
   test('on a phone the map view covers the screen, keeps focus inside, and Close, Escape and back shut it', async ({ page }) => {
@@ -167,7 +167,7 @@ test.describe('atlas map panel', () => {
     await expect.poll(async () => { const now = await centre(); const settled = now === last; last = now; return settled }).toBe(true)
     const focused = await centre()
     await page.getByRole('group', { name: 'Route steps' }).getByRole('button', { name: 'Tick', exact: true }).click()
-    await expect(page.getByRole('group', { name: 'Route steps' })).toContainText('2 of 17')
+    await expect(page.getByRole('group', { name: 'Route steps' })).toContainText('2 of 14')
     await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
     await expect.poll(centre).not.toBe(focused)
   })
@@ -186,7 +186,7 @@ test.describe('atlas map panel', () => {
     // On phones the Map button opened the map view, so close it to reach the row, then open it again.
     await closeAtlasMap(page)
     await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
-    await expect(atlasSteps(page)).toContainText('2 of 17')
+    await expect(atlasSteps(page)).toContainText('2 of 14')
     await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
     await openAtlasMap(page)
     await expect.poll(centre).not.toBe(focused)
