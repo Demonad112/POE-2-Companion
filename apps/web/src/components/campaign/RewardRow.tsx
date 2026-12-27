@@ -46,22 +46,25 @@ export function RewardRow({
         <p className="reward-row-zone" data-step-meta>
           <span data-step-zone>{zoneLine(step) ?? card.zone}</span>
           {step.waypoint === false ? <span> · No waypoint</span> : null}
-          {step.tier === "detour" ? <span data-step-detour> · Optional detour</span> : null}
+          {step.tier === "detour" ? <span className="reward-row-detour-line" data-step-detour> · Optional detour</span> : null}
         </p>
         <p className="reward-row-do">{cardDo(step.id)}</p>
         <p className="reward-row-gain" data-reward-badge={step.choice ? "choice" : ""}><ReliquaryIcon icon={card.icon} /><span>{face.reward}</span></p>
-        <button
-          type="button"
-          className={`btn reward-row-claim ${next && !done ? "btn-primary" : ""}`}
-          aria-pressed={done}
-          aria-label={`Done: ${step.title}. ${text}`}
-          onClick={(e) => (toPick ? onOpen(e.currentTarget.closest("li")?.querySelector<HTMLElement>("[data-card]") ?? undefined, true) : onToggle())}
-        >
-          {done ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          ) : null}
-          {text}
-        </button>
+        <div className="reward-row-action">
+          <button
+            type="button"
+            className={`btn reward-row-claim ${next && !done ? "btn-primary" : ""}`}
+            aria-pressed={done}
+            aria-label={`Done: ${step.title}. ${text}`}
+            onClick={(e) => (toPick ? onOpen(e.currentTarget.closest("li")?.querySelector<HTMLElement>("[data-card]") ?? undefined, true) : onToggle())}
+          >
+            {done ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            ) : null}
+            {text}
+          </button>
+          {step.tier === "detour" ? <span className="reward-row-detour-note" data-step-detour>Optional detour</span> : null}
+        </div>
       </div>
       {children ? (
         <details className="reward-row-more">

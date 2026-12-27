@@ -165,9 +165,32 @@
   font-weight: 600;
   line-height: 1.3;
 }
+.reward-row-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: auto;
+}
 .reward-row-claim {
   min-width: 112px;
-  margin-top: auto;
+}
+/* Beside the zone where it fits. On phones it would wrap there and make the row taller, so it sits by the button;
+   under 360px there is no room by the button either. */
+.reward-row-detour-note {
+  display: none;
+  width: min-content;
+  color: var(--ink-mute);
+  font-size: var(--fs-14);
+  line-height: 1.35;
+}
+@media (360px <= width < 640px) {
+  .reward-row-detour-line {
+    display: none;
+  }
+  .reward-row-detour-note {
+    display: block;
+  }
 }
 .reward-row-claim:not(.btn-primary) {
   border-color: var(--accent-line);
