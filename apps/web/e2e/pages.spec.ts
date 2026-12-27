@@ -124,6 +124,14 @@ test('the Farm list: ten ranked strategies, no planner, and saved farm data unto
   await expect(page).toHaveURL(/checklist\/?$/)
 })
 
+test('typing while the search dialog loads loses no letters', async ({ page }) => {
+  await page.goto('')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('Vaal Temple', { delay: 15 })
+  await expect(page.getByPlaceholder(/Search steps/)).toHaveValue('Vaal Temple')
+})
+
 test('search finds a farming strategy and lands on it, but no bosses', async ({ page }) => {
   test.skip(FARM_PUBLIC, 'only while the planner is on hold')
   await page.goto('')
