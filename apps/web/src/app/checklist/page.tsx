@@ -51,7 +51,7 @@ export default function ChecklistPage() {
                 index={index}
                 phase={phase}
                 steps={steps}
-                benchmarkGates={benchmarkGates}
+                benchmarkGates={benchmarkGates.filter(isShown)}
                 mistakes={commonMistakes.filter((m) => isShown(m) && steps.some((s) => s.relatedMistakeIds?.includes(m.id)))}
               />
             ))}

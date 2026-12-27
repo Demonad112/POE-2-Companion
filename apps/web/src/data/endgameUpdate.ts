@@ -21,7 +21,8 @@ export const patchDeltas: PatchDelta[] = [
     before: "Arbiter of Divinity ×5, each kill unlocking one Cardinal Device region (~40 points).",
     now: "0.5.5: 2 kills, the second completing the whole Fortress. 1.0 removed that: no kill completes the Fortress, and every Arbiter kill grants Atlas points (1.0.0b Hotfix 2).",
     source: patchSource({
-      note: "0.5.5 rule from the 0.5.5 patch notes; 1.0 removal from the 1.0 endgame notes; repeat-kill points from https://exiledata.com/notes/1.0.0b.",
+      verified: "unverified",
+      note: "0.5.5 rule from the 0.5.5 patch notes; 1.0 removal from the 1.0 endgame notes; repeat-kill points from https://exiledata.com/notes/1.0.0b. Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27.",
     }),
   },
   {
@@ -36,7 +37,7 @@ export const patchDeltas: PatchDelta[] = [
     system: "Pinnacle boss resistances",
     before: "Arbiter of Ash, Arbiter of Divinity, Omniphobia and Raven Trickster all had +75% All Elemental Resistances.",
     now: "Ash resists fire and is weak to cold. Divinity has 45% Lightning Resistance and is weak to fire (0% Cold); Omniphobia and Raven Trickster lost All Elemental Resistance.",
-    source: patchSource(),
+    source: patchSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "delta-rakiata",
@@ -57,7 +58,7 @@ export const patchDeltas: PatchDelta[] = [
     system: "Runes of Aldur and Expedition",
     before: "League-only mechanic with no Expedition Tablets; needed Aldur's Saga, which stays Runes of Aldur-only.",
     now: "Core from Act 4, and 1 to 4 Expedition Tablets stack per map. They don't drop in Runes of Aldur.",
-    source: patchSource(),
+    source: patchSource({ verified: "unverified", note: "Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27." }),
   },
   {
     id: "delta-delirium",
@@ -65,7 +66,8 @@ export const patchDeltas: PatchDelta[] = [
     before: "Pack count scaled to 200% Deliriousness; Grand Mirror spread fog to 8 to 16 maps.",
     now: "Pack count caps at 100% Deliriousness, but Monster Effectiveness and Rarity still scale to 200%. Grand Mirror spreads fog to 10 maps, and Recurring Nightmares adds +30% Deliriousness and 4 more maps.",
     source: patchSource({
-      note: "Pack-count cap and fog spread from the 0.5.5 patch notes; Recurring Nightmares from the 1.0 Atlas tree (https://poe2db.tw/us/Delirium, read 2026-12-23).",
+      verified: "unverified",
+      note: "Pack-count cap and fog spread from the 0.5.5 patch notes; Recurring Nightmares from the 1.0 Atlas tree (https://poe2db.tw/us/Delirium, read 2026-12-23). Hidden: no 1.0 source found when the guide rows were re-checked on 2026-12-27.",
     }),
   },
   {

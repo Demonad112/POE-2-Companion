@@ -1,5 +1,11 @@
 import type { RoadmapStep } from "@/lib/types";
-import { digestSource, video05Source, videoSource } from "./sourceMeta";
+import { digestSource, guides10Source, research10Source, video05Source, videoSource } from "./sourceMeta";
+
+/** 1.0 pages behind the re-checked steps, read 2026-12-27. */
+const CC = "ConquestCapped's 1.0 endgame guide (Dec 12)";
+const OVERGEAR = "Overgear's 1.0 endgame guide (Dec 18)";
+const EZG = "EZG's 1.0 endgame guide (Dec 24)";
+const KAMI = "Kami Labs' 1.0 Atlas article (Dec 9)";
 
 /**
  * Step ids are the localStorage key for checklist progress, and action items
@@ -19,35 +25,27 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 1,
     phase: "campaign-end",
     title: "Finish campaign, enter the Ziggurat Refuge",
-    why: "Unlocks your hideout map device and the NPCs everything else depends on.",
+    why: "The Refuge is where Doryani hands you your first Waystone and mapping starts.",
     description:
-      "In 1.0 the campaign ends when you kill The Beast in Act 6 and speak to Doryani in The Ziggurat Refuge. From there, open the Waygate, rush the first map straight to its boss (ignore every mechanic in it), and talk to Doryani and Farrow to start quests — this unlocks your hideout map device. Set up your hideout and the Verisium Anvil, which unlocks from The Runeseeker quest in Act 4; Farrow can then be placed in your hideout.",
-    source: video05Source(["VSeDfybR3Cc@02:01"], {
-      note: "The Verisium Anvil unlock is from the 0.5.5 patch notes and hasn't been re-checked for 1.0. The Ziggurat Refuge hand-off is from 1.0 campaign guides.",
-    }),
+      "In 1.0 the campaign ends when you kill The Beast in Act 6. You then travel to The Ziggurat Refuge, where Doryani gives you your first Waystone; put it in the Map Device to open your first map, then follow his quest toward the nearest Precursor Tower.",
+    source: guides10Source(`${OVERGEAR} and ${EZG}.`),
   },
   {
     id: "step-atlas-rules",
     order: 2,
     phase: "campaign-end",
     title: "Know the three rules of the Atlas rush",
-    why: "Until the Atlas is unlocked, maps are for pathing, not loot. Juicing now just delays your full tree.",
-    coreTips: [2],
+    why: "Ordinary maps no longer give core Atlas points, so route through the Fortress maps that do.",
+    coreTips: [0],
     description:
-      "Until your Atlas is fully unlocked, maps are for pathing, not loot: mechanics are weak without Atlas points, so every hour spent juicing now is an hour your full tree is delayed.",
+      "In 1.0 ordinary map completions no longer give core Atlas points. The core tree takes 75 points, and they come only from Fortress maps marked with a star icon and from Fortress quest rewards, so path to those.",
     tips: [
-      "Boss-rush every map and only click Essences and Shrines, since they're fast. Skip Ritual, Breach, Abyss and the rest.",
-      "1.0: no kill unlocks the whole Atlas. The core tree takes 75 points (Output Lag's count) from Fortress icon maps, Fortress quest rewards and every Arbiter kill (repeat kills pay since 1.0.0b Hotfix 2), so route through those maps. Mechanic points are a separate pool.",
-      "Atlas points can't be refunded. Check the trap-node list on the Atlas page before you allocate anything you don't recognise.",
-      "Hold each league mechanic's Tablets until its sub-tree is unlocked, and never run a mechanic's Tablet while you are doing its questline.",
-      "Run the highest tier you can clear at a decent pace — not the highest tier you can survive. Higher tiers mean better item level, more XP, faster Atlas.",
+      "Hover a Fortress map: its star icon shows how many core Atlas points it gives. An unmarked map can still lead to a quest objective.",
+      "Every Arbiter kill also gives Atlas points (repeat kills pay since 1.0.0b Hotfix 2), but no kill completes the Fortress for you.",
+      "Each league mechanic has its own tree and points; its pinnacle boss gives 3 points to that tree, except Expedition.",
     ],
     relatedMistakeIds: ["m-clearing-maps-pre-atlas", "m-atlas-trap-nodes"],
-    source: videoSource([
-      "5Vp_3gUFbwI@01:31",
-      "uMHfOL8sT6I@04:35",
-      "uMHfOL8sT6I@05:20",
-    ]),
+    source: guides10Source(`${EZG}, ${KAMI} and ${CC}. Repeat kills from GGG's 1.0.0b Hotfix 2 notes (https://exiledata.com/notes/1.0.0b).`),
   },
   {
     id: "step-hilda-contract",
@@ -59,7 +57,8 @@ export const roadmapSteps: RoadmapStep[] = [
       "Hilda's camp is right next to where you start. Kill only her first Great Beast and take Mighty Prey: 25% chance to upgrade a Normal Map Boss to a Powerful Map Boss, which drops a Waystone one tier higher. One point is enough for now — this is your core tier-climbing engine. Her next beast needs a T5+ Waystone, so leave the rest for later.",
     benchmarkGateIds: ["b-waystone-breakpoints"],
     source: videoSource(["5Vp_3gUFbwI@03:03", "VSeDfybR3Cc@03:02"], {
-      note: "Spud the King (lsu7-ITJe_M@20:09) doesn't prioritise Hilda early; 2 of 3 progression guides do. Next-beast T5+ requirement: zMFBAr1a6SA@09:07.",
+      verified: "unverified",
+      note: "Spud the King (lsu7-ITJe_M@20:09) doesn't prioritise Hilda early; 2 of 3 progression guides do. Next-beast T5+ requirement: zMFBAr1a6SA@09:07. Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
     }),
   },
   {
@@ -70,29 +69,18 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "Running out of Waystones is the most common early stall. Powerful bosses and the Forgemaster's Bench keep you climbing.",
     diagram: "waystone-ladder",
     description:
-      "Waystone starvation is the #1 early-endgame stall. Only Powerful Map Boss nodes (red demon icon) and the Forgemaster's Bench (3→1) move you up a tier, so route every map around them.",
+      "Only a Powerful Map Boss drops a Waystone one tier higher, and the Forgemaster's Bench turns three Waystones into one of the next tier, so route every map around them.",
     actionItems: [
-      "Use the Forgemaster's Bench (Act 3) to turn 3 Waystones into 1 of the next tier. Start at T3+",
-      "Buy Waystones from Doryani each time you level up; he sells one tier below your best",
-      "Combine Doryani stones with the Forgemaster's Bench to leapfrog tiers (e.g. buy T2/T3s, forge to T4/T5)",
+      "Use the Forgemaster's Bench (Act 3) to turn 3 Waystones into 1 of the next tier",
+      "Buy Waystones from Doryani for Gold; he sells one tier below your highest completed map",
+      "Combine Doryani stones with the Forgemaster's Bench to climb tiers faster",
       "Path through Powerful Map Boss nodes and put your best Waystone in them",
-      "Run Magic Waystones on normal nodes and Rare ones on Powerful Map Boss nodes",
-      "After Eons of Domination, slot a Transmuted Overseer Tablet to make a normal node powerful",
-      "After clearing T6 and T11, buy a few spare T5 and T10 Waystones; the Gateways and Enigma Chambers need them",
-    ],
-    tips: [
-      "Example: holding 2× T9 and 1× T10, run the T9s to reach a Powerful node, then spend the T10 there for a guaranteed-ish T11.",
-      "Waystone drop rates are near-100% at T1–T6 and fall off noticeably around T11 without sustain nodes.",
-      "Doryani and 3→1 get expensive in gold at high tiers (≈20k per stone, ≈60k per T14 reforge).",
+      "Alchemy your Waystones from Tier VI and stop at 5 modifiers: a 6th leaves the map without a revive",
+      "Take Eons of Domination so Powerful Map Bosses drop Overseer Tablets; one makes any map's boss powerful",
+      "Keep a few spare T5 and T10 Waystones; the Gateways and Enigma Chambers need them",
     ],
     relatedMistakeIds: ["m-ignore-waystone-sustain", "m-alch-low-tiers"],
-    source: videoSource([
-      "uMHfOL8sT6I@00:46",
-      "uMHfOL8sT6I@01:32",
-      "uMHfOL8sT6I@03:03",
-      "5Vp_3gUFbwI@01:31",
-      "lsu7-ITJe_M@10:07",
-    ]),
+    source: guides10Source(`${CC}, ${OVERGEAR} and ${EZG}. Eons of Domination from the 1.0.1 Atlas tree data; Gateway and Enigma tiers from research done 2026-12-24 (Overgear).`),
   },
 
   // ─── Precursor Fortress ─────────────────────────────────────────────────
@@ -104,33 +92,26 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "Revealing the Fortress is what starts giving Atlas points, so go straight there.",
     diagram: "atlas-path",
     description:
-      "The nearest Precursor Tower (about 3 maps away) reveals the Fortress. Path straight to the Ancient Gateway — in 1.0 only Fortress maps marked with an icon give core Atlas points — then to the Burning Monolith, through as many Powerful Map Boss nodes as you can. Grab the guaranteed trial-key (Djinn Barya) nodes just off the middle path.",
+      "Completing the nearest Precursor Tower reveals the land around it; the Ancient Gateway then reveals the Fortress and opens its maps. In 1.0 only Fortress maps marked with an icon give core Atlas points, so path to them and on to the Burning Monolith, which gives the quest for the two Gateways.",
     actionItems: [
       "Do your 3rd Ascendancy at about level 70 with a full 75% Honour Resistance relic set",
     ],
     tips: [
-      "Since 0.5.5 the Trial of Sekhemas has inherent monster and reward bonuses from area level 65, because Atlas passives don't apply inside it.",
-      "Early Atlas points go down the Essence path (fast currency, shortest route) toward the Waystone-quantity nodes on the right.",
       "Save one guaranteed Barya node until you can run it with a T11+ Waystone (area level 75): the 4th Ascendancy needs a level 75+ Barya.",
     ],
     benchmarkGateIds: ["b-ascendancy-3-at-70", "b-honour-75"],
-    source: videoSource([
-      "5Vp_3gUFbwI@03:49",
-      "uMHfOL8sT6I@06:50",
-      "jOU2zNgLxJ0@00:45",
-      "VSeDfybR3Cc@06:03",
-    ]),
+    source: guides10Source(`${CC}, ${EZG} and ${KAMI}. Ascendancy level, Honour and Barya tier from research done 2026-12-24; the pages weren't opened.`),
   },
   {
     id: "step-gateways",
     order: 6,
     phase: "precursor-fortress",
     title: "Light both Gateway beacons",
-    why: "Lighting both beacons gets you the missing fragments at the Burning Monolith.",
+    why: "The two Gateways lead to the Enigma Chambers, whose bosses drop the missing fragments.",
     description:
-      "At the Burning Monolith you're missing two fragments. East Gateway: kill the Precursor Refiner and activate the beacon (needs a T5+ Waystone). West Gateway: kill the Precursor Separator. Scorpius does the lower-tier West side first.",
+      "The Burning Monolith sends you to the Western and Eastern Gateways. Clear both on the way to their Enigma Chambers; the East Gateway needs a T5+ Waystone.",
     benchmarkGateIds: ["b-gateway-t5"],
-    source: videoSource(["5Vp_3gUFbwI@04:35", "VSeDfybR3Cc@06:03", "jOU2zNgLxJ0@01:30"]),
+    source: research10Source(`${CC}; the T5 requirement from Overgear.`),
   },
   {
     id: "step-enigma-chambers",
@@ -139,16 +120,13 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Enigma Chambers → Weathered + Ancient Crisis Fragments",
     why: "These two chamber bosses drop the fragments you need for your first Arbiter of Ash.",
     description:
-      "Both need a T10+ Waystone. Each Enigma Chamber is a smaller version of a Citadel: kill the boss in the Western and the Eastern chamber for the Ancient and Weathered Crisis Fragments. The quest supplies the third fragment for your first Arbiter of Ash.",
+      "Both need a T10+ Waystone. Kill Count Geonor in the Western chamber for the Ancient Crisis Fragment and Doryani in the Eastern chamber for the Weathered one. The third fragment is already in place for your first Arbiter of Ash.",
     tips: [
-      "Want the chamber bosses easier? Clear your first T11 and buy T10s from Doryani to run them with.",
       "Don't clear Fortress nodes for their own sake — path to objectives and icon maps only. In 1.0 the Fortress is no longer completed for you, and only icon maps give core points.",
     ],
     benchmarkGateIds: ["b-enigma-t10"],
     relatedMistakeIds: ["m-clearing-fortress-nodes"],
-    source: videoSource(["5Vp_3gUFbwI@05:20", "jOU2zNgLxJ0@03:01", "VSeDfybR3Cc@06:03"], {
-      note: "Corrected: Precursor Refiner/Separator are the Gateway bosses, not the Enigma Chamber bosses.",
-    }),
+    source: research10Source(`ConquestCapped's 1.0 Arbiter of Ash guide (Dec 12), ${CC} and ${EZG}; the T10 requirement from Overgear.`),
   },
   {
     id: "step-sustain-cluster",
@@ -190,17 +168,12 @@ export const roadmapSteps: RoadmapStep[] = [
     coreTips: [0],
     diagram: "boss-order",
     description:
-      "Bring the two Enigma fragments to the Burning Monolith. The quest fight is ~1.2M HP with two phases, unlimited attempts and no XP loss — it's mechanic-heavy, so learn it rather than face-tank it. Since 0.5.5 it has Fire Resistance and Cold Vulnerability instead of All Elemental Resistances. Upgrade gear before you try, or you'll be here a while.",
+      "Bring the two Enigma fragments to the Burning Monolith. The quest fight has two phases and unlimited attempts; below 50% life it turns immune and heals to full, so learn it rather than face-tank it. PoE2DB lists 45% Fire Resistance and -15% Cold Resistance.",
     tips: [
       "The kill unlocks the Atlas lock that lets tablets roll 3 modifiers (Regal) — a big sustain spike, so beat Ash as fast as possible.",
-      "Too weak? Skip the Fortress grind, gear up on one league mechanic, then come back.",
-      "The non-quest (uber) version needs all three Crisis Fragments — Ancient, Faded and Weathered — from Citadels or the Currency Exchange. Older guide figures put it at ~5M HP standard / 22M+ uber with a hard 55% phase transition.",
+      "Repeat fights need all three Crisis Fragments, which drop from Citadel bosses or can be traded.",
     ],
-    source: videoSource(
-      ["5Vp_3gUFbwI@05:20", "lsu7-ITJe_M@12:07", "VSeDfybR3Cc@07:05", "jOU2zNgLxJ0@05:18"],
-      {
-      note: "Resistance profile from the 0.5.5 patch notes. The uber HP figures are from the pre-0.5.5 strategy guide.",
-    }),
+    source: research10Source(`ConquestCapped's 1.0 Arbiter of Ash guide (Dec 12) and ${OVERGEAR}; resistances from https://poe2db.tw/us/The_Arbiter_of_Ash; the 3-modifier unlock from the research.`),
   },
 
   // ─── T11 checkpoint ─────────────────────────────────────────────────────
@@ -229,14 +202,13 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Grind T11 as the key gearing checkpoint",
     why: "T11 drops already cover most good gear. Don't climb past what you clear fast.",
     description:
-      "T11 Waystones are area level 75 — enough for tier-1 flat damage on rings/gloves, tier-1/2 life, tier-2 resistances and defences, +3 amulets, tier-2 physical on weapons and level-18 gems. Higher tiers drop better loot, but if T14–T15 is slow for your build, stop climbing and farm T11 until your gear is right.",
+      "Waystone tiers 1 to 16 run from area level 65 to 80, so T11 drops item level 75 gear. Higher tiers drop better loot, but if T14–T15 is slow for your build, stop climbing and farm T11 until your gear is right.",
     tips: [
-      "Fubgun's nuance: run the highest tier you clear at a decent pace — don't spend 50–80% longer per map for slightly better drops.",
       "Look up your weapon base's item-level breakpoint (poe2db / wiki) and rush to the tier that drops it — weapons are usually the biggest upgrade.",
     ],
     benchmarkGateIds: ["b-t11-gear-floor", "b-waystone-5mod"],
     relatedMistakeIds: ["m-rush-t15", "m-defenses-before-tiers"],
-    source: video05Source(["VSeDfybR3Cc@09:07", "uMHfOL8sT6I@01:32", "uMHfOL8sT6I@03:03"]),
+    source: research10Source(`${OVERGEAR} for the area levels; T11 as the gearing tier from the research.`),
   },
   {
     id: "step-doryani-revival",
@@ -246,7 +218,10 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "One cheap Doryani point gives you an extra revive in maps.",
     description:
       "Clear the nearest corrupted zone's nexus (kill its boss) to unlock Doryani and one point — spend it on the extra revive (Stitch the Flesh).",
-    source: video05Source(["VSeDfybR3Cc@13:09"]),
+    source: video05Source(["VSeDfybR3Cc@13:09"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
   {
     id: "step-delirium-part1",
@@ -256,7 +231,10 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "Unlocks amulet anointing. Stop there: the rest of Delirium is the hardest and comes last.",
     description:
       "Path to the Withered Willow, kill 5 map bosses with delirium mirror fog active to unlock amulet anointing, then clear the first 4 passive-point maps for more liquid emotion drops. Otherwise just pass through mirrors incidentally — don't push Delirium further yet, it's the hardest mechanic and is sequenced last. Skip it entirely if your build has no cheap anoint.",
-    source: video05Source(["VSeDfybR3Cc@14:10", "5Vp_3gUFbwI@06:53"]),
+    source: video05Source(["VSeDfybR3Cc@14:10", "5Vp_3gUFbwI@06:53"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
   {
     id: "step-abyss-breach",
@@ -270,7 +248,10 @@ export const roadmapSteps: RoadmapStep[] = [
       "On every mechanic point map, finish the mechanic before you step into the boss arena (the checkpoint turns orange) — killing the boss first sometimes fails to award the point.",
     ],
     relatedMistakeIds: ["m-golden-rule-tablets-while-questing", "m-boss-before-mechanic"],
-    source: video05Source(["VSeDfybR3Cc@14:10", "zMFBAr1a6SA@14:11"]),
+    source: video05Source(["VSeDfybR3Cc@14:10", "zMFBAr1a6SA@14:11"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
   {
     id: "step-level85-ascendancy",
@@ -281,7 +262,10 @@ export const roadmapSteps: RoadmapStep[] = [
     description:
       "The lowest 4-trial Barya is level 75, which T11 farming guarantees. The 3rd and 4th Ascendancy points are ~30–40% more damage for most classes — \"optional, but not really\".",
     benchmarkGateIds: ["b-level85-ascendancy"],
-    source: videoSource(["5Vp_3gUFbwI@06:06", "VSeDfybR3Cc@18:13"]),
+    source: videoSource(["5Vp_3gUFbwI@06:06", "VSeDfybR3Cc@18:13"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
 
   // ─── Arbiter of Divinity and core Atlas points ─────────────────────────────
@@ -290,14 +274,14 @@ export const roadmapSteps: RoadmapStep[] = [
     order: 16,
     phase: "arbiter-of-divinity-loop",
     title: "Quest Halls: Matriarch Hall + Patriarch Hall",
-    why: "Both Halls must be cleared to build the Origin Core you need for the Arbiter of Divinity.",
+    why: "Both Halls must be cleared for the Origin Spark and Cradle you need for the Arbiter of Divinity.",
     description:
-      "At the Origin Tower, Doryani sends you to the Patriarch Hall (Origin Spark) and Matriarch Hall (Origin Cradle) either side of the tower. Both need a T15+ Waystone, and both bosses are hard. Look for the smooth orange beam; the pair usually spawns together, and since 0.5.5 they spawn much closer to the Ziggurat Refuge.",
+      "Doryani sends you to the Patriarch and Matriarch Halls, whose guardians drop the Origin Spark and Origin Cradle. Both need a T15+ Waystone, and both bosses are hard.",
     tips: [
       "1.0: both Halls fail if you die in them, and you can't run that Hall again. Go in prepared.",
     ],
     coreTips: [0],
-    source: videoSource(["5Vp_3gUFbwI@06:53", "lsu7-ITJe_M@13:08"]),
+    source: research10Source(`${CC}, ${OVERGEAR} and ${EZG}; the T15 requirement from Overgear.`),
   },
   {
     id: "step-kill-divinity",
@@ -307,16 +291,14 @@ export const roadmapSteps: RoadmapStep[] = [
     why: "This kill opens the top of the Atlas tree. It does not unlock the full Atlas.",
     coreTips: [0],
     description:
-      "Combine the Cradle and Spark into the Origin Core (Doryani / Engine Room), carry it to the top of the Origin Tower and kill the Arbiter. Two phases, unlimited attempts, no XP loss. It has 45% Lightning Resistance and Fire Vulnerability (0.5.5) — lightning builds should bring exposure and a curse.",
+      "Take the Origin Spark and Cradle to the Origin Tower and kill the Arbiter. PoE2DB lists 45% Lightning Resistance and -15% Fire Resistance, so lightning builds should bring exposure and a curse.",
     tips: [
       "This kill will NOT unlock your full Atlas. In 1.0 no kill does: it gives Atlas points, and the rest of the 75 core points come from Fortress icon maps and quest rewards.",
-      "Reach the top of the Atlas tree for Divine Power (+1 max Tablet modifier, Rare Tablets) and Patriarch's/Matriarch's Power.",
+      "Reach the top of the Atlas tree for Divine Power (Rare Tablets with +1 maximum modifier) and Patriarch's/Matriarch's Power.",
     ],
     benchmarkGateIds: ["b-pinnacle-readiness"],
     relatedMistakeIds: ["m-quest-divinity-expectation"],
-    source: videoSource(["5Vp_3gUFbwI@07:39", "uMHfOL8sT6I@06:50"], {
-      note: "Fight details from 0.5.5-era videos. 1.0: no Arbiter kill completes the Fortress (1.0 endgame patch notes and guides); every kill grants Atlas points since 1.0.0b Hotfix 2 (https://exiledata.com/notes/1.0.0b).",
-    }),
+    source: guides10Source(`${CC}, ${OVERGEAR}, ${EZG} and ${KAMI}. Resistances and area from https://poe2db.tw/us/The_Arbiter_of_Divinity; nodes from the 1.0.1 Atlas tree data.`),
   },
   {
     id: "step-memory-forks",
@@ -351,20 +333,14 @@ export const roadmapSteps: RoadmapStep[] = [
     id: "step-repeat-divinity-loop",
     order: 19,
     phase: "arbiter-of-divinity-loop",
-    title: "Hunt one Matriarch + Patriarch pair outside the Fortress",
-    why: "Each extra Arbiter of Divinity kill needs an Origin Core, so find a Matriarch and Patriarch Hall pair outside the Fortress.",
+    title: "Hunt one Matriarch + Patriarch pair for each repeat kill",
+    why: "Each extra Arbiter of Divinity kill needs another Origin Spark and Cradle from the two Halls.",
     description:
-      "For each repeat Arbiter of Divinity kill you need a non-quest Origin Core: find one Matriarch Hall and one Patriarch Hall outside the Fortress walls (orange beam in the fog — if you see one, the other is close), clear both, and combine the Cradle and Spark. The old 5-cycle Cardinal Device loop is gone.",
+      "For each repeat Arbiter of Divinity kill you need another Origin Spark and Origin Cradle: clear a Patriarch Hall and a Matriarch Hall again, or trade for them. The old 5-cycle Cardinal Device loop is gone.",
     tips: [
-      "Path outward in one direction from a Fortress wall tower — don't run random maps.",
-      "Clear corrupted nexuses you pass for Doryani points (Stitch the Flesh → Hidden Patterns → Remnants of the Greatness).",
-      "Save high Waystone-drop stones and tablets for the Hall bosses — extra Cradles/Sparks sell.",
-      "The Origin Core, Cradle and Spark can also be bought on the Currency Exchange.",
       "1.0: a death in either Hall fails it for good, so don't run them on a build that's still dying in red maps.",
     ],
-    source: videoSource(["uMHfOL8sT6I@05:20", "uMHfOL8sT6I@06:05", "5Vp_3gUFbwI@08:26"], {
-      note: "Hall-hunting tips from Asmodeus (VSeDfybR3Cc@22:18); exchange availability from Scorpius (jOU2zNgLxJ0@05:18).",
-    }),
+    source: guides10Source(`${CC}, ${OVERGEAR} and ${EZG}.`),
   },
   {
     id: "step-cardinal-device",
@@ -373,16 +349,10 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Repeat the Arbiter of Divinity for more Atlas points",
     why: "Every Arbiter kill gives Atlas points, but no kill finishes the tree. Keep clearing Fortress icon maps too.",
     description:
-      "Kill the stronger, non-quest Arbiter of Divinity with each non-quest Origin Core you build or buy. GGG's 1.0.0b Hotfix 2 fixed Arbiter of Divinity and Arbiter of Ash not granting Atlas points on every kill, so repeat kills are a core-point source. Each kill gives 3 points (Output Lag and AOEAH agree; GGG hasn't published the number or whether repeat kills are capped). In 0.5.5 this kill completed the entire Precursor Fortress and unlocked every Atlas point at once; 1.0 removed that auto-completion. (Before 0.5.5 each kill let you hit a Cardinal Device for one ~40-point region, five times over.)",
-    tips: [
-      "Readiness: your character should already handle T15.",
-      "You can delay it: the non-quest boss is tougher than the quest one.",
-    ],
+      "Kill the stronger, non-quest Arbiter of Divinity with each new Spark and Cradle. GGG's 1.0.0b Hotfix 2 fixed Arbiter of Divinity and Arbiter of Ash not granting Atlas points on every kill, so repeat kills are a core-point source. Each kill gives 3 points (Output Lag and AOEAH agree; GGG hasn't published the number or whether repeat kills are capped). 1.0 removed the old auto-completion of the Fortress.",
     benchmarkGateIds: ["b-divinity-t15"],
     relatedMistakeIds: ["m-quest-divinity-expectation"],
-    source: videoSource(["uMHfOL8sT6I@05:20", "uMHfOL8sT6I@06:50", "5Vp_3gUFbwI@07:39"], {
-      note: "The 0.5.5 full unlock is from the 0.5.5 patch notes and two 0.5.5 creator videos; the 1.0 removal is from the 1.0 endgame patch notes and three 1.0 guide pages. Repeat-kill points: 1.0.0b Hotfix 2 (https://exiledata.com/notes/1.0.0b); 3 per kill from Output Lag (https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/), unverified. Delay option: Spud the King (lsu7-ITJe_M@15:08).",
-    }),
+    source: guides10Source(`Repeat-kill points from 1.0.0b Hotfix 2 (https://exiledata.com/notes/1.0.0b); 3 per kill from Output Lag (https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/) and AOEAH; the removed auto-completion from ${EZG} and ${KAMI}.`),
   },
   {
     id: "step-spend-full-tree",
@@ -405,7 +375,10 @@ export const roadmapSteps: RoadmapStep[] = [
       "5Vp_3gUFbwI@09:12",
       "-R5KjDJQu9w@08:19",
       "VSeDfybR3Cc@22:18",
-    ]),
+    ], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
 
   // ─── Full tree ──────────────────────────────────────────────────────────
@@ -418,7 +391,10 @@ export const roadmapSteps: RoadmapStep[] = [
     description:
       "Once the core tree is close to full, remaining points go to generic quantity/rarity/pack-size, then the mechanic sub-trees you still want. Recommended close-out order: Ritual → Vaal Temple → Delirium (hardest last). Fubgun's alternative: pick the one mechanic you'll farm right after the first Divinity kill and earn currency with its tablets while you hunt Halls.",
     relatedMistakeIds: ["m-spread-atlas-points"],
-    source: video05Source(["VSeDfybR3Cc@25:21", "-R5KjDJQu9w@06:02"]),
+    source: video05Source(["VSeDfybR3Cc@25:21", "-R5KjDJQu9w@06:02"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
 
   // ─── Masters & league quest chains ──────────────────────────────────────
@@ -429,13 +405,13 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Master: Doryani — corrupted nexuses",
     why: "Doryani's nexuses cleanse regions for bonus currency and unlock his branch.",
     description:
-      "Doryani enhances base maps and biome control; his branch is the best for exploration. Each corrupted nexus you clear cleanses its region (cleansed maps grant bonus currency and can drop Fracturing Orbs).",
+      "Doryani's Atlas quest starts with Legacy of the Precursors. Clear three Corrupted Nexuses and kill the Immured Fury. With Healing the Land, cleansed areas get extra Cleansed Monster packs that can drop Fracturing Orbs.",
     actionItems: [
-      "Clear 1 corrupted nexus — unlocks Doryani + 1 point",
+      "Clear your first corrupted nexus",
       "Clear 3 corrupted nexuses in total",
-      "Kill the Mired Fury that spawns after the third",
+      "Kill the Immured Fury that spawns after the third",
     ],
-    source: videoSource(["uMHfOL8sT6I@10:40", "VSeDfybR3Cc@22:18"]),
+    source: research10Source(`${CC}, ${OVERGEAR}, and ConquestCapped and Dving 1.0 Corrupted Nexus guides (Dec 13). Healing the Land from the 1.0.1 Atlas tree data.`),
   },
   {
     id: "step-chain-hilda",
@@ -450,7 +426,10 @@ export const roadmapSteps: RoadmapStep[] = [
       "Great Beasts #2 and #3 (from T5+)",
       "Immutable Fury quest line → Great Beast #4 in a nearby map",
     ],
-    source: videoSource(["5Vp_3gUFbwI@09:12", "uMHfOL8sT6I@10:40"]),
+    source: videoSource(["5Vp_3gUFbwI@09:12", "uMHfOL8sT6I@10:40"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
   {
     id: "step-chain-jado",
@@ -459,20 +438,18 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Master: Jado — Sealed Vault and anomaly maps",
     why: "Jado unlocks exceptional items and Lineage Support gems.",
     description:
-      "Jado's unlock is the Sealed Vault (the node with blood coming out, usually right in front of the Fortress). He's the Master for exceptional items and Lineage Support gems.",
+      "Jado's options add uniques from map bosses and unique strongboxes. His quest has you complete the four anomaly maps he lists, and anomaly map bosses can drop Lineage Supports with the right Atlas nodes.",
     actionItems: [
       "Allocate the anomaly-map Lineage Support drop nodes first",
       "Clear the Sealed Vault / first anomaly map to unlock Jado",
-      "Clear the four anomaly maps he lists (e.g. Jade Isles, Relic Mansion, Sacred Reservoir)",
+      "Clear the four anomaly maps he lists (e.g. The Jade Isles, Derelict Mansion, Sacred Reservoir)",
     ],
     tips: [
       "1.0: the Sealed Vault, The Jade Isles, Sacred Reservoir and Derelict Mansion fail if you die in them, and you can't run them again.",
     ],
     coreTips: [0],
     relatedMistakeIds: ["m-lineage-nodes-late"],
-    source: video05Source(["VSeDfybR3Cc@29:21", "uMHfOL8sT6I@10:40"], {
-      note: "Anomaly map names are from auto-captions and may be slightly off.",
-    }),
+    source: guides10Source(`${CC} and ${EZG}. Lineage Support nodes from the 1.0.1 Atlas tree data.`),
   },
   {
     id: "step-chain-ritual",
@@ -481,19 +458,17 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Ritual — King in the Mists → The Bodach",
     why: "Its quest chain ends in The Bodach and earns the Ritual tree its Atlas points.",
     description:
-      "Ritual's hub sits next to the Fortress. On the 5 body-part maps, save your best Ritual tablets and Waystones for the last ones, because each map you finish raises the Tribute. Tablets don't block the body-part drop.",
+      "Ritual's hub is Caer Tarth, west of the Refuge. On the 5 Rite maps, save your best Ritual tablets and Waystones for the last ones, because each map you finish raises the Tribute. The Bodach gives 3 Ritual Atlas points per kill.",
     actionItems: [
-      "Path to the Ritual hub and run its point maps",
-      "Spend Tribute on 'An Audience with the King'",
-      "Use it at the Cracks of Nothingness and kill the King in the Mists",
-      "Bring the body back to the effigy — it picks 5 maps",
-      "Run the 5 maps; the last Ritual in each drops a body part",
+      "Path to Caer Tarth and run its point maps",
+      "Offer Tribute to the King until he drops 'An Audience with the King'",
+      "Use it at the Crux of Nothingness and kill the King in the Mists",
+      "Put his head on the effigy in Caer Tarth to start the Rite of the Nameless",
+      "Run the Rite maps; the last Ritual in each drops an effigy piece (5 in all)",
       "Complete the effigy and kill The Bodach",
       "Finish the remaining nearby Ritual point maps",
     ],
-    source: video05Source(["VSeDfybR3Cc@25:21", "5Vp_3gUFbwI@09:57"], {
-      note: "Tablet advice from ConquestCapped's 1.0 Rite of the Nameless guide (Dec 12), via research done 2026-12-24; the page wasn't opened.",
-    }),
+    source: research10Source(`ConquestCapped's 1.0 Bodach guide (Dec 12), ${CC} and ${OVERGEAR}. Tablet advice from ConquestCapped's 1.0 Rite of the Nameless guide.`),
   },
   {
     id: "step-chain-vaal-temple",
@@ -509,7 +484,10 @@ export const roadmapSteps: RoadmapStep[] = [
       "Connect the Atziri Chambers and the Royal Access Chamber at the same time (rooms can bridge the gap)",
       "Collect 6 beacon charges (stores up to 60) and kill Atziri — 3 points in 1.0 (6 in 0.5.5)",
     ],
-    source: video05Source(["VSeDfybR3Cc@26:21", "VSeDfybR3Cc@27:21", "yHLuC_pnFco@21:29"]),
+    source: video05Source(["VSeDfybR3Cc@26:21", "VSeDfybR3Cc@27:21", "yHLuC_pnFco@21:29"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
   {
     id: "step-chain-delirium",
@@ -518,18 +496,16 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Delirium — Grand Mirror → Simulacrum → Tangmazu",
     why: "Part 2 of Delirium is the hardest mechanic, so it goes last.",
     description:
-      "Part 2 of Delirium, saved for last because it's the hardest. Since 0.5.5 Grand Mirror fog spreads to exactly 10 maps and pack count stops scaling past 100% Deliriousness (Monster Effectiveness and Rarity still scale to 200%). Recurring Nightmares adds +30% Deliriousness and 4 more maps.",
+      "Delirium's hub is the Withered Willow. A Grand Mirror spreads fog to nearby maps; a fogged map at 100% Deliriousness becomes a Simulacrum, whose 7 waves drop the Raven's Reflection for Tangmazu. Recurring Nightmares adds +30% Deliriousness and 4 more maps.",
     actionItems: [
-      "Part 1 done (Withered Willow, 5 fogged bosses → anoints)",
+      "Reach the Withered Willow, Delirium's hub",
       "Find a Grand Mirror: kill the map boss and its mirrored copy to spread the fog",
       "Push fogged maps to 100% Deliriousness",
       "Run the Simulacrum (7 waves) for the Raven's Reflection",
       "Take it to the Withered Willow and kill Tangmazu",
-      "Clear the remaining >100% point maps",
+      "Clear the remaining Delirious quest maps (1 point each)",
     ],
-    source: video05Source(["VSeDfybR3Cc@28:21"], {
-      note: "Fog-spread and pack-count changes are from the 0.5.5 patch notes.",
-    }),
+    source: guides10Source(`ConquestCapped's 1.0 Tangmazu guide (Dec 12) and ${CC}; area from https://poe2db.tw/us/The_Raven_Trickster; Recurring Nightmares from the 1.0.1 Atlas tree data.`),
   },
   {
     id: "step-chain-abyss",
@@ -538,27 +514,27 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Abyss — Well of Souls → Kulemak",
     why: "Finishing Abyss gives Atlas points for its own tree (3 for Kulemak in 1.0) and the Kulemak fight.",
     description:
-      "Your first Abyss in a map reveals the Well of Souls. Prioritise Balance of Power: Ulaman; avoid From Below / Sprawling Rapture while questing (bigger Abysses are slower).",
+      "Abyss's hub is the Well of Souls, east of the Refuge. Abyssal bosses drop Kulemak's Invitation; carry it into the Well of Souls and jump in to fight the Vessel of Kulemak. Balance of Power lets you pick the Abyss faction you meet.",
     actionItems: [
-      "Clear the top, bottom and right objectives around the Well of Souls",
+      "Get Kulemak's Invitation from an Abyssal boss",
       "Kill Kulemak — 3 points in 1.0 (6 in 0.5.5)",
     ],
-    source: video05Source(["VSeDfybR3Cc@14:10", "VSeDfybR3Cc@15:11"]),
+    source: guides10Source(`${CC}, ConquestCapped's 1.0 pinnacle bosses page (Dec 11) and ${OVERGEAR}; item text from https://poe2db.tw/Kulemaks_Invitation; Balance of Power from the 1.0.1 Atlas tree data.`),
   },
   {
     id: "step-chain-breach",
     order: 30,
     phase: "masters-and-mechanics",
     title: "Breach — Monastery → Breach Colony → Xesht",
-    why: "Unlocks the Genesis Tree and Hivemind via Xesht.",
+    why: "Its chain ends in Xesht, 3 Breach Atlas points per kill.",
     description:
-      "Unlocks the Genesis Tree and Hivemind. Sub-tree priority: Breeding Program: Banded Fruit → Diverse Control → monster-count nodes → Sole Purpose: Destruction.",
+      "Breach's hub is the Monastery of the Keepers, south of the Refuge. It That Was Tul and It That Was Esh drop the Breachlord Sac; offer it to the Dreamer beside the Genesis Tree to open the Twisted Domain and fight Xesht.",
     actionItems: [
       "Path to the Monastery of the Keepers and run its point maps",
       "Clear the hives and the Breach Colony",
-      "Combine 300 Breach Splinters and kill Xesht",
+      "Offer a Breachlord Sac to the Dreamer and kill Xesht",
     ],
-    source: video05Source(["VSeDfybR3Cc@16:12", "jOU2zNgLxJ0@13:44"]),
+    source: guides10Source(`${CC}, ConquestCapped's 1.0 Xesht guide (Dec 12) and ${OVERGEAR}; Sac text from https://poe2db.tw/us/Breachlord_Sac.`),
   },
   {
     id: "step-chain-expedition",
@@ -567,7 +543,7 @@ export const roadmapSteps: RoadmapStep[] = [
     title: "Expedition — Ruins of Kingsmarch → Olroth → crater",
     why: "Expedition is the #1 farm and its chain awards Atlas points, so it pays for itself.",
     description:
-      "Follow the Logbook quest line from the Ruins of Kingsmarch. Grand Expeditions awarded Atlas points in 0.5.5, and 1.0 guides say Expedition keeps that award — so this chain pays for itself.",
+      "Expedition's hub is the Ruins of Kingsmarch. Logbooks open Grand Expeditions, and Expedition keeps its own Atlas point award in 1.0 — the 3-point league pinnacle rule doesn't apply to it.",
     tips: [
       "Expedition Tablets stack 1 to 4 per map: 1 tablet = 1 Expedition, 2 = +1 Verisium Remnant and +35% density, 3 = +1 Expedition, 4 (city maps) = +1 Verisium Remnant and +35% density (two 1.0 guides agree).",
     ],
@@ -577,11 +553,9 @@ export const roadmapSteps: RoadmapStep[] = [
       "Kill Vorana",
       "Kill Uhtred",
       "Kill Olroth and take the Shattered Triskelion",
-      "Bring it back to Kingsmarch, sail to the crater and kill its boss",
+      "Reforge it at the Verisium Anvil and kill The Aberration",
     ],
-    source: video05Source(["VSeDfybR3Cc@30:23", "5Vp_3gUFbwI@10:44"], {
-      note: "Boss names are from auto-captions. Shattered Triskelion from Maxroll and ConquestCapped (1.0), via research done 2026-12-24; the pages weren't opened.",
-    }),
+    source: research10Source(`${CC}, ConquestCapped's 1.0 pinnacle bosses page (Dec 11), ${OVERGEAR} and ${KAMI}. Boss names from PoE2DB's Expedition page; #1 farm from the research.`),
   },
 
   // ─── Juiced farming ─────────────────────────────────────────────────────
@@ -599,6 +573,9 @@ export const roadmapSteps: RoadmapStep[] = [
       "Roll Waystones: Alchemy + 2 Exalts = 6 mods = 3 tablet slots (zero revives)",
     ],
     relatedMistakeIds: ["m-master-swap", "m-burn-tablets-early"],
-    source: videoSource(["2IvZ4D9b5bs@01:40", "-oMeaRoAX-o@05:20", "yHLuC_pnFco@09:14"]),
+    source: videoSource(["2IvZ4D9b5bs@01:40", "-oMeaRoAX-o@05:20", "yHLuC_pnFco@09:14"], {
+      verified: "unverified",
+      note: "Hidden: no 1.0 source found when the roadmap was re-checked on 2026-12-27.",
+    }),
   },
 ];

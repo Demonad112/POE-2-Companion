@@ -13,7 +13,8 @@ import { ShowOnTreeButton, useAtlasMap } from "./AtlasMapContext";
 /** Descriptions longer than this are clamped to two lines until expanded. */
 const LONG = 120;
 
-export function ClusterNode({ cluster }: { cluster: AtlasCluster }) {
+/** `num` is the shown position, which matches the map's route number once hidden clusters are skipped. */
+export function ClusterNode({ cluster, num }: { cluster: AtlasCluster; num?: number }) {
   const { isClusterAllocated, toggleCluster } = useAtlasProgress();
   const allocated = isClusterAllocated(cluster.id);
   const { current } = useAtlasMap();
@@ -48,7 +49,7 @@ export function ClusterNode({ cluster }: { cluster: AtlasCluster }) {
             allocated ? "border-good/40 text-good" : "border-accent-line text-accent"
           }`}
         >
-          {cluster.order}
+          {num ?? cluster.order}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

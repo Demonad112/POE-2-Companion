@@ -88,7 +88,7 @@ test('the offline page shows no empty list when opened directly', async ({ page 
 
 test('Checklist: the stuck phase rail leaves no strip of page above it', async ({ page }) => {
   await page.goto('checklist/')
-  await page.locator('#phase-juiced-farming').scrollIntoViewIfNeeded()
+  await page.locator('#phase-masters-and-mechanics').scrollIntoViewIfNeeded()
   const rail = page.getByRole('navigation', { name: 'Checklist phases' })
   await expect.poll(async () => Math.round((await rail.boundingBox())!.y)).toBe(0)
 })

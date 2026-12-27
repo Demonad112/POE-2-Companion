@@ -22,7 +22,7 @@ const coreGlossary: GlossaryTerm[] = [
     short: "Red demon icon on a map node. Its boss drops a higher-tier Waystone.",
     definition:
       "A map node with a red demon icon. Its boss drops a Waystone one tier higher — the only way up besides the Forgemaster's Bench (3→1).",
-    seeStepId: "step-hilda-contract",
+    seeStepId: "step-waystone-engine",
   },
   {
     id: "g-reforge",
@@ -107,7 +107,7 @@ const coreGlossary: GlossaryTerm[] = [
     short: "The boss map in a corrupted region. Clear it for bonus currency and Doryani points.",
     definition:
       "The boss map at the heart of a corrupted region. Clearing it cleanses the region (bonus currency, Fracturing Orbs) and gives Doryani points.",
-    seeStepId: "step-doryani-revival",
+    seeStepId: "step-chain-doryani",
   },
   {
     id: "g-anomaly",
@@ -125,7 +125,7 @@ const coreGlossary: GlossaryTerm[] = [
     short: "The key for the Ascendancy trial. Higher level Barya, more trials.",
     definition:
       "The key for the Trial of the Sekhemas (Ascendancy points). Its level and trial count come from where it dropped; the lowest 4-trial Barya is level 75.",
-    seeStepId: "step-level85-ascendancy",
+    seeStepId: "step-precursor-tower",
   },
   {
     id: "g-honour",
@@ -167,7 +167,6 @@ const coreGlossary: GlossaryTerm[] = [
     short: "Stacking mods and tablets for more loot. Wait until your Atlas is unlocked.",
     definition:
       "Stacking Waystone mods, tablets and Atlas passives to make a map more rewarding. Pointless before your Atlas is unlocked — boss-rush until then.",
-    seeStepId: "step-juiced-loop",
   },
   {
     id: "g-revive",

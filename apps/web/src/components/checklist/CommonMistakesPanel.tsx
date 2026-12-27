@@ -12,6 +12,8 @@ const roadmapMistakeIds = commonMistakes.filter((m) => isShown(m) && m.appliesTo
 
 export function CommonMistakesPanel() {
   const count = roadmapMistakeIds.length;
+  // Every mistake is hidden until it has a 1.0 source; an empty panel would show a count of 0.
+  if (count === 0) return null;
   return (
     <Accordion
       id="common-mistakes"

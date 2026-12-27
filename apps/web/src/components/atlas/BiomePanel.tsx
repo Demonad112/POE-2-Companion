@@ -6,8 +6,11 @@ import {
 } from "@/data/biomes";
 import { Accordion } from "@/components/shared/Accordion";
 import { SourceFlag } from "@/components/shared/SourceFlag";
+import { isShown } from "@/lib/visibleRows";
 
 export function BiomePanel() {
+  // The whole panel rests on 0.5.x picks; it comes back once a biome row has a 1.0 source.
+  if (!biomes.some(isShown)) return null;
   return (
     <Accordion
       id="atlas-biomes"
@@ -37,7 +40,7 @@ export function BiomePanel() {
               </tr>
             </thead>
             <tbody>
-              {biomes.map((b) => (
+              {biomes.filter(isShown).map((b) => (
                 <tr key={b.id} id={b.id} className="scroll-mt-24 border-b border-line last:border-0">
                   <td className="px-3 py-2 font-medium text-ink">
                     <div className="flex flex-wrap items-center gap-1.5">

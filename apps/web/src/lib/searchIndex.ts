@@ -145,7 +145,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     category: "Strategy",
     href: "/dashboard",
   })),
-  ...(FARM_PUBLIC ? pinnacleBosses : []).map((b): SearchEntry => ({
+  ...(FARM_PUBLIC ? pinnacleBosses.filter(isShown) : []).map((b): SearchEntry => ({
     id: b.id,
     title: b.name,
     subtitle: b.notes ?? b.gatingRequirements[0] ?? "",
@@ -166,7 +166,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     category: "Atlas",
     href: "/atlas",
   })),
-  ...biomes.map((b): SearchEntry => ({
+  ...biomes.filter(isShown).map((b): SearchEntry => ({
     id: b.id,
     title: `Biome: ${b.name}`,
     subtitle: `${b.gives} — pick ${b.recommendedPick}`,

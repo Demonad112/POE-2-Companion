@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { TIER_LIST_PATCH, farmingStrategies } from "@/data/strategies";
 import { LIVE_PATCH } from "@/lib/constants";
 import { pinnacleBosses } from "@/data/bosses";
+import { isShown } from "@/lib/visibleRows";
 import { META_BUILDS, metaBuildsTab } from "@/lib/metaBuildsLive";
 import { lineLabel, predatesLine } from "@/lib/patch";
 import { currencyMilestones } from "@/data/currencyMilestones";
@@ -27,18 +28,23 @@ type TabId = "strategies" | "bosses" | "builds" | "milestones";
 
 const BUILDS_TAB = metaBuildsTab(META_BUILDS);
 
-const TABS: { id: TabId; label: string; count?: number }[] = [
+const SHOWN_MILESTONES = currencyMilestones.filter(isShown);
+
+const ALL_TABS: { id: TabId; label: string; count?: number }[] = [
   { id: "strategies", label: "Strategies", count: farmingStrategies.length },
-  { id: "bosses", label: "Pinnacle bosses", count: pinnacleBosses.length },
+  { id: "bosses", label: "Pinnacle bosses", count: pinnacleBosses.filter(isShown).length },
   { id: "builds", label: BUILDS_TAB.label, count: BUILDS_TAB.count },
-  { id: "milestones", label: "Milestones", count: currencyMilestones.length },
+  { id: "milestones", label: "Milestones", count: SHOWN_MILESTONES.length },
 ];
+
+// Milestones come back once a row has a 1.0 source.
+const TABS = ALL_TABS.filter((t) => t.id !== "milestones" || SHOWN_MILESTONES.length > 0);
 
 function locate(id: string): TabId | null {
   if (farmingStrategies.some((s) => s.id === id)) return "strategies";
-  if (pinnacleBosses.some((b) => b.id === id)) return "bosses";
+  if (pinnacleBosses.some((b) => b.id === id && isShown(b))) return "bosses";
   if ([...META_BUILDS.current, ...META_BUILDS.older].some((b) => b.id === id)) return "builds";
-  if (currencyMilestones.some((m) => m.id === id)) return "milestones";
+  if (SHOWN_MILESTONES.some((m) => m.id === id)) return "milestones";
   return null;
 }
 
@@ -100,7 +106,7 @@ export function DashboardTabs() {
           <>
             <Intro>What each pinnacle costs to enter. Tap a boss for the unlock route and fight notes.</Intro>
             <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {pinnacleBosses.map((boss) => (
+              {pinnacleBosses.filter(isShown).map((boss) => (
                 <BossCard key={boss.id} boss={boss} />
               ))}
             </div>
@@ -124,7 +130,7 @@ export function DashboardTabs() {
             ) : null}
           </>
         ) : null}
-        {tab === "milestones" ? <CurrencyMilestones milestones={currencyMilestones} /> : null}
+        {tab === "milestones" ? <CurrencyMilestones milestones={SHOWN_MILESTONES} /> : null}
       </div>
     </div>
   );

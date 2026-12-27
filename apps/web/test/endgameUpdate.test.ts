@@ -95,8 +95,8 @@ describe("0.5.5 content", () => {
   it("states the Arbiter resistances", () => {
     const ash = pinnacleBosses.find((b) => b.id === "arbiter-of-ash")!;
     const divinity = pinnacleBosses.find((b) => b.id === "arbiter-of-divinity")!;
-    expect(ash.notes).toMatch(/Fire Resistance and Cold Vulnerability/);
-    expect(divinity.notes).toMatch(/45% Lightning Resistance and Fire Vulnerability/);
+    expect(ash.notes).toMatch(/45% Fire Resistance and -15% Cold Resistance/);
+    expect(divinity.notes).toMatch(/45% Lightning Resistance and -15% Fire Resistance/);
   });
 
   it("has a unique id on every delta and essence", () => {

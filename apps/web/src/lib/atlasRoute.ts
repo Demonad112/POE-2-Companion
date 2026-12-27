@@ -18,13 +18,13 @@ const byOrder = (group: string) =>
   atlasClusters
     .filter((c) => c.group === group && isShown(c))
     .sort((a, b) => a.order - b.order)
-    .map((c): RouteStep => ({ num: c.order, kind: 'cluster', id: c.id, name: c.name, treeNodes: c.treeNodes ?? [] }))
+    .map((c, i): RouteStep => ({ num: i + 1, kind: 'cluster', id: c.id, name: c.name, treeNodes: c.treeNodes ?? [] }))
 
 const PATH = byOrder('early-progression')
 const LATE = byOrder('general')
 const FORKS = memoryForks.filter(isShown).map((f, i): RouteStep => ({ num: i + 1, kind: 'fork', id: f.id, name: f.title, treeNodes: f.treeNodes ?? [] }))
 
-/** Path = early-progression clusters by order, Late game = general clusters, Forks = file order; other tabs have none. */
+/** Path = early-progression clusters by order (numbered by shown position, so hidden clusters leave no gap), Late game = general clusters, Forks = file order; other tabs have none. */
 export function routeSteps(tab: AtlasTab): RouteStep[] {
   return tab === 'path' ? PATH : tab === 'late' ? LATE : tab === 'forks' ? FORKS : []
 }

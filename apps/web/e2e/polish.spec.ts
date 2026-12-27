@@ -57,7 +57,8 @@ test.describe('small controls have a 24px tap area', () => {
   await page.addInitScript(() =>
     localStorage.setItem('poe2-endgame-companion:v1', JSON.stringify({ version: 1, prefs: { homeStart: null, proDetail: true } })),
   )
-    await page.goto('checklist/')
+    // The first phase cites only 1.0 guide pages; the sustain step (phase 2) still carries video timestamps.
+    await page.goto('checklist/#step-sustain-cluster')
     expect(await tapsWithin24px(page.locator('main a[href*="youtu"]:visible').first())).toBe(true)
   })
 })
