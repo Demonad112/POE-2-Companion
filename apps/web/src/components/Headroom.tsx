@@ -9,6 +9,7 @@
  * verdict, limits and "what's needed" lines all come from core `planWaystones`.
  */
 
+import { useSay } from '@/lib/characterSlot'
 import { useEffect, useId, useState } from 'react'
 import {
   COMFORT_THRESHOLDS,
@@ -88,6 +89,7 @@ function TierRow({ row, best }: { row: WaystoneRow; best: boolean }) {
 }
 
 export function Headroom({ defense, level }: { defense: DefenseSummary | null; level?: number | null }) {
+  const say = useSay()
   const [data, setData] = useState<MonsterStatData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [levelText, setLevelText] = useState(String(level ?? DEFAULT_LEVEL))
@@ -192,7 +194,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={levelId} className="eyebrow">
-            Your level
+            {say('Your level')}
           </label>
           <Input
             id={levelId}
@@ -238,7 +240,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
       <p className="mt-4 max-w-prose border-l-2 border-accent pl-3 text-sm leading-relaxed text-ink-dim">
         {character ? (
           <>
-            Risk is how close a tier comes to your lowest maximum hit, against a plain monster. <b className="font-semibold text-ink">0%</b>: a
+            {say('Risk is how close a tier comes to your lowest maximum hit,')} against a plain monster. <b className="font-semibold text-ink">0%</b>: a
             plain monster&rsquo;s hit would have to be {COMFORT_THRESHOLDS.comfortable} times harder to kill you, so rares and map mods
             still leave room. <b className="font-semibold text-ink">100%</b>: under {COMFORT_THRESHOLDS.dangerous} times, one rare or a bad
             mod can kill you.
@@ -325,7 +327,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
           <ul className="mt-1.5 space-y-1">
             <li className="text-xs leading-relaxed text-ink-dim">{report.caveats[0]}</li>
             <li className="text-xs leading-relaxed text-ink-dim">
-              Your weakest side is {report.lowestMaximumHitType}: a{' '}
+              {say('Your weakest side is')} {report.lowestMaximumHitType}: a{' '}
               <span className="tabular font-mono text-ink">{fmt(report.lowestMaximumHit)}</span> hit kills you. Other damage types have more
               room.
             </li>

@@ -26,7 +26,7 @@ test('gem data blocked: no gear grade on Overview or Gear, and Retry brings it b
 
   await page.unroute(/pob-skills\.json/)
   await card.getByRole('button', { name: 'Retry' }).click()
-  await expect(page.getByLabel('Gear grade B')).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('[data-gear-review="ready"] [data-seal-letter]').first()).toHaveText('B', { timeout: 30_000 })
   await expect(page.getByTestId('data-failures')).toHaveCount(0)
   await openTab(page, 'overview')
   await expect(seal.locator('[data-seal-letter]')).toHaveText(/^[SABCD]$/)

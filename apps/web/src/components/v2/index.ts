@@ -2,7 +2,7 @@
 // tabular figures and the `.caps` / `.muted` / `.dim` helpers they rely on.
 export { Badge, type BadgeTone } from './Badge'
 export { Icon, ICON_NAMES, iconUrl, type IconName, type IconSize } from './Icon'
-export { Medallion, type MedallionIcon } from './Medallion'
+export { GradeMark } from './GradeMark'
 export { GradeCard, GradeTrio } from './GradeCard'
 export { Meter, MeterList, clampPercent, type MeterProps, type MeterTone } from './Meter'
 export { SplitBar, sortParts, type DamageType, type SplitPart } from './SplitBar'

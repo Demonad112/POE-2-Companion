@@ -15,6 +15,7 @@ import { useDamageAxis } from '@/lib/useDamageAxis'
 import { useGearReview } from '@/lib/useGearReview'
 import { useModTiers, type ModTiersState } from '@/lib/useModTiers'
 import { useSupportCatalog, type SupportCatalogState } from '@/lib/useSupportCatalog'
+import { GradeMark } from '@/components/v2'
 import { fmt } from '../ui'
 
 const CAVEAT: DetailText = {
@@ -115,12 +116,13 @@ export function CompareBoth({ personal, reference, mine, theirs }: { personal: A
         {(['Defence', 'Gear', 'Damage'] as const).map((axis) => (
           <div key={axis} className="min-w-0 rounded-md border border-line px-2 py-1.5 sm:px-3">
             <dt className="text-xs text-ink-mute">{axis} grade</dt>
-            <dd className="text-sm text-ink-dim">
-              You <b className="font-semibold text-ink">{yours[axis] ?? '—'}</b>
-            </dd>
-            <dd className="text-sm text-ink-dim">
-              Build <b className="font-semibold text-ink">{build[axis] ?? '—'}</b>
-            </dd>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {([['You', yours[axis]], ['Build', build[axis]]] as const).map(([side, letter]) => (
+                <dd key={side} className="grid justify-items-center text-xs text-ink-dim">
+                  {side} <GradeMark letter={letter} />
+                </dd>
+              ))}
+            </div>
           </div>
         ))}
       </dl>

@@ -8,9 +8,11 @@
 
 import type { Analysis } from '@poe2/core'
 import { characterNotes } from '@/lib/characterNotes'
+import { useSay } from '@/lib/characterSlot'
 import { Tag } from '../ui'
 
 export function CharacterNotes({ analysis }: { analysis: Analysis }) {
+  const say = useSay()
   const { ailments, mainSkill, inactiveSet, primaryInInactiveSet } = characterNotes(analysis)
   const immune = ailments.flatMap((a) => (a.status === 'immune' ? [a] : []))
   const unknown = ailments.filter((a) => a.status === 'unknown')
@@ -33,7 +35,7 @@ export function CharacterNotes({ analysis }: { analysis: Analysis }) {
           ))}
         </div>
         <p className="mt-1 text-[length:var(--fs-11)] text-ink-mute">
-          Only firm “cannot be …” lines on your gear and passives count. Unknown means none was found, not that you are vulnerable.
+          {say('Only firm “cannot be …” lines on your gear and passives count. Unknown means none was found, not that you are vulnerable.')}
         </p>
       </div>
 

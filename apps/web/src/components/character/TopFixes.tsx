@@ -8,6 +8,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Recommendation, TradeStatMap } from '@poe2/core'
+import { useSay } from '@/lib/characterSlot'
 import { BASE_PATH, dataUrl } from '@/lib/basePath'
 import { fixAnchor, fixLines, tradeLinkFor } from './topFixesData'
 
@@ -57,7 +58,11 @@ export function FixRow({
   /** A muted line under the gain (Easy wins: how much of the gap it closes, or that the value is not measured). */
   note?: ReactNode
 }) {
-  const { lead, gain, detail } = fixLines(f, pro)
+  const say = useSay()
+  const lines = fixLines(f, pro)
+  const { gain } = lines
+  const lead = say(lines.lead)
+  const detail = lines.detail ? say(lines.detail) : lines.detail
   const trade = map ? tradeLinkFor(f, map, league) : null
   return (
     <li className="flex gap-3 border border-line bg-sunken/65 p-3">

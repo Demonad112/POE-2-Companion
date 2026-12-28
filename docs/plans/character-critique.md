@@ -8,21 +8,9 @@ Rules: the page keeps its layout and findings are fixed in place (Addy, 2026-12-
 |---|---|---|
 | 1. One first fix | CHAR-8, 9, 10, 15 | Merged (#202) |
 | 2. Compare | CHAR-1 to 6 | Merged (#203) |
-| 3. Header and grades | CHAR-7, 11, 12, 13, 14 and two extras | **Next** |
-| 4. Builds list | CHAR-23 | Waiting |
+| 3. Header and grades | CHAR-7, 11, 12, 13, 14 and two extras | Done in `docs/state/2026-12-27-fervent-feynman-xf5eys.md` |
+| 4. Builds list | CHAR-23 | **Next** |
 | 5. Other tabs | CHAR-16 to 22 | Waiting |
-
-## Part 3: header and grades
-
-- **CHAR-7 (P1):** in a build's analysis the verdict starts at about 730 px, under the slot tabs, a 245 px build panel, the banner and the calculator line, and the build's name is an h1 twice. Fix: one header with name, class, level and "Change build".
-- **CHAR-11 (P2):** grades are small and drawn four ways (text, green diamond, gold square, chip). Fix: one large grade mark everywhere. Compare's grades (`CompareBoth`) are plain letters and should use it too.
-- **CHAR-12 (P2):** "S (92%)" is a score but "B (7/9)" is how many items were graded. Fix: never put coverage in brackets beside a grade.
-- **CHAR-13 (P2):** Overview draws chaos resistance and the physical hit in amber while other bars use damage colours. Fix: keep the damage colour and mark the weakest with a label.
-- **CHAR-14 (P2):** a sample build is called "your build" and "your amulet". Fix: "this build" in the Builds tab.
-- **Extra:** the Resistances card runs 51 px past a 280 px screen.
-- **Extra:** the Gear grade card can lead with over-cap resistance on a different item from the first step.
-
-Done when, in a build's analysis: the verdict, grades and first fix are on screen without scrolling at 1440 x 900, and the verdict and grades at 390 x 844. The phone tests that guard this are B1 in `e2e/character.spec.ts`.
 
 ## Part 4: builds list
 

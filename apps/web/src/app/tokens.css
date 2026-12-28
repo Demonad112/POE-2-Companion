@@ -192,8 +192,7 @@
   --glow-gold: 0 0 0 1px #e3b34140, 0 8px 28px -8px #e3b34199;
   --medallion-glow: 0 0 18px #e3b34159;
   --card-v2: inset 0 1px 0 #ffffff0d, 0 10px 30px -12px #000000cc;
-  --card-pad-v2: 24px; /* grade, step and module cards on desktop (card-pad on phones) */
-  --medallion: 56px; /* diamond medallion on grade cards; straddles the top edge by half */
+  --card-pad-v2: 24px; /* step and module cards on desktop (card-pad on phones) */
   --radius-sm: 4px; /* pills, Patch badge, small value plates */
   --radius: 6px; /* buttons, inputs, step rows, icon tiles, search field */
   --radius-lg: 10px; /* cards, callouts, progress strip */
@@ -209,7 +208,6 @@
   --text-page-title: 700 36px/1.1 var(--font-heading);
   --text-section-title: 700 22px/1.2 var(--font-heading);
   --text-panel-heading: 700 22px/1.2 var(--font-heading);
-  --text-card-eyebrow: 700 18px/1.25 var(--font-heading);
   --text-card-headline: 700 26px/1.15 var(--font-heading);
   --text-title-sentence: 650 18px/1.25 var(--font-heading);
   --text-serif-label: 700 16px/1.3 var(--font-heading);
@@ -236,9 +234,9 @@
   --badge-solid: #2a2210; /* solid Patch badge fill, progress dots */
   --subtab-fill: #0d0d10b3; /* banner sub-tab strip */
   --banner-glow: #2a2414; /* character banner corner glow */
-  --medal-hi: #3a2f18; /* medallion and avatar fill, lit side */
-  --medal-lo: #141416; /* medallion fill, dark side */
-  --medal-gap: #0e0e10; /* ring between a medallion's two edges */
+  --medal-hi: #3a2f18; /* grade mark and avatar fill, lit side */
+  --medal-lo: #141416; /* grade mark fill, dark side */
+  --medal-gap: #0e0e10; /* ring between a grade mark's two edges */
   --avatar-lo: #121214; /* avatar fill, dark side */
   --node-rim: #1a160c; /* thread node outer ring */
   --module-icon-hi: #2a2312;

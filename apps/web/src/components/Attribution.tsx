@@ -16,6 +16,7 @@
 
 import { useState } from 'react'
 import type { AttributionReport, ItemAttribution, ItemStatContribution } from '@poe2/core'
+import { useSay } from '@/lib/characterSlot'
 import { Empty, Panel, Tag, fmt } from './ui'
 
 const PERCENT_STATS = new Set(['fireResistance', 'coldResistance', 'lightningResistance', 'chaosResistance'])
@@ -106,10 +107,11 @@ function ItemRow({ item }: { item: ItemAttribution }) {
 }
 
 export function Attribution({ report, bare = false }: { report: AttributionReport; bare?: boolean }) {
+  const say = useSay()
   return (
     <Panel
       title="What each item is holding up"
-      subtitle="“Without it” is what your character sheet would show, cap included. A stat above the cap costs nothing to lose."
+      subtitle={say('“Without it” is what your character sheet would show, cap included. A stat above the cap costs nothing to lose.')}
       bare={bare}
     >
       {report.items.length ? (

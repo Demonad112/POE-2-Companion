@@ -9,23 +9,9 @@
 import type { GearReview, SlotScore, StatSwap } from '@poe2/core'
 import { ProOnly } from '@/components/shared/ProToggle'
 import { Tag } from '@/components/ui'
+import { GradeMark } from '@/components/v2'
+import { useSay } from '@/lib/characterSlot'
 import { RetryButton } from '@/components/shared/DataFailures'
-
-const GRADE_TONE: Record<string, 'good' | 'accent' | 'warn' | 'danger' | 'default'> = {
-  S: 'good', A: 'good', B: 'accent', C: 'warn', D: 'danger',
-}
-
-function Letter({ letter, label }: { letter: string; label: string }) {
-  return (
-    <span
-      aria-label={`${label} ${letter}`}
-      data-axis-letter
-      className="grid h-9 min-w-9 shrink-0 place-items-center border border-accent/50 bg-accent-soft px-1.5 font-heading text-lg font-bold text-accent"
-    >
-      {letter}
-    </span>
-  )
-}
 
 /**
  * The line under the gear grade. A line can be wasted with no stat to swap it for, so "no wasted lines" checks both.
@@ -39,14 +25,21 @@ export function gearVerdict({ swaps, report }: Pick<GearReview, 'swaps' | 'repor
 
 function slotGrade(s: SlotScore) {
   if (s.grade === null) return <Tag>not graded</Tag>
-  return <Tag tone={GRADE_TONE[s.grade]}>{`${s.grade} · ${Math.round(s.score!)}`}</Tag>
+  return (
+    <span className="flex shrink-0 items-center gap-2 text-sm text-ink-dim tabular-nums">
+      <GradeMark letter={s.grade} size="sm" />
+      <span className="sr-only"> · </span>
+      {Math.round(s.score!)}
+    </span>
+  )
 }
 
 function SwapItem({ swap }: { swap: StatSwap }) {
+  const say = useSay()
   const others = swap.candidates.slice(1)
   return (
     <li className="border-b border-line/60 py-2 last:border-b-0" data-swap={swap.slotLabel}>
-      <p className="text-sm leading-relaxed text-ink">{swap.sentence}</p>
+      <p className="text-sm leading-relaxed text-ink">{say(swap.sentence)}</p>
       {others.length ? (
         <p className="mt-0.5 text-xs leading-relaxed text-ink-dim">
           Also good: {others.map((c) => c.text ?? c.modId).join('; ')}.
@@ -54,7 +47,7 @@ function SwapItem({ swap }: { swap: StatSwap }) {
       ) : null}
       <ProOnly>
         <p className="mt-0.5 text-xs leading-relaxed text-ink-mute">
-          {swap.cost} {swap.candidates.map((c) => `${c.affix ?? c.modId} (tier ${c.tier}): ${c.reason}`).join(' ')}
+          {swap.cost} {say(swap.candidates.map((c) => `${c.affix ?? c.modId} (tier ${c.tier}): ${c.reason}`).join(' '))}
         </p>
       </ProOnly>
     </li>
@@ -63,6 +56,7 @@ function SwapItem({ swap }: { swap: StatSwap }) {
 
 /** Gear tab: the gear grade, each slot's grade or why it has none, and the stat swaps (biggest waste first). */
 export function GearReviewCard({ review, ready, failed, clear = false }: { review: GearReview | null; ready: boolean; failed: 'item data' | 'gem data' | null; clear?: boolean }) {
+  const say = useSay()
   if (failed) {
     return (
       <section data-surface="data" className="card flex flex-wrap items-center gap-3 p-4 sm:p-5" data-gear-review="failed">
@@ -74,7 +68,7 @@ export function GearReviewCard({ review, ready, failed, clear = false }: { revie
   if (!review || !ready) {
     return (
       <section data-surface="data" className="card p-4 sm:p-5" aria-busy="true" data-gear-review="loading">
-        <p className="text-sm text-ink-dim">Grading your items…</p>
+        <p className="text-sm text-ink-dim">{say('Grading your items…')}</p>
       </section>
     )
   }
@@ -82,17 +76,17 @@ export function GearReviewCard({ review, ready, failed, clear = false }: { revie
   return (
     <section id="gear-review" aria-labelledby="gear-review-title" data-surface="data" className="card p-4 sm:p-5" data-gear-review="ready">
       <div className="flex items-center gap-3">
-        <Letter letter={axis.grade ?? '—'} label="Gear grade" />
+        <GradeMark letter={axis.grade} size="lg" label="Gear grade" />
         <h3 id="gear-review-title" className="h3">
           Gear grade
         </h3>
       </div>
       <p className="mt-2 text-sm text-ink">
-        {gearVerdict(review, clear)}
+        {say(gearVerdict(review, clear))}
       </p>
       <ProOnly>
         <p className="mt-1 text-xs leading-relaxed text-ink-mute">
-          {report.basis} Graded {axis.graded} of {axis.total} slots; the gear grade is their average ({axis.score ?? '—'}). {report.profile.reasons.join(' ')}
+          {say(report.basis)} Graded {axis.graded} of {axis.total} slots; the gear grade is their average ({axis.score ?? '—'}). {say(report.profile.reasons.join(' '))}
         </p>
       </ProOnly>
 
@@ -103,7 +97,7 @@ export function GearReviewCard({ review, ready, failed, clear = false }: { revie
               <div className="text-sm text-ink">
                 {s.slotLabel} <span className="text-ink-mute">· {s.name}</span>
               </div>
-              {s.missing ? <p className="text-xs leading-relaxed text-ink-mute">{s.missing}</p> : null}
+              {s.missing ? <p className="text-xs leading-relaxed text-ink-mute">{say(s.missing)}</p> : null}
             </div>
             {slotGrade(s)}
           </li>

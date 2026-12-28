@@ -3,19 +3,19 @@
 /**
  * D1, the Defence tab's verdict: what kills you first and your best ceiling (one sentence from core), how a hit gets
  * through (avoid, absorb, breaks at), one bar from that first hit to the effective health pool, the fixes in order,
- * and the defence seal. Every sentence and figure comes from `@poe2/core`; this only lays it out.
+ * and the defence grade. Every sentence and figure comes from `@poe2/core`; this only lays it out.
  */
 
+import { useSay } from '@/lib/characterSlot'
 import type { CSSProperties } from 'react'
 import { defenceHeadline, type DefenceAxis, type DefenseSummary } from '@poe2/core'
 import { useFirstView } from '@/hooks/useFirstView'
 import { fmt } from '../ui'
 import { VerdictText } from './Showcase'
+import { GradeMark } from '@/components/v2'
 import '@/styles/bars.css'
 import '@/styles/buildcard.css'
 import '@/styles/defence.css'
-
-const GRADE_TONE: Record<string, string> = { S: 'var(--good)', A: 'var(--good)', B: 'var(--accent)', C: 'var(--warn)', D: 'var(--danger)' }
 
 interface Figure {
   value: string
@@ -44,6 +44,7 @@ function Step({ title, figures, danger }: { title: string; figures: Figure[]; da
 }
 
 function GapBar({ hit, pool, type, text }: { hit: number; pool: number; type: string; text: string }) {
+  const say = useSay()
   const seen = useFirstView<HTMLDivElement>()
   const scale = Math.max(hit, pool)
   const pos = (v: number) => `${(Math.max(0, Math.min(scale, v)) / scale) * 100}%`
@@ -51,7 +52,7 @@ function GapBar({ hit, pool, type, text }: { hit: number; pool: number; type: st
     <div ref={seen} className="df-gap" data-defence-gap>
       <span
         role="img"
-        aria-label={`A ${type} hit of ${fmt(hit)} kills you; your effective health pool is ${fmt(pool)}.`}
+        aria-label={say(`A ${type} hit of ${fmt(hit)} kills you; your effective health pool is ${fmt(pool)}.`)}
         className="etrough"
       >
         <span className="ewell">
@@ -71,13 +72,13 @@ function GapBar({ hit, pool, type, text }: { hit: number; pool: number; type: st
           Health pool <span className="df-gap-num">{fmt(pool)}</span>
         </span>
       </span>
-      <p className="df-note">{text}</p>
+      <p className="df-note">{say(text)}</p>
     </div>
   )
 }
 
 export function DefenceHeadline({ d, axis }: { d: DefenseSummary; axis: DefenceAxis }) {
-  const seals = useFirstView<HTMLDivElement>()
+  const say = useSay()
   const h = defenceHeadline(d, axis)
   const avoid: Figure[] = [
     d.evadeChance !== null ? { value: `${fmt(d.evadeChance)}%`, label: 'evade' } : null,
@@ -90,17 +91,16 @@ export function DefenceHeadline({ d, axis }: { d: DefenseSummary; axis: DefenceA
     d.ward ? { value: fmt(d.ward), label: 'ward' } : null,
   ].filter((f): f is Figure => f !== null)
   const breaks: Figure[] = h.breaksAt.map((b, i) => ({ value: fmt(b.value), label: `${b.type} hit`, danger: i === 0 }))
-  const tone = axis.grade ? GRADE_TONE[axis.grade] : axis.range ? GRADE_TONE[axis.range.worst] : 'var(--line-strong)'
 
   return (
     <section aria-labelledby="defence-verdict" className="bc vp df-head" data-defence-headline>
       <div className="vp-head">
         <div className="vp-say">
           <h3 id="defence-verdict" className="vp-verdict title-sentence">
-            {h.text ? <VerdictText text={h.text} /> : 'Your defences, from the code.'}
+            {h.text ? <VerdictText text={say(h.text)} /> : say('Your defences, from the code.')}
           </h3>
           {h.breaksAt.length ? (
-            <div role="group" aria-label="How a hit gets through your defences" className="df-chain">
+            <div role="group" aria-label={say('How a hit gets through your defences')} className="df-chain">
               <Step title="1. Avoid" figures={avoid} />
               <span className="df-link" aria-hidden />
               <Step title="2. Absorb" figures={absorb} />
@@ -111,13 +111,13 @@ export function DefenceHeadline({ d, axis }: { d: DefenseSummary; axis: DefenceA
             <p className="vp-detail">This code reports no hit sizes, so what kills you first can’t be read.</p>
           )}
           {h.gap ? <GapBar {...h.gap} /> : null}
-          {h.next ? <p className="df-note">{h.next}</p> : null}
+          {h.next ? <p className="df-note">{say(h.next)}</p> : null}
         </div>
-        <div ref={seals} className="df-seal">
-          <span className="seal" style={{ '--tone': tone } as CSSProperties} aria-hidden>
-            <span data-seal-letter>{axis.letter}</span>
+        <div className="df-seal">
+          <GradeMark letter={axis.letter} size="lg" label="Defence grade" />
+          <span className="seal-name" aria-hidden>
+            Defence grade
           </span>
-          <span className="seal-name label-metric">Defence grade {axis.letter}</span>
           {h.sealNote ? <span className="seal-note">{h.sealNote}</span> : null}
         </div>
       </div>
@@ -127,7 +127,7 @@ export function DefenceHeadline({ d, axis }: { d: DefenseSummary; axis: DefenceA
           <ol className="df-tips" aria-label="Fix these first">
             {axis.tips.map((t) => (
               <li key={`${t.kind}-${t.type}`} data-defence-tip={t.kind}>
-                {t.text}
+                {say(t.text)}
               </li>
             ))}
           </ol>

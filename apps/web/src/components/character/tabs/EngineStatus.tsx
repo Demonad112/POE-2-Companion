@@ -1,6 +1,7 @@
 'use client'
 
 import type { Analysis } from '@poe2/core'
+import { useSay } from '@/lib/characterSlot'
 import { ENGINE_DOWNLOAD } from '@/lib/pobEngineBrowser'
 import { startPobEngine, usePobEngineStatus } from '@/lib/usePobEngine'
 
@@ -25,6 +26,7 @@ export function EngineStart({ analysis: a }: { analysis: Analysis }) {
  * (`CharacterStatus`), so those states render nothing here.
  */
 export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
+  const say = useSay()
   const status = usePobEngineStatus()
   if (a.source !== 'pob-export' || status.status === 'off') return null
   // Phones: the button that starts the calculator sits on the Damage tab (`EngineStart`).
@@ -51,12 +53,13 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
     warn = true
   } else {
     const ag = note.agreement
-    text =
+    text = say(
       `Path of Building ${note.pobVersion ?? ''} calculated ${note.skillsAdded} more skill${note.skillsAdded === 1 ? '' : 's'} from your code.` +
       (ag && ag.checked
         ? ` Recalculating your code gave the same value for ${ag.matched} of the ${ag.checked} stats saved in it` +
           (ag.matched < ag.checked ? '. Advanced lists the biggest differences.' : ', so the totals shown are Path of Building’s own.')
-        : '')
+        : ''),
+    )
     warn = !!ag && ag.matched < ag.checked
   }
   const rewards = status.status === 'ready' ? status.questRewards : undefined

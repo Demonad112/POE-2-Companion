@@ -6,6 +6,7 @@
  * first, each with a trade2 search ranked by a weighted sum of the resistances the character is short of.
  */
 
+import { useSay } from '@/lib/characterSlot'
 import { useCallback, useMemo, useState } from 'react'
 import {
   analyzeItem,
@@ -199,6 +200,7 @@ export function GearTargets({
   /** CHAR-8: the gear review's swaps, so the list opens on the Overview's gear step. */
   swaps?: readonly StatSwap[]
 }) {
+  const say = useSay()
   const { rows: ranked, analyses } = useMemo(() => {
     if (state.status !== 'ready') return { rows: null, analyses: new Map<number, ItemAnalysis>() }
     const analysed = items.filter((i) => i.active).map((i) => analyzeItem(i, state.tiers, defense))
@@ -240,7 +242,7 @@ export function GearTargets({
     ) : !rows ? (
       <Empty>Checking gear…</Empty>
     ) : !rows.length ? (
-      <Empty>Nothing measurable to improve on your equipped gear.</Empty>
+      <Empty>{say('Nothing measurable to improve on your equipped gear.')}</Empty>
     ) : (
       <ol className="gear-rows route" data-gear-targets data-links>
         {rows.map((r, i) => (
@@ -268,7 +270,7 @@ export function GearTargets({
           <h3 id="gear-targets-title" className="h3">
             Worth replacing
           </h3>
-          <p className="mt-1 text-xs text-ink-dim">{targetsIntro(defense)}</p>
+          <p className="mt-1 text-xs text-ink-dim">{say(targetsIntro(defense))}</p>
         </div>
         {rows?.length ? (
           <span className="tabular text-xs text-ink-mute">

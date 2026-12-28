@@ -5,7 +5,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  Badge, Callout, CharBanner, GradeCard, GradeTrio, HitChain, HomeHero, Icon, ICON_NAMES, Medallion, Meter, MeterList,
+  Badge, Callout, CharBanner, GradeCard, GradeTrio, HitChain, GradeMark, HomeHero, Icon, ICON_NAMES, Meter, MeterList,
   ModuleCard, ModuleGrid, SplitBar, StepList, TopNav, V2Card, sortParts,
 } from '@/components/v2'
 
@@ -50,31 +50,46 @@ describe('Icon', () => {
   })
 })
 
-describe('Badge and Medallion', () => {
+describe('Badge and GradeMark', () => {
   it('defaults to gold (no tone attribute) and passes other tones', () => {
     expect(html(<Badge>Cost: a few exalts</Badge>)).toBe('<span class="badge">Cost: a few exalts</span>')
     expect(html(<Badge tone="warn">x</Badge>)).toContain('data-tone="warn"')
     expect(html(<Badge tone="solid">Patch 0.5.5</Badge>)).toContain('data-tone="solid"')
   })
 
-  it('draws the category icon in a hidden diamond', () => {
-    const out = html(<Medallion icon="gear" />)
-    expect(out).toContain('class="medallion" aria-hidden="true"')
-    expect(out).toContain('/icons/v2/gear.svg')
+  it('draws every grade as one mark, toned by its worst letter (CHAR-11)', () => {
+    const out = html(<GradeMark letter="S" label="Gear grade" />)
+    expect(out).toContain('class="grade-mark" data-size="md" data-tone="good"')
+    expect(out.replace(/<[^>]+>/g, '')).toBe('Gear grade S')
+    expect(html(<GradeMark letter="C–A" />)).toMatch(/data-tone="warn" data-range=""/)
+    const none = html(<GradeMark letter={null} />)
+    expect(none).toContain('<span data-seal-letter="true">—</span>')
+    expect(none).not.toContain('data-tone')
   })
 })
 
 describe('GradeCard', () => {
-  it('renders the eyebrow with the category in small caps', () => {
-    const out = html(<GradeCard icon="defence" category="Defence" grade="Grade A (84%)" headline="5,182 Max Phys Hit" />)
-    expect(out).toContain('<p class="grade-eyebrow"><span class="caps">Defence</span> · Grade A (84%)</p>')
+  it('leads with the grade mark, then the category in small caps and the headline', () => {
+    const out = html(<GradeCard icon="defence" category="Defence" letter="A" headline="5,182 Max Phys Hit" />)
+    expect(out).toContain('data-size="lg" data-tone="good"')
+    expect(out).toContain('<span class="caps">Defence</span></p>')
     expect(out).toContain('<h3 class="grade-headline">5,182 Max Phys Hit</h3>')
+    expect(html(<GradeCard icon="defence" category="Defence" letter="A" scale="endgame scale" headline="h" />)).toContain('</span> · endgame scale</p>')
   })
 
-  it('leaves out the meta and foot when not given', () => {
-    const out = html(<GradeCard icon="gear" category="Gear" grade="Grade B" headline="Wasted res" />)
-    expect(out).not.toContain('grade-meta')
-    expect(out).not.toContain('grade-foot')
+  it('leaves out the body and its phone toggle when there is nothing under the headline', () => {
+    const out = html(<GradeCard icon="gear" category="Gear" letter="B" headline="Wasted res" />)
+    expect(out).not.toContain('grade-body')
+    expect(out).not.toContain('<button')
+  })
+
+  it('folds the working on phones, unless the card has something to press', () => {
+    const folded = html(<GradeCard icon="gear" category="Gear" letter="B" headline="h" meta={['m']} />)
+    expect(folded).toContain('aria-expanded="false"')
+    expect(folded).toContain('data-folded=""')
+    const open = html(<GradeCard icon="gear" category="Gear" letter={null} headline="h" meta={[<button key="r">Retry</button>]} open />)
+    expect(open).not.toContain('data-folded')
+    expect(open).not.toContain('aria-expanded')
   })
 
   it('renders meta lines, a ruled trio foot and a plain badge foot', () => {
@@ -82,7 +97,7 @@ describe('GradeCard', () => {
       <GradeCard
         icon="defence"
         category="Defence"
-        grade="Grade A"
+        letter="A"
         headline="h"
         meta={['EHP: 42,850']}
         foot={<GradeTrio><Meter label="Physical" value="84%" percent={84} tone="gold" /></GradeTrio>}
@@ -90,9 +105,9 @@ describe('GradeCard', () => {
     )
     expect(count(trio, /class="grade-meta"/)).toBe(1)
     expect(trio).toContain('<div class="grade-foot"><div class="grade-trio">')
-    const plain = html(<GradeCard icon="gear" category="Gear" grade="Grade B" headline="h" foot={<Badge>Graded: 7 / 9 slots</Badge>} footRule={false} />)
+    const plain = html(<GradeCard icon="gear" category="Gear" letter="B" headline="h" foot={<Badge>x</Badge>} footRule={false} />)
     expect(plain).not.toContain('grade-foot')
-    expect(plain).toContain('Graded: 7 / 9 slots')
+    expect(plain).toContain('<span class="badge">x</span>')
   })
 })
 
@@ -104,11 +119,17 @@ describe('Meter', () => {
     expect(out).not.toContain('badge')
   })
 
-  it('swaps a short row for the warn badge and turns the fill warn', () => {
+  it('swaps a short row for the warn badge and keeps the damage colour (CHAR-13)', () => {
     const out = html(<Meter label="Chaos resistance" value={53} cap={75} percent={70.6} tone="chaos" short={{ needs: 22 }} />)
     expect(out).toContain('<span class="badge" data-tone="warn">53 / 75 · needs 22% to cap</span>')
     expect(out).not.toContain('meter-value')
-    expect(out).toContain('data-tone="warn" style="width:70.6%"')
+    expect(out).toContain('data-tone="chaos" style="width:70.6%"')
+  })
+
+  it('names the weakest row instead of recolouring it (CHAR-13)', () => {
+    const out = html(<Meter label="Physical max hit" value="5,918" percent={28} tone="physical" weakest />)
+    expect(out).toContain('Physical max hit<span class="badge" data-tone="warn">Weakest</span>')
+    expect(out).toContain('data-tone="physical" style="width:28%"')
   })
 
   it('stacks rows in a meter list with an optional 16px icon', () => {

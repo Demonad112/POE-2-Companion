@@ -11,6 +11,7 @@ import { spareResistances, type DefenseSummary } from '@poe2/core'
 import { Tag, fmt } from './ui'
 import { Diamond, DMG_VAR, cap } from './character/dmg'
 import { ProvenanceBadge } from './shared/ProvenanceBadge'
+import { useSay } from '@/lib/characterSlot'
 import { useFirstView } from '@/hooks/useFirstView'
 import '@/styles/bars.css'
 
@@ -239,6 +240,7 @@ function Pools({ d }: { d: DefenseSummary }) {
 }
 
 export function DefensePanel({ d }: { d: DefenseSummary }) {
+  const say = useSay()
   const implied = d.impliedResistances.some((r) => r.status === 'implied' && r.gap && r.gap.min > 0.5)
   return (
     <div className="grid-cards">
@@ -249,7 +251,7 @@ export function DefensePanel({ d }: { d: DefenseSummary }) {
             .filter((r) => r.status === 'implied' && r.implied)
             .map((r) => `${cap(r.type)} ${r.implied!.min === r.implied!.max ? r.implied!.min : `${r.implied!.min}–${r.implied!.max}`}% against ${r.displayed ?? '?'}% shown`)
             .join(', ')}
-          . This assumes nothing else reduces the hit. The cause isn’t known, so use it to gauge your real margin, not as a correction.
+          . This assumes nothing else reduces the hit. {say('The cause isn’t known, so use it to gauge your real margin, not as a correction.')}
         </p>
       ) : null}
       <div className="grid-cards desk:grid-cols-2">

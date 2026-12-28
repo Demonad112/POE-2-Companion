@@ -5,7 +5,7 @@
  * checklist step, cluster, strategy and boss isn't in every page's bundle.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchIndex, type SearchCategory, type SearchEntry } from "@/lib/searchIndex";
 import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER, SEARCH_SCRIM } from "./searchStyles";
@@ -39,14 +39,14 @@ export default function SearchDialog({
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      const input = inputRef.current;
-      if (!input) return;
-      input.focus();
-      // Text typed into the loading shell carries over; keep the caret after it.
-      input.setSelectionRange(input.value.length, input.value.length);
-    });
+  // In the same commit as the swap from the loading shell: a frame later, a key pressed in between is lost and a
+  // selection made in between is undone.
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus();
+    // Text typed into the loading shell carries over; keep the caret after it.
+    input.setSelectionRange(input.value.length, input.value.length);
   }, []);
 
   const results = useMemo(() => {
