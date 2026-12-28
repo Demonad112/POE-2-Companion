@@ -1,4 +1,4 @@
-/** STATE item 16, phase 1: what every attack needs (hit chance, weapon set, exposure) and a trap's own hit. */
+/** #220, phase 1: what every attack needs (hit chance, weapon set, exposure) and a trap's own hit. */
 
 import { describe, expect, it } from 'vitest'
 import { buildSkillInputs, type OffenceData } from '../src/offence/input.js'

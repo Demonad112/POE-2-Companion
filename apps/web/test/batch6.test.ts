@@ -1,5 +1,5 @@
 /**
- * Batch 6, "1.0 sources for hidden and weak rows" (docs/plans/review-later.md): what a 1.0 source confirmed shows
+ * Batch 6, "1.0 sources for hidden and weak rows" (#223): what a 1.0 source confirmed shows
  * again, what it contradicted carries the source's figure, and the rest stays hidden.
  */
 import { createElement } from "react";

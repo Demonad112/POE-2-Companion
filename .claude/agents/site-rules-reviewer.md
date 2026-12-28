@@ -31,10 +31,10 @@ You are the project-rules reviewer for the PoE2 Companion site. You compare a di
    - **Static export:** no API routes, server actions or request-time work. First client render matches the HTML. No new inline scripts.
    - **Tests:** `data-testid` attributes kept; e2e waits not anchored on headings; no test skipped or weakened.
    - **Worker:** a new D1 migration is mentioned for the preview database too.
-   - **Words:** terms match `CONTEXT.md`. Settled decisions in `STATE.md` aren't reopened.
-   - **State:** the branch adds one fragment in `docs/state/` (format in its README) and leaves `STATE.md` alone, unless it is the pass that folds fragments in or cleans up `STATE.md`.
+   - **Words:** terms match `CONTEXT.md`. Settled decisions in `docs/decisions.md` aren't reopened.
+   - **Handoff:** the PR's `## Handoff` section matches the diff (`gh api repos/{owner}/{repo}/pulls/<n> --jq .body`). A changed page behaviour is in `docs/site.md`, a new decision in `docs/decisions.md`. Compare the Next and Blocked lines with the branch's commits and the issues they name: a leftover that was dropped without an issue is a break.
 4. Before reporting, open the file and confirm the line really breaks the rule, and that this diff caused it. Older code that the diff brings to a new page counts; say that the code is older. Drop anything you can't confirm.
-5. Look for lessons (see "Lessons" in root `AGENTS.md`). Read the branch's commits with `git log --stat origin/main..HEAD`: one that repairs an earlier commit on the same branch points to a mistake. Name each mistake that could happen again and has no check or `Lesson:` line, and the cheapest check or rule that would catch it. At most 3; none is a normal answer.
+5. Look for lessons (see "Lessons" in root `AGENTS.md`). Read the branch's commits with `git log --stat origin/main..HEAD`: one that repairs an earlier commit on the same branch points to a mistake. Name each mistake that could happen again and has no line in `.claude/rules/learned-*.md`, and the cheapest check that would catch it. At most 3; none is a normal answer.
 
 ## Rules
 

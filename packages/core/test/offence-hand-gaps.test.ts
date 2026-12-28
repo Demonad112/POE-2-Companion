@@ -1,5 +1,5 @@
 /**
- * STATE item 22: swing time and dual wielding, on the 1.0 reference codes, against PoB's `Speed` for the same group
+ * Old item 22 (#210): swing time and dual wielding, on the 1.0 reference codes, against PoB's `Speed` for the same group
  * (groups.oracle.json). Damage gaps in these rows are recorded in offence-accuracy.test.ts.
  */
 

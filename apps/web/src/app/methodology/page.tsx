@@ -130,7 +130,7 @@ export default function AboutTheDataPage() {
         <Section id="character">
           {/* lib/proxy.ts (NINJA_IMPORT_BLOCKED), packages/core/src/pob/to-model.ts, packages/core/src/pob/engine.ts
               (applyPobEngine, engineAgreement), lib/pobEngineBrowser.ts (browserEngineSuitable, engineMatchesData),
-              lib/usePobEngine.ts (unsupportedTree), STATE.md PR 5 (estimate coverage) */}
+              lib/usePobEngine.ts (unsupportedTree), docs/site.md (Damage calculators) */}
           <p>
             <Detail
               basic={
@@ -337,7 +337,7 @@ export default function AboutTheDataPage() {
 
         <Section id="guides">
           {/* lib/types.ts (SourceRef, Verification), components/shared/SourceFlag.tsx, data/campaign.ts (REWARD_COUNT_LABEL),
-              data/atlasPoints.ts, packages/data/sources/atlas-tree-patches.json, STATE.md (Atlas 1.0.0c refresh, B3) */}
+              data/atlasPoints.ts, packages/data/sources/atlas-tree-patches.json, docs/decisions.md (Labels, B3) */}
           <p>
             <Detail
               basic="Each Campaign and Atlas step names its source and the patch it was checked on. A step that isn’t confirmed isn’t shown. Atlas traps and search strings are the exception."

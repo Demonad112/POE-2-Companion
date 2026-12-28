@@ -7,7 +7,7 @@ const REMOVED_TABLET_MODS = [
   't-ovs-boss-mod', 't-ovs-hunted',
   't-item-quantity', 't-exp-artifact', 't-exp-remnant-effect', 't-del-progress',
 ]
-/** Waystone danger mods with 1.0 tiers (poe2db, poe2craft, RankedBoost). The rest still carry 0.5.5 rolls until the Waystone rebuild (STATE 5). */
+/** Waystone danger mods with 1.0 tiers (poe2db, poe2craft, RankedBoost). The rest still carry 0.5.5 rolls until the Waystone rebuild (#216). */
 const WAYSTONE_1_0 = {
   'w-extra-fire': { affix: 'prefix', tiers: [[5, 9], [10, 14], [15, 19], [20, 24]] },
   'w-extra-cold': { affix: 'prefix', tiers: [[5, 9], [10, 14], [15, 19], [20, 24]] },

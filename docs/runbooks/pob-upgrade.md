@@ -1,6 +1,6 @@
 # Upgrading Path of Building
 
-How to move the site to a new PoB2 release, and the rules for accepting test results that change. A live runbook, last used for 0.28.0. The 1.0 upgrade it was written for (Batches 0–4) is finished; its PRs are in [STATE.md](../../STATE.md).
+How to move the site to a new PoB2 release, and the rules for accepting test results that change. A live runbook, last used for 0.28.0. The 1.0 upgrade it was written for (Batches 0–4) is finished; its PRs are in [decisions.md](../decisions.md), under Labels.
 
 The data, the browser calculator and the test oracles move together. The calculator stays off while `pob-calc.lock.json` `pinCommit` differs from `version.json` `pobCommit`.
 
@@ -32,7 +32,7 @@ Pin a PoB2 **release tag** commit, not the head of `dev`.
 - Never lower the coverage floors, or delete a test, to get green.
 - Never edit `packages/data/generated` or an oracle file by hand. Change the exporter or builder and run it.
 - Cite PoB's file and line for every mechanic. What PoB doesn't settle goes in the PR as unconfirmed, not guessed.
-- A change PoB's own notes don't mention is accepted only as shipped behaviour, and named in the PR and in its `docs/state/` file.
+- A change PoB's own notes don't mention is accepted only as shipped behaviour, and named in the PR and in `docs/decisions.md`.
 
 ## Gotchas
 

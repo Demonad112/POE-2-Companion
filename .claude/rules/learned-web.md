@@ -1,0 +1,13 @@
+---
+paths:
+  - "apps/web/**"
+---
+
+# Lessons: the website
+
+- (2026-12-28, #149) Measure speed on the deployed preview, three runs each: a gain on a local build didn't hold there. On trial.
+- (2026-12-27, #207) Use a radius token, not bare `rounded`, which skips them. Check: apps/web/test/characterStyle.test.ts
+- (2026-12-27, #206) A pinned-figure test compares core's answer alone. A fallback to the page's own text can't fail. Check: apps/web/test/buildFigures.test.ts
+- (2026-12-27, #205) Text about a sample build goes through `useSay`, or it says "your". Check: apps/web/e2e/reference-slot.spec.ts
+- (2026-12-27, #197) Font sizes come from the type scale. Check: apps/web/test/typeScale.test.ts
+- (2026-12-27, #197) An e2e spec never imports core at the top, directly or through `src`: it breaks sheet.spec.ts. Use `await import('@poe2/core')`. Check: apps/web/test/e2eImports.test.ts
