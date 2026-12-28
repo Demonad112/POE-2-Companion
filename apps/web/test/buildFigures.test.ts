@@ -29,16 +29,18 @@ const bases = new BaseCatalog(data<BaseData>('bases.json'))
 const { life } = data<{ life: Record<string, number> }>('monster-stats.json')
 
 /** As the Builds tab reads a code before the browser calculator adds anything (`useDamageAxis`, `useGearReview`). */
-async function figures(codePath: string, name: string): Promise<BuildFigures> {
+async function figures(codePath: string): Promise<BuildFigures> {
   const code = readFileSync(resolve(__dirname, `../public${codePath}`), 'utf8').trim()
   const a = await analyzeCharacter(await pobToCharModel(code), { source: 'pob-export', tiers, catalog, tree, bases, ladder: null })
   const { primary } = a.dps
   const dps = headlineDps(primary)
+  const mainSkill = primary?.name ?? a.dps.mainSkill?.exportMain ?? null
   return {
     defence: defenceAxis(a.assessment, a.defense, a.identity.level).letter,
     gear: gearReview({ analysis: a, tiers, skillTypes: primary ? catalog.activeTypes(primary.name) : null }).axis.grade,
     damage: damageAxis({ dps: dps?.value, life })?.letter ?? null,
-    mainSkill: primary?.name ?? name,
+    mainSkill,
+    dotOnly: a.dps.skills.some((s) => s.name === mainSkill && s.isDotOnly),
     dps: dps && Math.round(dps.value),
     hit: Math.round(a.defense.lowestMaximumHit!),
     hitType: a.defense.lowestMaximumHitType!,
@@ -47,7 +49,11 @@ async function figures(codePath: string, name: string): Promise<BuildFigures> {
 
 describe('builds list figures', () => {
   it.each(ANALYZABLE_BUILDS.map((b) => [b.id, b] as const))('%s matches its own analysis', async (id, build) => {
-    expect(BUILD_FIGURES[id]).toEqual(await figures(build.pob.codePath, build.name))
+    expect(BUILD_FIGURES[id]).toEqual(await figures(build.pob.codePath))
+  })
+
+  it('have a reason for every missing damage grade: the main skill only deals damage over time, or the code names none', () => {
+    for (const f of Object.values(BUILD_FIGURES)) expect(f.damage === null).toBe(f.dotOnly || f.mainSkill === null)
   })
 
   it('cover every listed build and nothing else', () => {

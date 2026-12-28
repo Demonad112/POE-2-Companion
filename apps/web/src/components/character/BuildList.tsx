@@ -36,14 +36,19 @@ function Grades({ figures }: { figures: BuildFigures }) {
   )
 }
 
+function mainSkillText(f: BuildFigures): string {
+  if (f.mainSkill === null) return 'none with a damage figure in this code, so damage isn’t graded here.'
+  if (f.dps !== null) return `${f.mainSkill}, ${f.dps.toLocaleString('en-US')} DPS`
+  return f.dotOnly ? `${f.mainSkill}, damage over time only. The damage grade counts hits.` : f.mainSkill
+}
+
 function Facts({ figures: f }: { figures: BuildFigures }) {
   return (
     <dl className="grid gap-y-0.5 text-sm text-ink tabular-nums">
       <div>
         <dt className="inline text-ink-mute">Main skill</dt>{' '}
         <dd className="inline">
-          {f.mainSkill}
-          {f.dps === null ? '. This code has no DPS for it, so damage isn’t graded here.' : `, ${f.dps.toLocaleString('en-US')} DPS`}
+          {mainSkillText(f)}
         </dd>
       </div>
       <div>

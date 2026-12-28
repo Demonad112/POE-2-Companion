@@ -19,11 +19,10 @@ describe('a row of the builds list', () => {
     expect(wall).toContain('Largest hit survived 8,405 physical')
   })
 
-  it('says why damage has no grade when the code carries no DPS', () => {
-    for (const name of ['Essence Drain', 'Despair']) {
-      expect(text(row(name))).toContain('Damage Grade —')
-      expect(text(row(name))).toContain(`Main skill ${name}. This code has no DPS for it, so damage isn’t graded here.`)
-    }
+  it('says why damage has no grade', () => {
+    for (const name of ['Essence Drain', 'Despair']) expect(text(row(name))).toContain('Damage Grade —')
+    expect(text(row('Essence Drain'))).toContain('Main skill Essence Drain, damage over time only. The damage grade counts hits.')
+    expect(text(row('Despair'))).toContain('Main skill none with a damage figure in this code, so damage isn’t graded here.')
   })
 
   it('says a low-level build is graded on the endgame scale, and only that one', () => {
