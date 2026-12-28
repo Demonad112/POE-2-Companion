@@ -1,6 +1,6 @@
 # STATE
 
-The one status file: what is live, what is open, what is settled, what is done. Folded up to #203 on 2026-12-27. Last full check against git, CI and the live site at `main` @ `f626f8f` (#189) on 2026-12-27: the nine public pages at 390 and 1440 px (on `c400c6e`; #189 changes nothing visible) and the redirects. Not checked: card claiming, the Atlas map on a phone, analysing a code. Items 4, 8, 10, 16 and 17 were not re-checked. PRs don't edit it: they add a file in [docs/state](docs/state/README.md), folded in here later. Read both.
+The one status file: what is live, what is open, what is settled, what is done. Folded up to #208 on 2026-12-28. Last full check against git, CI and the live site at `main` @ `f626f8f` (#189) on 2026-12-27: the nine public pages at 390 and 1440 px (on `c400c6e`; #189 changes nothing visible) and the redirects. Not checked: card claiming, the Atlas map on a phone, analysing a code. Items 4, 8, 10, 16 and 17 were not re-checked. PRs don't edit it: they add a file in [docs/state](docs/state/README.md), folded in here later. Read both.
 
 Finished plans are deleted, not archived here: git history has them (`git log --diff-filter=D -- docs/plans`).
 
@@ -12,13 +12,16 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
 - **Farm:** `/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links.
 - **Off on purpose:** the Farm planner, Quick Picks, bosses and meta builds (`FARM_PUBLIC = false`), poe.ninja import (`NINJA_IMPORT_BLOCKED = true`), and the Start here and Builds pages (`START_PUBLIC` / `BUILDS_PUBLIC` = false in `lib/pageAvailability.ts`; `public/_redirects` sends `/start` to Campaign and `/builds` to Character's builds). To bring a page back, flip its flag and delete its redirect rows.
-- **GitHub:** `ci-gate` is a required check on `main`. The last freshness run (2026-12-27, on #187) was green. No feature PRs were open after #203.
+- **GitHub:** `ci-gate` is a required check on `main`. The last freshness run (2026-12-27, on #187) was green. No PRs were open after #208. Workers Builds skips pushes that change only `*.md` or `docs/*`, so a docs-only merge has no build check and the site stays on the last code deploy. A preview build that fails within seconds of a merge was cancelled because its branch was deleted.
 - **Worker limits and logs:** daily caps are 5,000 shares, 10,000 error reports and 5,000 link reads, sized so all three maxed fit the free plan (#184). Workers Logs keep only the Worker's own lines, so request paths and IPs aren't stored.
 - **What is next:** Home, Campaign, the Reliquary and the companion share one rule, `lib/campaignNext.ts`: the first open card in the act the player is in. Open steps from earlier acts are "missed", and a bench never holds an act back.
 - **Home:** a short hero, then the next step with its card, reason and one gold button. A player with nothing ticked starts on the first Campaign card. The patch line is at the foot.
 - **Campaign:** a gold route line through the six acts. It counts 28 reward steps (26 permanent rewards and 2 benches); the zone routes of Acts 5 and 6 are folded and count nowhere. It opens on the act of the next reward. Claiming an act's last reward doesn't move the page on, so the claim can be taken back.
 - **Reliquary:** an open book at `/reliquary/`, under More with Campaign as the current tab. Campaign ticks and Reliquary claims are the same data (`e2e/reliquary-sync.spec.ts`). A reward with a bonus pick asks for it before it can be claimed. "Edit claimed cards" is under the totals.
-- **Character:** every tab gives the same first fix, ordered in core (`rankReplacements`, `rankImprovements`). While a resistance is short, an item that can close it leads. Below level 65 (`ENDGAME_LEVEL`) grades say "endgame scale" and a short elemental resistance comes first.
+- **Character:** every tab gives the same first fix, ordered in core (`rankReplacements`, `rankImprovements`). While a resistance is short, an item that can close it leads. Below level 65 (`ENDGAME_LEVEL`) grades say "endgame scale" and a short elemental resistance comes first. A build's analysis has one header with "Change build", and the verdict and grades fit the first screen; on phones the working under each grade opens from a chevron. What to do about an over-cap resistance shows in Pro only when the Gear card leads with another item. The share-card image has its own grade stamp.
+- **Builds list:** each row shows the three grades, the main skill with its DPS and the largest hit survived. The figures are in `apps/web/src/data/buildFigures.ts`; `test/buildFigures.test.ts` works them out again with core and fails when they differ, so a data or PoB update may need them copied over. Essence Drain and Despair show no damage grade there, and the row says why; once opened, the browser calculator grades them from Dark Consequences.
+- **Character tabs:** Defence and the Sheet open folded; Find in the Sheet opens the sections with a match. While PoB's engine runs, the Damage tab says "Calculating" and holds back the Full DPS advice. Status chips and the tabs' labels and figures are Inter in sentence case, and solid panels have no text halo.
+- **Narrow phones:** in compact mode under 480 px the companion sits under the header at the right. Under 360 px the card dialog's button labels wrap.
 - **Compare:** opens on the biggest gap in one sentence, then ranked rows in two groups: what decides a fight, then where it comes from. A saved character has a plain table only, because its snapshot holds fewer figures.
 - **Core damage (fallback only):** core estimates trap attacks and shield attacks (Shield Wall, Shield Charge, Resonating Shield, Shield Throw). Poison Trap, Shield Wave and Magma Spray get none. "Against Frozen Enemies" counts only when the config says frozen.
 - **JS budget:** Campaign glossary links and the Home card hand (`ReliquaryRowHand`) load after the page to stay inside it.
@@ -26,7 +29,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 
 ## Open work, in priority order
 
-**Next:** item 21, part 3 of the [Character critique](docs/plans/character-critique.md) (header and grades). It has the findings, the fixes and when it is done.
+**Next:** item 22 (core damage gaps). Item 4 ranks higher but waits for 1.0 sources, and item 16 phase 3 waits for Addy.
 
 "Goes to" is **Later** ([review-later.md](docs/plans/review-later.md)) or a step under My steps. Item numbers are never reused.
 
@@ -41,10 +44,7 @@ Finished plans are deleted, not archived here: git history has them (`git log --
 | 17 | Low | Later | **Saved farm plans keep old rolls.** A plan that uses one of the 12 modifiers whose values changed in #133 is called out of range until the player edits it. Hidden with the planner. | `apps/web/src/lib/farm/` | A plan saved before #133 loads without a false error |
 | 18 | Low | Later | **1.0.1 Atlas text.** Secrets of the Ancients keeps its 1.0 text because Hotfix 5 turned its new Restricted Room effect off. The new Armaments of Evil and On the Wind lines use the patch notes' wording. | `packages/data/sources/atlas-tree-patches.json`, the 1.0.1 panel | The effect is added when GGG turns it back on; the two lines match the in-game text |
 | 19 | Low | Later | **Guide rows hidden by batch 7.** Hilda and Mighty Prey, Doryani's Stitch the Flesh, Withered Willow anointing, Vaal Temple and Atziri (route, beacons, points), Atlas cluster pick orders, biomes, common mistakes, currency milestones. | `apps/web/src/data/*.ts` | Each row has a 1.0 source (bar under Settled) or stays hidden |
-| 20 | Low | Later | **Two lines may be out of date** (live check, 2026-12-27). The Checklist's "0.5.5 → 1.0" panel says some notes below still describe 0.5.5; About the data says the Campaign checklist was reviewed for 1.0.0c. | `components/checklist/PatchChangesPanel.tsx`, `data/dataStatus.ts` (in `apps/web/src`) | Each is re-read and kept or corrected |
-| 21 | High | [Character critique](docs/plans/character-critique.md) | **Character critique, parts 3 to 5.** Header and grades, then the builds list, then the other tabs. Parts 1 and 2 are done. | `apps/web/src/components/character`, `packages/core/src` | Every finding in the plan is fixed or shown not to hold |
 | 22 | Low | Later | **Core damage gaps found on the way.** Crossbow skills use the ammunition's multiplier, not the shot's; two weapons read the main hand only (PoB averages both); Leap Slam reads 2.44 attacks a second against PoB's 1.34; a support in the group applies even where it can't support the skill. | `packages/core/src/offence` | Each matches PoB on a reference code, or is dropped |
-| 23 | Low | Later | **Narrow phones.** The card dialog's button labels overflow at 280 and 320 px. In compact mode at 280 px the companion covers the Campaign and Checklist links in the header. | `styles/card-view.css`, `styles/companion.css` (in `apps/web/src`) | Neither happens at 280 px |
 
 Ideas not planned: Trial of the Sekhemas and Conquerors Castle in Farm ([review-later](docs/plans/review-later.md) item 8).
 
@@ -118,11 +118,11 @@ The last five batches. For older ones: `git log`, or the full table in `git show
 
 | Batch | PRs | What it did |
 |---|---|---|
-| Campaign Acts 5 and 6, then the route line | #194, #196, #201 | Both acts match Acts 1 to 4; the route line replaces the act tabs |
-| Reliquary and Home redesigns | #199, #197 | The open book; Home opens on the next step, from one shared rule |
-| Core damage phases 1 and 2 | #195, #198 | Fire Trap from -96% to -4% against PoB, Shield Wall from -96% to -14% |
-| Character critique part 1 | #202 (replaced #200) | Every tab gives the same first fix (CHAR-8, 9, 10, 15) |
 | Character critique part 2 | #203 | Compare opens on the biggest gap, with grades, bars and the missing figures (CHAR-1 to 6) |
+| Character critique part 3 | #205 | One build header and one grade mark; the verdict and grades on the first screen (CHAR-7, 11 to 14) |
+| Character critique part 4 | #206 | Builds list rows show grades, main skill and largest hit (CHAR-23) |
+| Character critique part 5 | #207 | Defence and the Sheet fold; one style on every tab (CHAR-16 to 22) |
+| Builds links, narrow phones, old lines | #208 | Health-check links open the build's own tab; items 20 and 23 closed |
 
 Closed without merging: #48, #82, #103, #145, #151 and #200 (each replaced), #136 (dropped), #166 (replaced by the trimmed card kit).
 
@@ -133,4 +133,5 @@ Labels code comments and tests use, and the PRs behind them:
 - PoB 0.26.0 upgrade (`pob-1-0`, Batches 0–2): #49–#54, #73. Web audit (A–F13): #70–#80, #84, #89, #94, #95.
 - finish-1-0 PR 1–7: #81, #83, #85–#88, #92, #93, #96–#99. G1–G3, F13: #100–#102, #104, #105. N4: #107, #126.
 - B3: #113, #119. B4, B7: #114, #115. B5, B6: #116–#118, #120. C1: #139, #141. C2: #140. D1–D7: #132–#135.
+- Four-page critique (Home, Campaign, Reliquary, Character; `CHAR-1` to `CHAR-23` are Character): #197, #199, #201–#203, #205–#208.
 - Other `Batch n.n`, `PR n` and phase labels are from earlier plans (#1–#61).
