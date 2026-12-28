@@ -52,6 +52,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Duelist and Shadow constellation art; matching 0.5 legacy rolls; porting block, ailment, leech, radius and Decay maths to core.
 - Core: crossbow skills use the ammunition's multiplier, not the shot's. No reference code has a crossbow (old item 22; Addy, 2026-12-28).
 - Core: a support in the group applies even where it can't support the skill. On the eight reference codes only two Mark supports on Pounce mismatch, and they change no figure. `require` and `exclude` are already in `pob-skills.json` if a code ever shows it (old item 22; Addy, 2026-12-28).
+- The in-game Xbox check (2026-12-24).
 - From the pob-redux review (MIT, `a2f6b33`): a patch queue on top of the PoB pin, and a corpus of thousands of real builds. Re-pin on PoB releases instead.
 
 ## Labels in code comments and tests

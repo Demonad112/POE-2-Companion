@@ -1,6 +1,6 @@
 # Character page audit, 2026-12-26
 
-Live site, `main` at #179. **Re-checked on 2026-12-27** against the live site and the code at `9b01be2`: 16 of the 18 hold, C13 and C16 don't. Ids are kept by later audits. "WT n" is row n of `.claude/skills/page-audit/character-walkthrough.md`.
+Live site, `main` at #179. **Re-checked on 2026-12-27** against the live site and the code at `9b01be2`: 16 of the 18 hold, C13 and C16 don't. The 16 are fixed. Ids are kept by later audits. "WT n" is row n of `.claude/skills/page-audit/character-walkthrough.md`.
 
 | id | severity | width | what a player sees | likely cause | status |
 |---|---|---|---|---|---|

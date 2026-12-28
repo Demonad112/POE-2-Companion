@@ -24,6 +24,7 @@ npm run build -w @poe2/web               # static export to apps/web/out (+ CSP 
 npm run e2e -w @poe2/web -- --trace off  # Playwright smoke tests; CI runs these (see PR Workflow)
 npm run js-budget -w @poe2/web             # first-load JS (gzip) per page vs apps/web/js-budget.json; build first; `-- --update` resets it to today + 5%
 bash scripts/preflight.sh                # every CI check except e2e and the PoB2 jobs, side by side, in 1–2 min; prints only failures
+npm run handoff                          # open PRs and issues in one summary; `npm run handoff -- check` checks this branch's PR
 npm run test:scripts                     # node --test for the extractor and setup-check scripts (no Lua needed; part of `check`)
 npm run build -w @poe2/pob-calc          # browser PoB engine: native + wasm (emsdk) + packs; tests and specs in packages/pob-calc/README.md (not part of `check`)
 ```
@@ -85,6 +86,7 @@ Gotchas:
 
 ## Cloud sessions
 
+- Not possible there in earlier tries: pushing tags and deleting branches. Mark a draft ready with `gh api -X POST repos/Demonad112/POE-2-Companion/pulls/{n}/ccr/ready_for_review`. Playwright's Chromium can open the live site.
 - `scripts/cloud/setup.sh` is the environment's setup script. Its result is cached for about two days, so if `node_modules` is missing or `package-lock.json` has changed since, run `npm ci`.
 
 ## Claude Code helpers

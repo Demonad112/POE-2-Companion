@@ -1,9 +1,0 @@
-# Farm values for 1.0
-
-- **Done:** Farm values (branch `claude/project-thread-di9nq3`): six 0.5.5 tablet mods that 1.0 dropped are removed (`t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress`, `t-ovs-boss-mod`, `t-ovs-hunted`). `t-exp-remnant` is the 1.0 "+(30–40)% chance to contain an additional Verisium Remnant". Seven Waystone danger mods carry their 1.0 tiers (four for the element mods, crit and resistances, three for recovery); Extra Fire, Cold, Lightning, Chaos and crit are prefixes, and Elemental Resistances lost its chaos line.
-- **Now:** nothing a player sees changes except the Farm planner paragraph on About the data. `FARM_PUBLIC` stays false.
-- **Open:** item 4: every tablet mod is confirmed for 1.0. Still 0.5.5 and unverified: the 7 Waystone reward mods (quantity, pack size, rare and magic monsters, rarity, experience, gold), which 1.0 has only as fixed lines on its difficulty mods, and Inaction, which is not a 1.0 Waystone mod. "Tier 16 by corruption, area level = tier + 64" is still unverified. Those go with item 5, whose Waystone part is a rebuild: 1.0 has about 31 difficulty mods with bundled rewards, and danger ratings for them have no source.
-  Item 5: the 1.0 Overseer suffixes (of Hoards, of Treasure, of Pathways, of Conquering) are not in the data, so Overseer tablets take only shared mods, and the unique-hunting Quick Pick no longer has boss mods. The delirium Quick Pick has one weighted Delirium mod left.
-  Item 17: saved plans that use a removed mod or an old Waystone roll show the error until edited.
-  Waystone tier item levels above the first have no source, so `Tier.ilvl` is optional.
-- **Settled:** Addy, 2026-12-28: remove the tablet mods 1.0 dropped and put 1.0 values on the rest, with the Waystone model rebuilt later (item 5). Sources: poe2crafting's 1.0.0 tablet pages and CFNBoost's 1.0 tablet guide (tablets); poe2db, poe2craft (1.0.0) and RankedBoost (1.0, 2026-12-20) for Waystones.
