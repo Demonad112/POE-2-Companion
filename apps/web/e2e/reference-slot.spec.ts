@@ -23,6 +23,7 @@ test('a pasted reference build analyses on its own and leaves the saved characte
   const slot = page.getByTestId('reference-slot')
   await expect(slot.getByRole('heading', { name: 'Builds', exact: true })).toBeVisible()
   await expect(slot.getByTestId('build-row')).toHaveCount(5)
+  await expect(slot.getByTestId('build-row').first().locator('.grade-mark')).toHaveCount(3)
   const switcher = page.getByRole('group', { name: 'Character slot' })
   await expect(switcher.getByRole('button', { name: 'Builds' })).toHaveAttribute('aria-pressed', 'true')
   await expect(switcher.getByRole('button', { name: 'Compare' })).toBeEnabled()
