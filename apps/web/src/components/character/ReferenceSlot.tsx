@@ -14,7 +14,7 @@ import { Button, Textarea } from '@/components/shared/controls'
 import { Detail } from '@/components/shared/Detail'
 import { Skeleton } from '@/components/Skeleton'
 import { CharacterSlotContext } from '@/lib/characterSlot'
-import { TAB_IDS, type TabId } from '@/lib/characterTab'
+import { tabForHash, targetForHash, withHash, type TabId } from '@/lib/characterTab'
 import { requestImportFocus } from '@/lib/focus'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 import { analysisNeedsDisplay, useModTiers } from '@/lib/useModTiers'
@@ -118,8 +118,9 @@ export function ReferenceSlot({
   const [failure, setFailure] = useState<{ of: ReferenceBuild; text: string } | null>(null)
   /** "Change build" opens the list over the open build. */
   const [choosing, setChoosing] = useState(false)
-  const [tab, setTab] = useState<TabId>('overview')
-  const [opened, setOpened] = useState<ReadonlySet<TabId>>(() => new Set<TabId>(['overview']))
+  // The open tab as a hash, like the personal slot's, but never written to the address bar.
+  const [{ hash, opened }, setTabState] = useState(() => ({ hash: '', opened: new Set<TabId>(['overview']) as ReadonlySet<TabId> }))
+  const openHash = useCallback((next: string) => setTabState((prev) => withHash(prev, next)), [])
   // One generation per build: a decode or analysis that finishes after the build changed is dropped.
   const generation = useRef(0)
 
@@ -134,7 +135,7 @@ export function ReferenceSlot({
   useEffect(() => {
     const gen = ++generation.current
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new build opens on its overview
-    setTab('overview')
+    openHash('')
     setChoosing(false)
     if (!reference) return
     void pobToCharModel(reference.pobCode).then(
@@ -145,7 +146,7 @@ export function ReferenceSlot({
         if (gen === generation.current) setFailure({ of: reference, text: `Could not read that build: ${err.message}` })
       },
     )
-  }, [reference])
+  }, [reference, openHash])
 
   // As on the personal slot: the mod display text loads when a tab that shows it opens, or the analysis asks for it.
   const [tiersBase, setTiersBase] = useState(false)
@@ -193,11 +194,7 @@ export function ReferenceSlot({
     )
   }, [raw, reference, analysisOptions])
 
-  const onTab = useCallback((id: TabId) => {
-    if (!(TAB_IDS as readonly string[]).includes(id)) return
-    setTab(id)
-    setOpened((prev) => (prev.has(id) ? prev : new Set([...prev, id])))
-  }, [])
+  const onTab = useCallback((id: TabId) => openHash(`#${id}`), [openHash])
 
   const submit = useCallback(
     async (replace: boolean) => {
@@ -375,9 +372,10 @@ export function ReferenceSlot({
                 catalogState={catalogState}
                 analysisOptions={analysisOptions}
                 fixesReady={tiersSettled}
-                tab={tab}
-                target={null}
+                tab={tabForHash(hash)}
+                target={targetForHash(hash)}
                 onTab={onTab}
+                onLink={openHash}
                 importOpen={false}
                 onLoadAnother={noop}
                 referenceHeader={{ about, actions: changeBuild }}

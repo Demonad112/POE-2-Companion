@@ -61,6 +61,7 @@ export function Constellation({
   damagePending,
   damageDataFailed,
   settled,
+  onLink,
 }: {
   analysis: Analysis
   defence: DefenceAxis
@@ -68,6 +69,8 @@ export function Constellation({
   damagePending: boolean
   damageDataFailed: boolean
   settled: boolean
+  /** Opens a link's hash in place of the browser. The Builds tab needs it: the address bar drives your own character only. */
+  onLink?: (hash: string) => void
 }) {
   const say = useSay()
   const checks = useMemo(
@@ -154,7 +157,15 @@ export function Constellation({
                 </>
               ) : null}
             </dl>
-            <a className="cst-more" href={LABEL[shown.id].href}>
+            <a
+              className="cst-more"
+              href={LABEL[shown.id].href}
+              onClick={(e) => {
+                if (!onLink) return
+                e.preventDefault()
+                onLink(LABEL[shown.id].href)
+              }}
+            >
               {LABEL[shown.id].detail}
             </a>
           </div>

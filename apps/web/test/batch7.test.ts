@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { OneZeroChangesPanel } from "@/components/checklist/PatchChangesPanel";
 import { atlasClusters } from "@/data/atlasTree";
 import { benchmarkGates } from "@/data/benchmarks";
 import { biomes } from "@/data/biomes";
@@ -30,6 +33,10 @@ describe("batch 7: roadmap and bosses rest on 1.0", () => {
       ...patchDeltas, ...farmingStrategies, ...tierBreakpoints.map((r) => ({ ...r, id: r.tier })),
     ];
     for (const row of rows.filter(isShown)) expect(row.source.asOfPatch, row.id).toMatch(/^1\.0/);
+  });
+
+  it("doesn't tell the player that notes on the Checklist still describe 0.5.5", () => {
+    expect(renderToStaticMarkup(createElement(OneZeroChangesPanel))).not.toMatch(/notes below/);
   });
 
   it("links the glossary, the planner and the gates only to shown steps", () => {

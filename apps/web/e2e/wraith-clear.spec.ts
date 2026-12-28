@@ -51,3 +51,18 @@ for (const width of [1440, 1024, 800, 390, 360]) {
     await expect.poll(() => covered(page)).toEqual([])
   })
 }
+
+test('in compact mode on a phone the wraith covers no header link', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone width only')
+  await page.addInitScript(() => {
+    localStorage.setItem('poe2-companion-toured', '1')
+    sessionStorage.setItem('poe2-companion-tip-seen', '1')
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('?compact=1')
+  for (const width of [280, 360, 390, 479]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(page.locator('.wraith-launcher')).toBeVisible({ timeout: 15_000 })
+    await expect.poll(() => covered(page), `${width}px`).toEqual([])
+  }
+})
