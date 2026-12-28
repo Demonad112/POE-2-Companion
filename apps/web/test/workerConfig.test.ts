@@ -7,11 +7,12 @@ const config = JSON.parse(readFileSync(fileURLToPath(new URL('../wrangler.jsonc'
 
 describe('wrangler.jsonc', () => {
   // An invocation log holds the caller's IP, city, postal code and full URL; the Worker's own log lines hold none.
+  // A trace holds the path, city and user agent. Off is written out: Cloudflare plans to make `enabled` turn traces on.
   it.each([
     ['production', config],
     ['previews', config.previews],
-  ])('%s keeps no invocation logs or query strings', (_, block) => {
-    expect(block.observability).toEqual({ enabled: true, redact_query_string: true, logs: { enabled: true, invocation_logs: false } })
+  ])('%s keeps no invocation logs, traces or query strings', (_, block) => {
+    expect(block.observability).toEqual({ enabled: true, redact_query_string: true, logs: { enabled: true, invocation_logs: false }, traces: { enabled: false } })
   })
 
   // D1 counts index entries as rows written. A new share with a card preview: counter 1, share 3, preview 3.
