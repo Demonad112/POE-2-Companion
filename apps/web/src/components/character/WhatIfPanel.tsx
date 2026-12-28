@@ -192,16 +192,16 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
 
         <div aria-live="polite" className="space-y-3">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2">
-            <div className="min-w-0 rounded border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 rounded-md border border-line bg-surface-sunken p-3">
               <div className="label-metric">Largest hit</div>
               <div className="mt-1 text-lg font-semibold">
                 <Delta before={d0.lowestMaximumHit} after={d1.lowestMaximumHit} />
               </div>
-              <div className="text-[length:var(--fs-11)] text-ink-mute capitalize">
+              <div className="text-[length:var(--fs-11)] text-ink-mute first-letter:uppercase">
                 {d1.lowestMaximumHitType ?? 'unknown'} kills first
               </div>
             </div>
-            <div className="min-w-0 rounded border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 rounded-md border border-line bg-surface-sunken p-3">
               <div className="label-metric">Grade</div>
               <div className="mt-1 text-lg font-semibold">
                 <span className={grade(analysis) === grade(after) ? '' : 'text-ink-mute'}>
@@ -221,7 +221,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                 Defence <CountUp value={defenceScore(after)} format={fmtDefence} />
               </div>
             </div>
-            <div className="min-w-0 rounded border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 rounded-md border border-line bg-surface-sunken p-3">
               <div className="label-metric">Findings</div>
               <div className="mt-1 text-lg font-semibold">
                 <Delta before={f0.length} after={f1.length} />

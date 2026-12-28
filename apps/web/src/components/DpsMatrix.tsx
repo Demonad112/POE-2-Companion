@@ -93,7 +93,7 @@ function PrimarySplit({ skill, estMixBelow, calculating }: { skill: SkillDamage;
 
 function Mini({ label, value, sub, title }: { label: string; value: string; sub?: string | null; title?: string }) {
   return (
-    <div className="min-w-0 rounded border border-line bg-sunken/80 px-3.5 py-3">
+    <div className="min-w-0 rounded-md border border-line bg-sunken/80 px-3.5 py-3">
       <div className="label-metric">{label}</div>
       <div title={title} className="tabular mt-1.5 text-[length:var(--fs-22)] leading-none font-medium text-ink">
         {value}
@@ -193,7 +193,7 @@ function SkillRow({ s, top, total }: { s: SkillDamage; top: number; total: numbe
 function ConfigCaveat({ config, applies }: { config: PobConfig | null; applies: boolean }) {
   if (!config || !applies || config.inputCount === 0) return null
   return (
-    <div className="rounded border border-line bg-sunken px-3 py-2.5">
+    <div className="rounded-md border border-line bg-sunken px-3 py-2.5">
       <p className="text-xs leading-relaxed text-ink-dim">{describePobConfig(config)}</p>
       {!config.versusBoss ? <p className="mt-1 text-xs leading-relaxed text-warn">Not a single-target number, so don&apos;t judge boss readiness on it.</p> : null}
     </div>
@@ -255,7 +255,7 @@ export function DpsMatrix({
       <section data-surface="data" className="card dm-others" aria-labelledby="dm-others-title">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 id="dm-others-title" className="h3 flex-1">
-            {primary ? say('Your other skills') : 'Damage per skill'}
+            {primary ? say('Your other skills') : 'Damage'}
           </h3>
           {primary && others.length ? <span className="text-sm text-ink-dim">Scaled against {primary.name}. Each skill listed once.</span> : null}
         </div>
@@ -268,7 +268,11 @@ export function DpsMatrix({
         ) : (
           // The list under it can still name other skills it couldn't estimate (C8).
           <p className="mt-3 text-sm text-ink-mute">
-            {calculating ? 'Calculating the other skills…' : 'The code gives no damage number for another skill.'}
+            {calculating
+              ? `Calculating ${primary ? 'the other' : 'your'} skills…`
+              : primary
+                ? 'The code gives no damage number for another skill.'
+                : 'The code gives no hit damage for any skill.'}
           </p>
         )}
 

@@ -65,8 +65,8 @@ export function FixRow({
   const detail = lines.detail ? say(lines.detail) : lines.detail
   const trade = map ? tradeLinkFor(f, map, league) : null
   return (
-    <li className="flex gap-3 rounded border border-line bg-sunken/65 p-3">
-      <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center rounded-sm border border-accent text-sm text-accent">
+    <li className="flex gap-3 rounded-md border border-line bg-sunken/65 p-3">
+      <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center rounded-full border border-accent text-sm text-accent">
         {index}
       </span>
       <div className="min-w-0">

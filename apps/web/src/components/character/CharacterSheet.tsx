@@ -333,7 +333,7 @@ export function CharacterSheet({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="life, fire, Storm Wave…"
-          className="min-h-11 min-w-0 flex-1 rounded border border-line bg-[var(--data-fill)] px-2 py-1 text-sm text-ink"
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-[var(--data-fill)] px-2 py-1 text-sm text-ink"
           data-testid="sheet-search"
         />
       </label>
@@ -475,7 +475,7 @@ function Compare({ base, input, tree, items }: { base: CharacterOutline; input: 
         value={code}
         onChange={(e) => setCode(e.target.value)}
         rows={3}
-        className="w-full rounded border border-line bg-[var(--data-fill)] p-2 font-mono text-xs text-ink"
+        className="w-full rounded-md border border-line bg-[var(--data-fill)] p-2 font-mono text-xs text-ink"
         aria-label="Second PoB code to compare"
         placeholder="Paste a second PoB code"
       />

@@ -183,7 +183,7 @@ function LargestHit({ d }: { d: DefenseSummary }) {
 
 function PoolTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="min-w-0 rounded border border-line bg-sunken/80 px-3.5 py-3">
+    <div className="min-w-0 rounded-md border border-line bg-sunken/80 px-3.5 py-3">
       <div className="label-metric [overflow-wrap:anywhere]">{label}</div>
       {/* Never truncated: a cut "1,8…" reads as a different number (C5). */}
       <div className="tabular mt-1.5 text-[length:var(--fs-22)] leading-none font-medium whitespace-nowrap text-ink">{value}</div>

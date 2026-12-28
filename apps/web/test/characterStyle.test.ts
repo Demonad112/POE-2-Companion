@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { riskWidth, sharedRisk } from '../src/components/Headroom'
 
@@ -27,5 +27,16 @@ describe('waystone risk (CHAR-17)', () => {
     expect(sharedRisk([{ risk: 0, band: 'low' }, { risk: 0, band: 'low' }])).toEqual({ risk: 0, band: 'low' })
     expect(sharedRisk([{ risk: 0, band: 'low' }, { risk: 5, band: 'some' }])).toBeNull()
     expect(sharedRisk([])).toBeNull()
+  })
+})
+
+describe('corner radius', () => {
+  // Tailwind's bare `rounded` is a literal 4px and skips the DESIGN.md radius tokens.
+  it('always names a step of the radius scale', () => {
+    const src = new URL('../src/', import.meta.url)
+    const bare = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.tsx'))
+      .filter((f) => /["'` ]rounded(?=["'` ])/.test(readFileSync(new URL(f, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')))
+    expect(bare).toEqual([])
   })
 })

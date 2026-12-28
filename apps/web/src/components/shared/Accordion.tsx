@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { LazyMount } from "./LazyMount";
 
-/** The fold's arrow; its <details> carries the `group` class. */
+/** The fold's arrow, for use inside a <summary>. It follows its own <details>, not an outer open one. */
 export function Chevron() {
   return (
     <svg
       viewBox="0 0 20 20"
       fill="none"
       aria-hidden="true"
-      className="size-3.5 shrink-0 text-ink-mute transition-transform group-open:rotate-90 group-open:text-[var(--accent)]"
+      className="size-3.5 shrink-0 text-ink-mute transition-transform [details[open]>summary_&]:rotate-90 [details[open]>summary_&]:text-[var(--accent)]"
     >
       <path
         d="M7.5 5l5 5-5 5"

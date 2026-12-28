@@ -76,6 +76,14 @@ describe('Damage tab skill panels (Phase C)', () => {
     expect(out).toContain('The code gives no damage number for another skill.')
   })
 
+  it('with no hitting skill at all, says that instead of naming "another" skill, and leaves the title to the list below', () => {
+    const none = { ...dps, skills: [], hitSkills: [], primary: null } as unknown as DpsSummary
+    const out = renderToStaticMarkup(createElement(DpsMatrix, { dps: none }))
+    expect(out).toContain('The code gives no hit damage for any skill.')
+    expect(out).not.toContain('another skill')
+    expect(out).not.toContain('Damage per skill')
+  })
+
   it('while the calculator runs, says so instead of calling the figures missing (CHAR-18)', () => {
     const bare = skill('Storm Wave', 420111, [])
     const one = { ...dps, skills: [bare], hitSkills: [bare], primary: bare } as DpsSummary

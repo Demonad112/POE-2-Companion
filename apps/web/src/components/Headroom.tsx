@@ -63,6 +63,12 @@ export function sharedRisk(rows: readonly Pick<WaystoneRow, 'risk' | 'band'>[]):
 /** Nothing at zero; from there up at least a sliver, so a small risk is still seen. */
 export const riskWidth = (risk: number): string => (risk <= 0 ? '0%' : `${Math.max(risk, 2)}%`)
 
+/** The tier list's columns; the risk one goes when a line above says it. */
+const tierCols = (riskSaid: boolean) =>
+  riskSaid
+    ? 'grid-cols-[minmax(0,1fr)_4rem] gap-2'
+    : 'grid-cols-[3.5rem_minmax(0,1fr)_4rem] gap-2 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3'
+
 /**
  * One tier. The recommended tier (core's `best`) is lit in gold wash with its tier in gold; risk tints the figure, never
  * a side strip. When every tier shown carries the same risk, one line above says it and the rows drop theirs.
@@ -70,7 +76,7 @@ export const riskWidth = (risk: number): string => (risk <= 0 ? '0%' : `${Math.m
 function TierRow({ row, best, riskSaid }: { row: WaystoneRow; best: boolean; riskSaid: boolean }) {
   return (
     <li
-      className={`grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] items-center gap-2 border-b border-line ${riskSaid ? 'py-2' : 'py-3'} pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3 ${best ? 'bg-accent-soft' : ''}`}
+      className={`grid ${tierCols(riskSaid)} items-center border-b border-line ${riskSaid ? 'py-2' : 'py-3'} pr-2 pl-3 ${best ? 'bg-accent-soft' : ''}`}
       data-best={best ? '' : undefined}
       aria-label={`Tier ${row.tier}, area level ${row.areaLevel}: ${BAND_WORD[row.band].toLowerCase()} risk, ${row.risk}%. XP lost ${xpLostLabel(row.xpLost)}.${best ? ' Recommended.' : ''}`}
     >
@@ -82,24 +88,21 @@ function TierRow({ row, best, riskSaid }: { row: WaystoneRow; best: boolean; ris
           {best ? ', best' : ''}
         </div>
       </div>
-      <div aria-hidden>
-        {riskSaid ? null : (
-          <>
-            <div className="flex justify-between text-xs">
-              <span className={`eyebrow ${BAND_TEXT[row.band]}`}>
-                {BAND_WORD[row.band]} risk
-              </span>
-              <span className="tabular text-ink">{row.risk}%</span>
-            </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-line">
-              <div className={`h-1.5 rounded-full ${BAND_FILL[row.band]}`} style={{ width: riskWidth(row.risk) }} />
-            </div>
-          </>
-        )}
-      </div>
-      <div aria-hidden className="text-right">
-        <div className={`tabular text-base ${xpLostTone(row.xpLost)}`}>{xpLostLabel(row.xpLost)}</div>
-        <div className="eyebrow text-[length:var(--fs-11)]">XP lost</div>
+      {riskSaid ? null : (
+        <div aria-hidden>
+          <div className="flex justify-between text-xs">
+            <span className={`eyebrow ${BAND_TEXT[row.band]}`}>
+              {BAND_WORD[row.band]} risk
+            </span>
+            <span className="tabular text-ink">{row.risk}%</span>
+          </div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-line">
+            <div className={`h-1.5 rounded-full ${BAND_FILL[row.band]}`} style={{ width: riskWidth(row.risk) }} />
+          </div>
+        </div>
+      )}
+      <div aria-hidden className={`tabular text-right text-base ${xpLostTone(row.xpLost)}`}>
+        {xpLostLabel(row.xpLost)}
       </div>
     </li>
   )
@@ -233,9 +236,9 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
           <span className={BAND_TEXT[same.band]}>{BAND_WORD[same.band]} risk</span> ({same.risk}%) at {sameScope}.
         </p>
       ) : null}
-      <div aria-hidden className="label-metric mt-5 grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] gap-2 pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3">
+      <div aria-hidden className={`label-metric mt-5 grid ${tierCols(same !== null)} pr-2 pl-3`}>
         <span>Tier</span>
-        <span>{same ? '' : character ? 'Risk for you' : 'General risk'}</span>
+        {same ? null : <span>{character ? 'Risk for you' : 'General risk'}</span>}
         <span className="text-right">XP lost</span>
       </div>
       <ol className="mt-1 border-t border-line" aria-label={`Waystone tiers ${groupLabel(shown)}`}>
@@ -282,7 +285,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
         </div>
       ) : null}
 
-      <details className="group mt-4 rounded border border-line">
+      <details className="group mt-4 rounded-md border border-line">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-4 text-sm text-ink-dim [&::-webkit-details-marker]:hidden">
           <Chevron />
           Show all {plan.rows.length} tiers as a table</summary>
@@ -312,7 +315,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
       </details>
 
       {character ? <p className="mt-4 text-sm text-ink-dim">Measured against a plain monster. Rares, uniques and map mods hit harder.</p> : null}
-      <details className="group mt-3 rounded border border-line">
+      <details className="group mt-3 rounded-md border border-line">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-4 text-sm text-ink-dim [&::-webkit-details-marker]:hidden">
           <Chevron />
           How risk is worked out, and what a death costs</summary>
@@ -345,7 +348,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
               </>
             )}
           </p>
-          <div className="mt-4 rounded border border-warn/40 bg-warn/5 p-3">
+          <div className="mt-4 rounded-md border border-warn/40 bg-warn/5 p-3">
             <h4 className="text-sm font-medium text-warn">A death costs {pct(DEATH_XP_LOSS)} of a level</h4>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-dim">
               In waystones a death takes {pct(DEATH_XP_LOSS)} of the XP needed for your next level. The bar stops at 0%; you never lose a level.
@@ -353,7 +356,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
           </div>
 
           {report && character ? (
-            <div className="mt-2 rounded border border-warn/40 bg-warn/5 p-3">
+            <div className="mt-2 rounded-md border border-warn/40 bg-warn/5 p-3">
               <h4 className="text-sm font-medium text-warn">Upper bound, not a safety verdict</h4>
               <ul className="mt-1.5 space-y-1">
                 <li className="text-xs leading-relaxed text-ink-dim">{report.caveats[0]}</li>
@@ -371,7 +374,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
           ) : null}
 
           {report?.unresolved.map((u) => (
-            <div key={u.question} className="mt-2 rounded bg-sunken p-3">
+            <div key={u.question} className="mt-2 rounded-md bg-sunken p-3">
               <h4 className="text-xs font-medium text-ink-dim">{u.question}</h4>
               <p className="mt-1 text-xs leading-relaxed text-ink-mute">{u.missing}</p>
             </div>
