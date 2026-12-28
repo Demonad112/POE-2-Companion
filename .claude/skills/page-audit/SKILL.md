@@ -11,13 +11,13 @@ An audit reports. It changes no site code, and fixes are a separate task the own
 
 ## Before looking
 
-- Read `STATE.md` with `docs/state/`, `docs/plans/review-later.md`, `apps/web/TASTE.md` and `apps/web/DESIGN.md`. Settled decisions and items the owner left out are not findings.
+- Read the page's heading in `docs/site.md`, `docs/decisions.md`, `apps/web/TASTE.md` and `apps/web/DESIGN.md`, and run `npm run handoff` for the open issues. Settled decisions and open issues are not findings.
 - Read earlier audits of this page in `docs/plans/audits/`. Re-check each open row first and keep its id.
 - For `/character/`, also re-check `character-walkthrough.md` beside this file.
 
 ## Look
 
-Audit the live site (URL in `STATE.md`): it is what players see. Build locally only if the question is about unmerged code.
+Audit the live site (URL in `docs/site.md`): it is what players see. Build locally only if the question is about unmerged code.
 
 - Measure as in steps 3 and 4 of `.claude/agents/phone-ui-checker.md`: widths 280, 390 and 1440, your own Playwright script, work files in the scratchpad. Against the live site from a cloud session, launch Chromium with `proxy: { server: process.env.HTTPS_PROXY }`. Never turn TLS checking off.
 - Read the screenshots. A measurement alone is not a finding about how something looks.

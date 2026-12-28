@@ -17,7 +17,7 @@ Answers came from another chat and were used as given, without opening the pages
 | A9 | a, e and g corrected (T11 loot, 75% resistances, T5/T10/T15). b, c, f and h stand. d: no guide sets level 85; text unchanged |
 | A10 | Stands. b: whether the boss heals was not answered |
 | B1 | Acts 2 and 3 shown. Act 4 conflicts, Act 5 is a guess: hidden |
-| B2, B3, B5 | Stay hidden, see [review-later](review-later.md) |
+| B2, B3, B5 | Stay hidden, see #223 |
 | B4 | Retry shown; the map boss question is open |
 | B6, B7 | Not found. Stay hidden |
 | B8, B9 | Agree with what was already known. No change |

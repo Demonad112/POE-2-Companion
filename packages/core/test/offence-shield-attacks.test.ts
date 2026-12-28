@@ -1,4 +1,4 @@
-/** STATE item 16, phase 2: attacks made with the shield (PoB's `shieldAttack` flag), and the lines that scale them. */
+/** #220, phase 2: attacks made with the shield (PoB's `shieldAttack` flag), and the lines that scale them. */
 
 import { describe, expect, it } from 'vitest'
 import { buildSkillInputs, type OffenceData } from '../src/offence/input.js'

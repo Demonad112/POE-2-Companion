@@ -57,11 +57,11 @@ Gotchas:
 
 ## Rules for every change
 
-- First read the "Now", "Open work" and "Blockers" sections of `STATE.md` and the files in `docs/state/`. Before changing behavior, also read its "Settled" section; for UI work also `apps/web/AGENTS.md`, `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
+- Start with the handoff (see Handoff below), not by reading every doc. Before changing behavior, search `docs/decisions.md` and read the page's heading in `docs/site.md`; for UI work also `apps/web/AGENTS.md`, `apps/web/DESIGN.md` and `apps/web/TASTE.md`.
 - Write the failing test first for each fix.
 - Match the style of the file you edit; keep a comment only when it explains why.
 - Ask the owner first: a new dependency, a new engine release, a CI change, or removing anything a player can see that the task doesn't name.
-- Don't reopen a settled decision in `STATE.md` without new evidence.
+- Don't reopen a settled decision in `docs/decisions.md` without new evidence.
 - After a merge that changes the site, check the live site at 390 px and desktop width.
 
 ## Done
@@ -73,7 +73,7 @@ Gotchas:
 
 ## Issues and vocabulary
 
-- Issues live in GitHub Issues; labels and commands are in `docs/agents/issue-tracker.md`. Use the terms in `CONTEXT.md`.
+- Open work lives in GitHub Issues; labels and commands are in `docs/agents/issue-tracker.md`. Use the terms in `CONTEXT.md`.
 
 ## PR Workflow
 
@@ -97,27 +97,27 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 | Before opening a PR | `site-rules-reviewer` |
 | A check is red | `ci-failure-finder` |
 
-The SessionStart hook `.claude/hooks/session-summary.mjs` lists the open PRs, their files and overlaps with the current branch.
+The skill `handoff` covers starting, planning and finishing work; `page-audit` audits one page.
+
+The SessionStart hook `.claude/hooks/session-summary.mjs` prints the handoff: open PRs with overlaps, then issues by label. The Stop hook `.claude/hooks/handoff-check.mjs` sends Claude back once per push while the PR's Handoff is incomplete or old. Neither runs in Claude Code Project threads: use the commands under Handoff.
 
 The Stop hook `.claude/hooks/quick-check.mjs` sends Claude back while changed code in `apps/` or `packages/` fails typecheck or lint. It takes about 25 seconds, and nothing when the code hasn't changed since the last pass.
 
 ## Lessons
 
-When the owner rejects work or corrects you, a check goes red because of your change, or a reviewer finds a repeatable mistake, fix the cause in the same PR:
+When the owner rejects work or corrects you, a check goes red because of your change, a fix fails and another works, or a reviewer finds a repeatable mistake, fix the cause in the same PR:
 
 1. **A machine can catch it:** add a lint rule, a test, or a check in `scripts/check-claude-setup.mjs`. Show that it fails on the old commit and passes on the fix.
-2. **It can't:** add a dated line under "On trial" below, 10 at most. After 30 days ask the owner to keep or drop it.
+2. **Either way,** add one line to `.claude/rules/learned-*.md`: `- (YYYY-MM-DD, #PR) What to do, not what went wrong. Check: <test>`, or `On trial.` at the end when no check can catch it. After 30 days on trial the handoff lists it, and the owner keeps or drops it.
 3. **It was a one-off** (a taste call, a changed scope, a typo): add nothing.
 
-For 1 and 2, put `Lesson: <mistake> -> <check or rule>` on its own line in the commit body. `git log --grep '^Lesson:'` is the record. Keep it neutral, because this repo is public: no session links, private details or quotes from the owner.
+The web and core files load when you work in those folders. Search all of them before a fix or a plan: `grep -rin "<area or error>" .claude/rules`. Keep them neutral, because this repo is public: no session links, private details or quotes from the owner.
 
-Once 5 are newer than the last `Lesson-audit:` commit, offer the owner an audit: a separate agent checks each against its commit, and the owner keeps or drops it.
+## Handoff
 
-On trial: none.
-
-## Handoff Docs
-
-- `STATE.md` is the one status file: current state, open work in priority order, settled decisions and finished batches.
-- Don't edit `STATE.md` in a feature PR. Before merge, add one new file in `docs/state/` (format in its README). Read those files along with `STATE.md`.
-- Delete a plan once it is finished and its open items are in `STATE.md` or a fragment; git history is the archive.
-- Plans live in `docs/plans/`. Planned work is split into batches: one batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.
+- **Start:** `npm run handoff` prints the open PRs, what is next, what waits on the owner and what is blocked. Skip it if the session start printed it already. If its first line says `HANDOFF INCOMPLETE`, don't conclude that nothing is open.
+- **Pick:** one issue labelled `ready-for-agent`, or what the owner asked for. Never start from the backlog on your own.
+- **Finish:** every code PR has a `## Handoff` section (`.github/pull_request_template.md`), current with the last push. `npm run handoff -- check` must pass. Before a PR is ready for review, everything left under Next and Blocked is an open issue.
+- **Plans** are issues: one for the plan and one per batch. One batch, one branch, one PR; stack it on the previous batch's branch only if that PR is not merged yet.
+- There is no status file. Don't bring back `STATE.md` or `docs/state/`: a check fails if you do.
+- Steps for each part, in Claude Code: the `handoff` skill.

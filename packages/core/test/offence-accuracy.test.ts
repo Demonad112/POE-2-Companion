@@ -3,7 +3,7 @@
  * Oracles: test/reference/<name>/groups.oracle.json, written by headless PoB2 at vendor/pob2/PIN.json (npm run pob2:oracle).
  *
  * Acceptance bar (unchanged from Batch 3.1): the main skill within 25% of the code's TotalDPS, calibrated. The two trap
- * codes and Shield Wall meet it (STATE item 16, phases 1 and 2); each other code is a known gap below with its PoB
+ * codes and Shield Wall meet it (#220, phases 1 and 2); each other code is a known gap below with its PoB
  * reason. Every error is the recorded baseline. Per skill, the uncalibrated estimate's error against PoB's group row is recorded too, so a
  * regression or an improvement shows in the diff. Never widen a baseline without saying why in the PR.
  */
@@ -52,7 +52,7 @@ const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | unde
 
 /** Uncalibrated estimate vs PoB's group row, in percent rounded to a whole number, for every skill core estimates. */
 const SKILL_BASELINE: Record<string, Record<string, number>> = {
-  // With a dagger in each hand PoB runs both (STATE item 22): Viper Strike hits with both, the others alternate, and
+  // With a dagger in each hand PoB runs both (#210): Viper Strike hits with both, the others alternate, and
   // Blade of Night and Viper Strike have stats of their own for it. Every dagger skill is within 6%.
   // Shroud always hits. Frost Bomb's exposure raises it 18%; without that it would read -3 on the level 22 code, so the
   // exposure uncovered an overestimate elsewhere in that row, not yet traced.

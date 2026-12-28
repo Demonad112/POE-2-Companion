@@ -50,5 +50,8 @@ This is the release half. Regenerate the data and oracles first: [PoB upgrade](p
 - **Never `wrangler versions upload` a test build:** with `preview_urls: true`, its version URL runs against production bindings. Branch testing goes through `wrangler preview` only.
 - **Previews inherit nothing:** any new binding or var the Worker reads must be duplicated under `previews` in `apps/web/wrangler.jsonc`. Previews use rate-limit namespaces `3001–3003` (prod: `2001–2003`) and caps `500/500/200` (production: `5000/10000/5000`), sharing the account's 100k/day free D1 write budget.
 - **Preview D1 migrations are manual:** `wrangler d1 migrations apply` resolves names only from top-level `d1_databases`, never `previews`. Apply new SQL files to `poe2-shares-preview` via the D1 query API and insert matching `d1_migrations` rows.
+- **Daily caps** are 5,000 shares, 10,000 error reports and 5,000 link reads, sized so all three maxed fit the free plan (#184).
+- **Docs-only pushes don't build:** Workers Builds skips pushes that change only `*.md` or `docs/*`, so a docs-only merge has no build check and the site stays on the last code deploy.
+- **A preview build that fails within seconds of a merge** was cancelled because its branch was deleted.
 - **Propagation lag:** deploys take ~10 s to reach all colos; requests right after deploy can briefly hit the previous Worker version.
 - **Optional unverified check (requires owner OK — prod traffic):** `GET /api/pob-link?site=pobbin&id=_f7tT-Q58NvD` twice (verify KV hit without bumping `pob-link:fetch`) and a random nonexistent id twice within 10 min (verify negative cache).
