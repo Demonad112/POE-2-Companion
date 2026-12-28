@@ -5,13 +5,16 @@
  *
  *   actives{}  skill name -> { castTime, flags (baseFlags), constants ([stat, value]), quality ([stat, value per 1%
  *              quality], the gem's qualityStats), levels: [[baseMultiplier, attackSpeedMultiplier, cooldown,
- *              storedUses, levelRequirement (the character level the gem level needs)], ...] indexed by gem level - 1 (cooldown in seconds, 0: none), buffStats? }
+ *              storedUses, levelRequirement (the character level the gem level needs), additionalAttackTime? (seconds added to the
+ *              attack time, only when the level has one)], ...] indexed by gem level - 1 (cooldown in seconds, 0: none), buffStats? }
  *   buffStats  { stats, levels: [[value per stat], ...] indexed by gem level - 1 }: a buff's per-level added damage per
  *              stack (Charged Staff: `charged_staff_attack_{minimum,maximum}_added_lightning_damage_per_stack`), which
  *              PoB adds to other attacks. Only flat values (statInterpolation 1) are kept; any other fails the build.
  *
  *   hit?       a trap's hit, when the gem's own effect is only the throw: { flags, constants, types (PoB skill types),
  *              levels: [[baseMultiplier], ...] }. PoB calculates a trap from this effect, which has no cooldown.
+ *   doubleHits? true for a skill that strikes with both weapons at once when dual wielding
+ *              (`display_skill_hits_with_both_weapons_when_dual_wielding`, PoB's doubleHitsWhenDualWielding).
  *   alwaysHits? true when the hit can't be evaded (the `global_always_hit` stat, PoB's cannotBeEvaded); also on `hit`.
  *   shield?    a skill that hits with the shield (`shieldAttack` flag) and has an attack time of its own: { per, of (the
  *              shield stats counted together), levels: [[minimum, maximum, added minimum per `per`, added maximum per
@@ -87,8 +90,10 @@ for (const name of Object.keys(exported.actives).sort()) {
     flags: set.baseFlags,
     constants: set.constantStats,
     quality: a.qualityStats ?? [],
-    levels: a.levels.map((l) => [l.baseMultiplier ?? 1, l.attackSpeedMultiplier ?? 0, l.cooldown ?? 0, l.storedUses ?? 1, l.levelRequirement ?? 0]),
+    // A sixth value only for gem levels that add to the attack time (PoB's `additionalAttackTime`, seconds).
+    levels: a.levels.map((l) => [l.baseMultiplier ?? 1, l.attackSpeedMultiplier ?? 0, l.cooldown ?? 0, l.storedUses ?? 1, l.levelRequirement ?? 0, ...(l.additionalAttackTime ? [l.additionalAttackTime] : [])]),
     ...alwaysHits(set),
+    ...(set.stats.includes('display_skill_hits_with_both_weapons_when_dual_wielding') ? { doubleHits: true } : {}),
   }
   const buffStats = buffStatsOf(name, set)
   if (buffStats) actives[name].buffStats = buffStats

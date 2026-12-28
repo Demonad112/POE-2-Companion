@@ -52,31 +52,31 @@ const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | unde
 
 /** Uncalibrated estimate vs PoB's group row, in percent rounded to a whole number, for every skill core estimates. */
 const SKILL_BASELINE: Record<string, Record<string, number>> = {
-  // Hit chance (STATE item 16, phase 1) took out an overestimate that hid other gaps. A likely one: with a dagger in each
-  // hand PoB averages both, and core reads the main hand only (Viper Strike, Blade of Night, Ethereal Knives).
+  // With a dagger in each hand PoB runs both (STATE item 22): Viper Strike hits with both, the others alternate, and
+  // Blade of Night and Viper Strike have stats of their own for it. Every dagger skill is within 6%.
   // Shroud always hits. Frost Bomb's exposure raises it 18%; without that it would read -3 on the level 22 code, so the
   // exposure uncovered an overestimate elsewhere in that row, not yet traced.
   // A later group of the same skill is keyed with its number; PoB folds it into the first, so its row is the first's.
   'pob2-1-0': {
-    'Blade of Night': -26,
+    'Blade of Night': -3,
     'Concussive Trap': -7,
     'Ethereal Knives': -4,
     'Freezing Trap': -15,
     'Shrapnel Trap': -9,
     'Shrapnel Trap (group 4)': -46,
-    Shroud: -3,
-    'Viper Strike': -31,
+    Shroud: -4,
+    'Viper Strike': -4,
   },
   'poe2db-shadow-fire-trap-22': {
-    'Blade of Night': -26,
+    'Blade of Night': -6,
     'Concussive Trap': -4,
-    'Ethereal Knives': 7,
+    'Ethereal Knives': -2,
     'Fire Trap': -4,
     'Freezing Trap': -4,
     'Shrapnel Trap': -3,
     'Shrapnel Trap (group 5)': -37,
-    Shroud: 14,
-    'Viper Strike': -22,
+    Shroud: 2,
+    'Viper Strike': -1,
   },
   'poe2db-lich-despair-96': {},
   'poe2db-lich-essence-drain-96': {},
@@ -85,9 +85,9 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
   // Charge hits once per 1.3 s channel. Still missing: Infernal Cry's added fire, "Every Rage also grants 1% increased
   // Fire Damage" and Mageblood's extra effect per duplicate Legacy.
   // The lines phase 2 reads (attack damage per 75 shield armour, burning enemies, within 2 metres, no crits) also moved
-  // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam reads high because core's speed is 2.44/s and PoB's
-  // 1.34/s; the missing damage used to hide that. Not yet traced.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': 8, 'Shield Charge': -11, 'Shield Wall': -14 },
+  // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam's 8 was two errors cancelling: core missed the 0.65 s
+  // the gem adds to the swing (PoB additionalAttackTime). With it, the row reads -44: the damage still missing above.
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': -44, 'Shield Charge': -11, 'Shield Wall': -14 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)

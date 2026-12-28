@@ -30,14 +30,16 @@ export interface SkillLevelRow {
   castTime: number
   flags: string[]
   constants: [string, number][]
-  /** Per gem level: [baseMultiplier, attackSpeedMultiplier, cooldown (s, 0: none), storedUses, levelRequirement (0: unknown)]. */
-  levels: [number, number, number?, number?, number?][]
+  /** Per gem level: [baseMultiplier, attackSpeedMultiplier, cooldown (s, 0: none), storedUses, levelRequirement (0: unknown), additionalAttackTime (s)]. */
+  levels: [number, number, number?, number?, number?, number?][]
   /** The gem's quality stats: [stat, value per 1% quality]. */
   quality?: [string, number][]
   /** A trap's hit, when the gem's own effect is only the throw. PoB calculates the trap from it; it has no cooldown. */
   hit?: { flags: string[]; constants: [string, number][]; types: string[]; levels: [number][]; alwaysHits?: true }
   /** The hit can't be evaded (PoB's `cannotBeEvaded`). */
   alwaysHits?: true
+  /** With two weapons it strikes with both at once (PoB's `doubleHitsWhenDualWielding`). */
+  doubleHits?: true
   /** For a `shieldAttack` skill used by hand; absent when another skill triggers it (it has no attack time). */
   shield?: ShieldLevels
   /** A buff's per-level added damage per stack (min, max stats), indexed by gem level - 1. */
@@ -498,10 +500,13 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
   const w = mainHand ? readWeapon(mainHand.raw, data.bases, unreadShared) : { weapon: null, rest: [] as Mod[], reason: 'no weapon' }
 
   const lines: string[] = []
-  // The off-hand: a quiver or shield is read like any other item; a second weapon's lines are local to it, so they
-  // are reported, not applied.
+  // The off-hand: a quiver or shield is read like any other item. A second weapon of the main hand's type is read as a
+  // weapon, its other lines applying like any item's. A weapon of another type is reported, not applied: the data
+  // doesn't say which skills can use both.
   const offHand = slotItem(weaponSetSlotName('Weapon 2', weaponSet))
-  if (offHand) {
+  const offType = offHand ? findBase(offHand.raw, data.bases)?.type : undefined
+  const second = offHand && w.weapon && offType === w.weapon.type ? readWeapon(offHand.raw, data.bases, unreadShared) : null
+  if (offHand && !second) {
     if (findBase(offHand.raw, data.bases)?.weapon) {
       for (const line of itemLines(offHand.raw)) if (parseModLine(line)?.length !== 0) unreadShared.push(line)
     } else lines.push(...itemLines(offHand.raw))
@@ -528,7 +533,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     if (a) lines.push(...(byName.get(a[1]!) ?? []))
   }
 
-  const global: Mod[] = [...w.rest]
+  const global: Mod[] = [...w.rest, ...(second?.rest ?? [])]
   const unread: string[] = [...unreadShared]
   for (const line of lines) {
     let mods = parseModLine(line)
@@ -583,8 +588,8 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     }
   })
   // PoB saves the main skill's accuracy; without it a hit is assumed to land, and the estimate says so.
-  const accuracyOf = (withShield: boolean): number | undefined => {
-    const rating = (withShield ? snap.playerStats.OffHandAccuracy : undefined) ?? snap.playerStats.MainHandAccuracy
+  const accuracyOf = (offHandHit: boolean): number | undefined => {
+    const rating = (offHandHit ? snap.playerStats.OffHandAccuracy : undefined) ?? snap.playerStats.MainHandAccuracy
     return rating === undefined ? undefined : accuracyAt(rating, distance)
   }
   // PoB applies a support's conditional "gain as extra damage" buff (Innervate, Blazing Critical, Ice Bite) from any
@@ -656,7 +661,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     // PoB's `fakeHit` (Poison Trap): the trap leaves a cloud, and its hit exists only to size an ailment.
     if (hit?.flags.includes('fakeHit')) return fail('Not estimated: this trap has no hit damage')
     const level = Math.min(row.levels.length, Math.max(1, baseLevel(gem) + levelBonus(gem.nameSpec, melee, types.includes('Projectile'), types)))
-    const [gemMultiplier, attackSpeedMultiplier, gemCooldown = 0, storedUses = 1] = row.levels[level - 1]!
+    const [gemMultiplier, attackSpeedMultiplier, gemCooldown = 0, storedUses = 1, , additionalAttackTime] = row.levels[level - 1]!
     const baseMultiplier = hit ? hit.levels[Math.min(hit.levels.length, level) - 1]![0] : gemMultiplier
     const cooldown = hit ? 0 : gemCooldown
     // PoB takes these from the hit's flags, not its types (CalcActiveSkill.lua:643); the two differ for some traps and shield attacks.
@@ -666,7 +671,9 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
       isAttack: true, isSpell: false, melee, area, projectile, types,
       baseMultiplier, attackSpeedMultiplier, castTime: row.castTime, extraAttackTime: (row.constants.find(([k]) => k === 'total_attack_time_+_ms')?.[1] ?? 0) / 1000, conversion: conversionOf(hit?.constants ?? row.constants),
       ...((hit ?? row).alwaysHits ? { alwaysHits: true } : {}),
+      ...(row.doubleHits ? { doubleHits: true } : {}),
     }
+    if (additionalAttackTime) skill.additionalAttackTime = additionalAttackTime
     const ancestralCallInterval = ancestralCallOf(sups, data, types)
     if (ancestralCallInterval) skill.ancestralCallInterval = ancestralCallInterval
     const channelTime = byShield && row.flags.includes('channelRelease') ? row.constants.find(([k]) => k === 'base_minimum_channel_time_ms')?.[1] : undefined
@@ -694,11 +701,24 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
       if (sr) supMods.push(...supportMods(sr, supUnread, skillGates, true))
       else supUnread.push(`${s.nameSpec}: not in the data`)
     }
+    const dual = byShield ? null : second
+    // The skill's own stats for when it has two weapons (PoB's `DualWielding` condition).
+    const dualMods: Mod[] = []
+    if (dual) {
+      for (const [stat, value] of row.constants) {
+        const what = /^active_skill_(attack_speed|damage)_\+%_final_while_dual_wielding$/.exec(stat)?.[1]
+        if (what) dualMods.push({ kind: 'more', stat: what === 'damage' ? 'damage' : 'speed', value, text: `${gem.nameSpec}: ${stat}` })
+      }
+    }
+    const mods = [...global, ...supMods, ...dualMods, ...buffMods, ...[...attackBuffs.values()].filter((b) => b.group !== i + 1).map((b) => b.mod)]
+    // "Attacks with this weapon" lines count only for the hand that holds the weapon.
+    const without = (other: readonly Mod[]) => mods.filter((m) => !(m.thisWeapon && other.includes(m)))
+    const offAccuracy = dual ? accuracyOf(true) : undefined
     out.push({
       ...base,
       gemLevel: level,
       unread: [...unread, ...supUnread, ...unsizedBuffs.filter((b) => b.group !== i + 1).map((b) => b.line)],
-      input: { weapon: byShield ? shieldWeapon(shield!, row.shield!, level) : w.weapon, skill, mods: [...global.filter((m) => !(byShield && m.thisWeapon)), ...supMods, ...buffMods, ...[...attackBuffs.values()].filter((b) => b.group !== i + 1).map((b) => b.mod)], conds, counters, ...(accuracy === undefined ? {} : { accuracy }), enemy: { ...enemy, takenInc } },
+      input: { weapon: byShield ? shieldWeapon(shield!, row.shield!, level) : w.weapon, skill, mods: byShield ? mods.filter((m) => !m.thisWeapon) : without(dual?.rest ?? []), ...(dual?.weapon ? { offHand: { weapon: dual.weapon, mods: without(w.rest), ...(offAccuracy === undefined ? {} : { accuracy: offAccuracy }) } } : {}), conds, counters, ...(accuracy === undefined ? {} : { accuracy }), enemy: { ...enemy, takenInc } },
     })
   })
   return out
