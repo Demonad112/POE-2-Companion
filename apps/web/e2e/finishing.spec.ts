@@ -24,6 +24,7 @@ test('what-if marks where a hit bar started', async ({ page }) => {
   await page.goto(importUrl)
   // What-if lives in the Defence tab.
   await openTab(page, 'defences')
+  await page.locator('#what-if-fold > summary').click({ timeout: 30_000 })
   const panel = page.locator('#what-if')
   await expect(panel).toBeVisible({ timeout: 30_000 })
   await expect(panel.locator('.whatif-ghost')).toHaveCount(0)

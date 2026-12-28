@@ -296,13 +296,11 @@ code,
     text-shadow: none;
   }
 
-  /* Resistance and skill labels: white serif capitals. */
+  /* Resistance and skill labels: white serif. */
   .serif-label {
     font-family: var(--font-heading);
     font-size: var(--fs-16);
     font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
     color: var(--ink);
   }
 
@@ -413,7 +411,7 @@ code,
     background: var(--surface);
     /* G3 (shadow only): no backdrop-filter at all. Even blur(0) makes every
        block its own compositor layer. */
-    text-shadow: var(--halo);
+    text-shadow: none;
     border: 0;
   }
   footer {
@@ -911,6 +909,8 @@ h1.hero-title {
   .card[data-surface='data'],
   [data-surface='data'] {
     background-image: linear-gradient(var(--card-hi), var(--card));
+    /* The halo lifts text off the sky; on a solid panel it is a smudge. */
+    text-shadow: none;
   }
   .btn {
     border-radius: var(--radius);

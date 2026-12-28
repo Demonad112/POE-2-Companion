@@ -32,6 +32,12 @@ describe('constellation shapes', () => {
           expect(y).toBeLessThanOrEqual(100)
         }
       })
+      it('ends every line at a star, inside the field (CHAR-20)', () => {
+        for (let i = shape.stars.length; i < points.length; i++) {
+          expect(shape.lines.filter((l) => l.includes(i)).length, `joint ${i}`).toBeGreaterThanOrEqual(2)
+          expect(points[i]![1]).toBeLessThanOrEqual(100)
+        }
+      })
       it('places sparks clear of stars', () => {
         for (const [x, y] of sparkPoints(shape, 3))
           for (const [sx, sy] of shape.stars) expect(Math.abs(sx - x) >= 11 || Math.abs(sy - y) >= 24).toBe(true)

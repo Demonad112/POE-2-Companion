@@ -1,7 +1,7 @@
 /**
  * The constellation figures: one original star-and-line drawing per base class, plus a fallback. Coordinates are
  * percentages of the field (x across, y down). `stars` follows core's `HEALTH_CHECK_IDS` order; `extra` points carry
- * no check and may trail below the field, behind the verdict text. `lines` index into `[...stars, ...extra]`.
+ * no check: they are joints, so every line ends at a star. `lines` index into `[...stars, ...extra]`.
  *
  * Duelist and Shadow (new in 1.0) have no drawing of their own yet and reuse the generic figure.
  *
@@ -38,26 +38,26 @@ export const SHAPES: Record<BaseClass | 'generic', Shape> = {
   huntress: {
     name: 'spear',
     stars: [[8, 80], [32, 64], [56, 46], [64, 8], [94, 8], [84, 48]],
-    extra: [[22, 112]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2], [1, 6]],
+    extra: [],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2]],
   },
   warrior: {
     name: 'maul',
     stars: [[18, 10], [82, 10], [82, 52], [18, 52], [50, 30], [50, 80]],
-    extra: [[50, 128]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6]],
+    extra: [],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5]],
   },
   mercenary: {
     name: 'crossbow',
     stars: [[10, 12], [24, 52], [50, 28], [76, 52], [90, 12], [50, 80]],
-    extra: [[50, 56], [50, 124]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [0, 6], [6, 4], [2, 5], [5, 7]],
+    extra: [[50, 56]],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [0, 6], [6, 4], [2, 5]],
   },
   druid: {
     name: 'antlers',
     stars: [[10, 12], [38, 10], [26, 52], [50, 80], [74, 52], [90, 12]],
-    extra: [[64, 8], [50, 122]],
-    lines: [[3, 2], [2, 0], [2, 1], [3, 4], [4, 5], [4, 6], [3, 7]],
+    extra: [],
+    lines: [[3, 2], [2, 0], [2, 1], [3, 4], [4, 5]],
   },
   witch: {
     name: 'crescent',
@@ -68,14 +68,14 @@ export const SHAPES: Record<BaseClass | 'generic', Shape> = {
   sorceress: {
     name: 'crystal',
     stars: [[12, 8], [20, 50], [50, 6], [80, 50], [88, 8], [50, 80]],
-    extra: [[50, 118]],
-    lines: [[2, 1], [1, 5], [5, 3], [3, 2], [2, 5], [0, 1], [4, 3], [5, 6]],
+    extra: [],
+    lines: [[2, 1], [1, 5], [5, 3], [3, 2], [2, 5], [0, 1], [4, 3]],
   },
   monk: {
     name: 'open ring',
     stars: [[34, 8], [66, 8], [88, 44], [66, 80], [34, 80], [12, 44]],
-    extra: [[20, 22]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]],
+    extra: [],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
   },
   generic: GENERIC,
   duelist: GENERIC,

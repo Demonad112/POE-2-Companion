@@ -209,7 +209,7 @@ One gold on warm near-black, a validated damage set, and a status set with `-ink
 - **Cinzel** (`font-display`): the Home title, the nav wordmark and the motto. Uppercase via CSS. Nowhere else.
 - **EB Garamond** (`font-heading`): titles in **title case with no tracking**. `h1`–`h4` carry no `text-transform` and no letter-spacing; `h1.hero-title` alone stays uppercase (+0.02em). Sizes: `page-title` 36px (gold text), `section-title` / `panel-heading` / `.h3` 22px in `ink`, `card-headline` 26px, `title-sentence` 650 18px for full-sentence titles.
 - **Inter** (`font-body`): everything read or scanned. Body 16px (18px at ≤980px), `body-sm` 14px for meta and labels, `pill-label` 13px for chips and badges, button 600 14px. Figures use tabular nums.
-- **Geist Mono** (`font-label`): kbd, code and pasted build codes. v2 has no uppercase mono labels. The `.eyebrow` and `.chip` classes are now Inter 13px sentence case; the legacy `label-metric` / `figure` styles stay on older pages until their redesign.
+- **Geist Mono** (`font-label`): kbd, code and pasted build codes. v2 has no uppercase mono labels. The `.eyebrow` and `.chip` classes are now Inter 13px sentence case; on the Character tabs `label-metric` and `tabular` are Inter too (`styles/character-tabs.css`); elsewhere the legacy `label-metric` / `figure` styles stay until the page's redesign.
 - Sizes: 13, 14, 16, 17, 18, 22, 26, 36, 52, 64/76px. Home's short hero has its own pair, 46/28px on desktop and 30/19px on phones (`--text-hero-title`, `--text-hero-subtitle`). Sentences never go below 13px (12px only for captions).
 - Sentence case in the source for UI text. Uppercase comes from CSS only, and only for the hero title, wordmark, motto and the category word of a grade-card eyebrow (small caps).
 
@@ -238,7 +238,7 @@ Never one radius on everything. Square-by-design ornaments (rotated-square diamo
 Depth comes from the sky and one soft card shadow. No panel, card or bar uses `backdrop-filter`; only modal scrims (search, command palette) may blur.
 
 - **Card** (`--card-v2`: `inset 0 1px 0 #ffffff0d, 0 10px 30px -12px #000000cc`): every card at rest, with a 1px `line-gold` edge.
-- **Halo** (`--halo`, as text-shadow): lifts text on clear cards off the sky.
+- **Halo** (`--halo`, as text-shadow): lifts text on clear cards off the sky. Never on a solid panel (`data-surface="data"`) or bar, where it is a smudge.
 - **Glow budget:** the primary button (`--glow-gold`), large grade marks and the avatar (`--medallion-glow`), the hero title. Nothing else glows.
 
 ## Components (shared re-skin, all pages)
@@ -263,6 +263,9 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 - **Grade cards** (`components/v2/GradeCard`): the mark, the area and one headline. On phones the rest folds behind a chevron so all three fit the first screen; a card with something to press (Retry) stays open.
 - **Build header** (Character, Builds): one CharBanner with the build's name, class, level, source and "Change build", which opens the list, the paste box and Close build. A build's analysis never says "your": `useSay` turns core's sentences into "this build". The verdict, grades and first step fit 1440 × 900; the verdict and grades fit 390 × 844.
 - **Meters** keep their damage colour when they are low; the weakest has a "Weakest" label or its gap to the cap.
+- **Folded sections** (Character, Defence and Sheet): what repeats or explains the figures above it is an `Accordion` with a one-line summary. The Sheet opens on who the character is and what the numbers assume; Find opens every section with a match, and one button opens them all.
+- **Waystone risk:** when every tier shown has the same risk, one line says it and the rows carry only the XP lost. A bar at 0% is empty.
+- **Health checks:** every line of the figure ends at a star, inside the field.
 - **Character engine notice:** one row under the banner (`CharacterStatus`); the reasons, the engine's line and the line-check note open from it. The phone's "Calculate every skill" button is on the Damage tab.
 - **Home's next step** (`components/home/NextStepPanel`): the one gold-edged panel and the one primary button on the page. It names the step, one short reason and its place, beside the step's Reliquary card (a compass for a step without one). A step left behind in an earlier act is an amber row inside it. What it says comes from `lib/homeNext.ts`; title and button stay on the first screen at 390 × 844 and 1440 × 900.
 - **Home tool cards:** each has its own figure in the corner (a road, a check mark, a shield, a compass), so no two cards look alike. Below 560px they are short rows with the icon beside the title and no figure. Each foot names its action.
@@ -283,7 +286,6 @@ The overrides live at the end of `src/app/globals.css` ("Gilded Atlas v2 overrid
 ### Still v1
 
 - **Navigation**: the TopNav (layout/NavBar.tsx on components/v2/TopNav.tsx), the astrolabe behind it; the phone tab bar (styles/nav.css).
-- **Defence tab plate:** its engraved frame and square boxes.
 - **Engraved bar:** stays on every page except the v2 Overview screens, which use the Meter.
 - **Split damage bar:** per-type segments in the fixed order physical, fire, cold, lightning, chaos, with the source labelled ("PoB calc" or "≈ est. mix").
 

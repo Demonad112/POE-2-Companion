@@ -41,12 +41,14 @@ function sourceOf(s: SkillDamage, hasSplit: boolean): string | null {
  * C1: the tall split bar, its percentages and type names set over the segments they label. A segment under
  * SPLIT_MINOR_BELOW shows its diamond and, where the segment is wide enough, its percentage; its name is in the note.
  */
-function PrimarySplit({ skill, estMixBelow }: { skill: SkillDamage; estMixBelow: boolean }) {
+function PrimarySplit({ skill, estMixBelow, calculating }: { skill: SkillDamage; estMixBelow: boolean; calculating: boolean }) {
   const ordered = orderedSplit(skill)
   if (!ordered.length) {
     return (
       <p className="text-sm text-ink-mute" data-no-split>
-        {skill.provenance !== 'pob-export'
+        {calculating
+          ? 'Calculating the damage split…'
+          : skill.provenance !== 'pob-export'
           ? 'Damage split unknown.'
           : estMixBelow
             ? 'The code carries no damage split for this skill; see the ≈ est. mix under Damage per skill.'
@@ -91,9 +93,9 @@ function PrimarySplit({ skill, estMixBelow }: { skill: SkillDamage; estMixBelow:
 
 function Mini({ label, value, sub, title }: { label: string; value: string; sub?: string | null; title?: string }) {
   return (
-    <div className="min-w-0 border border-line bg-sunken/80 px-3.5 py-3">
+    <div className="min-w-0 rounded-md border border-line bg-sunken/80 px-3.5 py-3">
       <div className="label-metric">{label}</div>
-      <div title={title} className="tabular mt-1.5 font-mono text-[length:var(--fs-22)] leading-none font-medium text-ink">
+      <div title={title} className="tabular mt-1.5 text-[length:var(--fs-22)] leading-none font-medium text-ink">
         {value}
       </div>
       {sub ? <div className="tabular mt-1.5 text-xs text-ink-mute">{sub}</div> : null}
@@ -102,7 +104,7 @@ function Mini({ label, value, sub, title }: { label: string; value: string; sub?
 }
 
 /** C1: the primary skill, first and largest on the tab. */
-function Primary({ skill, dps, damage, source, estMixBelow }: { skill: SkillDamage; dps: DpsSummary; damage: DamageAxis | null; source: string; estMixBelow: boolean }) {
+function Primary({ skill, dps, damage, source, estMixBelow, calculating }: { skill: SkillDamage; dps: DpsSummary; damage: DamageAxis | null; source: string; estMixBelow: boolean; calculating: boolean }) {
   const say = useSay()
   const seen = useFirstView<HTMLDivElement>()
   const said = [splitLead(orderedSplit(skill)).lead, killLine(damage)].filter(Boolean).join(' ')
@@ -131,7 +133,7 @@ function Primary({ skill, dps, damage, source, estMixBelow }: { skill: SkillDama
         </div>
       </div>
       <div ref={seen}>
-        <PrimarySplit skill={skill} estMixBelow={estMixBelow} />
+        <PrimarySplit skill={skill} estMixBelow={estMixBelow} calculating={calculating} />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Mini label="Damage over time" value={skill.dotDps ? fmtCompact(skill.dotDps) : 'none'} title={skill.dotDps ? fmt(skill.dotDps) : undefined} />
@@ -191,7 +193,7 @@ function SkillRow({ s, top, total }: { s: SkillDamage; top: number; total: numbe
 function ConfigCaveat({ config, applies }: { config: PobConfig | null; applies: boolean }) {
   if (!config || !applies || config.inputCount === 0) return null
   return (
-    <div className="border border-line bg-sunken px-3 py-2.5">
+    <div className="rounded-md border border-line bg-sunken px-3 py-2.5">
       <p className="text-xs leading-relaxed text-ink-dim">{describePobConfig(config)}</p>
       {!config.versusBoss ? <p className="mt-1 text-xs leading-relaxed text-warn">Not a single-target number, so don&apos;t judge boss readiness on it.</p> : null}
     </div>
@@ -204,6 +206,7 @@ export function DpsMatrix({
   configApplies = false,
   damage = null,
   estMixBelow = false,
+  calculating = false,
 }: {
   dps: DpsSummary
   /** The configuration the attached Path of Building export was saved with. */
@@ -214,6 +217,8 @@ export function DpsMatrix({
   damage?: DamageAxis | null
   /** Whether the "≈ est." list below shows the main skill's mix, so a primary without a split can point at it. */
   estMixBelow?: boolean
+  /** While PoB's engine is still working: what the code lacks may be about to arrive, so nothing is called missing yet. */
+  calculating?: boolean
 }) {
   const say = useSay()
   const [showAll, setShowAll] = useState(false)
@@ -246,11 +251,11 @@ export function DpsMatrix({
 
   return (
     <>
-      {primary ? <Primary skill={primary} dps={dps} damage={damage} source={source} estMixBelow={estMixBelow} /> : null}
+      {primary ? <Primary skill={primary} dps={dps} damage={damage} source={source} estMixBelow={estMixBelow} calculating={calculating} /> : null}
       <section data-surface="data" className="card dm-others" aria-labelledby="dm-others-title">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 id="dm-others-title" className="h3 flex-1">
-            {primary ? say('Your other skills') : 'Damage per skill'}
+            {primary ? say('Your other skills') : 'Damage'}
           </h3>
           {primary && others.length ? <span className="text-sm text-ink-dim">Scaled against {primary.name}. Each skill listed once.</span> : null}
         </div>
@@ -262,7 +267,13 @@ export function DpsMatrix({
           </ul>
         ) : (
           // The list under it can still name other skills it couldn't estimate (C8).
-          <p className="mt-3 text-sm text-ink-mute">The code gives no damage number for another skill.</p>
+          <p className="mt-3 text-sm text-ink-mute">
+            {calculating
+              ? `Calculating ${primary ? 'the other' : 'your'} skills…`
+              : primary
+                ? 'The code gives no damage number for another skill.'
+                : 'The code gives no hit damage for any skill.'}
+          </p>
         )}
 
         {hidden > 0 ? (

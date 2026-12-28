@@ -84,9 +84,7 @@ function ItemCard({
     if (!lines.length && !opens.length) return null
     return (
       <div className="gcard-group">
-        <h4 className="label-metric" aria-label={title}>
-          {title.slice(0, 3)}
-        </h4>
+        <h4 className="label-metric">{title}</h4>
         {lines.map(({ m, i }) => {
           const imp = improvements.find((x) => x.modIndex === i)
           return (
@@ -148,8 +146,8 @@ function ItemCard({
         </button>
         {open ? (
           <div className="gcard-body" id={bodyId}>
-            {group('prefix', 'Prefixes')}
-            {group('suffix', 'Suffixes')}
+            {group('prefix', 'Prefix')}
+            {group('suffix', 'Suffix')}
             {row.corrupted ? <p className="text-sm text-warn">Corrupted: replace it, don&apos;t craft.</p> : null}
             <GearFitLine fit={fit} />
             {extra}

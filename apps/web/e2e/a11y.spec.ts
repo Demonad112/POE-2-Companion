@@ -109,6 +109,8 @@ test('a character from a PoB code has no serious or critical accessibility viola
       await page.getByRole('button', { name: 'Basic / Pro' }).click()
       await expect(page.locator('#sheet-raw')).toBeVisible()
     }
+    // Folded sections are part of the scan (CHAR-16).
+    await page.locator(`#panel-${id}`).evaluate((panel) => panel.querySelectorAll('details').forEach((d) => (d.open = true)))
     found.push(...blockingOf((await wcagScan(page).analyze()).violations).map((v) => `${id}: ${v}`))
   }
   expect(found).toEqual([])

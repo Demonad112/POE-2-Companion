@@ -3,22 +3,22 @@
 /**
  * The full defences checklist: resistances against cap, the one-shot ratio and
  * freeze, shock and ignite exposure. Restates figures already on the page;
- * a check the data cannot settle reads "Unknown", never a pass. Collapsed by
- * default near the end of the Defence tab.
+ * a check the data cannot settle reads "Unknown", never a pass. Folded in the
+ * Defence tab.
  */
 
 import type { Analysis } from '@poe2/core'
 import { STATUS_LABEL, defenceChecklist, type CheckStatus } from '@/lib/defenceChecklist'
 import { Tag } from '../ui'
+import { Accordion } from '../shared/Accordion'
 
 const TONE: Record<CheckStatus, 'good' | 'warn' | 'danger' | 'default'> = { pass: 'good', warn: 'warn', fail: 'danger', unknown: 'default' }
 
 export function DefenceChecklist({ analysis }: { analysis: Analysis }) {
   const checks = defenceChecklist(analysis)
   return (
-    <details className="border border-line" id="defence-checklist-disclosure">
-      <summary className="flex cursor-pointer items-center px-4 text-sm text-ink-dim">Full checklist</summary>
-      <ul className="space-y-2 border-t border-line p-4" id="defence-checklist" aria-label="Defences checklist">
+    <Accordion id="defence-checklist-disclosure" title="Full checklist" summary="Resistances, largest hit, freeze, shock and ignite">
+      <ul className="space-y-2" id="defence-checklist" aria-label="Defences checklist">
         {checks.map((c) => (
           <li key={c.id} className="flex items-start gap-3 text-sm" data-check={c.id} data-status={c.status}>
             <span className="mt-0.5 w-20 shrink-0">
@@ -31,6 +31,6 @@ export function DefenceChecklist({ analysis }: { analysis: Analysis }) {
           </li>
         ))}
       </ul>
-    </details>
+    </Accordion>
   )
 }

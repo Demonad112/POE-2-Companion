@@ -6,7 +6,7 @@
  * sections; Pro detail adds roll ranges, tiers and every PlayerStat the code carries.
  */
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import {
   buildCharacterOutline,
   analyzeItem,
@@ -25,6 +25,7 @@ import {
 } from '@poe2/core'
 import { ProvenanceBadge } from '@/components/shared/ProvenanceBadge'
 import { ProToggle } from '@/components/shared/ProToggle'
+import { Chevron } from '@/components/shared/Accordion'
 import { Button } from '@/components/shared/controls'
 import { useSay } from '@/lib/characterSlot'
 import { usePrefs } from '@/hooks/usePrefs'
@@ -47,7 +48,15 @@ export interface OutlineInput {
 }
 
 /** The Sheet's search text and each stat's breakdown, shared with every field without threading props. */
-const SheetCtx = createContext<{ query: string; why: Map<string, StatBreakdown> }>({ query: '', why: new Map() })
+const SheetCtx = createContext<{ query: string; why: Map<string, StatBreakdown>; open: ReadonlySet<string>; toggle: (id: string, open: boolean) => void }>({
+  query: '',
+  why: new Map(),
+  open: new Set(),
+  toggle: () => {},
+})
+
+/** Folded, the sheet is an index of its sections; these start open (CHAR-16). */
+const FIRST_OPEN = ['sheet-identity', 'sheet-notes', 'sheet-config', 'sheet-character']
 
 /** Outline keys whose figure has a per-source breakdown (`analysis.breakdowns`, read from the code's lines or poe.ninja). */
 const WHY_KEYS: Record<string, string> = {
@@ -56,7 +65,7 @@ const WHY_KEYS: Record<string, string> = {
 }
 
 function Why({ b }: { b: StatBreakdown }) {
-  const parts = b.contributions.filter((c) => c.value !== 0).map((c) => `${c.source.itemName ?? (c.source.label || c.source.kind)} ${c.value > 0 ? '+' : ''}${fmt(c.value)}${c.modKind === 'increased' ? '% inc' : ''}`)
+  const parts = b.contributions.filter((c) => c.value !== 0).map((c) => `${c.source.itemName ?? (c.source.label || c.source.kind)} ${c.value > 0 ? '+' : ''}${fmt(c.value)}${c.modKind === 'increased' ? '% increased' : ''}`)
   return (
     <details className="w-full text-xs text-ink-mute" data-testid="sheet-why">
       <summary className="cursor-pointer">Why this number</summary>
@@ -101,16 +110,35 @@ function Field({ f, label }: { f: OutlineField<unknown>; label?: string }) {
   )
 }
 
-function Group({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
+const fieldHit = (q: string) => (f: OutlineField<unknown>) => matches(q, f.label, valueText(f))
+
+/** One section. A search opens every section that has a match (`hit`) and hides the rest, whatever was open before. */
+function Group({ id, title, note, about, hit = true, children }: { id: string; title: string; note?: string; about?: string; hit?: boolean; children: React.ReactNode }) {
+  const { query, open, toggle } = useContext(SheetCtx)
+  if (query && !hit) return null
   return (
-    <details open id={id} aria-labelledby={`${id}-title`} data-surface="data" className="card p-4 sm:p-5">
-      <summary className="cursor-pointer list-none">
-        <h3 id={`${id}-title`} className="inline text-sm font-semibold text-ink">
+    <details
+      open={!!query || open.has(id)}
+      onToggle={(e) => {
+        if (!query) toggle(id, e.currentTarget.open)
+      }}
+      id={id}
+      aria-labelledby={`${id}-title`}
+      data-sheet-group
+      data-surface="data"
+      className="card group"
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+        <Chevron />
+        <h3 id={`${id}-title`} className="flex-1 text-sm font-semibold text-ink">
           {title}
         </h3>
+        {about ? <span className="tabular text-xs text-ink-mute group-open:hidden">{about}</span> : null}
       </summary>
-      {note ? <p className="mt-1 text-xs leading-relaxed text-ink-dim">{note}</p> : null}
-      <div className="mt-2">{children}</div>
+      <div className="dbody border-t border-line">
+        {note ? <p className="mb-2 text-xs leading-relaxed text-ink-dim">{note}</p> : null}
+        {children}
+      </div>
     </details>
   )
 }
@@ -205,6 +233,17 @@ export function CharacterSheet({
   )
 
   const [query, setQuery] = useState('')
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(FIRST_OPEN))
+  const [allOpen, setAllOpen] = useState(false)
+  const toggle = useCallback((id: string, on: boolean) => {
+    setOpen((prev) => {
+      if (prev.has(id) === on) return prev
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }, [])
   const why = useMemo(() => {
     const m = new Map<string, StatBreakdown>()
     for (const [k, bk] of Object.entries(WHY_KEYS)) {
@@ -233,6 +272,14 @@ export function CharacterSheet({
   if (!outline) return <p className="text-sm text-ink-dim">Reading the code…</p>
 
   const o = outline
+  const q = query.trim().toLowerCase()
+  const has = fieldHit(q)
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+  const skillHit = (g: CharacterOutline['skills'][number]) => matches(q, g.label, gemsOf(g)) || [g.dps, ...g.stats].some(has)
+  const itemHit = (it: OutlineItem) => matches(q, it.slot, valueText(it.name), valueText(it.base), ...it.lines.map((l) => valueText(l.text)))
+  const mainSkill: OutlineField<unknown>[] = [o.mainSkill.name, ...o.mainSkill.stats, o.mainSkill.damageMix]
+  const treeFields: OutlineField<unknown>[] = [...o.tree.points, ...o.tree.keystones, ...o.tree.ascendancyNodes]
+  const groupIds = ['sheet-identity', 'sheet-notes', 'sheet-config', 'sheet-character', 'sheet-defensive', 'sheet-recovery', 'sheet-main-skill', 'sheet-skills', 'sheet-equipment', 'sheet-utility', 'sheet-tree', 'sheet-quests', 'sheet-missing']
   const unique = new Map(o.missing.map((m) => [m.key, m]))
   const missing = [...unique.values()].filter((m) => proDetail || !/\.(range|tier)$/.test(m.key))
   const copyMd = async () => {
@@ -245,7 +292,7 @@ export function CharacterSheet({
     window.setTimeout(() => setCopied(null), 2500)
   }
   return (
-    <SheetCtx.Provider value={{ query: query.trim().toLowerCase(), why }}>
+    <SheetCtx.Provider value={{ query: q, why, open, toggle }}>
     <div className="grid-cards" data-testid="character-sheet" data-box={o.box} data-config={o.configMode}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-dim">
@@ -253,7 +300,7 @@ export function CharacterSheet({
         </p>
         <ProToggle />
       </div>
-      <p className="font-mono text-[length:var(--fs-11)] uppercase tracking-wide text-ink-mute" data-testid="sheet-freshness">
+      <p className="text-xs text-ink-mute" data-testid="sheet-freshness">
         {screenFreshness(extras())}
       </p>
       <div className="flex flex-wrap items-center gap-2" data-testid="sheet-export">
@@ -266,28 +313,37 @@ export function CharacterSheet({
         <Button size="sm" onClick={() => void copyMd()}>
           Copy Markdown
         </Button>
+        <Button
+          size="sm"
+          onClick={() => {
+            setOpen(new Set(allOpen ? FIRST_OPEN : groupIds))
+            setAllOpen(!allOpen)
+          }}
+        >
+          {allOpen ? 'Fold sections' : 'Open all sections'}
+        </Button>
         <span role="status" className="text-[length:var(--fs-11)] text-ink-mute">
           {copied}
         </span>
       </div>
       <label className="flex items-center gap-2 text-xs text-ink-dim">
-        <span className="font-mono uppercase tracking-wide">Find</span>
+        <span>Find</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="life, fire, Storm Wave…"
-          className="min-h-11 min-w-0 flex-1 border border-line bg-[var(--data-fill)] px-2 py-1 text-sm text-ink"
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-[var(--data-fill)] px-2 py-1 text-sm text-ink"
           data-testid="sheet-search"
         />
       </label>
 
-      <Group id="sheet-identity" title="Character">
+      <Group id="sheet-identity" title="Character" hit={Object.values(o.identity).some(has)}>
         <Fields fields={Object.values(o.identity)} />
       </Group>
 
       {o.notes.provenance !== 'missing' ? (
-        <Group id="sheet-notes" title="Build notes" note="Written by the build's author, shown as plain text.">
+        <Group id="sheet-notes" title="Build notes" note="Written by the build's author, shown as plain text." hit={matches(q, valueText(o.notes))}>
           {/* A text node, never HTML: the notes are someone else's text (PB-15 row 11). */}
           <pre
             data-outline-field="notes"
@@ -299,22 +355,22 @@ export function CharacterSheet({
         </Group>
       ) : null}
 
-      <Group id="sheet-config" title="What the numbers assume" note={say(o.config.statement)}>
+      <Group id="sheet-config" title="What the numbers assume" note={say(o.config.statement)} hit={o.config.settings.some(has)}>
         {o.config.settings.length ? <Fields fields={o.config.settings} /> : null}
       </Group>
 
       {(['character', 'defensive', 'recovery'] as const).map((k) => (
-        <Group key={k} id={`sheet-${k}`} title={`Stats: ${k}`}>
+        <Group key={k} id={`sheet-${k}`} title={`Stats: ${k}`} about={count(o[k].length, 'figure')} hit={o[k].some(has)}>
           <Fields fields={o[k]} />
         </Group>
       ))}
 
-      <Group id="sheet-main-skill" title="Main skill">
-        <Fields fields={[o.mainSkill.name, ...o.mainSkill.stats, o.mainSkill.damageMix]} />
+      <Group id="sheet-main-skill" title="Main skill" about={valueText(o.mainSkill.name)} hit={mainSkill.some(has)}>
+        <Fields fields={mainSkill} />
       </Group>
 
-      <Group id="sheet-skills" title="Skills" note="DPS shows only where Path of Building computed it.">
-        {o.skills.map((g) => (
+      <Group id="sheet-skills" title="Skills" note="DPS shows only where Path of Building computed it." about={count(o.skills.length, 'group')} hit={o.skills.some(skillHit) || o.otherFullDps.some(has)}>
+        {o.skills.filter(skillHit).map((g) => (
           <div key={g.index} className="border-b border-line/60 py-1.5 last:border-b-0">
             <dl>
               <Field f={g.dps} label={g.label} />
@@ -325,7 +381,7 @@ export function CharacterSheet({
             {g.stats.length ? <Fields fields={g.stats} /> : null}
           </div>
         ))}
-        {o.otherFullDps.length ? (
+        {o.otherFullDps.some(has) ? (
           <div className="py-1.5" data-testid="sheet-other-full-dps">
             <p className="text-xs text-ink-mute">Other Full DPS rows in the code (sub-skills no group names):</p>
             <Fields fields={o.otherFullDps} />
@@ -340,39 +396,34 @@ export function CharacterSheet({
         ] as const
       ).map(([id, title, list]) =>
         list.length ? (
-          <section key={id} id={`sheet-${id}`} aria-labelledby={`sheet-${id}-title`} data-surface="data" className="card p-4 sm:p-5">
-            <h3 id={`sheet-${id}-title`} className="text-sm font-semibold text-ink">
-              {title}
-            </h3>
-            <ul className="mt-2">
-              {list.map((it) => (
+          <Group key={id} id={`sheet-${id}`} title={title} about={count(list.length, 'item')} hit={list.some(itemHit)}>
+            <ul>
+              {list.filter(itemHit).map((it) => (
                 <ItemCard key={it.slot} item={it} pro={proDetail} />
               ))}
             </ul>
-          </section>
+          </Group>
         ) : null,
       )}
 
-      <Group id="sheet-tree" title="Passive tree" note="Shown, not analysed.">
-        <Fields fields={[...o.tree.points, ...o.tree.keystones, ...o.tree.ascendancyNodes]} />
+      <Group id="sheet-tree" title="Passive tree" note="Shown, not analysed." about={count(treeFields.length, 'figure')} hit={treeFields.some(has)}>
+        <Fields fields={treeFields} />
       </Group>
-      <Group id="sheet-quests" title="Quest rewards">
+      <Group id="sheet-quests" title="Quest rewards" about={count(o.config.questRewards.length, 'reward')} hit={o.config.questRewards.some(has)}>
         <Fields fields={o.config.questRewards} />
       </Group>
 
-      <section id="sheet-missing" aria-labelledby="sheet-missing-title" data-surface="data" className="card p-4 sm:p-5" data-testid="sheet-missing">
-        <h3 id="sheet-missing-title" className="text-sm font-semibold text-ink">
-          What&apos;s missing
-        </h3>
-        <p className="mt-1 text-xs leading-relaxed text-ink-dim">A code does not carry these. None of them is guessed.</p>
-        <ul className="mt-2 space-y-1 text-xs text-ink-dim">
-          {missing.map((m) => (
-            <li key={m.key}>
-              <span className="text-ink">{m.label}:</span> {m.reason}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div data-testid="sheet-missing">
+        <Group id="sheet-missing" title="What&apos;s missing" note="A code does not carry these. None of them is guessed." about={count(missing.length, 'figure')} hit={missing.some((m) => matches(q, m.label, m.reason))}>
+          <ul className="space-y-1 text-xs text-ink-dim">
+            {missing.map((m) => (
+              <li key={m.key}>
+                <span className="text-ink">{m.label}:</span> {m.reason}
+              </li>
+            ))}
+          </ul>
+        </Group>
+      </div>
 
       <Compare base={o} input={input} tree={tree} items={items} />
 
@@ -414,15 +465,17 @@ function Compare({ base, input, tree, items }: { base: CharacterOutline; input: 
   const diff = other ? diffOutlines(base, other) : null
   const cell = (n: number | null) => (n === null ? '—' : fmt(n))
   return (
-    <details id="sheet-compare" data-surface="data" className="card p-4 sm:p-5" data-testid="sheet-compare">
-      <summary className="cursor-pointer list-none">
-        <h3 className="inline text-sm font-semibold text-ink">Compare with another build</h3>
+    <details id="sheet-compare" data-surface="data" className="card group" data-testid="sheet-compare">
+      <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+        <Chevron />
+        <h3 className="text-sm font-semibold text-ink">Compare with another build</h3>
       </summary>
+      <div className="dbody border-t border-line">
       <textarea
         value={code}
         onChange={(e) => setCode(e.target.value)}
         rows={3}
-        className="mt-2 w-full border border-line bg-[var(--data-fill)] p-2 font-mono text-xs text-ink"
+        className="w-full rounded-md border border-line bg-[var(--data-fill)] p-2 font-mono text-xs text-ink"
         aria-label="Second PoB code to compare"
         placeholder="Paste a second PoB code"
       />
@@ -467,6 +520,7 @@ function Compare({ base, input, tree, items }: { base: CharacterOutline; input: 
           ) : null}
         </div>
       ) : null}
+      </div>
     </details>
   )
 }

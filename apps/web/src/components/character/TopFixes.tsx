@@ -65,16 +65,16 @@ export function FixRow({
   const detail = lines.detail ? say(lines.detail) : lines.detail
   const trade = map ? tradeLinkFor(f, map, league) : null
   return (
-    <li className="flex gap-3 border border-line bg-sunken/65 p-3">
-      <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center border border-accent font-mono text-sm text-accent">
+    <li className="flex gap-3 rounded-md border border-line bg-sunken/65 p-3">
+      <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center rounded-full border border-accent text-sm text-accent">
         {index}
       </span>
       <div className="min-w-0">
         <p className="text-sm leading-snug font-medium text-ink">{lead}</p>
         {detail ? <p className="mt-1 text-xs text-ink-mute">{detail}</p> : null}
-        {note ? <p className="mt-1 font-mono text-[length:var(--fs-11)] text-ink-mute">{note}</p> : null}
+        {note ? <p className="mt-1 text-[length:var(--fs-12)] text-ink-mute">{note}</p> : null}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          {gain ? <span className="tabular mr-1 font-mono text-xs text-good">{gain}</span> : null}
+          {gain ? <span className="tabular mr-1 text-xs text-good">{gain}</span> : null}
           <a href={fixAnchor(f)} className="btn btn-secondary btn-sm" aria-label={`Details: ${lead}`}>
             Details
           </a>

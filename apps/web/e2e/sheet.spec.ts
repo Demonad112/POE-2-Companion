@@ -92,6 +92,19 @@ test('Pro detail adds roll ranges, tiers and the raw PlayerStats', async ({ page
   await expectNoBlankCategory(page)
 })
 
+test('the sheet opens folded, and Find or "Open all sections" reaches what is inside (CHAR-16)', async ({ page }) => {
+  await page.goto(`character/#pob=${ownCode}&box=pob&config=own`)
+  await openTab(page, 'sheet')
+  const group = page.locator('#sheet-defensive')
+  await expect(group).not.toHaveAttribute('open', { timeout: 30_000 })
+  await page.getByTestId('sheet-search').fill('fire')
+  await expect(group.locator('[data-outline-field="fireResist"]')).toBeVisible()
+  await page.getByTestId('sheet-search').fill('')
+  await expect(group).not.toHaveAttribute('open')
+  await page.getByRole('button', { name: 'Open all sections' }).click()
+  await expect(page.locator('[data-sheet-group]:not([open])')).toHaveCount(0)
+})
+
 test('a poe.ninja URL import has no code, so the sheet says so', async ({ page }) => {
   await page.goto(`character/?import=${encodeURIComponent('https://poe.ninja/poe2/profile/Demonad112-2589/runesofaldur/character/Main')}`)
   await expect(page.locator('[data-verdict-plate] .vp-who', { hasText: 'Main' }).first()).toBeVisible({ timeout: 30_000 })

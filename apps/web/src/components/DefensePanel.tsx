@@ -10,6 +10,7 @@ import type { CSSProperties } from 'react'
 import { spareResistances, type DefenseSummary } from '@poe2/core'
 import { Tag, fmt } from './ui'
 import { Diamond, DMG_VAR, cap } from './character/dmg'
+import { Accordion } from './shared/Accordion'
 import { ProvenanceBadge } from './shared/ProvenanceBadge'
 import { useSay } from '@/lib/characterSlot'
 import { useFirstView } from '@/hooks/useFirstView'
@@ -113,15 +114,7 @@ function ResistanceMeters({ d }: { d: DefenseSummary }) {
         ))}
       </ul>
       <div className={PAIR_FOOTER}>
-        <p className="text-xs leading-relaxed text-ink-dim">
-          <span className="label-field">Spare to trade</span>{' '}
-          {spare.length ? (
-            <span className="tabular font-mono">{spare.map((r) => `${cap(r.type)} +${r.overCap}`).join(', ')}</span>
-          ) : (
-            'none, nothing is over its cap'
-          )}
-        </p>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[length:var(--fs-11)] text-ink-mute">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[length:var(--fs-11)] text-ink-mute">
           <li>Gold pin: cap</li>
           <li>Hatched: over cap</li>
           <li>Dashed: shortfall to cap</li>
@@ -140,22 +133,14 @@ function LargestHit({ d }: { d: DefenseSummary }) {
   const hits = [...d.maxHits].sort((a, b) => a.value - b.value)
   if (!hits.length) return null
   const scale = niceCeil(Math.max(...hits.map((h) => h.value), d.effectiveHealthPool ?? 0))
-  const res = new Map(d.resistances.map((r) => [r.type as string, r]))
   const ehpAt = d.effectiveHealthPool !== null ? d.effectiveHealthPool / scale : null
   return (
     <section data-surface="data" className={PAIR_CARD} aria-label="Largest hit you survive">
       <h3 className="h3">Largest hit you survive</h3>
       <ul ref={seen} className="mt-4 mb-4 space-y-4">
         {hits.map((h) => {
-          const r = res.get(h.type)
-          const note =
-            r && r.value !== null && r.underCap !== null
-              ? r.underCap > 0
-                ? `${r.value}/${r.max}%, ${r.underCap} under cap`
-                : `${r.value}/${r.max}%${r.overCap ? `, ${r.overCap} over cap` : ''}`
-              : h.type === 'physical' && d.physicalDamageReduction !== null
-                ? `${d.physicalDamageReduction}% reduction from armour`
-                : null
+          // Resistances have their own card beside this one, so only armour's share is said here.
+          const note = h.type === 'physical' && d.physicalDamageReduction !== null ? `${d.physicalDamageReduction}% reduction from armour` : null
           return (
             <li key={h.type} className="grid items-center gap-x-4 gap-y-1 min-[621px]:grid-cols-[7.5rem_minmax(0,1fr)_auto]">
               <span>
@@ -183,7 +168,7 @@ function LargestHit({ d }: { d: DefenseSummary }) {
                 <span className="eplate tabular text-sm text-ink">{fmt(h.value)}</span>
                 {h.isLowest ? <Tag tone="danger">Kills first</Tag> : null}
               </span>
-              {note ? <span className="tabular font-mono text-[length:var(--fs-11)] text-ink-mute min-[621px]:col-start-2">{note}</span> : null}
+              {note ? <span className="tabular text-[length:var(--fs-12)] text-ink-mute min-[621px]:col-start-2">{note}</span> : null}
             </li>
           )
         })}
@@ -198,10 +183,10 @@ function LargestHit({ d }: { d: DefenseSummary }) {
 
 function PoolTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="min-w-0 border border-line bg-sunken/80 px-3.5 py-3">
+    <div className="min-w-0 rounded-md border border-line bg-sunken/80 px-3.5 py-3">
       <div className="label-metric [overflow-wrap:anywhere]">{label}</div>
       {/* Never truncated: a cut "1,8…" reads as a different number (C5). */}
-      <div className="tabular mt-1.5 font-mono text-[length:var(--fs-22)] leading-none font-medium whitespace-nowrap text-ink">{value}</div>
+      <div className="tabular mt-1.5 text-[length:var(--fs-22)] leading-none font-medium whitespace-nowrap text-ink">{value}</div>
       {hint ? <div className="mt-1.5 truncate text-[length:var(--fs-11)] text-ink-mute">{hint}</div> : null}
     </div>
   )
@@ -209,9 +194,12 @@ function PoolTile({ label, value, hint }: { label: string; value: string; hint?:
 
 function Pools({ d }: { d: DefenseSummary }) {
   return (
-    <section data-surface="data" className="card" aria-label="Pools">
-      <h3 className="h3">Pools</h3>
-      <div className="pools mt-4">
+    <Accordion
+      id="pools"
+      title="Pools"
+      summary={[d.life ? `Life ${fmt(d.life)}` : null, d.energyShield ? `energy shield ${fmt(d.energyShield)}` : null, d.armour ? `armour ${fmt(d.armour)}` : null, d.evasion ? `evasion ${fmt(d.evasion)}` : null].filter(Boolean).join(', ')}
+    >
+      <div className="pools">
         <PoolTile label="Life" value={fmt(d.life)} />
         <PoolTile label="Energy shield" value={fmt(d.energyShield)} />
         {d.ward ? <PoolTile label="Ward" value={fmt(d.ward)} hint="not part of the pool" /> : null}
@@ -235,7 +223,7 @@ function Pools({ d }: { d: DefenseSummary }) {
         <span className="tabular">{fmt(d.chaosRawPool)}</span> (life + half energy shield). Block caps at 50% in PoE2; resistances at
         75%.
       </p>
-    </section>
+    </Accordion>
   )
 }
 

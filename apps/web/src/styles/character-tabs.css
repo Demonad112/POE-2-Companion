@@ -31,6 +31,17 @@
 .ct-section {
   padding-top: 0;
 }
+/* Labels and figures on every tab are Inter in sentence case (CHAR-19); mono is for codes only. Two classes deep: the
+   mono originals in type.css and globals.css are unlayered. */
+.ct-section .label-metric {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ct-section .tabular {
+  font-family: var(--font-body);
+}
 .ct-section > .grid-cards {
   gap: 12px;
 }
@@ -69,8 +80,9 @@
   width: 28px;
   height: 28px;
   border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
   color: var(--accent);
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-micro);
 }
 /* Phones: the trade button gets its own full-width line instead of squeezing the reasons into a narrow column. */
