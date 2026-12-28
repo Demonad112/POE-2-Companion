@@ -180,6 +180,13 @@ test('the Stop hook sends Claude back once for an old Handoff', posix, (t) => {
   assert.equal(box.run('handoff-check.mjs').status, 0, 'once per commit')
 })
 
+test('the Stop hook sends Claude back once when GitHub has a commit this clone lacks', posix, (t) => {
+  const box = sandbox(t, {})
+  box.answer({ 'pulls?': [apiPr('f'.repeat(40), handoff('abc1234'))] })
+  assert.equal(box.run('handoff-check.mjs').status, 2)
+  assert.equal(box.run('handoff-check.mjs').status, 0)
+})
+
 test('the Stop hook accepts a current Handoff and leaves branches without a PR alone', posix, (t) => {
   const box = sandbox(t, { 'pulls?': [] })
   assert.equal(box.run('handoff-check.mjs').status, 0)

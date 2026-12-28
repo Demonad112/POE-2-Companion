@@ -27,7 +27,7 @@ For work with several parts, or more than one PR:
 2. Create one issue for the plan: the goal, what is out of scope, and `**Done when:**`.
 3. Create one issue per batch, each small enough for one session and one PR. In each body: `Part of: #plan`, the files it touches, how it is checked, and `**Done when:**`.
 4. Batches that touch the same files run one after another: the later one gets the `blocked` label and `Waiting for: #earlier`. Others can run at the same time, two at most.
-5. The owner's yes puts `ready-for-agent` on a batch. Don't add it yourself.
+5. Add `ready-for-agent` to a batch only after the owner says yes to it.
 
 When a batch merges, take `blocked` off the batches that waited for it. When the last one merges, close the plan issue.
 
@@ -51,7 +51,8 @@ Before you stop, even halfway:
 2. Update the PR's Handoff: Done, Next, Blocked, Not verified, and `Updated for:` with the pushed commit. Write it for someone who has only the repo and this PR. Replace old lines, don't add below them.
 3. Did the page change? Update its heading in `docs/site.md`.
 4. Before the PR is ready for review, everything left under Next and Blocked is an open issue, named by number. Compare with the previous Handoff: a line may go only if it is done or has an issue.
-5. Run `npm run handoff -- check`. It must pass. If GitHub can't be reached, say that the Handoff wasn't checked.
-6. Tell the owner the PR, what is left and what waits on them.
+5. Before the PR is ready for review, run the `site-rules-reviewer` agent and fix what it finds.
+6. Run `npm run handoff -- check`. It must pass. If GitHub can't be reached, say that the Handoff wasn't checked.
+7. Tell the owner the PR, what is left and what waits on them.
 
 Don't merge, or mark a PR ready, without the owner's yes.

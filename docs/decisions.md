@@ -50,7 +50,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Unspecced ideas: progress QR sync, snapshot diff, boss matrix, compact toggle, `share_target` callout.
 - Blazing Critical auto-config (old item 11: helps very few builds) and creator PoB codes (old item 12: the six guide pages publish none).
 - Duelist and Shadow constellation art; matching 0.5 legacy rolls; porting block, ailment, leech, radius and Decay maths to core.
-- Core: crossbow skills use the ammunition's multiplier, not the shot's. No reference code has a crossbow (old item 22; Addy, 2026-12-28).
+- Core: crossbow skills use the ammunition's multiplier, not the shot's. No reference code has a crossbow (old item 22; Addy, 2026-12-28). A 2026-12-27 check found the real gap is reload time and bolt count: #238.
 - Core: a support in the group applies even where it can't support the skill. On the eight reference codes only two Mark supports on Pounce mismatch, and they change no figure. `require` and `exclude` are already in `pob-skills.json` if a code ever shows it (old item 22; Addy, 2026-12-28).
 - The in-game Xbox check (2026-12-24).
 - From the pob-redux review (MIT, `a2f6b33`): a patch queue on top of the PoB pin, and a corpus of thousands of real builds. Re-pin on PoB releases instead.
@@ -66,4 +66,4 @@ The PRs behind them:
 - B3: #113, #119. B4, B7: #114, #115. B5, B6: #116–#118, #120. C1: #139, #141. C2: #140. D1–D7: #132–#135.
 - Four-page critique (Home, Campaign, Reliquary, Character; `CHAR-1` to `CHAR-23` are Character): #197, #199, #201–#203, #205–#208.
 - Other `Batch n.n`, `PR n` and phase labels are from earlier plans (#1–#61).
-- "STATE item n" is a row of the old status file: 4 and 5 are now #216, 8 is #217, 10 is #218, 15 is #219, 16 is #220, 17 is #221, 18 is #222, 19 is #223. 22 was fixed in #210 or dropped above. For the rest: `git show f76dabf:STATE.md`.
+- "STATE item n" is a row of the old status file: 4 and 5 are now #216, 8 is #217, 10 is #218, 15 is #219, 16 is #220, 17 is #221, 18 is #222, 19 is #223. 22 was fixed in #210, dropped above, or is a known limit in `docs/site.md` (two weapons of different types). For the rest: `git show f76dabf:STATE.md`.

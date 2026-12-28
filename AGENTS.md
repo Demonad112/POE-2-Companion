@@ -17,7 +17,7 @@ Node 22+. npm workspaces: `@poe2/core` (packages/core), `@poe2/data` (packages/d
 
 ```bash
 npm ci
-npm run dev                              # builds core, syncs data, then next dev
+npm run dev                              # builds core, syncs data, copies the userscript, fetches the pinned PoB engine (network the first time), then next dev
 npm run check                            # typecheck + lint + all unit tests (CI's `check` job also runs coverage, `npm audit --omit=dev --audit-level=high` and `scripts/check-claude-setup.mjs`)
 npm run test:coverage -w @poe2/core      # coverage floors: 90% statements / 75% branches; CI enforces, never lower them
 npm run build -w @poe2/web               # static export to apps/web/out (+ CSP hashes)
@@ -34,6 +34,7 @@ Single tests:
 ```bash
 npx vitest run test/tree-version-check.test.ts          # from packages/core; apps/web works the same way with its own test files
 npx vitest run -t "name substring"
+node --test scripts/ci-gate.test.mjs                   # a script test, from the repo root
 ```
 
 Gotchas:
@@ -96,10 +97,10 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 | When | Use |
 |---|---|
 | After a UI change | `phone-ui-checker` |
-| Before opening a PR | `site-rules-reviewer` |
+| Before a PR is ready for review | `site-rules-reviewer` |
 | A check is red | `ci-failure-finder` |
 
-The skill `handoff` covers starting, planning and finishing work; `page-audit` audits one page.
+The skill `handoff` covers starting, planning and finishing work; `page-audit` audits one page as a first-time player on phone and desktop, read-only for site code.
 
 The SessionStart hook `.claude/hooks/session-summary.mjs` prints the handoff: open PRs with overlaps, then issues by label. The Stop hook `.claude/hooks/handoff-check.mjs` sends Claude back once per push while the PR's Handoff is incomplete or old. Neither runs in Claude Code Project threads: use the commands under Handoff.
 

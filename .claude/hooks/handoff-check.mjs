@@ -22,8 +22,8 @@ if (existsSync(stateFile) && readFileSync(stateFile, 'utf8') === pushed) letGo()
 const { error, pr, slug, problems } = branchHandoff();
 if (error) letGo(error);
 if (!pr) letGo();
-// Remembered either way: once per commit is enough.
-writeFileSync(stateFile, pr.head.sha);
+// Remembered either way: once per push is enough. This is the commit compared above, not GitHub's head, which can differ.
+writeFileSync(stateFile, pushed);
 if (problems.length === 0) letGo();
 console.error(
   [`handoff-check: bring the Handoff of #${Number(pr.number)} up to date before you finish.`,

@@ -41,7 +41,7 @@ Write `docs/plans/audits/YYYY-MM-DD-<page>.md`, so the list does not live only i
 | id | severity | width | what a player sees | likely cause | status |
 |---|---|---|---|---|---|
 
-Severity: **Major** (blocks or misleads), **Minor** (slows or confuses), **Polish**. Status: open, fixed, or dropped by owner. Order worst first. Under the table, list the pages, widths and states checked, and what was not checked.
+Severity: **Major** (blocks or misleads), **Minor** (slows or confuses), **Polish**. Status: open, fixed, or dropped by owner. Order worst first. Under the table, list the pages, widths and states checked, and what was not checked. If rows are left open, make one issue that links to the file, so the handoff shows them.
 
 This repo is public: no session links, private artifact links or personal details in the file.
 

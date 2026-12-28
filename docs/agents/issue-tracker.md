@@ -9,6 +9,7 @@ gh api "$R/issues/<n>/comments"                              # its comments
 gh api "$R/issues" -f title='...' -f body='...'              # create
 gh api "$R/issues/<n>/comments" -f body='...'                # comment
 gh api "$R/issues/<n>/labels" -f 'labels[]=ready-for-agent'  # add a label
+gh api -X DELETE "$R/issues/<n>/labels/blocked"             # remove a label; `blocked` hides `ready-for-agent`
 gh api -X PATCH "$R/issues/<n>" -f state=closed              # close
 ```
 
@@ -22,7 +23,7 @@ gh api -X PATCH "$R/issues/<n>" -f state=closed              # close
 | none of these | Backlog. Don't start it on your own | Backlog |
 
 - Sorting: `priority: high`, `priority: medium`, `priority: low`. Area: `farm`, `core-damage`. Triage: `needs-triage`, `needs-info`, `wontfix`.
-- Only the owner's yes puts `ready-for-agent` on an issue.
+- Add `ready-for-agent` only after the owner says yes to that issue.
 
 ## Lines the handoff reads
 
