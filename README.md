@@ -13,7 +13,7 @@ Static Next.js site; all state lives in the browser (`localStorage`). What is li
 | `packages/data/generated` | Pre-generated PoE2 game data (JSON), copied into the site at build time. |
 | `packages/pob-calc` | Path of Building 2's own calculator, compiled to run in the browser. |
 | `tools/pob2`, `scripts/pob2` | The extractor that turns PoB2 into the game data. |
-| `tools/userscript` | Browser userscript, served by the site at `/poe2-companion.user.js`. |
+| `tools/userscript` | Browser userscript, served by the site at `/tools/poe2-companion.user.js`. |
 
 ## Develop
 
