@@ -77,9 +77,11 @@ test('Damage tab: blocked data is not blamed on the code, and Retry reads the sk
   await expect(panel.locator('[data-estimates]')).toBeVisible({ timeout: 30_000 })
 })
 
-test('the page header names the data patch and the checked patch', async ({ page }) => {
+// The banner and header badge name the data patch; the page header adds the checked patch only when it differs
+// (CL11, unit-tested in test/pageHeader.test.tsx).
+test('the page header does not repeat the patch the banner names', async ({ page }) => {
   await page.goto('character/')
-  await expect(page.locator('header.page-title')).toContainText(`Data ${dataVersion.gameVersion} · checked 1.0.1`)
+  await expect(page.locator('header.page-title')).not.toContainText(`Data ${dataVersion.gameVersion}`)
 })
 
 test('Home says what its Atlas count covers, and the Atlas tabs add up to it', async ({ page }) => {

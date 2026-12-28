@@ -27,3 +27,24 @@ describe('Checklist first step', () => {
     expect(orderedSteps[0]!.title).not.toMatch(/finish (the )?campaign/i)
   })
 })
+
+// CL12: the Checklist drops the v1 uppercase mono labels (DESIGN.md: uppercase is for the hero title, wordmark, motto
+// and grade-card category word only).
+describe('Checklist labels', () => {
+  it('use no uppercase or mono label class', async () => {
+    const { readdirSync } = await import('node:fs')
+    const dir = fileURLToPath(new URL('../src/components/checklist/', import.meta.url))
+    for (const f of readdirSync(dir)) {
+      const src = readFileSync(dir + f, 'utf8')
+      expect(src, f).not.toMatch(/\buppercase\b|label-metric/)
+    }
+    expect(page).not.toMatch(/label-metric/)
+  })
+})
+
+// CL13: the Atlas points card lives on the Atlas page; on the Checklist, step 2 says the same thing.
+describe('Checklist Atlas points', () => {
+  it('leaves the Atlas points card to the Atlas page', () => {
+    expect(page).not.toContain('AtlasPointsCard')
+  })
+})

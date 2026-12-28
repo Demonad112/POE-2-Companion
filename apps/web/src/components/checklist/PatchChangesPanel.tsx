@@ -46,11 +46,11 @@ function DeltaPanel({
             </div>
             <dl className="mt-1.5 grid gap-1.5 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-[length:var(--fs-11)] font-semibold uppercase tracking-wide text-ink-mute">Old advice</dt>
+                <dt className="text-xs font-semibold text-ink-mute">Old advice</dt>
                 <dd className="text-ink-mute line-through decoration-ink-mute/40">{d.before}</dd>
               </div>
               <div>
-                <dt className="text-[length:var(--fs-11)] font-semibold uppercase tracking-wide text-accent">{nowLabel}</dt>
+                <dt className="text-xs font-semibold text-accent">{nowLabel}</dt>
                 <dd className="text-ink-dim">{typeof d.now === "string" ? d.now : <Detail text={d.now} />}</dd>
               </div>
             </dl>

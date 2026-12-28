@@ -58,7 +58,7 @@ export function ReadinessPanel() {
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-ink">{MILESTONE_LABELS[m]}</span>
               <span
-                className={`px-1.5 py-0.5 text-[length:var(--fs-11)] font-semibold uppercase ${
+                className={`px-1.5 py-0.5 text-xs font-semibold ${
                   ready[m] === null
                     ? "bg-line/40 text-ink-mute"
                     : ready[m]

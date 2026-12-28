@@ -47,17 +47,23 @@ test('a completed step dims and keeps no tint', async ({ page }) => {
   await expect(done.locator('summary')).not.toHaveClass(/bg-/)
 })
 
-test('the Basic / Pro switch changes the Atlas points card and a step, and the header and Menu agree', async ({ page }) => {
+test('the Basic / Pro switch changes a step, and the Atlas points card on the Atlas page', async ({ page }) => {
+  // CL13: the card moved off the Checklist, where step 2 says the same thing.
   await page.goto('checklist/')
-  const card = page.locator('[data-atlas-points]')
-  await expect(card).toContainText('The core Atlas tree needs 75 points')
-  await expect(card).not.toContainText('Hotfix 2')
+  await expect(page.locator('[data-atlas-points]')).toHaveCount(0)
+  const rules = page.locator('#step-atlas-rules')
+  await rules.locator('summary').click()
+  await expect(rules).not.toContainText('The core tree takes 75 points')
   await page.getByRole('button', { name: 'Basic / Pro' }).first().click()
+  await expect(rules).toContainText('The core tree takes 75 points')
+  await expect(page.getByRole('button', { name: 'Basic / Pro' }).first()).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('atlas/')
+  const card = page.locator('[data-atlas-points]')
   await expect(card).toContainText('1.0.0b Hotfix 2')
   await expect(card).toContainText("GGG hasn't published the number")
-  await expect(page.getByRole('button', { name: 'Basic / Pro' }).first()).toHaveAttribute('aria-pressed', 'true')
-  await page.reload()
-  await expect(card).toContainText('1.0.0b Hotfix 2')
+  await page.getByRole('button', { name: 'Basic / Pro' }).first().click()
+  await expect(card).toContainText('The core Atlas tree needs 75 points')
+  await expect(card).not.toContainText('Hotfix 2')
 })
 
 test('nothing on the checklist frames the second Arbiter kill as finishing the Atlas', async ({ page }) => {

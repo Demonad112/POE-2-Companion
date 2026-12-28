@@ -56,7 +56,7 @@ export function NextStepCard({
       className="card relative h-full overflow-hidden p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold tracking-wide text-[var(--accent)] uppercase">
+        <span className="eyebrow font-semibold text-[var(--accent)]">
           Up next · {step.phaseLabel}
         </span>
         <span className="text-xs text-ink-mute">

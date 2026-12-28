@@ -13,7 +13,6 @@ import { TrialOfChaosPanel } from "@/components/checklist/TrialOfChaosPanel";
 import { EssenceCraftingPanel } from "@/components/checklist/EssenceCraftingPanel";
 import { NextStepCard } from "@/components/checklist/NextStepCard";
 import { ChecklistTools } from "@/components/checklist/ChecklistTools";
-import { AtlasPointsCard } from "@/components/shared/AtlasPointsCard";
 import { ProgressTransfer } from "@/components/checklist/ProgressTransfer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { stepsByPhase } from "@/lib/roadmapOrder";
@@ -28,6 +27,7 @@ export default function ChecklistPage() {
       <PageHeader
         tool="checklist"
         eyebrow="Endgame roadmap"
+        eyebrowStyle="sentence"
         title="Progression"
         accent="Checklist"
         description="What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go."
@@ -38,7 +38,6 @@ export default function ChecklistPage() {
       <div data-links className="flex flex-col gap-5">
         <ChecklistProgressHeader />
         <NextStepCard steps={stepSummaries()} onChecklistPage />
-        <AtlasPointsCard />
 
         {/* One block, so the sticky phase bar lets go where the steps end. */}
         <div className="flex flex-col gap-5">
@@ -61,7 +60,7 @@ export default function ChecklistPage() {
         <ChecklistTools />
 
         <section aria-labelledby="checklist-reference" data-reference="" className="flex flex-col gap-3">
-          <h2 id="checklist-reference" className="label-metric">
+          <h2 id="checklist-reference" className="eyebrow font-semibold">
             Reference
           </h2>
           <MechanicsPrimer />
