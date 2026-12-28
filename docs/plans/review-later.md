@@ -26,7 +26,7 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
    - "About 2 points per Precursor Tower": ConquestCapped says wall towers give core points and the tooltip shows how many.
 4. **The Act 4 and Act 5 Blood Basin quests** (STATE 10): Act 4's sources disagree and Act 5's zone is a guess.
 5. **Guide rows written for 0.5.x** (STATE 9): not re-read row by row. Done in finish plan batch 7; hidden rows are STATE 19.
-6. **Farm values** (STATE 4): `t-exp-remnant`, `t-ovs-boss-mod`, `t-ovs-hunted`, `t-item-quantity`, `t-exp-artifact`, `t-exp-remnant-effect`, `t-del-progress` are not on poe2db's 1.0 tablet pages. 1.0 Waystone modifiers are different mods (hybrids with more Rarity or Pack size), so the planner needs a rebuild, not new values.
+6. **Farm values** (STATE 4): the six tablet mods 1.0 dropped are removed and `t-exp-remnant` is the 1.0 chance (`docs/state/2026-12-28-project-thread-di9nq3.md`). The 7 Waystone reward mods and Inaction still need the Waystone rebuild (STATE 5).
 7. **Expedition Atlas points** for bosses other than The Aberration. Its 6 rests on the two guides in `bosses.ts`; ConquestCapped's pinnacle page gives no number.
 8. **Trial of the Sekhemas and Conquerors Castle** strategy details (Farm is hidden). Both rank in 1.0 but are not on the site. Sekhemas: A on [Maxroll](https://maxroll.gg/poe2/tierlists/endgame-farming-tier-list) (2026-12-17), B on [ConquestCapped](https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/) (2026-12-12). Conquerors: [MMOEXP](https://www.mmoexp.com/News/poe2-1-0-currency-farming-guide-best-methods-atlas-strategies-trading-tips.html) (2026-12-11); troop Gold costs halved in 1.0.0c per [poe2k patch notes](https://poe2k.com/db/patch-notes). All fetched 2026-12-18.
 
@@ -45,7 +45,7 @@ Batch 6 searched on 2026-12-23. Only items with no 1.0 source are listed. Looked
 - Offline cache stores a 39 KB file nobody uses on each release, and `/icons/*` has no one-day cache rule.
 - JS budget counts the `noModule` file, and budgets sit above the real sizes.
 - Short-link tests don't run in CI, because the build there has no `NEXT_PUBLIC_SHARE_API_BASE`.
-- Farm planner data: five tablet modifiers become prefixes, `t-exp-remnant` becomes a 30–40% chance, two modifiers exist only on unique tablets, old Waystone modifiers go.
+- Farm planner data: five tablet modifiers become prefixes and old Waystone modifiers go. (`t-exp-remnant` and the unique-only Overseer mods were done on 2026-12-28.)
 
 ## UI batch: what is left
 

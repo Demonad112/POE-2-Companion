@@ -9,7 +9,8 @@ export type Layer = 'es' | 'armour' | 'evasion' | 'mana' | 'recovery'
 export type RiskKey = 'safe' | 'balanced' | 'greedy'
 
 export interface FarmSource { id: string; title: string; url: string; date: string }
-export interface Tier { tier: number; min: number; max: number; ilvl: number }
+/** `ilvl` is left out where no source gives the item level (1.0 Waystone tiers above the first). */
+export interface Tier { tier: number; min: number; max: number; ilvl?: number }
 
 interface FarmStat {
   id: string

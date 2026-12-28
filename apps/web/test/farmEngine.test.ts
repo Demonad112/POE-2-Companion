@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { farmData as d } from '@/data/farm'
 import { computeTotals, effectScalars } from '@/lib/farm/totals'
-import { validate, legalMods, roomOn, slotsForMods, maxTablets } from '@/lib/farm/rules'
+import { validate, legalMods, roomOn, slotsForMods, maxTablets, waystoneLimits } from '@/lib/farm/rules'
 import { formatChange, pctChange, presetFor, scoreLoadout, dangerWeight, SCORE_SCALE, maxRoll, normalise, dangerBand, dangerReading, hasDangerMods } from '@/lib/farm/score'
 import { allSwaps, applySwap, bestSwaps, netLabels } from '@/lib/farm/swaps'
 import { starterLoadout } from '@/lib/farm/starter'
@@ -28,7 +28,7 @@ describe('rules', () => {
     const four = tab('rare', [m('t-pack-size', 5), m('t-item-rarity', 8)], [m('t-rare-monsters', 30), m('t-magic-monsters', 31)])
     expect(validate(d, base({ tablets: [four] }))).toEqual(['Tablet 1: Rare tablets have 3 modifiers at most'])
     expect(validate(d, base({ tablets: [four], options: { mapContext: 'standard', keystones: true, effects: [] } }))).toEqual([])
-    expect(validate(d, base({ tablets: [tab('rare', [m('t-pack-size', 5), m('t-item-rarity', 8), m('t-item-quantity', 4)], [])] }))).toEqual(['Tablet 1: Rare tablets have 2 prefixes'])
+    expect(validate(d, base({ tablets: [tab('rare', [m('t-pack-size', 5), m('t-item-rarity', 8), m('t-effectiveness', 11)], [])] }))).toEqual(['Tablet 1: Rare tablets have 2 prefixes'])
   })
   it('a rare tablet takes a 2nd prefix, a magic one does not', () => {
     const rare = tab('rare', [m('t-pack-size', 5)], [])
@@ -70,16 +70,20 @@ describe('rules', () => {
     expect(validate(d, base({ tablets: [tab('rare', [], []), tab('rare', [], [])], waystone: magicWay }))).toEqual(['At most 1 tablet can affect this map'])
   })
   it('Waystone caps: 6 rare, 10 corrupted, tier 16 is corrupted', () => {
+    // 1.0 moved four danger mods to prefixes, so the data has three Waystone suffixes: 8 mods is the most a test Waystone can hold.
     const w = (n: number, corrupted: boolean, tier = 15) => {
       const pre = ['w-quantity', 'w-pack-size', 'w-rare-monsters', 'w-magic-monsters', 'w-rarity'].slice(0, Math.min(n, 5))
-      const suf = ['w-extra-fire', 'w-extra-cold', 'w-extra-lightning', 'w-extra-chaos', 'w-less-recovery'].slice(0, Math.max(0, n - 5))
+      const suf = ['w-less-recovery', 'w-resistance', 'w-inaction'].slice(0, Math.max(0, n - 5))
       const pick = (id: string) => m(id, d.waystoneMods.find((x) => x.id === id)!.tiers[0]!.min)
       return base({ waystone: { tier, rarity: 'rare', corrupted, prefixes: pre.map(pick), suffixes: suf.map(pick) } })
     }
     expect(validate(d, w(6, false))[0]).toMatch(/Rare Waystones have 3 prefixes/)
-    expect(validate(d, w(10, true))).toEqual([])
-    expect(validate(d, w(10, false, 16))).toEqual([])
-    expect(validate(d, w(10, false, 15)).length).toBeGreaterThan(0)
+    expect(validate(d, w(8, true))).toEqual([])
+    expect(validate(d, w(8, false, 16))).toEqual([])
+    expect(validate(d, w(8, false, 15)).length).toBeGreaterThan(0)
+    expect(waystoneLimits(d, w(0, true).waystone)).toEqual({ prefix: 5, suffix: 5, total: 10 })
+    expect(waystoneLimits(d, w(0, false, 16).waystone).total).toBe(10)
+    expect(waystoneLimits(d, w(0, false).waystone)).toEqual({ prefix: 3, suffix: 3, total: 6 })
   })
 })
 
@@ -102,8 +106,10 @@ describe('totals', () => {
     expect(computeTotals(two, l2)['map_pack_size_+%']!.total).toBeCloseTo(21, 4)
   })
   it('flag counts occurrences and ignores the roll', () => {
-    const l = base({ tablets: [tab('rare', [], [m('t-ovs-hunted', 1)], 'overseer'), tab('rare', [], [m('t-ovs-hunted', 1)], 'overseer')], options: { mapContext: 'standard', keystones: false, effects: ['matriarchs-power'] } })
-    expect(computeTotals(d, l).boss_azmeri_possessed!.total).toBe(2)
+    const flag = structuredClone(d)
+    flag.stats.find((s) => s.id === 'expedition_logbook_drop_+%')!.combine = 'flag'
+    const l = base({ tablets: [tab('rare', [], [m('t-exp-logbook', 20)], 'expedition'), tab('rare', [], [m('t-exp-logbook', 15)], 'expedition')], options: { mapContext: 'standard', keystones: false, effects: ['matriarchs-power'] } })
+    expect(computeTotals(flag, l)['expedition_logbook_drop_+%']!.total).toBe(2)
   })
   it('keeps sources per stat', () => {
     const l = base({ tablets: [tab('rare', [m('t-item-rarity', 10)], [])], waystone: { tier: 15, rarity: 'rare', corrupted: false, prefixes: [m('w-rarity', 120)], suffixes: [] } })
@@ -175,18 +181,18 @@ describe('R10 normaliser, bands and ratings', () => {
 
   it('maxRoll is the largest tier max for the stat, and 1 for a flag or an unknown stat', () => {
     expect(maxRoll(d, 'map_item_quantity_+%')).toBeGreaterThanOrEqual(29)
-    expect(maxRoll(d, 'monster_damage_extra_fire')).toBe(40)
+    expect(maxRoll(d, 'monster_damage_extra_fire')).toBe(24)
     expect(maxRoll(d, 'no-such-stat')).toBe(1)
   })
   it('normalise divides a total by its own max roll, so a full roll of any stat is 1', () => {
-    expect(normalise(d, 'monster_damage_extra_fire', 40)).toBe(1)
-    expect(normalise(d, 'monster_damage_extra_fire', 20)).toBe(0.5)
-    expect(normalise(d, 'monster_crit_profile', 200)).toBe(1)
+    expect(normalise(d, 'monster_damage_extra_fire', 24)).toBe(1)
+    expect(normalise(d, 'monster_damage_extra_fire', 12)).toBe(0.5)
+    expect(normalise(d, 'monster_crit_profile', 300)).toBe(1)
   })
   it('a full roll of a big-number stat no longer outweighs a full roll of a small one', () => {
-    // Same preset weight would have given crit (200) five times fire (40); now both are one max roll.
-    const fire = scoreLoadout(d, way([], [m('w-extra-fire', 40)]), noRisk).danger
-    const crit = scoreLoadout(d, way([], [m('w-crit', 200)]), noRisk).danger
+    // Same preset weight would have given crit (300) 12.5 times fire (24); now both are one max roll.
+    const fire = scoreLoadout(d, way([m('w-extra-fire', 24)], []), noRisk).danger
+    const crit = scoreLoadout(d, way([m('w-crit', 300)], []), noRisk).danger
     expect(fire).toBeCloseTo(SCORE_SCALE * d.weights.danger.per_stat['monster_damage_extra_fire']!.generic)
     expect(crit).toBeCloseTo(SCORE_SCALE * d.weights.danger.per_stat['monster_crit_profile']!.generic)
   })
@@ -302,9 +308,9 @@ describe('edit helpers', () => {
     const l = { ...full(), tablets: [tab('rare', [], [m('t-abyss-rares', 2), m('t-rare-monsters', 30)], 'abyss')] }
     expect(setTabletType(l, 0, 'breach').tablets[0]!.suffixes.map((x) => x.modId)).toEqual(['t-rare-monsters'])
   })
-  it('Waystone tier 16 keeps up to 10; dropping to a plain rare trims to 6', () => {
+  it('Waystone tier 16 keeps its 8 mods; dropping to a plain rare trims to 6', () => {
     const pick = (id: string) => m(id, d.waystoneMods.find((x) => x.id === id)!.tiers[0]!.min)
-    const l = base({ waystone: { tier: 16, rarity: 'rare', corrupted: true, prefixes: ['w-quantity', 'w-pack-size', 'w-rare-monsters', 'w-magic-monsters', 'w-rarity'].map(pick), suffixes: ['w-extra-fire', 'w-extra-cold', 'w-extra-lightning', 'w-extra-chaos', 'w-less-recovery'].map(pick) } })
+    const l = base({ waystone: { tier: 16, rarity: 'rare', corrupted: true, prefixes: ['w-quantity', 'w-pack-size', 'w-rare-monsters', 'w-magic-monsters', 'w-rarity'].map(pick), suffixes: ['w-less-recovery', 'w-resistance', 'w-inaction'].map(pick) } })
     expect(validate(d, l)).toEqual([])
     const down = setWaystone(d, l, { tier: 15, corrupted: false })
     expect(down.waystone.prefixes.length + down.waystone.suffixes.length).toBe(6)
