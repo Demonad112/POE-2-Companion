@@ -85,9 +85,9 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
   // Charge hits once per 1.3 s channel. Still missing: Infernal Cry's added fire, "Every Rage also grants 1% increased
   // Fire Damage" and Mageblood's extra effect per duplicate Legacy.
   // The lines phase 2 reads (attack damage per 75 shield armour, burning enemies, within 2 metres, no crits) also moved
-  // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam reads high because core's speed is 2.44/s and PoB's
-  // 1.34/s; the missing damage used to hide that. Not yet traced.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': 8, 'Shield Charge': -11, 'Shield Wall': -14 },
+  // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam's 8 was two errors cancelling: core missed the 0.65 s
+  // the gem adds to the swing (PoB additionalAttackTime). With it, the row reads -44: the damage still missing above.
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': -44, 'Shield Charge': -11, 'Shield Wall': -14 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)

@@ -30,8 +30,8 @@ export interface SkillLevelRow {
   castTime: number
   flags: string[]
   constants: [string, number][]
-  /** Per gem level: [baseMultiplier, attackSpeedMultiplier, cooldown (s, 0: none), storedUses, levelRequirement (0: unknown)]. */
-  levels: [number, number, number?, number?, number?][]
+  /** Per gem level: [baseMultiplier, attackSpeedMultiplier, cooldown (s, 0: none), storedUses, levelRequirement (0: unknown), additionalAttackTime (s)]. */
+  levels: [number, number, number?, number?, number?, number?][]
   /** The gem's quality stats: [stat, value per 1% quality]. */
   quality?: [string, number][]
   /** A trap's hit, when the gem's own effect is only the throw. PoB calculates the trap from it; it has no cooldown. */
@@ -656,7 +656,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     // PoB's `fakeHit` (Poison Trap): the trap leaves a cloud, and its hit exists only to size an ailment.
     if (hit?.flags.includes('fakeHit')) return fail('Not estimated: this trap has no hit damage')
     const level = Math.min(row.levels.length, Math.max(1, baseLevel(gem) + levelBonus(gem.nameSpec, melee, types.includes('Projectile'), types)))
-    const [gemMultiplier, attackSpeedMultiplier, gemCooldown = 0, storedUses = 1] = row.levels[level - 1]!
+    const [gemMultiplier, attackSpeedMultiplier, gemCooldown = 0, storedUses = 1, , additionalAttackTime] = row.levels[level - 1]!
     const baseMultiplier = hit ? hit.levels[Math.min(hit.levels.length, level) - 1]![0] : gemMultiplier
     const cooldown = hit ? 0 : gemCooldown
     // PoB takes these from the hit's flags, not its types (CalcActiveSkill.lua:643); the two differ for some traps and shield attacks.
@@ -667,6 +667,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
       baseMultiplier, attackSpeedMultiplier, castTime: row.castTime, extraAttackTime: (row.constants.find(([k]) => k === 'total_attack_time_+_ms')?.[1] ?? 0) / 1000, conversion: conversionOf(hit?.constants ?? row.constants),
       ...((hit ?? row).alwaysHits ? { alwaysHits: true } : {}),
     }
+    if (additionalAttackTime) skill.additionalAttackTime = additionalAttackTime
     const ancestralCallInterval = ancestralCallOf(sups, data, types)
     if (ancestralCallInterval) skill.ancestralCallInterval = ancestralCallInterval
     const channelTime = byShield && row.flags.includes('channelRelease') ? row.constants.find(([k]) => k === 'base_minimum_channel_time_ms')?.[1] : undefined

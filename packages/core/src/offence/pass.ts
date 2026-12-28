@@ -37,6 +37,8 @@ export interface PassSkill {
   /** The gem level's `attackSpeedMultiplier`, in percent (-25 = 25% slower). */
   attackSpeedMultiplier: number
   castTime: number
+  /** Seconds the gem level adds to the weapon's attack time, before the speed modifiers (PoB `additionalAttackTime`). */
+  additionalAttackTime?: number
   /** Seconds added to the attack time after the speed modifiers (`total_attack_time_+_ms`), 0 for most skills. */
   extraAttackTime?: number
   /** A channelled skill that hits on release: the shortest time between hits, in seconds. */
@@ -181,7 +183,8 @@ export function calcPass(input: PassInput): PassOutput {
   // As PoB: 1 / (baseTime / round((1 + inc) × more, 2)).
   const rate = (weapon?.attackRate ?? 1 / skill.castTime) * (1 + skill.attackSpeedMultiplier / 100)
   const speedInc = 1 + list.sum(ctx, 'inc', 'speed') / 100
-  const baseTime = 1 / rate
+  // PoB: the skill's attack speed multiplier applies to the added time too.
+  const baseTime = 1 / rate + (skill.additionalAttackTime ?? 0) / (1 + skill.attackSpeedMultiplier / 100)
   out.Speed = 1 / (baseTime / round2(speedInc * list.more(ctx, 'speed')) + (skill.extraAttackTime ?? 0))
   // A cooldown caps the rate: PoB's Speed = min(speed, 1 / Cooldown).
   if (skill.cooldown && skill.cooldown > 0) {
