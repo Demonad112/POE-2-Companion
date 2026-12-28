@@ -8,13 +8,9 @@ Rules: the page keeps its layout and findings are fixed in place (Addy, 2026-12-
 |---|---|---|
 | 1. One first fix | CHAR-8, 9, 10, 15 | Merged (#202) |
 | 2. Compare | CHAR-1 to 6 | Merged (#203) |
-| 3. Header and grades | CHAR-7, 11, 12, 13, 14 and two extras | Done in `docs/state/2026-12-27-fervent-feynman-xf5eys.md` |
-| 4. Builds list | CHAR-23 | **Next** |
-| 5. Other tabs | CHAR-16 to 22 | Waiting |
-
-## Part 4: builds list
-
-- **CHAR-23 (P2):** five plain rows and ten equal gold buttons, with nothing to help choose. Fix: show the grades, main skill and largest hit on each row, with one main action and Compare quieter.
+| 3. Header and grades | CHAR-7, 11, 12, 13, 14 and two extras | Merged (#205) |
+| 4. Builds list | CHAR-23 | Done in `docs/state/2026-12-28-builds-list-grades.md` |
+| 5. Other tabs | CHAR-16 to 22 | **Next** |
 
 ## Part 5: other tabs
 
