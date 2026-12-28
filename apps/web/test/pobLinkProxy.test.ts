@@ -173,6 +173,14 @@ describe('GET /api/pob-link', () => {
     expect(res.headers.get('Retry-After')).toBe('10')
   })
 
+  it('answers 503 when the upstream times out or drops partway through its body', async () => {
+    const { deps, cache } = setup(() => new Response(new ReadableStream({ pull: (c) => c.error(new DOMException('timed out', 'TimeoutError')) })))
+    const res = await handlePobLink(get('pobbin', 'abcdefgh'), deps)
+    expect(res.status).toBe(503)
+    expect(res.headers.get('Retry-After')).toBe('10')
+    expect(cache.rows.size).toBe(0)
+  })
+
   it('reports other upstream failures as 502 without caching', async () => {
     const { deps, cache, settle } = setup(() => new Response('oops', { status: 500 }))
     const res = await handlePobLink(get('pobbin', 'abcDEF'), deps)

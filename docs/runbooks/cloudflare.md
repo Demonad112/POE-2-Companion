@@ -40,7 +40,7 @@ This is the release half. Regenerate the data and oracles first: [PoB upgrade](p
 
 - **Cache:** KV `poe2-cache` (`CACHE`), key `pob-link:v1:<site>:<id>`. TTLs: **30 days** for 200 hits (codes are immutable), **10 min** for 404 misses, never cache 429/5xx.
 - **Abuse limits:** D1 `daily_counts` table (`0002_daily_counts.sql`) tracks `pob-link:fetch` against `POB_LINK_DAILY_CAP` (cache hits do not count). Without `0002`, `/api/pob-link` and `/api/err` fail closed with `503`.
-- **Invocation logs are off and query strings redacted** (`observability` in `wrangler.jsonc`), so no IP or location is stored; the Worker's own lines below are what is kept.
+- **Invocation logs and traces are off and query strings redacted** (`observability` in `wrangler.jsonc`), so no IP or location is stored; the Worker's own lines below are what is kept.
 - **Logging (PR #11):** `apps/web/worker/pobLink.ts` emits one structured `console.log({ pobLink: <outcome>, site, cache? })` per request (outcomes `hit`, `hit-missing`, `capped`, `code`, `missing`, `busy`, `failed`; no id or IP; `cache` is false when KV is not bound) and `console.warn` on KV get/put errors.
 - **Disable link import:** unset `NEXT_PUBLIC_NINJA_PROXY_BASE` in Workers Builds and retry the build.
 - **KV scope:** use D1 for counters, rate limits, TTLs, and cron purges; use KV only for edge-cached, eventually consistent reads.

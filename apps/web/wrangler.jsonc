@@ -59,7 +59,7 @@
     ],
     // Worst case, all three maxed: 500 x 7 + 500 x 2 + 200 = 4700 rows a day.
     "vars": { "SHARE_DAILY_CAP": "500", "ERR_DAILY_CAP": "500", "POB_LINK_DAILY_CAP": "200" },
-    "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } }
+    "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
   },
   // Per-client burst limits (worker/rateLimit.ts), keyed on route + client (IPv4 address or IPv6 /64), per 60 s. The daily caps below are
   // global, so these stop one client from spending a day's cap for everyone. namespace_id is any account-unique int.
@@ -76,5 +76,6 @@
   // Daily purge of expired shares (UTC).
   "triggers": { "crons": ["17 4 * * *"] },
   // Invocation logs hold the caller's IP, location and full URL, so only the Worker's own log lines are kept.
-  "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false } }
+  // Traces hold the path, city and user agent, so they are off by name: Cloudflare plans to make `enabled` turn them on.
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } }
 }

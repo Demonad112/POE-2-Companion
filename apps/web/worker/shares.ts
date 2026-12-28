@@ -295,23 +295,32 @@ async function previewCard(req: Request, id: string, deps: Deps): Promise<Respon
   return withHeaders(deps.rewriteTags(res, { ...tags, url: `${new URL(req.url).origin}/character/${id}` }), deps)
 }
 
+/** A database error as a 503 the client can read, instead of an uncaught exception (Cloudflare's HTML error page). */
+function storeDown(err: unknown, deps: Deps): Response {
+  console.error('shares: request failed', err)
+  return json(deps, 503, { error: 'shares are unavailable right now' }, { 'Retry-After': '60' })
+}
+
 const SHORT_RE = /^\/character\/([^/]+)\/?$/
 
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   const url = new URL(req.url)
   const path = url.pathname
   if (path === '/api/shares' || path === '/api/shares/') {
-    if (req.method === 'POST') return create(req, deps)
+    if (req.method === 'POST') return create(req, deps).catch((err: unknown) => storeDown(err, deps))
     return json(deps, 405, { error: 'method not allowed' })
   }
   if (path.startsWith('/api/shares/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(deps, 405, { error: 'method not allowed' })
-    return read(path.slice('/api/shares/'.length).replace(/\/$/, ''), deps)
+    return read(path.slice('/api/shares/'.length).replace(/\/$/, ''), deps).catch((err: unknown) => storeDown(err, deps))
   }
   if (path.startsWith('/api/')) return json(deps, 404, { error: 'not found' })
   const short = SHORT_RE.exec(path)
   if (short && ID_RE.test(short[1]!) && (req.method === 'GET' || req.method === 'HEAD')) {
-    const card = await previewCard(req, short[1]!, deps)
+    const card = await previewCard(req, short[1]!, deps).catch((err: unknown) => {
+      console.error('shares: preview card failed', err)
+      return null
+    })
     if (card) return card
     return withHeaders(
       new Response(null, { status: 302, headers: { Location: `/character/?s=${short[1]}`, 'Cache-Control': 'no-store', Vary: 'User-Agent' } }),

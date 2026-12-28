@@ -141,6 +141,36 @@ describe('GET /api/shares/<id>', () => {
   })
 })
 
+describe('when the database is down', () => {
+  const down = () => Promise.reject(new Error('D1_ERROR'))
+
+  it('answers 503 JSON with Retry-After on create and read, and logs it', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { deps, store } = setup()
+    store.countCreate = down
+    store.get = down
+    for (const req of [post({ code }), get('/api/shares/abcdefghijk')]) {
+      const res = await handle(req, deps)
+      expect(res.status).toBe(503)
+      expect(res.headers.get('Retry-After')).toBe('60')
+      expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+      expect(await res.json()).toEqual({ error: 'shares are unavailable right now' })
+    }
+    expect(log).toHaveBeenCalledTimes(2)
+    log.mockRestore()
+  })
+
+  it('still redirects a link-preview crawler', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { deps, store } = setup({ rewriteTags: (page) => page })
+    store.get = down
+    const res = await handle(new Request(`${ORIGIN}/character/abcdefghijk`, { headers: { 'User-Agent': 'Discordbot/2.0' } }), deps)
+    expect(res.status).toBe(302)
+    expect(log).toHaveBeenCalledTimes(1)
+    log.mockRestore()
+  })
+})
+
 describe('routing', () => {
   it('302s /character/<id> (with or without the slash) to /character/?s=<id>', async () => {
     const { deps } = setup()

@@ -156,7 +156,13 @@ async function fetchUpstream(url: string, deps: PobLinkDeps): Promise<Upstream> 
       return { kind: 'busy', retryAfter: Math.min(MAX_RETRY_AFTER_S, header > 0 ? Math.ceil(header) : 10) }
     }
     if (!res.ok) return { kind: 'failed', status: res.status }
-    const text = await readCapped(res)
+    let text: string | null
+    try {
+      text = await readCapped(res)
+    } catch {
+      // The timeout covers the body too, and an upstream can drop partway through it.
+      return { kind: 'busy', retryAfter: 10 }
+    }
     if (text === null) return { kind: 'failed', status: 413 }
     const code = codeFromBody(text)
     return code ? { kind: 'code', code } : { kind: 'missing' }
