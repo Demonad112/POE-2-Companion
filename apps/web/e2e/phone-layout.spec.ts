@@ -37,7 +37,7 @@ test('Checklist: the first step can be ticked near the top, and the page keeps i
   await expect(tick).toBeVisible()
   expect(await pageTop(tick)).toBeLessThanOrEqual(1150)
   const tops: number[] = []
-  for (const at of ['[aria-labelledby="next-step-title"]', '[data-atlas-points]', 'nav[aria-label="Checklist phases"]', '[aria-label="Planning tools"]', '[data-reference]']) {
+  for (const at of ['[aria-labelledby="next-step-title"]', 'nav[aria-label="Checklist phases"]', '[aria-label="Planning tools"]', '[data-reference]']) {
     tops.push(await pageTop(page.locator(at)))
   }
   tops.push(await pageTop(page.getByRole('button', { name: 'Export file' })))

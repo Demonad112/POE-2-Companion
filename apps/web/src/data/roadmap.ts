@@ -24,8 +24,8 @@ export const roadmapSteps: RoadmapStep[] = [
     id: "step-campaign-end",
     order: 1,
     phase: "campaign-end",
-    title: "Finish campaign, enter the Ziggurat Refuge",
-    why: "The Refuge is where Doryani hands you your first Waystone and mapping starts.",
+    title: "Open your first map from the Ziggurat Refuge",
+    why: "After The Beast in Act 6, Doryani hands you your first Waystone in the Refuge: put it in the Map Device and mapping starts.",
     description:
       "In 1.0 the campaign ends when you kill The Beast in Act 6. You then travel to The Ziggurat Refuge, where Doryani gives you your first Waystone; put it in the Map Device to open your first map, then follow his quest toward the nearest Precursor Tower.",
     source: guides10Source(`${OVERGEAR} and ${EZG}.`),
@@ -36,7 +36,7 @@ export const roadmapSteps: RoadmapStep[] = [
     phase: "campaign-end",
     title: "Know the three rules of the Atlas rush",
     why: "Ordinary maps no longer give core Atlas points, so route through the Fortress maps that do.",
-    coreTips: [0],
+    coreTips: [0, 1, 2],
     description:
       "In 1.0 ordinary map completions no longer give core Atlas points. The core tree takes 75 points, and they come only from Fortress maps marked with a star icon and from Fortress quest rewards, so path to those.",
     tips: [
@@ -75,7 +75,7 @@ export const roadmapSteps: RoadmapStep[] = [
       "Buy Waystones from Doryani for Gold; he sells one tier below your highest completed map",
       "Combine Doryani stones with the Forgemaster's Bench to climb tiers faster",
       "Path through Powerful Map Boss nodes and put your best Waystone in them",
-      "Alchemy your Waystones from Tier VI and stop at 5 modifiers: a 6th leaves the map without a revive",
+      "Alchemy your Waystones from T6 and stop at 5 modifiers: a 6th leaves the map without a revive",
       "Take Eons of Domination so Powerful Map Bosses drop Overseer Tablets; one makes any map's boss powerful",
       "Keep a few spare T5 and T10 Waystones; the Gateways and Enigma Chambers need them",
     ],

@@ -18,7 +18,8 @@ type GaugeModel = {
   next: number;
 };
 
-export function gaugeModel(doneIn: number, totalIn: number): GaugeModel {
+/** `showNext: false` for a gauge that isn't where the player is now, so only one place on a page reads as next. */
+export function gaugeModel(doneIn: number, totalIn: number, { showNext = true }: { showNext?: boolean } = {}): GaugeModel {
   const total = Math.max(0, Math.floor(totalIn));
   const done = Math.min(total, Math.max(0, Math.floor(doneIn)));
   if (total === 0) return { done: 0, total: 0, percent: 0, segments: 1, filled: 0, next: -1 };
@@ -32,6 +33,6 @@ export function gaugeModel(doneIn: number, totalIn: number): GaugeModel {
     segments,
     filled,
     // A single segment is the whole track: outlined, it looks complete.
-    next: segments > 1 && filled < segments ? filled : -1,
+    next: showNext && segments > 1 && filled < segments ? filled : -1,
   };
 }

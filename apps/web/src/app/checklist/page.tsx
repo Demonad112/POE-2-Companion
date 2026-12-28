@@ -13,14 +13,13 @@ import { TrialOfChaosPanel } from "@/components/checklist/TrialOfChaosPanel";
 import { EssenceCraftingPanel } from "@/components/checklist/EssenceCraftingPanel";
 import { NextStepCard } from "@/components/checklist/NextStepCard";
 import { ChecklistTools } from "@/components/checklist/ChecklistTools";
-import { AtlasPointsCard } from "@/components/shared/AtlasPointsCard";
 import { ProgressTransfer } from "@/components/checklist/ProgressTransfer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { stepsByPhase } from "@/lib/roadmapOrder";
 import { stepSummaries } from "@/lib/stepSummary";
 import { isShown } from "@/lib/visibleRows";
 
-export const metadata: Metadata = pageMeta('Progression Checklist', 'What to do next, from campaign end to your farming loop. Tick steps as you go.')
+export const metadata: Metadata = pageMeta('Progression Checklist', 'What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go.')
 
 export default function ChecklistPage() {
   return (
@@ -28,9 +27,10 @@ export default function ChecklistPage() {
       <PageHeader
         tool="checklist"
         eyebrow="Endgame roadmap"
+        eyebrowStyle="sentence"
         title="Progression"
         accent="Checklist"
-        description="What to do next, from campaign end to your farming loop. Tick steps as you go."
+        description="What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go."
       />
 
       {/* The checklist flow: overall bar, Up next, Atlas points, the steps, planner, reference blocks.
@@ -38,7 +38,6 @@ export default function ChecklistPage() {
       <div data-links className="flex flex-col gap-5">
         <ChecklistProgressHeader />
         <NextStepCard steps={stepSummaries()} onChecklistPage />
-        <AtlasPointsCard />
 
         {/* One block, so the sticky phase bar lets go where the steps end. */}
         <div className="flex flex-col gap-5">
@@ -61,13 +60,13 @@ export default function ChecklistPage() {
         <ChecklistTools />
 
         <section aria-labelledby="checklist-reference" data-reference="" className="flex flex-col gap-3">
-          <h2 id="checklist-reference" className="label-metric">
+          <h2 id="checklist-reference" className="eyebrow font-semibold">
             Reference
           </h2>
+          <MechanicsPrimer />
           <OneZeroOneChangesPanel />
           <OneZeroZeroCChangesPanel />
           <OneZeroChangesPanel />
-          <MechanicsPrimer />
           <PatchChangesPanel />
           <TrialOfChaosPanel />
           <EssenceCraftingPanel />

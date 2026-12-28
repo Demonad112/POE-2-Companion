@@ -65,12 +65,12 @@ export function planWaystones(highestRaw: number): WaystonePlan {
   if (highest >= 11) backups.push("a few T10");
   if (highest >= MAX_NATURAL_TIER) backups.push("a stock of T15s");
 
+  // Restates `step-waystone-engine` (and the 5-modifier gate) word for word where it can: from T6 you alchemy and
+  // stop at 5 modifiers; below that, magic stones.
   const rolling =
     band === "white"
-      ? "Transmute (magic) everything. Put your best stone into Powerful Map Boss nodes — they're the only way up besides the 3→1 bench."
-      : band === "yellow"
-        ? "Magic on normal nodes, Rare on Powerful Map Boss nodes. Once you have Eons of Domination, a transmuted Overseer Tablet turns a normal node into a Powerful one."
-        : "Alch red maps only if you're short on sustain; run Magic if you're over-sustained. After the full Atlas: Alchemy + 2 Exalts = 6 mods = 3 tablet slots (zero revives).";
+      ? "Transmute (magic) every Waystone. Put your best one in Powerful Map Boss nodes: they and the Forgemaster's Bench are the only ways up a tier."
+      : "Alchemy your Waystones and stop at 5 modifiers: a 6th leaves the map without a revive. Put your best one in Powerful Map Boss nodes; with Eons of Domination, an Overseer Tablet makes any map's boss powerful.";
 
   return {
     highest,

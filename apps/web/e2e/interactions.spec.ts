@@ -46,7 +46,7 @@ test('dashboard sort and row expansion work', async ({ page }) => {
 
 test('"Hide completed" hides a ticked step, and reset clears progress', async ({ page }) => {
   await page.goto('checklist/')
-  const step = page.getByText('Finish campaign, enter the Ziggurat Refuge', { exact: true }).last()
+  const step = page.getByText('Open your first map from the Ziggurat Refuge', { exact: true }).last()
   await page.getByRole('button', { name: /Mark done/ }).click()
   await page.getByRole('checkbox', { name: 'Hide completed' }).check()
   await expect(step).toBeHidden()

@@ -98,7 +98,7 @@ test('a cross-page search result lands on its section', async ({ page }) => {
     return
   }
   await (await openSearch(page)).fill('Ziggurat Refuge')
-  await page.getByRole('dialog').getByText('Finish campaign, enter the Ziggurat Refuge').first().click()
+  await page.getByRole('dialog').getByText('Open your first map from the Ziggurat Refuge').first().click()
   await expect(page).toHaveURL(/checklist\/?#step-campaign-end/)
   await expect(page.locator('#step-campaign-end')).toBeVisible()
 })

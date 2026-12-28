@@ -9,7 +9,7 @@ export interface StepTitle {
 }
 
 export const STEP_TITLES: readonly StepTitle[] = [
-  { id: "step-campaign-end", title: "Finish campaign, enter the Ziggurat Refuge" },
+  { id: "step-campaign-end", title: "Open your first map from the Ziggurat Refuge" },
   { id: "step-atlas-rules", title: "Know the three rules of the Atlas rush" },
   { id: "step-waystone-engine", title: "Run the Waystone engine" },
   { id: "step-precursor-tower", title: "Rush the first Precursor Tower → Ancient Gateway → Burning Monolith" },

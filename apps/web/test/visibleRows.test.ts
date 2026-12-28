@@ -188,6 +188,16 @@ describe("single unverified sentences", () => {
     expect(core("step-chain-ritual")).toEqual([]);
   });
 
+  // CL4: a title that counts its points ("the three rules") shows that many in Basic too.
+  it("show in Basic as many tips as a step's title counts", () => {
+    const words: Record<string, number> = { two: 2, three: 3, four: 4, five: 5 };
+    for (const s of orderedSteps) {
+      const n = words[/\b(two|three|four|five) (rules|things|steps|tips)\b/i.exec(s.title)?.[1]?.toLowerCase() ?? ""];
+      if (!n) continue;
+      expect((s.coreTips ?? []).length + (s.why || s.description ? 1 : 0), s.id).toBeGreaterThanOrEqual(n);
+    }
+  });
+
   it("leave no 'unverified' or 'web-digest' in the text of any shown row", () => {
     const text = JSON.stringify([
       orderedSteps.map((s) => [s.title, s.why, s.description, s.tips, s.actionItems]),

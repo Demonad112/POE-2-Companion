@@ -5,6 +5,7 @@ import { CircleToggle } from "@/components/shared/CircleToggle";
 import { Button } from "@/components/shared/controls";
 import type { StepSummary } from "@/lib/stepSummary";
 import { actionItemKey, useChecklistActions } from "@/hooks/useChecklistActions";
+import { FARM_HREF } from "@/lib/farmAvailability";
 
 /**
  * "What do I do now?" — the first unticked step, with its remaining sub-steps
@@ -34,8 +35,11 @@ export function NextStepCard({
       <div data-surface={surface} className="card h-full p-6">
         <h2 className="font-semibold text-ink">Checklist complete</h2>
         <p className="mt-1 text-sm text-ink-mute">
-          Every step is ticked off. Pick a farm on the Farming Dashboard and keep
-          your Atlas allocation up to date.
+          Every step is ticked off. Pick a farm from the ranked{" "}
+          <Link href={FARM_HREF} className="text-accent underline underline-offset-2">
+            Farm list
+          </Link>{" "}
+          and keep your Atlas allocation up to date.
         </p>
       </div>
     );
@@ -52,7 +56,7 @@ export function NextStepCard({
       className="card relative h-full overflow-hidden p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold tracking-wide text-[var(--accent)] uppercase">
+        <span className="eyebrow font-semibold text-[var(--accent)]">
           Up next · {step.phaseLabel}
         </span>
         <span className="text-xs text-ink-mute">

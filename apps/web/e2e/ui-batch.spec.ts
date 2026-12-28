@@ -21,8 +21,12 @@ test.describe('on a 390 px phone', () => {
   })
 
   test('page headers drop the data line', async ({ page }) => {
-    await page.goto('atlas/')
-    await expect(page.locator('header.page-title .label-metric').last()).toBeHidden()
+    // The line is a <p>; the eyebrow above the title is a <div> with the same class. Atlas has no line at all since
+    // CL11, so check Character, whose line names its source.
+    await page.goto('character/')
+    const line = page.locator('header.page-title p.label-metric')
+    await expect(line).toHaveCount(1)
+    await expect(line).toBeHidden()
   })
 
   test('the essence table stacks instead of scrolling sideways', async ({ page }) => {

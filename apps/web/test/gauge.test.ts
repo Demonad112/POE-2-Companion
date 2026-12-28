@@ -26,3 +26,12 @@ describe("gaugeModel", () => {
     expect(gaugeModel(0, 0)).toEqual({ done: 0, total: 0, percent: 0, segments: 1, filled: 0, next: -1 });
   });
 });
+
+// CL6: only the phase that holds the next step outlines a "next" segment, so one place reads as next.
+describe("gaugeModel without a next segment", () => {
+  it("marks none when the caller says this isn't where the player is", () => {
+    expect(gaugeModel(0, 4, { showNext: false })).toMatchObject({ filled: 0, next: -1 });
+    expect(gaugeModel(2, 4, { showNext: false })).toMatchObject({ filled: 2, next: -1 });
+    expect(gaugeModel(2, 4)).toMatchObject({ next: 2 });
+  });
+});

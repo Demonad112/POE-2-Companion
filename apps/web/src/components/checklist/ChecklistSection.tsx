@@ -53,7 +53,7 @@ export function ChecklistSection({
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-balance text-ink">{label}</span>
           <span className="mt-1.5 block">
-            <Gauge done={done} total={steps.length} label={`${label} progress`} hideLabel size="sm" />
+            <Gauge done={done} total={steps.length} label={`${label} progress`} hideLabel size="sm" showNext={current} />
           </span>
         </span>
         <svg

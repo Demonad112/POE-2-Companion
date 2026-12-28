@@ -71,10 +71,11 @@ export function MechanicsPrimer() {
   );
 }
 
-function FactList({ facts }: { facts: PrimerFact[] }) {
+/** Only confirmed facts show (`isShown`), like every other guide row. */
+export function FactList({ facts }: { facts: PrimerFact[] }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
-      {facts.map((fact) => (
+      {facts.filter(isShown).map((fact) => (
         <div key={fact.id} id={fact.id} className="scroll-mt-24">
           <dt className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-ink">
             {FACT_ICON[fact.id] ? (

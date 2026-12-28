@@ -29,7 +29,7 @@ export function TrialOfChaosPanel() {
         </ul>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">Take: free or buffs loot</h3>
+            <h3 className="mb-1 text-xs font-semibold text-ink-mute">Take: free or buffs loot</h3>
             <ul className="space-y-1">
               {free.map((m) => (
                 <li key={m.name}>
@@ -40,7 +40,7 @@ export function TrialOfChaosPanel() {
             </ul>
           </div>
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-danger">Avoid: run-killers</h3>
+            <h3 className="mb-1 text-xs font-semibold text-danger">Avoid: run-killers</h3>
             <ul className="space-y-1">
               {avoid.map((m) => (
                 <li key={m.name}>
@@ -52,7 +52,7 @@ export function TrialOfChaosPanel() {
           </div>
         </div>
         <div>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-mute">Wagers</h3>
+          <h3 className="mb-1 text-xs font-semibold text-ink-mute">Wagers</h3>
           <ul className="list-disc space-y-1 pl-5 text-ink-dim">
             {trialOfChaosWagers.filter(isShown).map((w) => (
               <li key={w.text}>{w.text}</li>

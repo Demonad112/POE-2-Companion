@@ -31,9 +31,11 @@
   .phase-rail-hide {
     white-space: nowrap;
   }
-  @media (width < 361px) {
+  /* Phones show the number and n/total only (the names start at 768px), so all six phases fit at 390 px without
+     scrolling; the gauge is decorative there, the chip text already says n/total (CL5). */
+  @media (width < 768px) {
     .phase-chip-gauge {
-      width: 1.5rem;
+      display: none;
     }
   }
 

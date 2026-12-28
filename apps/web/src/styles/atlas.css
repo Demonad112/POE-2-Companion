@@ -374,7 +374,9 @@
 }
 .atlas-map,
 .atlas-map-skeleton {
-  height: max(24rem, calc(100dvh - var(--atlas-bar-h)));
+  /* 1px of slack: the stage can sit a fraction of a pixel below the top after a scroll (the page above it has
+     fractional heights), which pushed the map's bottom edge 0.4px past the screen at 1440 x 900. */
+  height: max(24rem, calc(100dvh - var(--atlas-bar-h) - 1px));
 }
 .atlas-list {
   grid-area: list;
