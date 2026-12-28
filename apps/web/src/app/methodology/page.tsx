@@ -435,8 +435,10 @@ export default function AboutTheDataPage() {
               danger ratings (0 to 3 per defence layer) came from a fact-check of patch 0.5.5 and are relative judgements.
               1.0 rules (checked 2026-12-20): tablets go in the Map Device, and the Waystone’s modifier count opens 1 to 3
               slots (0–2 mods: 1, 3–5: 2, 6+: 3). A City map takes a 4th with History of the Precursors, at 25% less tablet
-              effect. Most tablet values were read on poe2db on 2026-12-22. Waystone values and the other tablet values are
-              still 0.5.5 rolls. Spawn weights aren’t available, so roll odds aren’t modelled, and
+              effect. Tablet values were read on poe2db on 2026-12-22, and the Remnant chance on 1.0.0 game data on
+              2026-12-27; six 0.5.5 tablet mods that 1.0 dropped are gone. Waystone danger mods carry their 1.0 tiers
+              (checked 2026-12-28); the Waystone reward mods and Inaction are still 0.5.5 rolls. Spawn weights aren’t
+              available, so roll odds aren’t modelled, and
               the danger scale was never calibrated against run logs.
             </p>
             <p>
