@@ -6,6 +6,8 @@
  * penetration → crit chance and bonus → attack speed → DPS. Output names match PoB's (`TotalDPS`, `AverageHit`,
  * `Speed`, `CritChance`, `CritMultiplier`, `HitChance`, `<Type>HitAverage`).
  *
+ * Two weapons of one type run a pass each.
+ *
  * Not ported, by contract: ailments and damage over time, minions, totems/mines, triggered skills, spells
  * (their base damage is a per-level table of its own). A trap's hit is an attack to PoB, so it is ported.
  */
@@ -56,12 +58,22 @@ export interface PassSkill {
   types?: readonly string[]
   /** The hit can't be evaded, whatever the accuracy. */
   alwaysHits?: boolean
+  /** With two weapons it strikes with both at once: twice the damage per attack. */
+  doubleHits?: boolean
   /** `[from, to, percent]` conversions the skill itself carries. */
   conversion: [DamageType, DamageType, number][]
 }
 
+/** The second weapon of the same type: PoB runs one pass per hand, with that hand's weapon and accuracy. */
+export interface OffHand {
+  weapon: Weapon
+  mods: readonly Mod[]
+  accuracy?: number
+}
+
 export interface PassInput {
   weapon: Weapon | null
+  offHand?: OffHand
   skill: PassSkill
   mods: readonly Mod[]
   conds: ReadonlySet<string>
@@ -135,7 +147,28 @@ const round2 = (n: number): number => Math.round(n * 100) / 100
 export const INEVITABLE_CRIT_BONUS_PER_REROLL = -50
 const cap = (t: DamageType): string => t[0]!.toUpperCase() + t.slice(1)
 
+/**
+ * The skill's figures. With two weapons the hands alternate (PoB CalcOffence `combineStat`): the attack rate is the
+ * harmonic mean of the two, and damage, hit chance and crit are their averages.
+ */
 export function calcPass(input: PassInput): PassOutput {
+  const { offHand, ...main } = input
+  if (!offHand) return handPass(input)
+  const a = handPass(main)
+  const b = handPass({ ...main, ...offHand })
+  const out: PassOutput = {}
+  for (const key of Object.keys(a)) out[key] = (a[key]! + b[key]!) / 2
+  out.Speed = 2 / (1 / a.Speed! + 1 / b.Speed!)
+  // A hand's damage counts as often as it lands, so the two are weighted by their own hit chance.
+  const landed = (a.AverageDamage! * a.HitChance! + b.AverageDamage! * b.HitChance!) / 2
+  out.AverageDamage = landed / out.HitChance!
+  const hitSpeed = input.skill.minHitTime ? Math.min(out.Speed, 1 / input.skill.minHitTime) : out.Speed
+  // PoB: a skill that hits with both weapons is "100% more" DPS; its attack rate stays.
+  out.TotalDPS = (landed / 100) * hitSpeed * (input.skill.doubleHits ? 2 : 1)
+  return out
+}
+
+function handPass(input: PassInput): PassOutput {
   const { skill, weapon } = input
   const list = new ModList(input.mods)
   const ctx: SkillContext = {
