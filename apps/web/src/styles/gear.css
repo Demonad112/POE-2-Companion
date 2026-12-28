@@ -52,8 +52,8 @@
 }
 .waystone > span {
   position: relative;
-  font-family: var(--font-label);
-  font-size: var(--fs-micro);
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   line-height: 1;
   color: var(--accent);
 }
@@ -121,11 +121,9 @@
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   border-top: 1px solid var(--accent-line);
   color: var(--accent);
-  font-family: var(--font-label);
-  font-size: var(--fs-11);
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 .relic-slot[data-muted] {
   opacity: 0.55;
@@ -151,6 +149,7 @@
 /* --- Item card ------------------------------------------------------------------------------------------- */
 .gcard {
   border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--sunken);
 }
 .route > li[data-next] > .gcard {
@@ -174,8 +173,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px 20px;
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
   color: var(--ink-dim);
 }
 .gcard-sum b {
@@ -193,7 +193,7 @@
 }
 .gline {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 2px 10px;
   padding: 6px 8px;
@@ -213,18 +213,15 @@
   font-style: italic;
 }
 .gline-tier {
-  font-family: var(--font-label);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
 }
 .gline-mark {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-label);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   color: var(--ink-dim);
 }
 .gline-mark > i {
@@ -233,6 +230,7 @@
   width: 18px;
   height: 18px;
   border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
   color: var(--accent);
   font-style: normal;
 }
@@ -299,15 +297,15 @@
   background: transparent;
 }
 .trail-date {
-  font-family: var(--font-label);
-  font-size: var(--fs-micro);
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   color: var(--ink-mute);
 }
 .trail-stop[data-latest] .trail-date {
   color: var(--accent);
 }
 .trail-delta {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-14);
 }
 @media (width < 640px) {

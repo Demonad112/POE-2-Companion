@@ -2,10 +2,10 @@
    The Overview itself is v2 (styles/overview-v2.css). */
 .bc {
   position: relative;
-  border: 1px solid var(--line);
-  border-top-color: var(--line-strong);
-  background: var(--surface);
-  box-shadow: var(--lift-raised);
+  border: 1px solid var(--line-gold);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--card-hi), var(--card));
+  box-shadow: var(--card-v2);
   padding: 20px;
 }
 @media (width >= 981px) {

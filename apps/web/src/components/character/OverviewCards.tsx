@@ -22,13 +22,13 @@ function SpareToTrade({ analysis }: { analysis: Analysis }) {
       {spare.length ? (
         <ul className="mt-3 grid grid-cols-2 gap-3 min-[621px]:grid-cols-4">
           {spare.map((r) => (
-            <li key={r.type} className="border border-line border-l-[3px] border-l-warn bg-sunken/65 px-3.5 py-3">
+            <li key={r.type} className="rounded border border-line bg-sunken/65 px-3.5 py-3">
               <span className="flex items-center gap-2">
                 <Diamond type={r.type} />
                 <span className="serif-label">{cap(r.type)}</span>
               </span>
-              <span className="tabular mt-2 block font-mono text-3xl leading-none text-ink">+{fmt(r.overCap)}</span>
-              <span className="mt-1.5 block font-mono text-sm text-warn">over cap</span>
+              <span className="tabular mt-2 block text-3xl leading-none text-ink">+{fmt(r.overCap)}</span>
+              <span className="mt-1.5 block text-sm text-warn">over cap</span>
             </li>
           ))}
         </ul>

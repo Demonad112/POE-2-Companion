@@ -16,11 +16,11 @@ const TONE_TEXT: Record<Tone, string> = {
   accent: 'text-accent',
 }
 
-/** Uppercase status chip, border-only so it never competes with a filled bar. */
+/** Status chip, border-only so it never competes with a filled bar. */
 export function StatusChip({ tone = 'muted', children }: { tone?: Tone; children: React.ReactNode }) {
   return (
     <span
-      className={`shrink-0 border border-current px-1.5 py-px text-[length:var(--fs-11)] font-bold tracking-wider uppercase ${TONE_TEXT[tone]}`}
+      className={`chip shrink-0 border-current ${TONE_TEXT[tone]}`}
     >
       {children}
     </span>

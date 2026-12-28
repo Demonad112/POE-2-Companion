@@ -25,6 +25,7 @@ import {
   type WaystoneRow,
 } from '@poe2/core'
 import { Empty, fmt } from './ui'
+import { Chevron } from '@/components/shared/Accordion'
 import { Input, Select } from '@/components/shared/controls'
 import { dataUrl } from '@/lib/basePath'
 
@@ -53,11 +54,23 @@ function LimitLine({ children }: { children: string }) {
   )
 }
 
-/** One tier. The recommended tier (core's `best`) is lit in gold wash with its tier in gold; risk tints the figure, never a side strip. */
-function TierRow({ row, best }: { row: WaystoneRow; best: boolean }) {
+/** The one risk every row shares, or null when they differ. */
+export function sharedRisk(rows: readonly Pick<WaystoneRow, 'risk' | 'band'>[]): { risk: number; band: RiskBand } | null {
+  const first = rows[0]
+  return first && rows.every((r) => r.risk === first.risk && r.band === first.band) ? { risk: first.risk, band: first.band } : null
+}
+
+/** Nothing at zero; from there up at least a sliver, so a small risk is still seen. */
+export const riskWidth = (risk: number): string => (risk <= 0 ? '0%' : `${Math.max(risk, 2)}%`)
+
+/**
+ * One tier. The recommended tier (core's `best`) is lit in gold wash with its tier in gold; risk tints the figure, never
+ * a side strip. When every tier shown carries the same risk, one line above says it and the rows drop theirs.
+ */
+function TierRow({ row, best, riskSaid }: { row: WaystoneRow; best: boolean; riskSaid: boolean }) {
   return (
     <li
-      className={`grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] items-center gap-2 border-b border-line py-3 pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3 ${best ? 'bg-accent-soft' : ''}`}
+      className={`grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] items-center gap-2 border-b border-line ${riskSaid ? 'py-2' : 'py-3'} pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3 ${best ? 'bg-accent-soft' : ''}`}
       data-best={best ? '' : undefined}
       aria-label={`Tier ${row.tier}, area level ${row.areaLevel}: ${BAND_WORD[row.band].toLowerCase()} risk, ${row.risk}%. XP lost ${xpLostLabel(row.xpLost)}.${best ? ' Recommended.' : ''}`}
     >
@@ -70,18 +83,22 @@ function TierRow({ row, best }: { row: WaystoneRow; best: boolean }) {
         </div>
       </div>
       <div aria-hidden>
-        <div className="flex justify-between text-xs">
-          <span className={`eyebrow ${BAND_TEXT[row.band]}`}>
-            {BAND_WORD[row.band]} risk
-          </span>
-          <span className="tabular font-mono text-ink">{row.risk}%</span>
-        </div>
-        <div className="mt-1.5 h-1.5 bg-line">
-          <div className={`h-1.5 ${BAND_FILL[row.band]}`} style={{ width: `${Math.max(row.risk, 2)}%` }} />
-        </div>
+        {riskSaid ? null : (
+          <>
+            <div className="flex justify-between text-xs">
+              <span className={`eyebrow ${BAND_TEXT[row.band]}`}>
+                {BAND_WORD[row.band]} risk
+              </span>
+              <span className="tabular text-ink">{row.risk}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full bg-line">
+              <div className={`h-1.5 rounded-full ${BAND_FILL[row.band]}`} style={{ width: riskWidth(row.risk) }} />
+            </div>
+          </>
+        )}
       </div>
       <div aria-hidden className="text-right">
-        <div className={`tabular font-mono text-base ${xpLostTone(row.xpLost)}`}>{xpLostLabel(row.xpLost)}</div>
+        <div className={`tabular text-base ${xpLostTone(row.xpLost)}`}>{xpLostLabel(row.xpLost)}</div>
         <div className="eyebrow text-[length:var(--fs-11)]">XP lost</div>
       </div>
     </li>
@@ -142,6 +159,8 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
   const shownIndex = group !== null && group < groups.length ? group : defaultGroup
   const shown = groups[shownIndex] ?? []
   const groupLabel = (g: WaystoneRow[]) => `T${g[0]!.tier}–T${g.at(-1)!.tier}`
+  const same = sharedRisk(shown)
+  const sameScope = sharedRisk(plan.rows) ? `all ${plan.rows.length} tiers` : `every tier from ${groupLabel(shown).replace('–', ' to ')}`
 
   const verdict =
     plan.runFrom !== null && plan.runTo !== null ? (
@@ -172,7 +191,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
   const nextTier = plan.riskLimitTier !== null ? plan.riskLimitTier + 1 : null
 
   return (
-    <section data-surface="data" className="card" aria-label={TITLE} id="headroom">
+    <section data-surface="data" className="card min-w-0" aria-label={TITLE} id="headroom">
       {head}
       <p className="title-sentence mt-3 text-[length:var(--fs-22)] leading-tight" data-testid="headroom-verdict">
         {verdict}
@@ -202,16 +221,21 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
             inputMode="numeric"
             min={1}
             max={100}
-            className="tabular w-20 font-mono"
+            className="tabular w-20"
             value={levelText}
             onChange={(e) => setLevelText(e.target.value)}
           />
         </div>
       </div>
 
+      {same ? (
+        <p className="mt-4 text-sm text-ink" data-testid="headroom-same-risk">
+          <span className={BAND_TEXT[same.band]}>{BAND_WORD[same.band]} risk</span> ({same.risk}%) at {sameScope}.
+        </p>
+      ) : null}
       <div aria-hidden className="label-metric mt-5 grid grid-cols-[3.5rem_minmax(0,1fr)_4rem] gap-2 pr-2 pl-3 sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem] sm:gap-3">
         <span>Tier</span>
-        <span>{character ? 'Risk for you' : 'General risk'}</span>
+        <span>{same ? '' : character ? 'Risk for you' : 'General risk'}</span>
         <span className="text-right">XP lost</span>
       </div>
       <ol className="mt-1 border-t border-line" aria-label={`Waystone tiers ${groupLabel(shown)}`}>
@@ -219,40 +243,11 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
           const items = []
           if (row.tier === plan.xpLimitTier)
             items.push(<LimitLine key={`xp${row.tier}`}>{`XP limit: below loses ${pct(1 - XP_WORTH_FLOOR)}+`}</LimitLine>)
-          items.push(<TierRow key={row.tier} row={row} best={row.tier === plan.best} />)
+          items.push(<TierRow key={row.tier} row={row} best={row.tier === plan.best} riskSaid={same !== null} />)
           if (row.tier === plan.riskLimitTier) items.push(<LimitLine key={`r${row.tier}`}>Risk limit: above needs more</LimitLine>)
           return items
         })}
       </ol>
-
-      <ul className="eyebrow mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[length:var(--fs-11)]">
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-2.5 bg-good" /> Low 0%
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-2.5 bg-warn" /> Some 1–99%
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-2.5 bg-danger" /> High 100%
-        </li>
-      </ul>
-
-      <p className="mt-4 max-w-prose border-l-2 border-accent pl-3 text-sm leading-relaxed text-ink-dim">
-        {character ? (
-          <>
-            {say('Risk is how close a tier comes to your lowest maximum hit,')} against a plain monster. <b className="font-semibold text-ink">0%</b>: a
-            plain monster&rsquo;s hit would have to be {COMFORT_THRESHOLDS.comfortable} times harder to kill you, so rares and map mods
-            still leave room. <b className="font-semibold text-ink">100%</b>: under {COMFORT_THRESHOLDS.dangerous} times, one rare or a bad
-            mod can kill you.
-          </>
-        ) : (
-          <>
-            With no character, risk only counts how far the map is above your level:{' '}
-            <b className="font-semibold text-ink">+{REFERENCE_RISK_PER_LEVEL}%</b> per level,{' '}
-            <b className="font-semibold text-ink">100%</b> at {Math.ceil(100 / REFERENCE_RISK_PER_LEVEL)} levels over.
-          </>
-        )}
-      </p>
 
       {character && nextTier !== null ? (
         <div className="mt-5 border-t border-line-strong pt-4" data-testid="headroom-needs">
@@ -261,7 +256,7 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
             {plan.needs.map((n) => (
               <li key={`${n.stat}${n.tier}`} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 border-b border-line py-2.5">
                 <span className="font-semibold text-ink">{n.stat}</span>
-                <span className="tabular font-mono text-warn">{needValue(n)}</span>
+                <span className="tabular text-warn">{needValue(n)}</span>
                 <span className="text-[length:var(--fs-14)] text-ink-dim">
                   {n.tier !== null ? `Gets T${n.tier} to low risk. ` : ''}
                   {n.note}
@@ -287,8 +282,10 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
         </div>
       ) : null}
 
-      <details className="mt-4 border border-line">
-        <summary className="flex cursor-pointer items-center px-4 text-sm text-ink-dim">Show all {plan.rows.length} tiers as a table</summary>
+      <details className="group mt-4 rounded border border-line">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 text-sm text-ink-dim [&::-webkit-details-marker]:hidden">
+          <Chevron />
+          Show all {plan.rows.length} tiers as a table</summary>
         <div className="overflow-x-auto border-t border-line">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">Risk and XP lost by waystone tier</caption>
@@ -303,10 +300,10 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
             <tbody>
               {plan.rows.map((r) => (
                 <tr key={r.tier} className="border-t border-line">
-                  <th scope="row" className="tabular px-4 py-2 text-left font-mono font-normal">{r.tier}</th>
-                  <td className="tabular px-4 py-2 font-mono">{r.areaLevel}</td>
-                  <td className={`tabular px-4 py-2 text-right font-mono ${BAND_TEXT[r.band]}`}>{r.risk}%</td>
-                  <td className="tabular px-4 py-2 text-right font-mono">{xpLostLabel(r.xpLost)}</td>
+                  <th scope="row" className="tabular px-4 py-2 text-left font-normal">{r.tier}</th>
+                  <td className="tabular px-4 py-2">{r.areaLevel}</td>
+                  <td className={`tabular px-4 py-2 text-right ${BAND_TEXT[r.band]}`}>{r.risk}%</td>
+                  <td className="tabular px-4 py-2 text-right">{xpLostLabel(r.xpLost)}</td>
                 </tr>
               ))}
             </tbody>
@@ -314,37 +311,73 @@ export function Headroom({ defense, level }: { defense: DefenseSummary | null; l
         </div>
       </details>
 
-      <div className="mt-4 border border-warn/40 bg-warn/5 p-3">
-        <h4 className="text-[length:var(--fs-11)] font-medium tracking-wide text-warn uppercase">A death costs {pct(DEATH_XP_LOSS)} of a level</h4>
-        <p className="mt-1.5 text-xs leading-relaxed text-ink-dim">
-          In waystones a death takes {pct(DEATH_XP_LOSS)} of the XP needed for your next level. The bar stops at 0%; you never lose a level.
-        </p>
-      </div>
-
-      {report && character ? (
-        <div className="mt-2 border border-warn/40 bg-warn/5 p-3">
-          <h4 className="text-[length:var(--fs-11)] font-medium tracking-wide text-warn uppercase">Upper bound, not a safety verdict</h4>
-          <ul className="mt-1.5 space-y-1">
-            <li className="text-xs leading-relaxed text-ink-dim">{report.caveats[0]}</li>
-            <li className="text-xs leading-relaxed text-ink-dim">
-              {say('Your weakest side is')} {report.lowestMaximumHitType}: a{' '}
-              <span className="tabular font-mono text-ink">{fmt(report.lowestMaximumHit)}</span> hit kills you. Other damage types have more
-              room.
+      {character ? <p className="mt-4 text-sm text-ink-dim">Measured against a plain monster. Rares, uniques and map mods hit harder.</p> : null}
+      <details className="group mt-3 rounded border border-line">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 text-sm text-ink-dim [&::-webkit-details-marker]:hidden">
+          <Chevron />
+          How risk is worked out, and what a death costs</summary>
+        <div className="border-t border-line p-4">
+          <ul className="eyebrow flex flex-wrap gap-x-4 gap-y-1 text-[length:var(--fs-11)]">
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block size-2.5 rounded-sm bg-good" /> Low 0%
             </li>
-            <li className="text-xs leading-relaxed text-ink-dim">
-              Low ({COMFORT_THRESHOLDS.comfortable}× or more) and high (under {COMFORT_THRESHOLDS.dangerous}×) risk, and the{' '}
-              {pct(XP_WORTH_FLOOR)} XP limit, are this project&rsquo;s judgement, not game constants.
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block size-2.5 rounded-sm bg-warn" /> Some 1–99%
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block size-2.5 rounded-sm bg-danger" /> High 100%
             </li>
           </ul>
-        </div>
-      ) : null}
 
-      {report?.unresolved.map((u) => (
-        <div key={u.question} className="mt-2 bg-sunken p-3">
-          <h4 className="text-xs font-medium text-ink-dim">{u.question}</h4>
-          <p className="mt-1 text-xs leading-relaxed text-ink-mute">{u.missing}</p>
+          <p className="mt-4 max-w-prose border-l-2 border-accent pl-3 text-sm leading-relaxed text-ink-dim">
+            {character ? (
+              <>
+                {say('Risk is how close a tier comes to your lowest maximum hit,')} against a plain monster. <b className="font-semibold text-ink">0%</b>: a
+                plain monster&rsquo;s hit would have to be {COMFORT_THRESHOLDS.comfortable} times harder to kill you, so rares and map mods
+                still leave room. <b className="font-semibold text-ink">100%</b>: under {COMFORT_THRESHOLDS.dangerous} times, one rare or a bad
+                mod can kill you.
+              </>
+            ) : (
+              <>
+                With no character, risk only counts how far the map is above your level:{' '}
+                <b className="font-semibold text-ink">+{REFERENCE_RISK_PER_LEVEL}%</b> per level,{' '}
+                <b className="font-semibold text-ink">100%</b> at {Math.ceil(100 / REFERENCE_RISK_PER_LEVEL)} levels over.
+              </>
+            )}
+          </p>
+          <div className="mt-4 rounded border border-warn/40 bg-warn/5 p-3">
+            <h4 className="text-sm font-medium text-warn">A death costs {pct(DEATH_XP_LOSS)} of a level</h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-dim">
+              In waystones a death takes {pct(DEATH_XP_LOSS)} of the XP needed for your next level. The bar stops at 0%; you never lose a level.
+            </p>
+          </div>
+
+          {report && character ? (
+            <div className="mt-2 rounded border border-warn/40 bg-warn/5 p-3">
+              <h4 className="text-sm font-medium text-warn">Upper bound, not a safety verdict</h4>
+              <ul className="mt-1.5 space-y-1">
+                <li className="text-xs leading-relaxed text-ink-dim">{report.caveats[0]}</li>
+                <li className="text-xs leading-relaxed text-ink-dim">
+                  {say('Your weakest side is')} {report.lowestMaximumHitType}: a{' '}
+                  <span className="tabular text-ink">{fmt(report.lowestMaximumHit)}</span> hit kills you. Other damage types have more
+                  room.
+                </li>
+                <li className="text-xs leading-relaxed text-ink-dim">
+                  Low ({COMFORT_THRESHOLDS.comfortable}× or more) and high (under {COMFORT_THRESHOLDS.dangerous}×) risk, and the{' '}
+                  {pct(XP_WORTH_FLOOR)} XP limit, are this project&rsquo;s judgement, not game constants.
+                </li>
+              </ul>
+            </div>
+          ) : null}
+
+          {report?.unresolved.map((u) => (
+            <div key={u.question} className="mt-2 rounded bg-sunken p-3">
+              <h4 className="text-xs font-medium text-ink-dim">{u.question}</h4>
+              <p className="mt-1 text-xs leading-relaxed text-ink-mute">{u.missing}</p>
+            </div>
+          ))}
         </div>
-      ))}
+      </details>
     </section>
   )
 }

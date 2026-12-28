@@ -19,7 +19,8 @@ import {
   type WhatIfOverrides,
 } from '@poe2/core'
 import { useSay } from '@/lib/characterSlot'
-import { Panel, Tag, fmt } from '../ui'
+import { Tag, fmt } from '../ui'
+import { Accordion } from '../shared/Accordion'
 import { Button, Range } from '../shared/controls'
 import { CountUp } from '../shared/CountUp'
 
@@ -140,17 +141,16 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
   }
 
   return (
-    <Panel
-      title="What-if resistances"
-      subtitle="Move a slider or tick a suggested re-craft. The estimate re-runs the same grade and findings; nothing is saved."
-      action={
-        // aria-disabled, not disabled: a disabled button drops keyboard focus to <body> the moment Reset runs.
+    <Accordion id="what-if-fold" title="What-if resistances" summary="Move a resistance and see the largest hit and grade change">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="max-w-3xl text-xs leading-relaxed text-ink-dim">
+          Move a slider or tick a suggested re-craft. The estimate re-runs the same grade and findings; nothing is saved.
+        </p>
+        {/* aria-disabled, not disabled: a disabled button drops keyboard focus to <body> the moment Reset runs. */}
         <Button size="sm" onClick={reset} aria-disabled={!changed && !ticked.size}>
           Reset
         </Button>
-      }
-      className="scroll-mt-24"
-    >
+      </div>
       {/* minmax(0, 1fr): without it the one column grows to its widest child and runs off a 280 px screen (C6). */}
       <div id="what-if" className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div className="space-y-1">
@@ -165,7 +165,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                     <span className={`size-2.5 ${COLOR[t]}`} aria-hidden />
                     {t}
                   </span>
-                  <span className="tabular font-mono text-xs text-ink-dim">
+                  <span className="tabular text-xs text-ink-dim">
                     {start === null ? (
                       'not reported'
                     ) : (
@@ -192,7 +192,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
 
         <div aria-live="polite" className="space-y-3">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2">
-            <div className="min-w-0 border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 rounded border border-line bg-surface-sunken p-3">
               <div className="label-metric">Largest hit</div>
               <div className="mt-1 text-lg font-semibold">
                 <Delta before={d0.lowestMaximumHit} after={d1.lowestMaximumHit} />
@@ -201,7 +201,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                 {d1.lowestMaximumHitType ?? 'unknown'} kills first
               </div>
             </div>
-            <div className="min-w-0 border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 rounded border border-line bg-surface-sunken p-3">
               <div className="label-metric">Grade</div>
               <div className="mt-1 text-lg font-semibold">
                 <span className={grade(analysis) === grade(after) ? '' : 'text-ink-mute'}>
@@ -221,7 +221,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                 Defence <CountUp value={defenceScore(after)} format={fmtDefence} />
               </div>
             </div>
-            <div className="min-w-0 border border-line bg-surface-sunken p-3">
+            <div className="min-w-0 rounded border border-line bg-surface-sunken p-3">
               <div className="label-metric">Findings</div>
               <div className="mt-1 text-lg font-semibold">
                 <Delta before={f0.length} after={f1.length} />
@@ -251,7 +251,7 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
                       />
                     ) : null}
                   </span>
-                  <span className="ml-auto text-right font-mono">
+                  <span className="ml-auto tabular text-right">
                     <Delta before={was} after={h.value} />
                   </span>
                   {h.isLowest ? <Tag tone="warn">weakest</Tag> : null}
@@ -314,6 +314,6 @@ export function WhatIfPanel({ analysis, options }: { analysis: Analysis; options
           </ul>
         </fieldset>
       ) : null}
-    </Panel>
+    </Accordion>
   )
 }

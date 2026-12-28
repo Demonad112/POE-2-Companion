@@ -36,6 +36,7 @@
   padding: 10px;
   border: 1px solid color-mix(in srgb, var(--edge) 45%, var(--line));
   border-bottom: 2px solid var(--edge);
+  border-radius: var(--radius);
   background:
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--edge) 10%, transparent), transparent 70%),
     var(--sunken);
@@ -55,11 +56,13 @@
     0 0 18px -6px var(--accent);
 }
 .relic-slot-label {
-  font-family: var(--font-label);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   color: var(--ink-mute);
+}
+/* Clear of the notch in the corner. */
+.relic-slot:has(.relic-notch) .relic-slot-label {
+  padding-right: 14px;
 }
 .relic-slot-name {
   font-family: var(--font-heading);
@@ -81,10 +84,11 @@
   place-items: center;
   width: 22px;
   height: 22px;
+  border-radius: 0 var(--radius) 0 var(--radius-sm);
   background: var(--gold-gradient);
   color: var(--on-accent);
-  font-family: var(--font-label);
-  font-size: var(--fs-micro);
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   font-weight: 700;
 }
 .relic-detail {
@@ -139,7 +143,7 @@
 }
 .relic-ring-gem > span {
   transform: rotate(-45deg);
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-16);
   font-weight: 700;
   color: var(--on-accent);

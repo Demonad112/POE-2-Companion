@@ -1,6 +1,6 @@
 /* Damage tab (Phase C, DESIGN.md "Split damage bar"): the primary skill leads with its name large in gold foil, its
-   hit DPS large in mono and a tall split bar with the legend set over its segments; other skills are compact rows
-   scaled to it. Square corners; figures in tabular mono. */
+   hit DPS large and a tall split bar with the legend set over its segments; other skills are compact rows
+   scaled to it. Figures in Inter, tabular. */
 .dm-primary {
   display: flex;
   flex-direction: column;
@@ -32,8 +32,6 @@
   font-weight: 700;
   font-size: var(--fs-36);
   line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 @media (width >= 621px) {
@@ -61,7 +59,7 @@
   }
 }
 .dm-hit-value {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--fs-36);
   line-height: 1;
@@ -95,7 +93,7 @@
   container-type: inline-size;
 }
 .dm-seg-pct {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-16);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -112,10 +110,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-label);
-  font-size: var(--fs-11);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
   color: var(--ink-mute);
 }
 .etrough.dm-tall {

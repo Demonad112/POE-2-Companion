@@ -3,7 +3,11 @@
 import type { Analysis } from '@poe2/core'
 import { useSay } from '@/lib/characterSlot'
 import { ENGINE_DOWNLOAD } from '@/lib/pobEngineBrowser'
-import { startPobEngine, usePobEngineStatus } from '@/lib/usePobEngine'
+import { startPobEngine, usePobEngineStatus, type PobEngineStatus } from '@/lib/usePobEngine'
+
+/** True until the engine's figures are on the page: it is running, or it has answered and the analysis hasn't used it yet. */
+export const isCalculating = (a: Pick<Analysis, 'source' | 'engine'>, status: PobEngineStatus): boolean =>
+  a.source === 'pob-export' && (status.status === 'loading' || (status.status === 'ready' && a.engine === null))
 
 /** Phones: starts the calculator, naming what it costs. One tap covers every code loaded in this visit. */
 export function StartEngineButton() {

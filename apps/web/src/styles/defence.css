@@ -21,6 +21,7 @@
   padding: 14px 16px;
   background: var(--sunken);
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
 }
 .df-step[data-danger] {
   border-color: color-mix(in srgb, var(--danger) 55%, transparent);
@@ -36,7 +37,7 @@
   min-width: 0;
 }
 .df-fig-value {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--fs-22);
   line-height: 1;
@@ -97,7 +98,7 @@
   color: var(--ink-mute);
 }
 .df-gap-num {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -191,11 +192,12 @@
 }
 .df-tips li::before {
   content: counter(df-tip);
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-12);
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   border: 1px solid var(--accent-line);
+  border-radius: var(--radius-pill);
   height: 24px;
   display: grid;
   place-items: center;

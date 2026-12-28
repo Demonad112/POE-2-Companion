@@ -1,4 +1,6 @@
-# Character page critique: what is left
+# Character page critique: finished
+
+All five parts are done. Delete this file when `docs/state/` is folded into `STATE.md`, which still links here.
 
 A critique of `/character/` (Builds, analysis, Compare) at 390 and 1440 px on 2026-12-27 gave 23 findings, fixed in five parts. P1 misleads or blocks, P2 slows, P3 is polish. CHAR numbers have no link to C1 to C18 in the 2026-12-26 audit.
 
@@ -9,8 +11,8 @@ Rules: the page keeps its layout and findings are fixed in place (Addy, 2026-12-
 | 1. One first fix | CHAR-8, 9, 10, 15 | Merged (#202) |
 | 2. Compare | CHAR-1 to 6 | Merged (#203) |
 | 3. Header and grades | CHAR-7, 11, 12, 13, 14 and two extras | Merged (#205) |
-| 4. Builds list | CHAR-23 | Done in `docs/state/2026-12-28-builds-list-grades.md` |
-| 5. Other tabs | CHAR-16 to 22 | **Next** |
+| 4. Builds list | CHAR-23 | Merged (#206) |
+| 5. Other tabs | CHAR-16 to 22 | Done in `docs/state/2026-12-28-lucid-carson-8oe45w.md` |
 
 ## Part 5: other tabs
 

@@ -1,6 +1,26 @@
 import type { ReactNode } from "react";
 import { LazyMount } from "./LazyMount";
 
+/** The fold's arrow; its <details> carries the `group` class. */
+export function Chevron() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="size-3.5 shrink-0 text-ink-mute transition-transform group-open:rotate-90 group-open:text-[var(--accent)]"
+    >
+      <path
+        d="M7.5 5l5 5-5 5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * A collapsible section built on native <details>.
  *
@@ -53,20 +73,7 @@ export function Accordion({
       data-surface="data" className="card group min-w-0 overflow-clip transition-[border-color,box-shadow,transform]"
     >
       <summary className="relative flex cursor-pointer list-none items-center gap-3 transition-colors hover:bg-white/[0.03] [--focus-offset:-2px] [&::-webkit-details-marker]:hidden">
-        <svg
-          viewBox="0 0 20 20"
-          fill="none"
-          aria-hidden="true"
-          className="size-3.5 shrink-0 text-ink-mute transition-transform group-open:rotate-90 group-open:text-[var(--accent)]"
-        >
-          <path
-            d="M7.5 5l5 5-5 5"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Chevron />
 
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

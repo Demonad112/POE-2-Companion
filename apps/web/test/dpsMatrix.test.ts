@@ -29,6 +29,8 @@ dps.hitSkills = dps.skills
 
 const damage = { rows: [{ tier: 16, areaLevel: 80, life: 1, ttk: 0.2, score: 90, grade: 'S' }] } as never
 
+import { isCalculating } from '../src/components/character/tabs/EngineStatus'
+
 describe('Damage tab skill panels (Phase C)', () => {
   const html = renderToStaticMarkup(createElement(DpsMatrix, { dps, damage }))
 
@@ -72,5 +74,24 @@ describe('Damage tab skill panels (Phase C)', () => {
     const out = renderToStaticMarkup(createElement(DpsMatrix, { dps: one }))
     expect(out).not.toContain('No other skill in this code deals damage')
     expect(out).toContain('The code gives no damage number for another skill.')
+  })
+
+  it('while the calculator runs, says so instead of calling the figures missing (CHAR-18)', () => {
+    const bare = skill('Storm Wave', 420111, [])
+    const one = { ...dps, skills: [bare], hitSkills: [bare], primary: bare } as DpsSummary
+    const out = renderToStaticMarkup(createElement(DpsMatrix, { dps: one, calculating: true }))
+    expect(out).toContain('Calculating the other skills…')
+    expect(out).toContain('Calculating the damage split…')
+    expect(out).not.toContain('The code gives no')
+    expect(out).not.toContain('The code carries no')
+  })
+
+  it('counts as calculating until the engine has answered and the analysis has its figures (CHAR-18)', () => {
+    const code = { source: 'pob-export', engine: null } as const
+    expect(isCalculating(code, { status: 'loading', where: 'browser' })).toBe(true)
+    expect(isCalculating(code, { status: 'ready' } as never)).toBe(true)
+    expect(isCalculating({ ...code, engine: {} as never }, { status: 'ready' } as never)).toBe(false)
+    expect(isCalculating(code, { status: 'error', message: 'x', where: 'browser' })).toBe(false)
+    expect(isCalculating(code, { status: 'tap' })).toBe(false)
   })
 })

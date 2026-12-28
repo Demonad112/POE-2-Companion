@@ -44,6 +44,7 @@ test('what-if sliders and re-craft toggles recompute the largest hit', async ({ 
   await page.goto(importUrl)
   // What-if lives in the Defence tab.
   await openTab(page, 'defences')
+  await page.locator('#what-if-fold > summary').click({ timeout: 30_000 })
   await expect(page.locator('#what-if')).toBeVisible({ timeout: 30_000 })
   const lowest = page.locator('#what-if').getByText('Largest hit').locator('..')
   const before = await lowest.textContent()
@@ -67,17 +68,20 @@ test('at 280 px the Defence pools and the What-if card are not cut off (C5, C6)'
   await page.setViewportSize({ width: 280, height: 700 })
   await page.goto(importUrl)
   await openTab(page, 'defences')
+  await page.locator('#pools > summary').click({ timeout: 30_000 })
+  await page.locator('#what-if-fold > summary').click({ timeout: 30_000 })
   const whatIf = page.locator('#what-if')
   await expect(whatIf).toBeVisible({ timeout: 30_000 })
   // C6: nothing inside the What-if card reaches past the card's own right edge.
   const past = await whatIf.evaluate((el) => {
-    const edge = el.closest('section')!.getBoundingClientRect().right
+    const edge = el.closest('details')!.getBoundingClientRect().right
     return [...el.querySelectorAll<HTMLElement>('*')]
       .filter((c) => c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().right > edge + 1)
       .map((c) => c.textContent?.slice(0, 40) ?? c.tagName)
   })
   expect(past).toEqual([])
   // C5: no pool figure or label is cut short.
+  await expect(page.locator('.pools')).toBeVisible()
   const cut = await page.locator('.pools').evaluate((el) =>
     [...el.querySelectorAll<HTMLElement>('div')].filter((d) => d.scrollWidth > d.clientWidth + 1).map((d) => d.textContent),
   )

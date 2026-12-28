@@ -91,7 +91,7 @@ function LinkFindings({ links }: { links: Extract<SkillEstimates, { status: 'rea
   )
 }
 
-export function DamageEstimates({ estimates: est, listSkills = true }: { estimates: SkillEstimates; listSkills?: boolean }) {
+export function DamageEstimates({ estimates: est, listSkills = true, calculating = false }: { estimates: SkillEstimates; listSkills?: boolean; calculating?: boolean }) {
   if (est.status === 'none') return null
   if (!listSkills) {
     // PoB's engine has listed every skill above; only the gem-link findings are this section's own.
@@ -126,14 +126,15 @@ export function DamageEstimates({ estimates: est, listSkills = true }: { estimat
               ) : null}
             </div>
             <div className="text-right">
-              {s.value !== null ? <div className="tabular font-mono text-sm text-ink" data-outline-field data-provenance={s.label ? 'estimate' : 'pob-export'}>{fmt(Math.round(s.value))}</div> : <div className="text-xs text-ink-mute">not shown</div>}
+              {s.value !== null ? <div className="tabular text-sm text-ink" data-outline-field data-provenance={s.label ? 'estimate' : 'pob-export'}>{fmt(Math.round(s.value))}</div> : <div className="text-xs text-ink-mute">not shown</div>}
               {s.label ? <div className="text-[length:var(--fs-11)] text-ink-mute">{s.label}</div> : null}
             </div>
           </li>
         ))}
       </ul>
       {links.length ? <LinkFindings links={links} /> : null}
-      {report.fullDpsHint ? (
+      {/* How to get every skill's figure is advice only once the engine isn't already fetching them. */}
+      {report.fullDpsHint && !calculating ? (
         <div className="mt-3 text-xs leading-relaxed text-ink-dim" data-full-dps-hint>
           <p>{report.fullDpsHint}</p>
           {report.state === 'hidden' ? <button type="button" className="mt-1 underline" onClick={est.showAnyway}>Show anyway</button> : null}
