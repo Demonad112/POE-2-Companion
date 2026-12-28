@@ -13,6 +13,6 @@ describe('ProToggle', () => {
     )
     const id = /aria-describedby="([^"]+)"/.exec(html)?.[1]
     expect(id).toBeTruthy()
-    expect(html).toMatch(new RegExp(`id="${id}"[^>]*>Showing Basic<`))
+    expect(html).toMatch(new RegExp(`id="${id}"[^>]*>Basic detail is on<`))
   })
 })

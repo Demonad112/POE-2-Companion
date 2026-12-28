@@ -23,7 +23,7 @@ export function ProToggle({ className = "" }: { className?: string }) {
       </button>
       {/* Outside the button, so its name stays "Basic / Pro"; "pressed" alone doesn't say which is on (CL14). */}
       <span id={stateId} className="sr-only">
-        {proDetail ? "Showing Pro" : "Showing Basic"}
+        {proDetail ? "Pro detail is on" : "Basic detail is on"}
       </span>
     </>
   );
