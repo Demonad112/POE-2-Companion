@@ -52,7 +52,7 @@ export function ChecklistPhaseNav() {
             </span>
             {/* Decorative: the chip text already says n/total. Segments come from lib/gauge via <Gauge>. */}
             <span aria-hidden className="phase-chip-gauge">
-              <Gauge done={count} total={ids.length} label={`${ROADMAP_PHASE_LABELS[phase] ?? phase} steps`} hideLabel size="sm" />
+              <Gauge done={count} total={ids.length} label={`${ROADMAP_PHASE_LABELS[phase] ?? phase} steps`} hideLabel size="sm" showNext={current} />
             </span>
           </a>
         );

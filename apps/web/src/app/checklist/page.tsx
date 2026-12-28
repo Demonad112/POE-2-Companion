@@ -20,7 +20,7 @@ import { stepsByPhase } from "@/lib/roadmapOrder";
 import { stepSummaries } from "@/lib/stepSummary";
 import { isShown } from "@/lib/visibleRows";
 
-export const metadata: Metadata = pageMeta('Progression Checklist', 'What to do next, from campaign end to your farming loop. Tick steps as you go.')
+export const metadata: Metadata = pageMeta('Progression Checklist', 'What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go.')
 
 export default function ChecklistPage() {
   return (
@@ -30,7 +30,7 @@ export default function ChecklistPage() {
         eyebrow="Endgame roadmap"
         title="Progression"
         accent="Checklist"
-        description="What to do next, from campaign end to your farming loop. Tick steps as you go."
+        description="What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go."
       />
 
       {/* The checklist flow: overall bar, Up next, Atlas points, the steps, planner, reference blocks.
@@ -64,10 +64,10 @@ export default function ChecklistPage() {
           <h2 id="checklist-reference" className="label-metric">
             Reference
           </h2>
+          <MechanicsPrimer />
           <OneZeroOneChangesPanel />
           <OneZeroZeroCChangesPanel />
           <OneZeroChangesPanel />
-          <MechanicsPrimer />
           <PatchChangesPanel />
           <TrialOfChaosPanel />
           <EssenceCraftingPanel />

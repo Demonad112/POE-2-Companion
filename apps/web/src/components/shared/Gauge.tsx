@@ -11,6 +11,7 @@ export function Gauge({
   label,
   hideLabel = false,
   size = "md",
+  showNext = true,
 }: {
   done: number;
   total: number;
@@ -18,8 +19,10 @@ export function Gauge({
   /** Keep the label for screen readers only (the caller shows its own). */
   hideLabel?: boolean;
   size?: "md" | "sm";
+  /** False where this isn't the player's current part, so the outlined "next" segment shows in one place only. */
+  showNext?: boolean;
 }) {
-  const m = gaugeModel(done, total);
+  const m = gaugeModel(done, total, { showNext });
   const segments = Array.from({ length: m.segments }, (_, i) =>
     i < m.filled ? "done" : i === m.next ? "next" : undefined
   );

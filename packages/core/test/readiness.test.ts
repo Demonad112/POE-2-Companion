@@ -28,31 +28,34 @@ function snap(overrides: Partial<CharacterSnapshot> = {}): CharacterSnapshot {
 describe('assessReadiness', () => {
   it('passes every milestone for a capped, levelled character', () => {
     const r = assessReadiness(snap())
-    expect(r.ready).toEqual({ mapping: true, ascendancy: true, pinnacle: true })
+    expect(r.ready).toEqual({ mapping: true, ascendancy: true })
     expect(r.checks.every((c) => c.pass)).toBe(true)
   })
 
-  it('flags an uncapped element and blocks pinnacles with it', () => {
+  it('flags an uncapped element', () => {
     const r = assessReadiness(snap({ lightning: 60 }))
     const lightning = r.checks.find((c) => c.id === 'lightning-res')!
     expect(lightning).toMatchObject({ pass: false, have: 60, need: 75 })
     expect(r.ready.mapping).toBe(false)
-    expect(r.ready.pinnacle).toBe(false)
   })
 
-  it('treats exactly 0% chaos as mapping-safe but short of the pinnacle target', () => {
+  it('treats exactly 0% chaos as mapping-safe', () => {
     const r = assessReadiness(snap({ chaos: 0 }))
     expect(r.checks.find((c) => c.id === 'chaos-floor')!.pass).toBe(true)
-    expect(r.checks.find((c) => c.id === 'chaos-target')!.pass).toBe(false)
     expect(r.ready.mapping).toBe(true)
-    expect(r.ready.pinnacle).toBe(false)
   })
 
-  it('separates the level gates', () => {
-    const r = assessReadiness(snap({ level: 72, pool: 4000 }))
-    expect(r.ready.ascendancy).toBe(true)
-    expect(r.checks.find((c) => c.id === 'level-85')!.pass).toBe(false)
-    expect(r.checks.find((c) => c.id === 'pool-pinnacle')!.pass).toBe(false)
+  it('checks the level for the 3rd Ascendancy', () => {
+    expect(assessReadiness(snap({ level: 72 })).ready.ascendancy).toBe(true)
+    expect(assessReadiness(snap({ level: 68 })).ready.ascendancy).toBe(false)
+  })
+
+  // The level-85 gate and a pinnacle life figure have no 1.0 source (the guide rows are hidden), so readiness
+  // grades nothing against them.
+  it('grades only gates the guide sources: no pinnacle level, pool or chaos target', () => {
+    const r = assessReadiness(snap({ level: 72, pool: 1000, chaos: 0 }))
+    expect(r.checks.map((c) => c.id)).toEqual(['fire-res', 'cold-res', 'lightning-res', 'chaos-floor', 'level-70'])
+    expect(Object.keys(r.ready)).toEqual(['mapping', 'ascendancy'])
   })
 })
 

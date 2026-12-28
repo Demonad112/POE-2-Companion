@@ -3,6 +3,7 @@
 import { MAX_TIER, planWaystones, type TierBand } from "@/lib/waystonePlan";
 import { useChecklistState } from "@/hooks/useChecklistState";
 import { Select } from "@/components/shared/controls";
+import { GlossSegments, glossSegments } from "@/components/shared/Gloss";
 
 const BAND_STYLES: Record<TierBand, string> = {
   none: "border-line text-ink-mute",
@@ -68,7 +69,7 @@ export function WaystonePlanner() {
 
       <p className="mt-3 text-sm text-ink-mute">
         <span className="font-medium text-ink-dim">Rolling: </span>
-        {plan.rolling}
+        <GlossSegments segments={glossSegments(plan.rolling)} />
       </p>
       {plan.backups.length > 0 && (
         <p className="mt-1 text-sm text-ink-mute">

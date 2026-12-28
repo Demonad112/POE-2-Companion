@@ -53,3 +53,24 @@ describe("nextIncompleteStep", () => {
     expect(nextIncompleteStep(orderedSteps.map((s) => s.id))).toBeNull();
   });
 });
+
+// CL3, CL7: the planner's rolling advice restates the Waystone engine step, so the two can't disagree, and it uses
+// the step's words rather than shorthand a new player has to look up.
+describe("rolling advice", () => {
+  const engine = orderedSteps.find((s) => s.id === "step-waystone-engine")!;
+  const rolling = Array.from({ length: 17 }, (_, t) => planWaystones(t).rolling);
+
+  it("says what the step says: alchemy from T6 and stop at 5 modifiers", () => {
+    expect(engine.actionItems).toContain("Alchemy your Waystones from T6 and stop at 5 modifiers: a 6th leaves the map without a revive");
+    for (const t of [5, 6, 10, 11, 15]) expect(planWaystones(t).rolling, `T${t}`).toContain("stop at 5 modifiers");
+    expect(planWaystones(4).rolling).toContain("Transmute");
+  });
+
+  it("never advises more than 5 modifiers or magic stones from T6", () => {
+    for (const text of rolling) {
+      expect(text).not.toMatch(/6 mods|Exalt|zero revives/);
+      expect(text).not.toMatch(/\bAlch\b|red maps|sustain|3→1 bench/);
+    }
+    expect(planWaystones(7).rolling).not.toMatch(/Magic on normal/);
+  });
+});

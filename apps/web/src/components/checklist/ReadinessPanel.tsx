@@ -7,7 +7,6 @@ import { usePersistedState } from "@/hooks/usePersistedState";
 const MILESTONE_LABELS = {
   mapping: "Mapping basics",
   ascendancy: "3rd Ascendancy",
-  pinnacle: "Pinnacle push (Arbiter of Divinity)",
 } as const;
 
 function formatValue(c: ReadinessCheck, v: number): string {
@@ -29,8 +28,8 @@ export function ReadinessPanel() {
       <section data-surface="data" className="card flex h-full flex-col border-dashed p-5">
         <h2 className="font-semibold text-ink">Am I ready?</h2>
         <p className="mt-1 text-sm text-ink-mute">
-          Import your character and this panel checks your resistances, life/ES pool and level against the
-          checklist&apos;s gates.
+          Import your character and this panel checks your resistances and level against the checklist&apos;s
+          gates.
         </p>
         <div className="mt-auto pt-4">
           <Link href="/character" className="btn btn-primary">
@@ -53,7 +52,7 @@ export function ReadinessPanel() {
           {new Date(snapshot.at).toLocaleDateString()}
         </span>
       </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {(Object.keys(MILESTONE_LABELS) as (keyof typeof MILESTONE_LABELS)[]).map((m) => (
           <div key={m} className="border border-line bg-[var(--surface-sunken)] p-3">
             <div className="flex items-center justify-between gap-2">
@@ -98,7 +97,7 @@ export function ReadinessPanel() {
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3">
         <p className="min-w-0 text-xs text-ink-mute">
-          Pinnacles also need everything under Mapping basics. Re-import after gear changes.
+          Re-import after gear changes.
         </p>
         <Link href="/character" className="btn btn-secondary">
           Re-import on Character →
