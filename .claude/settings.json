@@ -12,6 +12,8 @@
       "PowerShell(npm run e2e *)"
     ],
     "allow": [
+      "Bash(npm run handoff)",
+      "Bash(npm run handoff -- check)",
       "Bash(npm run check *)",
       "Bash(npm run typecheck *)",
       "Bash(npm run lint *)",
@@ -64,6 +66,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/quick-check.mjs\"",
             "timeout": 180
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-check.mjs\"",
+            "timeout": 30
           }
         ]
       }
