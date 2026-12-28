@@ -96,7 +96,7 @@ export const DATA_STATUS: readonly DataStatusRow[] = [
     id: "campaign",
     label: "Campaign checklist (Acts 1–6)",
     state: "partial",
-    contentPatch: "1.0.0c",
+    contentPatch: "1.0.1",
     note: {
       basic: "Track your permanent rewards as you play, through Act 6.",
       pro: `The tracker lists ${REWARD_COUNT_LABEL}. The 1.0 guide-based route and the 1.0.0c currency names have different sources. Three 1.0 guides agree on the final Act 6 reward from Doryani.`,

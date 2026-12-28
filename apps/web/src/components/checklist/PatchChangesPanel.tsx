@@ -93,7 +93,7 @@ export function OneZeroChangesPanel() {
     <DeltaPanel
       id="patch-1-0-changes"
       title="0.5.5 → 1.0: what no longer holds"
-      summary="Many guides, and some notes below, still describe 0.5.5. 1.0 changed how you earn Atlas points, made six maps fail on death and renamed the 3-to-1 bench."
+      summary="Many guides still describe 0.5.5. 1.0 changed how you earn Atlas points, made six maps fail on death and renamed the 3-to-1 bench."
       nowLabel="1.0"
       deltas={oneZeroDeltas}
     />

@@ -1,5 +1,5 @@
 /* Wraith companion (components/companion). Fixed top-right under the nav at 64px from 1320 px; docked under the nav at
-   44px from 480 to 1320 px (A4); docked in the header at 48px under 480 px (HG1-5). On phones the bubble drops below the figure at full width. Motion is transform and opacity only; under reduced motion the figure is static and text appears whole. */
+   44px from 480 to 1320 px (A4); docked in the header at 48px under 480 px (HG1-5), but under the nav there too in compact mode. On phones the bubble drops below the figure at full width. Motion is transform and opacity only; under reduced motion the figure is static and text appears whole. */
 
 :root {
   --wraith-size-docked: 48px;
@@ -361,5 +361,26 @@
   }
   .wraith-bubble::after {
     right: calc(50% - 6px + 35px);
+  }
+}
+/* Compact mode keeps the link icons in the header, so there is no gap to dock in: the figure sits under the nav at the
+   right edge, as from 480 px. */
+@media (width < 480px) {
+  :root[data-compact]:has(.wraith) #main {
+    padding-top: calc(var(--wraith-size-docked) + 10px);
+  }
+  :root[data-compact] .wraith {
+    top: calc(var(--nav-h) + 2px);
+    right: 12px;
+    left: auto;
+    translate: none;
+    align-items: flex-end;
+  }
+  :root[data-compact] .wraith-bubble {
+    width: min(22rem, calc(100vw - 24px));
+    translate: none;
+  }
+  :root[data-compact] .wraith-bubble::after {
+    right: calc(var(--wraith-size) / 2 - 6px);
   }
 }

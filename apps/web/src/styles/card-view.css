@@ -44,6 +44,17 @@
     padding-inline: 4px;
     background-color: var(--surface);
   }
+  /* Two 48px arrows leave the middle buttons too little for one line: the labels wrap and Claimed's tick sits above it. */
+  @media (width < 360px) {
+    .card-view-bar > .btn {
+      line-height: 1.2;
+      white-space: normal;
+    }
+    .card-view-bar > .btn-quiet {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
   .card-view-bar > .btn-primary {
     background-color: transparent;
   }

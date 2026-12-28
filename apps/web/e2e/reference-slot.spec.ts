@@ -90,6 +90,23 @@ test('a build fits a 280px screen (CHAR-7)', async ({ page, isMobile }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(280)
 })
 
+test("a health check's link opens the build's own tab", async ({ page }) => {
+  await page.goto('character/#slot=reference')
+  const slot = page.getByTestId('reference-slot')
+  await slot.getByRole('button', { name: 'Analyse Fire Trap' }).click()
+  await expect(slot.locator('[data-star="fire"]')).toBeVisible({ timeout: 30_000 })
+  await slot.locator('[data-star="fire"]').click()
+  await slot.getByRole('link', { name: 'See defences' }).click()
+  await expect(slot.getByRole('tab', { name: 'Defence' })).toHaveAttribute('aria-selected', 'true')
+  await expect(slot.locator('#defence-checklist')).toBeVisible()
+  await slot.getByRole('tab', { name: 'Overview' }).click()
+  await slot.locator('[data-star="damage"]').click()
+  await slot.getByRole('link', { name: 'See damage' }).click()
+  await expect(slot.getByRole('tab', { name: 'Damage' })).toHaveAttribute('aria-selected', 'true')
+  // The address keeps naming the slot, so a reload stays on Builds.
+  await expect(page).toHaveURL(/#slot=reference$/)
+})
+
 test('the switcher fits a 360px phone and the paste box is reachable', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone width only')
   await page.setViewportSize({ width: 360, height: 740 })

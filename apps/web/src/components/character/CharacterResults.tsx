@@ -91,7 +91,8 @@ function OverviewPanel({
   damageFailed,
   expandFindings,
   fixesReady,
-}: PanelProps & { defAxis: DefenceAxis; damage: DamageAxis | null; damageReady: boolean; damageFailed: boolean; expandFindings: boolean; fixesReady: boolean }) {
+  onLink,
+}: PanelProps & { defAxis: DefenceAxis; damage: DamageAxis | null; damageReady: boolean; damageFailed: boolean; expandFindings: boolean; fixesReady: boolean; onLink?: (hash: string) => void }) {
   const returning = changedFor(a, history.snapshots).available
   const { proDetail } = usePrefs()
   const { review, ready, failed: gearFailed } = useGearReview(a, tiersState, catalogState)
@@ -136,7 +137,7 @@ function OverviewPanel({
             <MaxHitCard analysis={a} />
             <DamageSplitCard analysis={a} />
             <V2Card title="Health checks" className="ov2-health">
-              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} damageDataFailed={damageFailed} settled={fixesReady} />
+              <Constellation analysis={a} defence={defAxis} damage={damage} damagePending={!damageReady} damageDataFailed={damageFailed} settled={fixesReady} onLink={onLink} />
             </V2Card>
           </div>
           <div className="ov2-col" data-col="reading">
@@ -164,6 +165,7 @@ export function CharacterResults({
   tab,
   target,
   onTab,
+  onLink,
   importOpen,
   onLoadAnother,
   referenceHeader,
@@ -185,6 +187,8 @@ export function CharacterResults({
   /** The hash id to scroll to once the tab's panel is mounted (an alias or an element inside a panel). */
   target: string | null
   onTab: (id: TabId) => void
+  /** The Builds tab opens its own links; without it they go through the address bar. */
+  onLink?: (hash: string) => void
   /** Whether the import box ("Load another character") is open, and the banner button that toggles it. */
   importOpen: boolean
   onLoadAnother: () => void
@@ -251,7 +255,7 @@ export function CharacterResults({
         </>
       )}
     >
-      {tab === 'overview' ? <OverviewPanel {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} damageFailed={damageFailed} expandFindings={target === 'findings'} fixesReady={fixesReady} /> : null}
+      {tab === 'overview' ? <OverviewPanel {...props} defAxis={defAxis} damage={damage} damageReady={damageReady} damageFailed={damageFailed} expandFindings={target === 'findings'} fixesReady={fixesReady} onLink={onLink} /> : null}
       {tab === 'sheet' ? <SheetTab {...props} outlineInput={outlineInput} /> : null}
       {tab === 'defences' ? <DefenceTab {...props} /> : null}
       {tab === 'damage' ? <DamageTab {...props} outlineInput={outlineInput} /> : null}

@@ -97,6 +97,29 @@ test('a full binder never scrolls the page sideways', async ({ page, isMobile })
   }
 })
 
+test('the card dialog keeps its button labels inside the buttons on narrow phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone width only')
+  await page.goto('reliquary/')
+  await page.getByRole('button', { name: 'Claim Beira' }).click()
+  await act(page, 1).click()
+  await binderCard(page, 'campaign-a1-beira').click()
+  const bar = page.locator('.card-view-bar')
+  await expect(bar.getByText('Claimed')).toBeVisible()
+  const spilled = () =>
+    bar.locator('.btn').evaluateAll((els) =>
+      els.filter((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const [text, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()]
+        return text.left < box.left + 1 || text.right > box.right - 1 || text.bottom > box.bottom
+      }).map((el) => el.textContent),
+    )
+  for (const width of [280, 320]) {
+    await page.setViewportSize({ width, height: 740 })
+    expect(await spilled(), `claimed, ${width}px`).toEqual([])
+  }
+})
+
 test('the hand holds every claimed card: the arrow keys raise them one by one, and Enter opens the raised one', async ({ page }) => {
   await page.goto('reliquary/')
   await page.getByRole('button', { name: 'Edit claimed cards' }).click()
