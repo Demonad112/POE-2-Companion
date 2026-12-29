@@ -27,6 +27,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Checklist labels are in sentence case, page headers don't repeat the patch line, and the Atlas points card is off the Checklist (Addy, 2026-12-28).
 - Open work lives in GitHub issues, not in a file, and GitHub Actions don't check the Handoff (Addy, 2026-12-28).
 - No session links in commits or PRs (`attribution.sessionUrl` is false); the Co-Authored-By line stays.
+- CI doesn't run again when a PR is marked ready: drafts already get the full run. The cost is that a PR isn't retested then against a newer `main` (Addy, 2026-12-29).
 - Browser (e2e) tests run in GitHub checks. Coding agents run them only when the owner asks (2026-12-22).
 - Core TypeScript stays the calculator; the browser PoB engine is the answer key. Port a PoB mechanic into core only when a core calculation uses it.
 - PoB2 (MIT) at the pinned commit is the only source for game mechanics. No RePoE, and no GPL code (`poe2brain`).

@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Not ready_for_review: drafts get the full run, so it only repeated it, and cancelling the first showed a red ci-gate.
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:

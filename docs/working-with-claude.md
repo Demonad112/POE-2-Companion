@@ -9,10 +9,16 @@ For Addy.
 
 ```
 Goal:
-Done when:
-Don't touch:
-Merge: yes when green | no, leave as draft
+Done when: (something Claude can check: a test, a number, what a page shows at 390 px)
+Don't touch: anything not named stays as it was
+Merge: yes when ci-gate is green | no, leave as draft
 ```
+
+- Type the merge yes in the chat that merges. One given in another chat gets blocked.
+- Attach the screenshot instead of describing it.
+- Name the thing in a follow-up: "fix the merge conflict on #176", not "fix".
+- For design work, ask up front for a fresh subagent to critique the first version, then one more pass.
+- After a model change, run `/doctor prompt-audit` in Claude Code. It proposes cuts to these instructions and changes nothing until you approve.
 
 ## Picking work
 

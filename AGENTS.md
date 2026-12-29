@@ -8,7 +8,7 @@ Instructions for coding agents working in this repository.
 - Never skip or loosen a test, budget or rule to make something pass.
 - Never edit `vendor/pob2`. Game mechanics come from pinned PoB2 alone: no RePoE, no GPL code.
 - Never mark a guide row `confirmed` without a source that says it; rows that aren't confirmed stay hidden.
-- Never turn on poe.ninja import, or add console import or trade wording.
+- Never turn on poe.ninja import (its Cloudflare challenge blocks it), or add console import or trade wording.
 - This repo is public: no session links, private details or model names in commits, PRs or files.
 
 ## Commands
@@ -69,6 +69,7 @@ Gotchas:
 ## Done
 
 - Code change: `bash scripts/preflight.sh` passes on the final code before you push, and `ci-gate` is green on the PR. A change to docs only (`*.md`, `docs/**`, `LICENSE`) needs no preflight.
+- Test once: the tests for what you changed while you work, then preflight at the end. Don't re-run a check that passed on the same code. Saves, migrations, engine pins and bugs that are hard to reproduce get as much checking as they need.
 - Run preflight in the main session, not while `phone-ui-checker` is running (both can rebuild `apps/web/out`). Keep it in step with `ci.yml`.
 - It doesn't run e2e, `pob2-data` or `pob-calc`. CI runs the last two when a change touches the paths in the `changes` job of `ci.yml`, which include `package.json`, `package-lock.json` and the workflows.
 - Say what you didn't verify.
@@ -100,7 +101,7 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 | Before a PR is ready for review | `site-rules-reviewer` |
 | A check is red | `ci-failure-finder` |
 
-The skill `handoff` covers starting, planning and finishing work; `page-audit` audits one page as a first-time player on phone and desktop, read-only for site code.
+The skill `verify` opens the built, preview or live site, measures it and takes screenshots: use it to see a change working before a push. `handoff` covers starting, planning and finishing work; `page-audit` audits one page as a first-time player on phone and desktop, read-only for site code.
 
 The SessionStart hook `.claude/hooks/session-summary.mjs` prints the handoff: open PRs with overlaps, then issues by label. The Stop hook `.claude/hooks/handoff-check.mjs` sends Claude back once per push while the PR's Handoff is incomplete or old. Neither runs in Claude Code Project threads: use the commands under Handoff.
 

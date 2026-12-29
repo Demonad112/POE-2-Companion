@@ -29,6 +29,8 @@ For work with several parts, or more than one PR:
 4. Batches that touch the same files run one after another: the later one gets the `blocked` label and `Waiting for: #earlier`. Others can run at the same time, two at most.
 5. Add `ready-for-agent` to a batch only after the owner says yes to it.
 
+Starting a session for a batch? A merge yes counts only when the owner types it in the chat that merges, and passing it on gets blocked. Give the owner this line to paste there: `Yes, merge the PR for #n once ci-gate is green.`
+
 When a batch merges, take `blocked` off the batches that waited for it. When the last one merges, close the plan issue.
 
 ## Found something you won't fix now
@@ -52,7 +54,8 @@ Before you stop, even halfway:
 3. Did the page change? Update its heading in `docs/site.md`.
 4. Before the PR is ready for review, everything left under Next and Blocked is an open issue, named by number. Compare with the previous Handoff: a line may go only if it is done or has an issue.
 5. Before the PR is ready for review, run the `site-rules-reviewer` agent and fix what it finds.
-6. Run `npm run handoff -- check`. It must pass. If GitHub can't be reached, say that the Handoff wasn't checked.
-7. Tell the owner the PR, what is left and what waits on them.
+6. If the diff touches `packages/core/src`, `apps/web/worker`, `apps/web/migrations` or `apps/web/src/lib/storage.ts`, also run `/code-review medium`. Confirm each finding in the code before you act on it. Two rounds at most.
+7. Run `npm run handoff -- check`. It must pass. If GitHub can't be reached, say that the Handoff wasn't checked.
+8. Tell the owner the PR, what is left and what waits on them.
 
-Don't merge, or mark a PR ready, without the owner's yes.
+Don't merge, or mark a PR ready, without the owner's yes, typed in this chat.
