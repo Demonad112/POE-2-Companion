@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { StrategyTierBadge } from "@/components/dashboard/StrategyTierBadge";
 import { Detail, DetailToggle } from "@/components/shared/Detail";
+import { atlasClusters } from "@/data/atlasTree";
 import { TIER_LISTS_10, TIER_LISTS_10_FETCHED } from "@/data/sourceMeta";
 import { rankedStrategies } from "@/data/strategies";
+import { atlasMechanicHref } from "@/lib/atlasMechanic";
+import { isShown } from "@/lib/visibleRows";
 
 type TierListId = keyof typeof TIER_LISTS_10;
 
@@ -9,6 +13,17 @@ const listsOf = (s: (typeof rankedStrategies)[number]) => (s.source.tierLists ??
 /** "Maxroll 1.0 endgame farming tier list (Dec 17)" → "Maxroll". */
 const siteName = (id: TierListId) => TIER_LISTS_10[id].name.split(" 1.0")[0];
 const USED = (Object.keys(TIER_LISTS_10) as TierListId[]).filter((id) => rankedStrategies.some((s) => listsOf(s).includes(id)));
+
+/** Links a row to its first mechanic with nodes shown on the Atlas page; nothing when it has none. */
+function AtlasLink({ strategy: s }: { strategy: (typeof rankedStrategies)[number] }) {
+  const mechanic = s.mechanics.find((m) => atlasClusters.some((c) => c.group === "mechanic-subtree" && c.mechanic === m && isShown(c)));
+  if (!mechanic) return null;
+  return (
+    <Link href={atlasMechanicHref(mechanic)} className="inline-flex min-h-11 items-center self-start text-sm text-accent underline">
+      See its Atlas nodes<span className="sr-only">: {s.name}</span>
+    </Link>
+  );
+}
 
 /**
  * The ranked farming strategies with a 1.0 source (`FARM_LIST_PUBLIC`): `summary` in Basic, `atlasSetup` in Pro. The
@@ -30,6 +45,7 @@ export function FarmList() {
                 <Detail text={{ basic: s.summary ?? s.atlasSetup, pro: s.atlasSetup }} />
               </p>
               <p className="text-sm text-ink-mute">Ranked by {listsOf(s).map(siteName).join(", ")}</p>
+              <AtlasLink strategy={s} />
             </div>
           </li>
         ))}

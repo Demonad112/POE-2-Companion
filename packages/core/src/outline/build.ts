@@ -213,7 +213,7 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
     return [
       ...num('uses', 'Uses per second', s.effectiveRate),
       ...num('crit', 'Critical hit chance', s.critChance, '%'),
-      ...num('multi', 'Critical damage multiplier', s.critMultiplier, '×'),
+      ...num('multi', 'Critical damage multiplier', s.critMultiplier || null, '×'),
       ...num('hitChance', 'Hit chance', s.hitChance, '%'),
       ...num('aoe', 'Area radius', s.aoeRadius, 'm'),
       mixField(`skill${index}.mix`, 'Damage mix', names),
@@ -226,7 +226,8 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
       stat('averageDamage', 'Average hit', 'AverageDamage'),
       stat('speed', 'Attack or cast rate', 'Speed', '/s', 1),
       stat('critChance', 'Critical hit chance', 'CritChance', '%'),
-      stat('critMultiplier', 'Critical damage multiplier', 'CritMultiplier', '×'),
+      // 0 is a build that never crits, so the row says nothing.
+      ...(stats.CritMultiplier === 0 ? [] : [stat('critMultiplier', 'Critical damage multiplier', 'CritMultiplier', '×')]),
       stat('hitChance', 'Hit chance', 'HitChance', '%'),
       stat('areaRadius', 'Area radius', 'AreaOfEffectRadiusMetres', 'm'),
       stat('manaCost', 'Mana cost', 'ManaCost'),

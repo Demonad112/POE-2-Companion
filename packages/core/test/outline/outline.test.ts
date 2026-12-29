@@ -364,3 +364,29 @@ describe('sameModText (PB-14: a hand-off’s exact-id tiers land on the code’s
     expect(questLabel("questAct 4Halls Of The DeadTasalio's Test")).toBe("Act 4 · Halls Of The Dead · Tasalio's Test")
   })
 })
+
+// #237: a build that never crits has a multiplier of 0 in its code, which reads as broken.
+describe('critical damage multiplier', () => {
+  const rows = (o: CharacterOutline) => fields(o).filter((f) => f.label === 'Critical damage multiplier')
+
+  it('is left out, not listed as missing, when the code says 0', async () => {
+    const code = readFileSync(fileURLToPath(new URL('../reference/poe2db-smith-of-kitava-shield-wall-99/code.txt', import.meta.url)), 'utf8').trim()
+    const shieldWall = await readPobSnapshotFromCode(code)
+    expect(shieldWall.playerStats.CritMultiplier).toBe(0)
+    const o = buildCharacterOutline(shieldWall, { box: 'pob', config: 'own' })
+    expect(rows(o)).toEqual([])
+    expect(o.missing.map((m) => m.key)).not.toContain('critMultiplier')
+    expect(o.mainSkill.stats.map((f) => f.key)).toContain('critChance')
+  })
+
+  it('is left out of a group whose skill has 0', () => {
+    const never = structuredClone(yykiuy)
+    never.skills![0]!.dps![0]!.critMultiplier = 0
+    const o = buildCharacterOutline(snap, { box: 'ninja', ninja: buildNinjaFill(never) })
+    expect(o.skills.flatMap((g) => g.stats).filter((f) => f.label === 'Critical damage multiplier')).toEqual([])
+  })
+
+  it('stays when the code has a figure', () => {
+    expect(rows(ninja).map((f) => f.value)).toEqual([3.83])
+  })
+})

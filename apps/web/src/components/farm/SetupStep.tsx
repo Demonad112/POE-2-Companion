@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { farmData as d, countByConfidence, dataSourcesLabel, findMod, unverifiedCount } from "@/data/farm";
 import { farmingStrategies } from "@/data/strategies";
@@ -453,8 +452,7 @@ export default function SetupStep({ strategyId, onChangeFarm, onQuickView }: { s
         ) : null}
 
         <p className="text-xs text-ink-mute" data-testid="farm-footnote">
-          Map score, not predicted drops. {isSeed ? "Example data, not verified" : `Values from ${dataSourcesLabel()}`} · patch {d.patch} · {unverifiedCount} unverified.{" "}
-          <Link href="/methodology/#farm-planner" className="underline">How this is scored</Link>
+          Map score, not predicted drops. {isSeed ? "Example data, not verified" : `Values from ${dataSourcesLabel()}`} · patch {d.patch} · {unverifiedCount} unverified.
         </p>
       </section>
     </div>

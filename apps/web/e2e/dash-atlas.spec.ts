@@ -314,6 +314,17 @@ test.describe('atlas map controls and phone layout', () => {
   })
 })
 
+test('a Farm row opens its mechanic on the Atlas page', async ({ page }) => {
+  await page.goto('dashboard/')
+  await page.locator('#breach-genesis-budget').getByRole('link', { name: 'See its Atlas nodes' }).click()
+  await expect(page).toHaveURL(/atlas\/?\?mechanic=breach/)
+  await expect(page.getByRole('tab', { name: 'Mechanics' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('#cluster-breach-banded-fruit')).toBeInViewport()
+  // The link opens the tab once; the player can still move on.
+  await page.getByRole('tab', { name: 'Path' }).click()
+  await expect(page.getByRole('tab', { name: 'Path' })).toHaveAttribute('aria-selected', 'true')
+})
+
 test('dashboard and atlas do not scroll sideways at 280, 320 and 390px', async ({ page }) => {
   for (const width of [280, 320, 390]) {
     await page.setViewportSize({ width, height: 700 })

@@ -1,6 +1,7 @@
 "use client";
 
 import type { MemoryFork } from "@/lib/types";
+import { Detail } from "@/components/shared/Detail";
 import { ProOnly } from "@/components/shared/ProToggle";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { useAtlasProgress } from "@/hooks/useAtlasProgress";
@@ -46,7 +47,9 @@ export function MemoryForkBranch({ fork }: { fork: MemoryFork }) {
           <li key={node}>{node}</li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-ink-mute">{fork.description}</p>
+      <p className="mt-2 text-xs text-ink-mute">
+        <Detail text={{ basic: fork.description, ...(fork.descriptionPro ? { pro: fork.descriptionPro } : {}) }} />
+      </p>
     </div>
   );
 }
