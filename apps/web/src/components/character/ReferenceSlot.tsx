@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/Skeleton'
 import { CharacterSlotContext } from '@/lib/characterSlot'
 import { tabForHash, targetForHash, withHash, type TabId } from '@/lib/characterTab'
 import { requestImportFocus } from '@/lib/focus'
-import { COPY_FULL_CODE, CUT_OFF_CODE, isDecodeError } from '@/lib/pasteText'
+import { ANALYSE_FAILED, COPY_FULL_CODE, CUT_OFF_CODE, isDecodeError } from '@/lib/pasteText'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 import { analysisNeedsDisplay, useModTiers } from '@/lib/useModTiers'
 import { usePassiveTree } from '@/lib/usePassiveTree'
@@ -188,8 +188,8 @@ export function ReferenceSlot({
       (next) => {
         if (gen === generation.current) setResult({ of: reference, analysis: next })
       },
-      (err: Error) => {
-        if (gen === generation.current) setFailure({ of: reference, text: `Could not analyse that build: ${err.message}` })
+      () => {
+        if (gen === generation.current) setFailure({ of: reference, text: ANALYSE_FAILED })
       },
     )
   }, [raw, reference, analysisOptions])

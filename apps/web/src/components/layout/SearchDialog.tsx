@@ -7,7 +7,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { searchIndex, type SearchCategory, type SearchEntry } from "@/lib/searchIndex";
+import { searchIndex, type SearchCategory, type SearchEntry, onPage } from "@/lib/searchIndex";
 import { SEARCH_BACKDROP, SEARCH_FOOTER, SEARCH_FRAME, SEARCH_INPUT, SEARCH_PLACEHOLDER, SEARCH_SCRIM } from "./searchStyles";
 
 const LISTBOX_ID = "search-results";
@@ -79,7 +79,7 @@ export default function SearchDialog({
   const goTo = (entry: SearchEntry) => {
     onChoose?.();
     onClose();
-    const samePage = window.location.pathname.replace(/\/$/, "").endsWith(entry.href);
+    const samePage = onPage(entry.href, window.location);
     if (!samePage) {
       router.push(`${entry.href}#${entry.id}`);
       return;

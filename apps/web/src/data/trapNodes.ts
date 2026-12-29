@@ -64,6 +64,8 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Uncommon Alliances",
     affects: "Rogue Exiles",
     problem:
+      "Rogue Exiles have a 5% chance to flee to an adjacent map and upgrade their equipment, risking lost Wisp/Abyss loot.",
+    problemPro:
       "Rogue Exiles have a 5% chance to flee to an adjacent map and upgrade their equipment (inherited from removed 0.5.5 node Escalating Rivalry), risking lost Wisp/Abyss loot.",
     avoidIf: "You rely on Rogue Exile or Azmeri Wisp loot",
     severity: "avoid",
@@ -81,6 +83,8 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Light of the Draíocht",
     affects: "Azmeri Spirits / map bosses",
     problem:
+      "Azmeri Spirits may possess map bosses, making high-tier bosses much deadlier.",
+    problemPro:
       "Azmeri Spirits may possess map bosses (renamed from 0.5.5's Hunt the Apex), making high-tier bosses much deadlier.",
     avoidIf: "Your build struggles with T14+ bosses",
     severity: "situational",
@@ -98,6 +102,8 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Bring Forth the Unseen",
     affects: "Ritual",
     problem:
+      "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional boss when activated. ConquestCapped's 1.0 Ritual guide says take it, since bosses are the richest revives.",
+    problemPro:
       "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional boss when activated (replaces 0.5.5's Bring Me Your Leader). ConquestCapped's 1.0 Ritual guide says take it, since bosses are the richest revives.",
     avoidIf: "Only if your build can't handle extra bosses in a confined Ritual circle",
     severity: "situational",
@@ -115,6 +121,8 @@ export const atlasTrapNodes: AtlasTrapNode[] = [
     node: "Symbiotic Strongboxes",
     affects: "Azmeri Spirits / Strongboxes",
     problem:
+      "Azmeri Spirits may seek out and possess Strongboxes instead of monsters, pulling them away from packs and bosses.",
+    problemPro:
       "Azmeri Spirits may seek out and possess Strongboxes instead of monsters (replaces 0.5.5's Living Metal), pulling them away from packs and bosses.",
     avoidIf: "You want Spirits on monsters",
     severity: "situational",

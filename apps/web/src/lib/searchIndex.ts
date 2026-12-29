@@ -196,3 +196,9 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     href: hrefForMistake(m.appliesToStage),
   })),
 ]);
+
+/** Is `href`'s page already open? A query in it (`?mechanic=`) has to match too. */
+export function onPage(href: string, at: { pathname: string; search: string }): boolean {
+  const [path = "", query] = href.split("?");
+  return at.pathname.replace(/\/$/, "").endsWith(path) && (!query || at.search === `?${query}`);
+}

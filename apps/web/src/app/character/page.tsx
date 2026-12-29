@@ -13,6 +13,7 @@ import {
   type CharModel,
 } from '@poe2/core'
 import { NinjaHandoffHelp } from '@/components/NinjaHandoffHelp'
+import { ANALYSE_FAILED } from '@/lib/pasteText'
 import { ImportBar, analyseError, fetchableSiteLink, fetchSiteCode, importProfile, sharedProfileUrl, type ImportResult } from '@/components/ImportBar'
 import { Skeleton } from '@/components/Skeleton'
 import type { OutlineInput } from '@/components/character/CharacterSheet'
@@ -195,9 +196,9 @@ function PersonalCharacter({
         setAnalysis(next)
         setStage(pass)
       })
-      .catch((err: Error) => {
+      .catch(() => {
         if (id !== runId.current) return
-        setError(`Could not analyse that data: ${err.message}`)
+        setError(ANALYSE_FAILED)
         setAnalysis(null)
         reportError('analyze')
       })

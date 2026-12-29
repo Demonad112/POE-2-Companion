@@ -2,6 +2,7 @@
 
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { ProOnly } from "@/components/shared/ProToggle";
+import { Detail } from "@/components/shared/Detail";
 import { SourceFlag } from "@/components/shared/SourceFlag";
 import { StatusChip } from "@/components/shared/Instruments";
 import { ShowOnTreeButton } from "./AtlasMapContext";
@@ -63,7 +64,7 @@ export function TrapNodePanel() {
                 </span>
               </summary>
               <div className="border-t border-line px-3 py-2.5 text-xs leading-relaxed text-ink-dim">
-                <p>{trap.problem}</p>
+                <p><Detail text={{ basic: trap.problem, ...(trap.problemPro ? { pro: trap.problemPro } : {}) }} /></p>
                 <div className="mt-1.5">
                   <ProOnly><SourceFlag source={trap.source} hideUnverified /></ProOnly>
                 </div>
