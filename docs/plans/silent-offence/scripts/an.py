@@ -4,7 +4,8 @@ L=[r for r in json.load(open(S+'lines.json')) if r['p']['ok'] and r['v']=='silen
 key=lambda t:re.sub(r'\d+(\.\d+)?','#',t)
 G=collections.defaultdict(list)
 for r in L: G[key(r['text'])].append(r)
-runs=[x for n in 'abcd' for x in json.load(open(S+'sweep.%s.json'%n))]
+import glob
+runs=[x for f in sorted(glob.glob(S+'sweep.*.json')) for x in json.load(open(f))]
 def names(m,pre=''):
     if m['type']=='LIST' and isinstance(m.get('value'),dict) and 'mod' in m['value']: return names(m['value']['mod'],pre+m['name']+'>')
     return pre+m['name']+':'+m['type']

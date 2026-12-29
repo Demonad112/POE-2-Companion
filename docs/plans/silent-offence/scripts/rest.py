@@ -1,4 +1,4 @@
-exec(open('/tmp/silent-offence/an.py').read())
+exec(open('/tmp/silent-offence/w/an.py').read())
 D={k for k,e in hit.items() if any('TotalDPS' in h['forced'] for h in e.values())}
 print('--- moved something else, not DPS')
 for k,e in hit.items():

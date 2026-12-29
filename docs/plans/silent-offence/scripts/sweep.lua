@@ -28,12 +28,12 @@ for ji=1,#JOBS,2 do
     return any and d or nil
   end
   local hits=L.object()
-  for _,p in ipairs(P) do
+  for pi,p in ipairs(P) do if not SH or pi%SH==SI then
     local mods=modLib.parseMod(p[2]) or {}
     local fm={}; for i,m in ipairs(mods) do fm[i]=force(m) end
     local r=run(fm); local r2=#mods>0 and (r or nil) and run(mods)
     if r then hits[p[1]]={forced=r,asis=r2 or nil} end
-  end
+  end end
   res[#res+1]={build=n,skill=grp,base=b,hits=hits}
 end
 local o=io.open(S.."/sweep."..NAME..".json","w"); o:write(json.encode(res)); o:close()
