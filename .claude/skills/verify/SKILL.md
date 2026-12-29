@@ -30,11 +30,12 @@ node .claude/skills/verify/look.mjs --base https://poe2-companion.demonad.worker
 | `--widths 280,390,1440` | Other widths. Under 800 is a phone with touch |
 | `--save file.json` | Starts with this saved state (the `poe2-endgame-companion:v1` value) |
 | `--engine` | Lets the PoB engine load: about 25 s and 500 MB a page. Without it the page stays at "loading" |
+| `--screens 12` | How many screens of each page to photograph. Default: 3. It says how much is left |
 | `--out dir` | Where screenshots go. Default: a new temp folder |
 
-It serves the build itself on a free port. It reports page and console errors, failed requests, sideways scroll, text wider than its box, covered controls and small tap targets, and saves the first three screens of each page. Exit 1 means it found something, which can be older than your change: compare with a page the diff doesn't touch, or with the live site.
+It serves the build itself on a free port. It reports page and console errors, failed requests, sideways scroll, text wider than its box, covered controls and small tap targets, and saves screenshots. It skips controls inside a sentence. Exit 1 means it found something, which can be older than your change: compare with a page the diff doesn't touch, or with the live site.
 
-Then **Read the screenshots**. A clean report says nothing about how the page looks.
+Then **Read the screenshots**. A clean report says nothing about how the page looks. Check too that the data had loaded: the script waits for the page, not for each figure.
 
 ## 3. Use it
 

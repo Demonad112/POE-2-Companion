@@ -25,6 +25,7 @@ try {
       save: { type: 'string' },
       engine: { type: 'boolean', default: false },
       out: { type: 'string' },
+      screens: { type: 'string', default: '3' },
     },
   })
 } catch (error) {
@@ -34,6 +35,8 @@ const { values: opt, positionals } = args
 const routes = (positionals.length ? positionals : ['/']).map((r) => r.replace(/^\/+/, ''))
 const widths = opt.widths.split(',').map(Number)
 if (widths.some((w) => !(w >= 200))) stop(`bad --widths ${opt.widths}`)
+const screens = Number(opt.screens)
+if (!(screens >= 1)) stop(`bad --screens ${opt.screens}`)
 const save = opt.save && readFileSync(opt.save, 'utf8')
 const out = opt.out ? resolve(opt.out) : mkdtempSync(join(tmpdir(), 'look-'))
 mkdirSync(out, { recursive: true })
@@ -144,6 +147,7 @@ async function look(browser, route, width) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: 'no-preference' })
   const found = []
   const shots = []
+  let unseen = 0
   try {
     const page = await context.newPage()
     page.on('pageerror', (e) => found.push(`page error: ${e.message}`))
@@ -174,10 +178,11 @@ async function look(browser, route, width) {
     await page.waitForTimeout(600) // entrance animations; some never end, so there is nothing to wait for
     const file = (n) => join(out, `${route.replace(/[^\w-]+/g, '_').replace(/_$/, '') || 'home'}-${width}-${n}.png`)
     const total = await page.evaluate(() => document.documentElement.scrollHeight)
-    for (let n = 1, y = 0; n <= 3 && (n === 1 || y < total); n++, y += height - 120) {
+    for (let n = 1, y = 0; n <= screens && (n === 1 || y < total); n++, y += height - 120) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
       await page.screenshot({ path: file(n) })
       shots.push(file(n))
+      unseen = Math.max(0, total - y - height)
     }
     found.push(...(await page.evaluate(measure, phone)))
   } catch (error) {
@@ -185,7 +190,7 @@ async function look(browser, route, width) {
   } finally {
     await context.close()
   }
-  return { title: `/${route} at ${width}px`, found: [...new Set(found)], shots }
+  return { title: `/${route} at ${width}px`, found: [...new Set(found)], shots, unseen }
 }
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || ['/opt/pw-browsers/chromium'].find(existsSync)
@@ -203,11 +208,12 @@ try {
       results[i] = await look(browser, jobs[i].route, jobs[i].width)
     }
   }))
-  for (const { title, found, shots } of results) {
+  for (const { title, found, shots, unseen } of results) {
     failed ||= found.length > 0
     console.log(`\n${found.length ? 'LOOK' : 'ok  '} ${title}`)
     for (const line of found) console.log(`  - ${line}`)
     for (const shot of shots) console.log(`  ${shot}`)
+    if (unseen) console.log(`  (${unseen}px further down not photographed: use --screens)`)
   }
 } catch (error) {
   console.error(`look: ${error.message}`)
