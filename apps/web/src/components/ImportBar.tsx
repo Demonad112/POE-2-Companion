@@ -6,6 +6,7 @@ import { NinjaClient, NinjaError, looksLikePobCode, parseBuildSiteLink, parsePro
 import { NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { useLocalStore } from '@/lib/localStore'
 import { fetchExampleCode } from '@/lib/exampleCharacter'
+import { COPY_FULL_CODE, CUT_OFF_CODE, isDecodeError } from '@/lib/pasteText'
 import { recentCharacters, type RecentCharacter } from '@/lib/recentCharacters'
 import { isOffline } from '@/lib/online'
 import { Button, Input, Segmented, Textarea, tabPanelProps } from './shared/controls'
@@ -68,16 +69,11 @@ export function siteLinkError(text: string): string | null {
   return site ? `Open the ${site} link, copy its PoB code, and paste the code here. Links can't be opened from this site.` : null
 }
 
-const COPY_FULL_CODE =
-  'Copy the full code from poe.ninja’s character page, or Import/Export, then Generate in the PoB2 app.'
-
 export const BAD_PASTE = `That isn’t a Path of Building code or a supported link. ${COPY_FULL_CODE}`
 
 /** Why a paste the box accepted could not be analysed. A cut-off code still looks like one, so it fails only here. */
 export function analyseError(err: Error): string {
-  return err.name === 'PobDecodeError'
-    ? `That code is cut off or damaged. ${COPY_FULL_CODE}`
-    : `Could not analyse that data: ${err.message}`
+  return isDecodeError(err) ? CUT_OFF_CODE : `Could not analyse that data: ${err.message}`
 }
 
 export const BACKOFF_SECONDS = [3, 6, 12] as const

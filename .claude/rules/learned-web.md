@@ -5,6 +5,7 @@ paths:
 
 # Lessons: the website
 
+- (2026-12-29, #247) An e2e wait names something that stays: a heading only the loading state shows makes a test that passes or fails by timing. On trial.
 - (2026-12-28, #149) Measure speed on the deployed preview, three runs each: a gain on a local build didn't hold there. On trial.
 - (2026-12-27, #207) Use a radius token, not bare `rounded`, which skips them. Check: apps/web/test/characterStyle.test.ts
 - (2026-12-27, #206) A pinned-figure test compares core's answer alone. A fallback to the page's own text can't fail. Check: apps/web/test/buildFigures.test.ts
