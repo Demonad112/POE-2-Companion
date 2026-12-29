@@ -43,6 +43,8 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Layouts picked on 2026-12-27 (Addy), each over other drafts: Home is "Next step first", Campaign is the route line (the sliding card fan stays), the Reliquary is the open book. The Character page keeps its layout and findings are fixed in place; three new layouts were turned down.
 - Campaign progress counts rewards only. The Acts 5 and 6 zone route is folded under the cards, not hidden or deleted (Addy, 2026-12-27).
 - Essence Drain and Dark Consequences stay without a core estimate: Essence Drain's TotalDPS is 0 in PoB, Dark Consequences needs about seven mechanics for one support, and the browser engine covers both (Addy, 2026-12-27).
+- Two old-code edge cases stay as they are (#234; Addy, 2026-12-29). A code from before PoB 0.27.0 with a single matching stat, or only charm, flask or threshold choices picked, isn't run on the engine. Either +30 Spirit quest node may be added for either reward, because the data doesn't tie them to acts and the totals are the same.
+- The PRs of plan #241 are merged once `ci-gate` is green, then checked on the live site (Addy, 2026-12-29).
 
 ## Dropped
 

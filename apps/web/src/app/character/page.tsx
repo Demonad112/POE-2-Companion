@@ -13,7 +13,7 @@ import {
   type CharModel,
 } from '@poe2/core'
 import { NinjaHandoffHelp } from '@/components/NinjaHandoffHelp'
-import { ImportBar, fetchableSiteLink, fetchSiteCode, importProfile, sharedProfileUrl, type ImportResult } from '@/components/ImportBar'
+import { ImportBar, analyseError, fetchableSiteLink, fetchSiteCode, importProfile, sharedProfileUrl, type ImportResult } from '@/components/ImportBar'
 import { Skeleton } from '@/components/Skeleton'
 import type { OutlineInput } from '@/components/character/CharacterSheet'
 import { fetchShare, pobLinkFromHash, SHARE_API_BASE, shareIdFromSearch } from '@/lib/pobLink'
@@ -298,7 +298,7 @@ function PersonalCharacter({
       // The effects above own analysis from here: the card pass now, the full pass once its inputs are in.
       setRaw(next)
     } catch (err) {
-      setError(`Could not analyse that data: ${(err as Error).message}`)
+      setError(analyseError(err as Error))
       setAnalysis(null)
       setBusy(false)
       reportError('analyze')

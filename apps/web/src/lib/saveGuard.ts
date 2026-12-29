@@ -1,6 +1,6 @@
 /**
  * What happens when saving goes wrong, for the two stores that keep the player's data (./storage.ts, ./localStore.ts).
- * A refused save raises one flag for the whole page; unreadable data is copied aside before anything replaces it.
+ * A refused save raises one flag for the whole page; unreadable or damaged data is copied aside before anything replaces it.
  */
 
 let failed = false

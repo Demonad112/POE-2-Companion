@@ -18,6 +18,7 @@ What the live site does and why, one heading per page. Read the heading you need
 ## Every page
 
 - Page headers name the checked patch only when it differs from the data patch. Character and Farm keep their "Numbers from" source.
+- **Damaged saves:** before a save that can't be read, or has a part in the wrong shape, is replaced, the raw text is copied to `<key>:unreadable`. An existing copy is kept. If the browser refuses the copy, nothing is written.
 - **Narrow phones:** in compact mode under 480 px the companion sits under the header at the right. Under 360 px the card dialog's button labels wrap.
 - **What is next:** Home, Campaign, the Reliquary and the companion share one rule, `lib/campaignNext.ts`: the first open card in the act the player is in. Open steps from earlier acts are "missed", and a bench never holds an act back.
 
@@ -47,6 +48,7 @@ An open book at `/reliquary/`, under More with Campaign as the current tab. Camp
 
 ## Character
 
+- **Bad paste:** in the main paste box, text that isn't a code, and a code that was cut off, both say where to copy a full one.
 - **First fix:** every tab gives the same one, ordered in core (`rankReplacements`, `rankImprovements`). While a resistance is short, an item that can close it leads. Below level 65 (`ENDGAME_LEVEL`) grades say "endgame scale" and a short elemental resistance comes first.
 - **Header:** a build's analysis has one header with "Change build", and the verdict and grades fit the first screen; on phones the working under each grade opens from a chevron. What to do about an over-cap resistance shows in Pro only when the Gear card leads with another item. The share-card image has its own grade stamp.
 - **Tabs:** Defence and the Sheet open folded; Find in the Sheet opens the sections with a match. While PoB's engine runs, the Damage tab says "Calculating" and holds back the Full DPS advice. Status chips and the tabs' labels and figures are Inter in sentence case, and solid panels have no text halo.
@@ -57,5 +59,6 @@ An open book at `/reliquary/`, under More with Campaign as the current tab. Camp
 
 - **Browser calculator:** on, from the same PoB2 commit as the data. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded.
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
+- **When it fails:** the line under the banner says the figures come from the code and the site's own estimates, with no raw error in that line.
 - **Core is the fallback only.** It estimates trap attacks and shield attacks (Shield Wall, Shield Charge, Resonating Shield, Shield Throw). Poison Trap, Shield Wave and Magma Spray get none. "Against Frozen Enemies" counts only when the config says frozen.
 - **Two weapons of one type** each get a pass, hits with both are counted, and the skill's own while-dual-wielding stats are read. Two of different types still read the main hand only: the data doesn't say which skills can use both. Gem levels that add to the attack time (30 skills, Leap Slam among them) are counted: `skill-levels.json` carries `additionalAttackTime` as a sixth level value and a `doubleHits` flag.
