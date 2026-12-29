@@ -110,3 +110,87 @@ describe("unreadable saved data", () => {
     expect(storage.data.has(COPY)).toBe(false);
   });
 });
+
+describe("saved data with a damaged part", () => {
+  const good = { checklist: { completedStepIds: ["a"], completedActionItemKeys: [] } };
+  const row = {
+    at: "2026-10-01T00:00:00.000Z", updatedUtc: null, key: "a/b", level: 90, life: 1, energyShield: 1, ward: 0,
+    armour: 1, evasion: 1, pool: 2, ehp: 3, fire: 75, cold: 75, lightning: 75, chaos: 0, dps: 1, weakestHit: 1, passives: 1,
+  };
+
+  it.each<[string, Record<string, unknown>]>([
+    ["checklist", { ...good, checklist: "corrupt" }],
+    ["a ticked step", { checklist: { completedStepIds: ["a", 7] } }],
+    ["hideCompleted", { checklist: { ...good.checklist, hideCompleted: "yes" } }],
+    ["highestTier", { checklist: { ...good.checklist, highestTier: "12" } }],
+    ["atlas", { ...good, atlas: [] }],
+    ["atlas forks", { ...good, atlas: { allocatedClusterIds: ["c1"], allocatedForkIds: "bad" } }],
+    ["dashboard", { ...good, dashboard: 4 }],
+    ["a quiz answer", { ...good, dashboard: { lastQuizAnswers: { q1: "a", q2: 3 } } }],
+    ["the pinned strategy", { ...good, dashboard: { lastQuizAnswers: {}, pinnedStrategyId: 9 } }],
+    ["character", { ...good, character: "x" }],
+    ["the history list", { ...good, character: { snapshots: { 0: row } } }],
+    ["a history row", { ...good, character: { snapshots: [row, { junk: true }] } }],
+    ["farm", { ...good, farm: "x" }],
+    ["farm loadouts", { ...good, farm: { loadouts: [] } }],
+    ["gems", { ...good, gems: [1] }],
+    ["campaign", { ...good, campaign: "x" }],
+    ["campaign steps", { ...good, campaign: { doneStepIds: "campaign-a" } }],
+    ["a bonus pick", { ...good, campaign: { doneStepIds: [], picks: { a: [0], b: "1" } } }],
+    ["prefs", { ...good, prefs: "x" }],
+    ["a preference", { ...good, prefs: { proDetail: "yes" } }],
+  ])("is copied before the part is dropped: %s", async (_part, save) => {
+    const raw = JSON.stringify(save);
+    const storage = fakeStorage({ [KEY]: raw });
+    const { main, guard } = await load(storage);
+    main.setPersistedState(tick);
+    expect(storage.data.get(COPY)).toBe(raw);
+    expect(storage.data.get(KEY)).not.toBe(raw);
+    expect(guard.saveFailed()).toBe(false);
+  });
+
+  it("is left in place when it cannot be copied", async () => {
+    const raw = JSON.stringify({ ...good, atlas: "corrupt" });
+    const storage = fakeStorage({ [KEY]: raw });
+    storage.setItem.mockImplementationOnce(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    const { main, guard } = await load(storage);
+    main.setPersistedState(tick);
+    expect(storage.data.get(KEY)).toBe(raw);
+    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["a", "s1"]);
+    expect(guard.saveFailed()).toBe(true);
+  });
+
+  // Missing parts, older rows, another version's extra fields or retired choices: nothing the player had is lost.
+  it.each<[string, Record<string, unknown>]>([
+    ["missing optional parts", good],
+    ["an old version with unversioned history", { ...good, version: 0, character: { snapshots: [row] } }],
+    ["fields this version does not know", { ...good, version: 9, futureOnly: { x: 1 } }],
+    ["a choice this version does not offer", { ...good, prefs: { homeStart: "retired", currentAct: 9 } }],
+    ["empty parts written as null", { ...good, farm: null, prefs: { homeStart: null }, checklist: { ...good.checklist, highestTier: null } }],
+  ])("is not what this is: %s", async (_what, save) => {
+    const storage = fakeStorage({ [KEY]: JSON.stringify(save) });
+    const { main } = await load(storage);
+    main.setPersistedState(tick);
+    expect(storage.data.has(COPY)).toBe(false);
+  });
+
+  it("is not what a full save this version wrote looks like", async () => {
+    const storage = fakeStorage();
+    const { main } = await load(storage);
+    main.setPersistedState((s) => ({
+      ...tick(s),
+      character: { snapshots: [{ ...row, schema: 2 }] },
+      farm: { loadouts: {}, current: "abyss-amanamu", view: "full" },
+      gems: { maxSupportTier: null },
+      campaign: { doneStepIds: ["campaign-a"], picks: { "campaign-a": [0, null] } },
+      prefs: { homeStart: "character", playerStage: "maps", currentAct: null, chosenBuildId: null, proDetail: true },
+    }));
+    const raw = storage.data.get(KEY)!;
+    const again = fakeStorage({ [KEY]: raw });
+    const second = await load(again);
+    second.main.setPersistedState(tick);
+    expect(again.data.has(COPY)).toBe(false);
+  });
+});

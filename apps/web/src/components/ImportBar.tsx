@@ -68,6 +68,18 @@ export function siteLinkError(text: string): string | null {
   return site ? `Open the ${site} link, copy its PoB code, and paste the code here. Links can't be opened from this site.` : null
 }
 
+const COPY_FULL_CODE =
+  'Copy the full code from poe.ninja’s character page, or use Import/Export, then Generate in the PoB2 app, and paste it here.'
+
+export const BAD_PASTE = `That isn’t a Path of Building code or a supported link. ${COPY_FULL_CODE}`
+
+/** Why a paste the box accepted could not be analysed. A cut-off code still looks like one, so it fails only here. */
+export function analyseError(err: Error): string {
+  return err.name === 'PobDecodeError'
+    ? `That code is cut off or damaged. ${COPY_FULL_CODE}`
+    : `Could not analyse that data: ${err.message}`
+}
+
 export const BACKOFF_SECONDS = [3, 6, 12] as const
 /** Wait before the single retry after a request that got no response. */
 const NETWORK_RETRY_S = 2
@@ -414,9 +426,7 @@ export function ImportBar({
     try {
       onResult({ ok: true, kind: 'ninja', data: JSON.parse(text) })
     } catch {
-      setError(
-        'That isn’t a Path of Building code or a supported link.',
-      )
+      setError(BAD_PASTE)
     }
   }
 

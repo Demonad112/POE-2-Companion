@@ -48,12 +48,12 @@ export function EngineStatus({ analysis: a }: { analysis: Analysis }) {
   } else if (status.status === 'unsupported' || status.status === 'mismatch' || status.status === 'unclear') {
     return null
   } else if (status.status === 'error') {
-    text = `Path of Building’s engine is unavailable (${status.message}). Only the main skill’s damage is shown.`
+    text = say('The full calculator couldn’t load. The figures shown come from your code and this site’s own estimates. Reload the page to try again.')
     warn = true
   } else if (!note) {
     return null
   } else if (note.loadError) {
-    text = `Path of Building could not load this code: ${note.loadError}`
+    text = say('The full calculator couldn’t read your code. The figures shown come from the code and this site’s own estimates.')
     warn = true
   } else {
     const ag = note.agreement

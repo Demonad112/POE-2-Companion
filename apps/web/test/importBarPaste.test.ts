@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { pobToCharModel } from '@poe2/core'
 import { describe, expect, it } from 'vitest'
-import { URL_TAB_SHOWN, pasteBox } from '../src/components/ImportBar'
+import { BAD_PASTE, URL_TAB_SHOWN, analyseError, pasteBox } from '../src/components/ImportBar'
 import { NINJA_IMPORT_BLOCKED } from '../src/lib/proxy'
 
 // F12: the one paste box sends the code down the path its config toggle names.
@@ -24,5 +26,28 @@ describe('URL_TAB_SHOWN', () => {
 describe('NINJA_IMPORT_BLOCKED', () => {
   it('keeps poe.ninja import off', () => {
     expect(NINJA_IMPORT_BLOCKED).toBe(true)
+  })
+})
+
+// #242: a paste that can't be read says where to get a full code.
+describe('a bad paste', () => {
+  const nextStep = /Copy the full code from poe\.ninja’s character page, or .*Import\/Export, then Generate in the PoB2 app/
+  const code = readFileSync(new URL('../../../packages/core/test/reference/pob2-own/code.txt', import.meta.url), 'utf8').trim()
+
+  it('keeps its sentence and adds the next step', () => {
+    expect(BAD_PASTE).toMatch(/^That isn’t a Path of Building code or a supported link\. /)
+    expect(BAD_PASTE).toMatch(nextStep)
+  })
+
+  it('gives a long code that was cut off the same next step, without decoder terms', async () => {
+    const err = await pobToCharModel(code.slice(0, 2000)).then(() => null, (e: Error) => e)
+    expect(err).not.toBeNull()
+    expect(analyseError(err!)).toMatch(/^That code is cut off or damaged\. /)
+    expect(analyseError(err!)).toMatch(nextStep)
+    expect(analyseError(err!)).not.toMatch(/inflate|base64/)
+  })
+
+  it('leaves other failures as they were', () => {
+    expect(analyseError(new Error('boom'))).toBe('Could not analyse that data: boom')
   })
 })

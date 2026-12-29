@@ -24,7 +24,7 @@ export function defaultState(): PersistedState {
 let cache: PersistedState = DEFAULT_STATE;
 let cacheInitialized = false;
 const listeners = new Set<() => void>();
-// Set when unreadable data could not be copied aside, so nothing may replace it.
+// Set when unreadable or damaged data could not be copied aside, so nothing may replace it.
 let locked = false;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -70,6 +70,50 @@ function salvage(parsed: Record<string, unknown>): PersistedState {
     ...(isRecord(parsed.prefs) ? { prefs: readPrefs(parsed.prefs) } : {}),
     ...(typeof parsed.updatedAt === "string" ? { updatedAt: parsed.updatedAt } : {}),
   };
+}
+
+const missing = (v: unknown): boolean => v === undefined || v === null;
+const allStrings = (v: unknown): boolean => Array.isArray(v) && v.every((x) => typeof x === "string");
+const oneOf = (...types: string[]) => (v: unknown): boolean => types.includes(typeof v);
+
+/**
+ * Whether `salvage` would drop something the player had: a part that is there but the wrong shape. A part that is
+ * missing, a field this version does not know and a choice it no longer offers are not damage. Keep it in step with
+ * `salvage`.
+ */
+function hasDamage(parsed: Record<string, unknown>): boolean {
+  const bad = (part: unknown, checks: Record<string, (v: unknown) => boolean>): boolean =>
+    !missing(part) && (!isRecord(part) || Object.entries(checks).some(([k, ok]) => !missing(part[k]) && !ok(part[k])));
+  const { character } = parsed;
+  return (
+    bad(parsed.checklist, {
+      completedStepIds: allStrings,
+      completedActionItemKeys: allStrings,
+      hideCompleted: oneOf("boolean"),
+      highestTier: oneOf("number"),
+    }) ||
+    bad(parsed.atlas, { allocatedClusterIds: allStrings, allocatedForkIds: allStrings }) ||
+    bad(parsed.dashboard, {
+      lastQuizAnswers: (v) => isRecord(v) && allStrings(Object.values(v)),
+      pinnedStrategyId: oneOf("string"),
+    }) ||
+    bad(character, {}) ||
+    (isRecord(character) && migrateSnapshots(character.snapshots).dropped > 0) ||
+    bad(parsed.farm, {}) ||
+    (isRecord(parsed.farm) && !isRecord(parsed.farm.loadouts)) ||
+    bad(parsed.gems, {}) ||
+    bad(parsed.campaign, {
+      doneStepIds: allStrings,
+      picks: (v) => isRecord(v) && Object.values(v).every((p) => Array.isArray(p) && p.every(isPick)),
+    }) ||
+    bad(parsed.prefs, {
+      homeStart: oneOf("string"),
+      playerStage: oneOf("string"),
+      currentAct: oneOf("number"),
+      chosenBuildId: oneOf("string"),
+      proDetail: oneOf("boolean"),
+    })
+  );
 }
 
 const HOME_STARTS: readonly HomeStart[] = ["dashboard", "farming", "character"];
@@ -132,9 +176,11 @@ export function parsePersisted(raw: string | null): PersistedState {
   }
 }
 
-function readable(raw: string): boolean {
+/** Whether `parsePersisted` keeps all of a stored payload, so writing over it loses nothing. */
+function intact(raw: string): boolean {
   try {
-    return isRecord(JSON.parse(raw));
+    const parsed: unknown = JSON.parse(raw);
+    return isRecord(parsed) && !hasDamage(parsed);
   } catch {
     return false;
   }
@@ -143,7 +189,7 @@ function readable(raw: string): boolean {
 function readFromLocalStorage(): PersistedState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw && !readable(raw)) locked = !keepUnreadable(STORAGE_KEY, raw);
+    if (raw && !intact(raw)) locked = !keepUnreadable(STORAGE_KEY, raw);
     return parsePersisted(raw);
   } catch {
     return DEFAULT_STATE;
