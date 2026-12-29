@@ -480,11 +480,12 @@ type DamageState =
   | { status: 'idle' }
   | { status: 'running' }
   | { status: 'done'; rows: ReturnType<typeof engineDamageChange>['rows']; key: string }
-  | { status: 'error'; why: keyof typeof DAMAGE_FAILED }
+  | { status: 'error'; why: keyof typeof DAMAGE_FAILED; key: string }
 
 /** Why there is no damage figure when the calculator fails. Fixed text: the raw error can hold a URL. */
 export const DAMAGE_FAILED = {
   load: 'Damage is unknown: the full calculator couldn’t load. Reload the page to try again.',
+  code: 'Damage is unknown: the full calculator couldn’t read this character’s code.',
   plan: 'Damage is unknown: the full calculator couldn’t read this plan.',
   run: 'Damage is unknown: the full calculator stopped before it finished. Try again, or reload the page.',
 } as const
@@ -498,7 +499,7 @@ export function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: stri
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
   // A different plan makes the last answer stale: show it again as unknown.
-  const shown = calc.status === 'done' && calc.key !== planKey ? ({ status: 'idle' } as const) : calc
+  const shown = (calc.status === 'done' || calc.status === 'error') && calc.key !== planKey ? ({ status: 'idle' } as const) : calc
 
   const baseline: PobEngineResult | null = status.status === 'ready' ? status.result : null
   const why = !pobCode
@@ -532,10 +533,10 @@ export function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: stri
       const result = await calcEditedCode(pobCode, edited, ctrl.signal)
       const change = engineDamageChange(baseline, result)
       if (ctrl.signal.aborted) return
-      setCalc(change.error ? { status: 'error', why: 'plan' } : { status: 'done', rows: change.rows, key: planKey })
+      setCalc(change.error ? { status: 'error', why: baseline.snapshot.loadError ? 'code' : 'plan', key: planKey } : { status: 'done', rows: change.rows, key: planKey })
     } catch (err) {
       if ((err as Error).name === 'AbortError' || ctrl.signal.aborted) return
-      setCalc({ status: 'error', why: 'run' })
+      setCalc({ status: 'error', why: 'run', key: planKey })
     }
   }
 
