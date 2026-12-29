@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -46,6 +47,15 @@ describe('scripts/js-budget.mjs (F6)', () => {
     const { routes } = JSON.parse(readFileSync(budget, 'utf8'))
     const kb = (n: number) => Math.ceil((n * 1.05) / 1024) * 1024
     expect(routes).toEqual({ '/': kb(gz(SHARED)), '/404': kb(gz(SHARED)), '/character/': kb(gz(SHARED) + gz(OWN)) })
+  })
+
+  it('leaves out a noModule script, which no browser that runs the site downloads', () => {
+    const { out, budget } = site()
+    // Random bytes don't compress, so counting this file would change the rounded budget.
+    writeFileSync(join(out, '_next/static/chunks/old.js'), randomBytes(8192))
+    writeFileSync(join(out, 'index.html'), '<script src="/_next/static/chunks/shared.js"></script><script src="/_next/static/chunks/old.js" noModule=""></script>')
+    run(out, budget, '--update')
+    expect(JSON.parse(readFileSync(budget, 'utf8')).routes['/']).toBe(Math.ceil((gz(SHARED) * 1.05) / 1024) * 1024)
   })
 
   it('passes within budget and fails once a page is over it', () => {

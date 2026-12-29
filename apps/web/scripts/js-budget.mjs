@@ -1,7 +1,7 @@
 // F6: a first-load JavaScript budget per page. For every out/**/index.html (and 404.html) this sums the gzip size of
 // the JavaScript the page loads before any interaction: each <script src> and <link rel="preload|modulepreload"
-// as="script"> pointing into _next/, counted once. Chunks loaded later (dynamic imports, workers, the PoB engine) are
-// not first-load and are left out. Fails if any page is over its line in js-budget.json, or if a page has no line, so
+// as="script"> pointing into _next/, counted once. Chunks loaded later (dynamic imports, workers, the PoB engine) and the
+// noModule polyfill are not first-load and are left out. Fails if any page is over its line in js-budget.json, or if a page has no line, so
 // a new page gets a budget when it is added.
 //
 //   node scripts/js-budget.mjs [outDir] [budgetFile]            check
@@ -41,6 +41,8 @@ function scriptUrls(html) {
   const urls = new Set()
   for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/g)) {
     const isScript = tag.startsWith('<script')
+    // Only browsers too old for this site download a noModule script.
+    if (isScript && /\snomodule\b/i.test(tag)) continue
     if (!isScript && !(/\brel="(?:modulepreload|preload)"/.test(tag) && /\bas="script"/.test(tag))) continue
     const url = /\b(?:src|href)="([^"]+\.js)(?:\?[^"]*)?"/.exec(tag)?.[1]
     if (url?.includes('/_next/')) urls.add(url)
