@@ -46,6 +46,23 @@ export interface TreeNodeRaw {
   q?: 1
   /** A choice quest reward's options: `e` the effect id a code saves in `<VariantOverride>`, `s` what that pick gives. */
   o?: { e: number; s: string[] }[]
+  /** Other stat lines for some classes or ascendancies, by name. */
+  v?: Record<string, string[]>
+}
+
+/** A class and the ascendancies it can take, as PoB's tree lists them. */
+export interface TreeClass {
+  name: string
+  ascendancies: string[]
+}
+
+/**
+ * A node's stat lines for one character. `name` is a class or an ascendancy, which is all a model carries. PoB switches
+ * the node for the base class first, then the ascendancy (PassiveSpec).
+ */
+export function classStats(node: Pick<TreeNodeRaw, 's' | 'v'>, name: string | null | undefined, classes: readonly TreeClass[] = []): string[] {
+  const base = classes.find((c) => c.ascendancies.includes(name ?? ''))?.name
+  return (base ? node.v?.[base] : undefined) ?? (name ? node.v?.[name] : undefined) ?? node.s ?? []
 }
 
 export interface PassiveTreeData {
@@ -57,6 +74,8 @@ export interface PassiveTreeData {
   mainExtent: Extent
   classStarts: Record<string, string>
   ascendancies: string[]
+  /** Every class and its ascendancies' names. Absent from older tree data. */
+  classes?: TreeClass[]
   /** Flat undirected pairs: [a0, b0, a1, b1, ...]. */
   edges: number[]
   nodes: Record<string, TreeNodeRaw>
@@ -134,6 +153,8 @@ function toNode(id: number, raw: TreeNodeRaw): TreeNode {
 export class PassiveTree {
   private readonly nodes = new Map<number, TreeNode>()
   private readonly adjacency = new Map<number, number[]>()
+  private readonly variants = new Map<number, TreeNodeRaw>()
+  private readonly classes: readonly TreeClass[]
 
   readonly extent: Extent
   readonly mainExtent: Extent
@@ -147,7 +168,9 @@ export class PassiveTree {
     for (const [key, raw] of Object.entries(data.nodes ?? {})) {
       const id = Number(key)
       if (Number.isInteger(id)) this.nodes.set(id, toNode(id, raw))
+      if (raw.v) this.variants.set(id, raw)
     }
+    this.classes = data.classes ?? []
 
     const edges = data.edges ?? []
     for (let i = 0; i + 1 < edges.length; i += 2) {
@@ -173,8 +196,11 @@ export class PassiveTree {
     return this.nodes.size
   }
 
-  node(id: number): TreeNode | null {
-    return this.nodes.get(id) ?? null
+  /** `cls` is the character's class or ascendancy: some nodes give it other stats. */
+  node(id: number, cls?: string | null): TreeNode | null {
+    const node = this.nodes.get(id) ?? null
+    const raw = cls ? this.variants.get(id) : undefined
+    return node && raw ? { ...node, stats: classStats(raw, cls, this.classes) } : node
   }
 
   neighbours(id: number): number[] {
@@ -238,11 +264,11 @@ export interface AllocationComponent {
   nodes: TreeNode[]
 }
 
-function resolve(tree: PassiveTree, ids: number[]): { found: TreeNode[]; missing: number[] } {
+function resolve(tree: PassiveTree, ids: number[], cls?: string | null): { found: TreeNode[]; missing: number[] } {
   const found: TreeNode[] = []
   const missing: number[] = []
   for (const id of ids) {
-    const node = tree.node(id)
+    const node = tree.node(id, cls)
     if (node) found.push(node)
     else missing.push(id)
   }
@@ -295,12 +321,12 @@ function findComponents(tree: PassiveTree, ids: number[]): AllocationComponent[]
  * Respects the weapon-set rule: `live` is main plus the ACTIVE set only, never
  * all three summed.
  */
-export function resolveAllocation(tree: PassiveTree, allocation: PassiveAllocation): ResolvedAllocation {
-  const live = resolve(tree, allocation.live)
-  const main = resolve(tree, allocation.main)
-  const set1 = resolve(tree, allocation.set1)
-  const set2 = resolve(tree, allocation.set2)
-  const set3 = resolve(tree, allocation.set3 ?? [])
+export function resolveAllocation(tree: PassiveTree, allocation: PassiveAllocation, cls?: string | null): ResolvedAllocation {
+  const live = resolve(tree, allocation.live, cls)
+  const main = resolve(tree, allocation.main, cls)
+  const set1 = resolve(tree, allocation.set1, cls)
+  const set2 = resolve(tree, allocation.set2, cls)
+  const set3 = resolve(tree, allocation.set3 ?? [], cls)
 
   const ascendancy = live.found.filter((n) => n.ascendancy !== null)
   const mainTree = live.found.filter((n) => n.ascendancy === null)

@@ -75,7 +75,7 @@ export interface OffenceData {
   skillTypes: Record<string, string[]>
   supports: SupportRow[]
   /** Passive node id → `{ s: stat lines }`. */
-  treeNodes: Record<string, { n?: string; s?: string[] }>
+  treeNodes: Record<string, { n?: string; s?: string[]; v?: Record<string, string[]> }>
   /** Skill name → the Elemental Exposure it puts on the enemy (`skill-levels.json` `exposure`). */
   exposure?: Record<string, number>
   /** Enemy resistance in percent when the code's config gives none; `DEFAULT_ENEMY_RESIST` when omitted. */
@@ -519,7 +519,10 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
   const spec = activeSpec(snap)
   const split = splitTree(snap, spec)
   const live = new Set([...split.main, ...split[`weaponSet${weaponSet}`]].sort((a, b) => a - b))
-  for (const id of live) lines.push(...(data.treeNodes[String(id)]?.s ?? []))
+  const { className, ascendClassName } = snap.build
+  // Some passives give a class or ascendancy other stats. PoB switches for the class first, then the ascendancy.
+  const nodeLines = (node: OffenceData['treeNodes'][string] | undefined): string[] => node?.v?.[className ?? ''] ?? node?.v?.[ascendClassName ?? ''] ?? node?.s ?? []
+  for (const id of live) lines.push(...nodeLines(data.treeNodes[String(id)]))
   for (const socket of spec?.sockets ?? []) {
     const it = socket.itemId > 0 && live.has(socket.nodeId) ? itemById.get(socket.itemId) : undefined
     if (it) lines.push(...itemLines(it.raw))
@@ -527,7 +530,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
 
   // "Allocates <notable>" (an amulet enchant) grants that passive's lines.
   const byName = new Map<string, string[]>()
-  for (const n of Object.values(data.treeNodes)) if (n.n && n.s?.length && !byName.has(n.n)) byName.set(n.n, n.s)
+  for (const n of Object.values(data.treeNodes)) if (n.n && n.s?.length && !byName.has(n.n)) byName.set(n.n, nodeLines(n))
   for (const line of [...lines]) {
     const a = /^Allocates (.+)$/.exec(line)
     if (a) lines.push(...(byName.get(a[1]!) ?? []))

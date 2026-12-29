@@ -443,7 +443,7 @@ export async function analyzeCharacter(
   // Keystone names live in the tree data, so without it nothing can be
   // resolved. Report the neutral result rather than a guess: an uncorrected
   // reading is merely less specific, while a guessed keystone would be wrong.
-  const resolvedTree = options.tree ? resolveAllocation(options.tree, passives) : null
+  const resolvedTree = options.tree ? resolveAllocation(options.tree, passives, model.class) : null
   const treeCheck =
     options.tree && resolvedTree ? checkTreeVersion(options.tree, resolvedTree, model.passiveTreeName) : { ...TREE_UNCHECKED, missing: [] }
   // HG1-2: an unconfirmed keystone is applied from the tree only once the tree
