@@ -45,6 +45,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Essence Drain and Dark Consequences stay without a core estimate: Essence Drain's TotalDPS is 0 in PoB, Dark Consequences needs about seven mechanics for one support, and the browser engine covers both (Addy, 2026-12-27).
 - Two old-code edge cases stay as they are (#234; Addy, 2026-12-29). A code from before PoB 0.27.0 with a single matching stat, or only charm, flask or threshold choices picked, isn't run on the engine. Either +30 Spirit quest node may be added for either reward, because the data doesn't tie them to acts and the totals are the same.
 - Wording and settings from #237 (Addy, 2026-12-29): the Sheet leaves out a critical damage multiplier of 0, the Farm planner archive is off About the data (`git show 7d83f71:apps/web/src/app/methodology/page.tsx` has it), and Builds cards drop "Guide in progress". The footer keeps its Settings column. The four weakly sourced Atlas traps stay, as decided on 2026-12-22.
+- "This page fell over" after a deploy: the one-time reload (`lib/chunkReload.ts`) is accepted as the fix (#236; Addy, 2026-12-29).
 - The PRs of plan #241 are merged once `ci-gate` is green, then checked on the live site (Addy, 2026-12-29).
 
 ## Dropped
@@ -56,6 +57,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Core: crossbow skills use the ammunition's multiplier, not the shot's. No reference code has a crossbow (old item 22; Addy, 2026-12-28). A 2026-12-27 check found the real gap is reload time and bolt count: #238.
 - Core: a support in the group applies even where it can't support the skill. On the eight reference codes only two Mark supports on Pounce mismatch, and they change no figure. `require` and `exclude` are already in `pob-skills.json` if a code ever shows it (old item 22; Addy, 2026-12-28).
 - The in-game Xbox check (2026-12-24).
+- Manifest screenshots for Android's install prompt (#236; Addy, 2026-12-29).
 - From the pob-redux review (MIT, `a2f6b33`): a patch queue on top of the PoB pin, and a corpus of thousands of real builds. Re-pin on PoB releases instead.
 
 ## Labels in code comments and tests

@@ -169,10 +169,6 @@ export function isHealthy(res: Pick<ResistanceState, 'type'> & { max: number; va
 export const ELEMENTAL_RES_CAP = 75
 /** The guide's "3rd Ascendancy at ~70, slightly over-levelled" advice. */
 export const LEVEL_THIRD_ASCENDANCY = 70
-/** The guide's hard gate before the Arbiter of Divinity push. */
-export const LEVEL_PINNACLE_PUSH = 85
-/** The guide's "5,000+ life" pinnacle gate, read as the combined pool. */
-export const POOL_PINNACLE = 5000
 
 /** Share of the build score given to damage; defence gets the rest. */
 export const OFFENCE_WEIGHT = 0.5
