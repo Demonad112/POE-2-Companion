@@ -69,7 +69,7 @@ export function siteLinkError(text: string): string | null {
 }
 
 const COPY_FULL_CODE =
-  'Copy the full code from poe.ninja’s character page, or use Import/Export, then Generate in the PoB2 app, and paste it here.'
+  'Copy the full code from poe.ninja’s character page, or Import/Export, then Generate in the PoB2 app.'
 
 export const BAD_PASTE = `That isn’t a Path of Building code or a supported link. ${COPY_FULL_CODE}`
 
