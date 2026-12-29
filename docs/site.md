@@ -44,7 +44,7 @@ An open book at `/reliquary/`, under More with Campaign as the current tab. Camp
 
 ## Atlas
 
-Basic text names no 0.5 patch. Which removed 0.5.5 node a 1.0 one replaces is in Pro only (`descriptionPro` in `data/atlasTree.ts`).
+Cluster and fork text names no 0.5 patch in Basic (four traps still do: #248). Which removed 0.5.5 node a 1.0 one replaces is in Pro only (`descriptionPro` in `data/atlasTree.ts`).
 
 ## Farm
 
