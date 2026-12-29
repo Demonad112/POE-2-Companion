@@ -7,14 +7,19 @@ import { isShown } from '@/lib/visibleRows'
 import type { DetailText } from '@/lib/detailMode'
 import { useAtlasMap } from './AtlasMapContext'
 
+const textOf = (row: { description: string; descriptionPro?: string }): DetailText => ({
+  basic: row.description,
+  ...(row.descriptionPro ? { pro: row.descriptionPro } : {}),
+})
+
 /** The reason to take a step: the same Basic/Pro copy its guide row shows. */
 function reasonFor(kind: 'cluster' | 'fork', id: string): DetailText | null {
   if (kind === 'fork') {
     const fork = memoryForks.find((f) => f.id === id && isShown(f))
-    return fork ? { basic: fork.description } : null
+    return fork ? textOf(fork) : null
   }
   const c = atlasClusters.find((x) => x.id === id && isShown(x))
-  return c ? { basic: c.description, ...(c.descriptionPro ? { pro: c.descriptionPro } : {}) } : null
+  return c ? textOf(c) : null
 }
 
 /**

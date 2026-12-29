@@ -27,7 +27,6 @@ export default function ChecklistPage() {
       <PageHeader
         tool="checklist"
         eyebrow="Endgame roadmap"
-        eyebrowStyle="sentence"
         title="Progression"
         accent="Checklist"
         description="What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go."

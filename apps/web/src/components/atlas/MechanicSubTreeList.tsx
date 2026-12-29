@@ -3,35 +3,28 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { AtlasCluster, Mechanic } from "@/lib/types";
+import { MECHANICS, readMechanic } from "@/lib/atlasMechanic";
 import { MECHANIC_LABELS } from "@/lib/constants";
 import { Tag } from "@/components/shared/Tag";
 import { ScrollFade } from "@/components/shared/ScrollFade";
 import { ClusterNode } from "./ClusterNode";
 import { IconPlate } from "@/components/icons";
 
-const MECHANICS: Mechanic[] = ["abyss", "breach", "expedition", "ritual", "delirium"];
-
-function isMechanic(value: string | null): value is Mechanic {
-  return !!value && (MECHANICS as string[]).includes(value);
-}
-
 export function MechanicSubTreeList({ clusters, initial }: { clusters: AtlasCluster[]; initial?: Mechanic }) {
   const searchParams = useSearchParams();
-  const mechanicParam = searchParams.get("mechanic");
-  const [active, setActive] = useState<Mechanic>(
-    isMechanic(mechanicParam) ? mechanicParam : initial ?? "abyss"
-  );
+  const mechanicParam = readMechanic(searchParams);
+  const [active, setActive] = useState<Mechanic>(mechanicParam ?? initial ?? "abyss");
 
-  // Search results for a mechanic sub-tree cluster carry ?mechanic=<x> since
+  // Search results and Farm rows carry ?mechanic=<x> since
   // this tab picker only renders the active mechanic's clusters in the DOM —
   // re-sync whenever that param changes (covers navigating between two
-  // different mechanic search results while already on this page). Adjusting
+  // different mechanic links while already on this page). Adjusting
   // during render (React's recommended pattern) instead of an effect avoids
   // an extra commit/re-render cycle.
   const [prevMechanicParam, setPrevMechanicParam] = useState(mechanicParam);
   if (mechanicParam !== prevMechanicParam) {
     setPrevMechanicParam(mechanicParam);
-    if (isMechanic(mechanicParam)) setActive(mechanicParam);
+    if (mechanicParam) setActive(mechanicParam);
   }
 
   const activeNodes = clusters

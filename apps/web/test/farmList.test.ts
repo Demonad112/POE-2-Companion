@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { FarmList } from '@/components/farm/FarmList'
 import { farmingStrategies, rankedStrategies } from '@/data/strategies'
 import { TIER_LISTS_10 } from '@/data/sourceMeta'
+import { atlasClusters } from '@/data/atlasTree'
+import { isShown } from '@/lib/visibleRows'
 
 const ORDER = [
   'expedition-runes-of-aldur',
@@ -46,6 +48,32 @@ describe('Farm list (finish plan, batch 6)', () => {
     for (const s of rankedStrategies) {
       expect(s.source.tierLists!.length, s.id).toBeGreaterThanOrEqual(2)
       for (const id of s.source.tierLists!) expect(html).toContain(TIER_LISTS_10[id as keyof typeof TIER_LISTS_10].url)
+    }
+  })
+})
+
+// #243: a row whose mechanic has shown Atlas clusters links to them.
+describe('Farm list Atlas links', () => {
+  const html = renderToStaticMarkup(createElement(FarmList))
+  const row = (id: string) => html.slice(html.indexOf(`<li id="${id}"`)).split('</li>')[0]!
+
+  it.each([
+    ['expedition-runes-of-aldur', 'expedition'],
+    ['abyss-amanamu', 'abyss'],
+    ['ritual-city', 'ritual'],
+    ['breach-genesis-budget', 'breach'],
+    ['delirium-lineage-rush', 'delirium'],
+    ['breach-rares', 'breach'],
+    ['currency-abyss-hardwell', 'abyss'],
+  ])('%s opens %s', (id, mechanic) => {
+    expect(row(id)).toMatch(new RegExp(`href="/atlas/?\\?mechanic=${mechanic}"`))
+    expect(row(id)).toContain('See its Atlas nodes')
+    expect(atlasClusters.some((c) => isShown(c) && c.group === 'mechanic-subtree' && c.mechanic === mechanic)).toBe(true)
+  })
+
+  it('leaves the link off a row with no Atlas mechanic', () => {
+    for (const id of ['boss-rush-tablet-rush', 'trial-of-chaos-soul-cores', 'vaal-temple-atziri']) {
+      expect(row(id), id).not.toContain('Atlas nodes')
     }
   })
 })

@@ -14,7 +14,6 @@ export function PageHeader({
   title,
   accent,
   description,
-  eyebrowStyle = "label",
   source,
   tool,
 }: {
@@ -22,8 +21,6 @@ export function PageHeader({
   title: string;
   accent: string;
   description: ReactNode;
-  /** `sentence`: the v2 eyebrow (Inter, sentence case). `label`: the v1 mono capitals, until a page's redesign. */
-  eyebrowStyle?: "label" | "sentence";
   /** Where the page's numbers come from, e.g. "PoB code". */
   source?: string;
   /** The home tool card this page opens from; its title morphs into this one (MP1, styles/motion.css). */
@@ -31,7 +28,7 @@ export function PageHeader({
 }) {
   return (
     <header className="page-title">
-      <div className={eyebrowStyle === "sentence" ? "eyebrow" : "label-metric"}>{eyebrow}</div>
+      <div className="eyebrow">{eyebrow}</div>
       <h1 data-vt={tool} className="mt-2 font-heading text-[length:var(--fs-36)] max-[340px]:text-[length:var(--fs-22)] min-[981px]:text-[length:var(--fs-64)] leading-[1.04] font-bold text-ink">
         {title} <span className="text-gradient-gold">{accent}</span>
       </h1>

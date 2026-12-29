@@ -24,6 +24,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 1,
     group: "early-progression",
     description:
+      "Start-ring Essence opener (+300% Essence chance, +15% chance for an additional Essence).",
+    descriptionPro:
       "Start-ring Essence opener (+300% Essence chance, +15% chance for an additional Essence). Replaces 0.5.5's Trapped Subordinate, which was removed in the 1.0 75-point Atlas overhaul.",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -34,6 +36,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 2,
     group: "early-progression",
     description:
+      "+10% Waystone quantity from Map Bosses, 1 duplicated Rare per area, and +10% Rarity from Tablets.",
+    descriptionPro:
       "+10% Waystone quantity from Map Bosses, 1 duplicated Rare per area, and +10% Rarity from Tablets. Replaces 0.5.5's Pathkeepers (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -54,6 +58,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 4,
     group: "early-progression",
     description:
+      "+10% Waystone quantity from Map Bosses and +1 maximum Monster Modifier on Rare Monsters.",
+    descriptionPro:
       "+10% Waystone quantity from Map Bosses and +1 maximum Monster Modifier on Rare Monsters. Replaces 0.5.5's Valuable Paths (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -84,6 +90,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 7,
     group: "early-progression",
     description:
+      "+10% Waystone quantity from Map Bosses and +1 maximum Monster Modifier on Rare Monsters.",
+    descriptionPro:
       "+10% Waystone quantity from Map Bosses and +1 maximum Monster Modifier on Rare Monsters. Replaces 0.5.5's Archaeological Interest (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -94,6 +102,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 8,
     group: "early-progression",
     description:
+      "Rare-monster scaling choice (+25% Effectiveness of Rare Monsters or Rare Monsters have 50% increased chance of Monster Modifiers).",
+    descriptionPro:
       "Rare-monster scaling choice (+25% Effectiveness of Rare Monsters or Rare Monsters have 50% increased chance of Monster Modifiers). Replaces 0.5.5's Expanding Hordes (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -104,6 +114,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 9,
     group: "early-progression",
     description:
+      "Unlocks Irradiated Precursor Tablet drops (+10% Waystone quantity from Map Bosses, +5% Rarity per modifier on Magic monsters).",
+    descriptionPro:
       "Unlocks Irradiated Precursor Tablet drops (+10% Waystone quantity from Map Bosses, +5% Rarity per modifier on Magic monsters). Replaces 0.5.5's Atop the World (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -116,6 +128,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 10,
     group: "early-progression",
     description:
+      "Upgrades Tablets to Rare with +1 Maximum Modifier and 8% chance not to consume Tablet uses.",
+    descriptionPro:
       "Upgrades Tablets to Rare with +1 Maximum Modifier and 8% chance not to consume Tablet uses. Replaces 0.5.5's Reverse Transcription (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -126,6 +140,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 11,
     group: "early-progression",
     description:
+      "1.0 Rogue Exile cluster (+300% Rogue Exile chance, extra Waystone drops, max sockets and Rarity).",
+    descriptionPro:
       "1.0 Rogue Exile cluster (+300% Rogue Exile chance, extra Waystone drops, max sockets and Rarity). Replaces 0.5.5's Competing Explorers / Competitive Archaeology (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -162,6 +178,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 15,
     group: "early-progression",
     description:
+      "Cleansed Areas contain 8 additional packs of Cleansed Monsters with a chance to drop Fracturing Orbs.",
+    descriptionPro:
       "Cleansed Areas contain 8 additional packs of Cleansed Monsters with a chance to drop Fracturing Orbs. Replaces 0.5.5's Hidden Scars + From Distances Untold (removed in 1.0).",
     source: video05Source(["lsu7-ITJe_M@16:08", "jOU2zNgLxJ0@12:12"], {
       asOfPatch: "1.0",
@@ -184,6 +202,8 @@ export const atlasClusters: AtlasCluster[] = [
     order: 17,
     group: "early-progression",
     description:
+      "3% increased effect of Explicit Modifiers on your Waystones per Tablet affecting the map area.",
+    descriptionPro:
       "3% increased effect of Explicit Modifiers on your Waystones per Tablet affecting the map area. Replaces 0.5.5's Propagating Secrets (removed in 1.0).",
     source: video05Source(["jOU2zNgLxJ0@11:27"], {
       asOfPatch: "1.0",
@@ -429,6 +449,8 @@ export const atlasClusters: AtlasCluster[] = [
     group: "mechanic-subtree",
     mechanic: "expedition",
     description:
+      "Dedicated Expedition Atlas tree (verified in 1.0 tree data, including 'Feeling Lucky?' for Liquid Verisium and Grand Expedition notables).",
+    descriptionPro:
       "Dedicated Expedition Atlas tree (verified in 1.0 tree data, including 'Feeling Lucky?' for Liquid Verisium and Grand Expedition notables). Since 0.5.5 Expedition is a core Atlas mechanic in every league.",
     source: atlasSource({
       asOfPatch: "1.0",
@@ -449,6 +471,8 @@ export const memoryForks: MemoryFork[] = [
       "Patriarch's Power",
     ],
     description:
+      "Upper-tree city and tablet-scaling cluster in 1.0.",
+    descriptionPro:
       "Upper-tree city and tablet-scaling cluster in 1.0. Replaces 0.5.5's Risk and Reward, Enigmatic Intensification, and Memories of the Vaal/Maraketh (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -463,6 +487,8 @@ export const memoryForks: MemoryFork[] = [
       "Matriarch's Power",
     ],
     description:
+      "Upper-tree city and boss/tablet-scaling cluster in 1.0.",
+    descriptionPro:
       "Upper-tree city and boss/tablet-scaling cluster in 1.0. Replaces 0.5.5's Controlled Climates, Hard-Won Treasures, and Memories of the Ezomytes/Karui (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },
@@ -477,6 +503,8 @@ export const memoryForks: MemoryFork[] = [
       "Environment of the Exceptional",
     ],
     description:
+      "Upper-tree Rare Tablet (+1 max mod) and Exceptional gear cluster in 1.0 alongside Desert Mastery.",
+    descriptionPro:
       "Upper-tree Rare Tablet (+1 max mod) and Exceptional gear cluster in 1.0 alongside Desert Mastery. Replaces 0.5.5's Curiously Durable Stone and Partial Translation (removed in 1.0).",
     source: atlasSource({ asOfPatch: "1.0", note: TREE_1_0_NOTE }),
   },

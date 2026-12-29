@@ -16,8 +16,8 @@ describe('PageHeader', () => {
     expect(checkedPatchLine('1.0.2', '1.0.1')).toBe('Guide checked against 1.0.1')
   })
 
-  it('can show a sentence-case eyebrow', () => {
-    const html = renderToStaticMarkup(<PageHeader eyebrow="Endgame roadmap" eyebrowStyle="sentence" title="P" accent="C" description="x" />)
+  it('shows its label in sentence case', () => {
+    const html = renderToStaticMarkup(<PageHeader eyebrow="Endgame roadmap" title="P" accent="C" description="x" />)
     expect(html).toContain('class="eyebrow">Endgame roadmap<')
   })
 })

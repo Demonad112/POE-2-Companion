@@ -399,12 +399,9 @@ export default function AboutTheDataPage() {
         </Section>
 
         <Section id="archive">
-          {/* packages/core/src/score/index.ts (gradeOffence), packages/core/src/ninja/ladder.ts,
-              data/farm/tablets-1.0.json, lib/farm/*, lib/farmAvailability.ts (FARM_PUBLIC) */}
+          {/* packages/core/src/score/index.ts (gradeOffence), packages/core/src/ninja/ladder.ts */}
           <p>
-            Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18. The farm planner is not part of the site:
-            its tablet rules were moved to 1.0.0c on 2026-12-20 and most of its tablet values on 2026-12-22, but its Waystone
-            values are still from 0.5.5.
+            Not in use. The ladder grade stopped when poe.ninja blocked the ladder on 2026-11-18.
           </p>
           <ProOnly>
             <h3 className="font-semibold text-ink">Damage against the ladder (until 2026-11-18)</h3>
@@ -413,38 +410,6 @@ export default function AboutTheDataPage() {
               all level 100. It scored 0.50 at the sample’s upper quarter or above, 0.40 from its median up and 0.28 from its
               lower quarter up. Below that it fell in proportion to your DPS ÷ the lower-quarter DPS, down to 0. It placed
               you within that sample, never in the whole ladder.
-            </p>
-          </ProOnly>
-          <h3 id="farm-planner" className="scroll-mt-16 font-semibold text-ink">
-            Farm planner (1.0.0c rules, not in use)
-          </h3>
-          <ProOnly>
-            <p>
-              The planner scored a map, not a drop. It added what the tablets and Waystone give, weighted each stat for your
-              farm, subtracted the danger and reported three figures:
-            </p>
-            <Rows
-              rows={[
-                ['Reward', 'Σ (stat total ÷ its max roll × 100 × the preset’s weight for that stat). A stat with no weight in the preset adds nothing.'],
-                ['Danger', 'Σ (stat total ÷ its max roll × 100 × the stat’s danger rating). Only stats the data rates as hazards count; shown as Low, Medium or High, or “No danger mods”.'],
-                ['Net', 'Reward − Danger × the danger setting: 1.5 for Play safe, 1 for Balanced, 0.5 for Greedy.'],
-              ]}
-            />
-            <p>
-              Dividing by the max roll keeps big-number stats from outweighing small ones; a full roll counts 100. Weights and
-              danger ratings (0 to 3 per defence layer) came from a fact-check of patch 0.5.5 and are relative judgements.
-              1.0 rules (checked 2026-12-20): tablets go in the Map Device, and the Waystone’s modifier count opens 1 to 3
-              slots (0–2 mods: 1, 3–5: 2, 6+: 3). A City map takes a 4th with History of the Precursors, at 25% less tablet
-              effect. Tablet values were read on poe2db on 2026-12-22, and the Remnant chance on 1.0.0 game data on
-              2026-12-27; six 0.5.5 tablet mods that 1.0 dropped are gone. Waystone danger mods carry their 1.0 tiers
-              (checked 2026-12-28); the Waystone reward mods and Inaction are still 0.5.5 rolls. Spawn weights aren’t
-              available, so roll odds aren’t modelled, and
-              the danger scale was never calibrated against run logs.
-            </p>
-            <p>
-              Until 2026-12-20 the planner used 0.5.5 rules: tablets sat in Precursor Towers and reached maps in range, up to
-              3 per map (4 with overlapping towers or a City map with Industrial Improvements), with 35% Gateway and Monolith
-              tablet-effect nodes and a 38% City Biome node. None of those apply in 1.0.
             </p>
           </ProOnly>
         </Section>

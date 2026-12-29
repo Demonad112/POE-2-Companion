@@ -40,11 +40,15 @@ An open book at `/reliquary/`, under More with Campaign as the current tab. Camp
 - "Am I ready?" grades Mapping basics and the 3rd Ascendancy only: the level-85 and 5,000 life + ES pinnacle gates had no 1.0 source.
 - The Waystone planner restates the Waystone engine step (magic below T6, then alchemy and stop at 5 modifiers), with glossary terms. Basic shows all three Atlas rules.
 - Only the current phase's gauge marks a next segment, and phones hide the phase chips' small gauges. A finished checklist links the Farm list.
-- The Basic / Pro switch tells screen readers which one is on. Labels are sentence case in Inter (its page header uses `eyebrowStyle="sentence"`). The Atlas points card is on the Atlas page only.
+- The Basic / Pro switch tells screen readers which one is on. Labels are sentence case in Inter (every page header's label is too). The Atlas points card is on the Atlas page only.
+
+## Atlas
+
+Basic text names no 0.5 patch. Which removed 0.5.5 node a 1.0 one replaces is in Pro only (`descriptionPro` in `data/atlasTree.ts`).
 
 ## Farm
 
-`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links.
+`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link).
 
 ## Character
 
@@ -59,6 +63,7 @@ An open book at `/reliquary/`, under More with Campaign as the current tab. Camp
 
 - **Browser calculator:** on, from the same PoB2 commit as the data. Phones (under 981 px with a touch pointer) start it on a tap; desktop starts it alone; iPhone and iPad are excluded.
 - **Old PoB codes:** a code saved before PoB 0.27.0 gets its quest rewards added back before the engine runs, when its own totals show they count (core `pob/quest-rewards.ts`). It takes two exact matches and none against; anything less and the engine isn't run.
+- **Never crits:** the Sheet leaves out the critical damage multiplier when the code says 0.
 - **When it fails:** the line under the banner says the figures come from the code and the site's own estimates, with no raw error in that line.
 - **Core is the fallback only.** It estimates trap attacks and shield attacks (Shield Wall, Shield Charge, Resonating Shield, Shield Throw). Poison Trap, Shield Wave and Magma Spray get none. "Against Frozen Enemies" counts only when the config says frozen.
 - **Two weapons of one type** each get a pass, hits with both are counted, and the skill's own while-dual-wielding stats are read. Two of different types still read the main hand only: the data doesn't say which skills can use both. Gem levels that add to the attack time (30 skills, Leap Slam among them) are counted: `skill-levels.json` carries `additionalAttackTime` as a sixth level value and a `doubleHits` flag.

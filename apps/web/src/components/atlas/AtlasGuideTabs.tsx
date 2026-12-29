@@ -10,8 +10,10 @@
  * tab that holds it, then scrolls to it.
  */
 
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
+import { readMechanic } from "@/lib/atlasMechanic";
 import { isShown } from "@/lib/visibleRows";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import type { Mechanic } from "@/lib/types";
@@ -79,6 +81,19 @@ export function AtlasTabs() {
   );
 }
 
+/** Opens the Mechanics tab for a `?mechanic=` link (search, Farm); MechanicSubTreeList then picks the mechanic. */
+function MechanicFromQuery() {
+  const mechanic = readMechanic(useSearchParams());
+  const { setTab, setFull } = useAtlasMap();
+  useEffect(() => {
+    if (!mechanic) return;
+    setTab("mechanics");
+    // As for a hash link: phones show the list only outside the map view.
+    if (window.matchMedia(PHONE_QUERY).matches) setFull(false);
+  }, [mechanic, setTab, setFull]);
+  return null;
+}
+
 /** The open tab's list. Its scroller keeps the current row in view; deep-link hashes open the tab that holds them. */
 export function AtlasGuidePanel() {
   const [mechanic, setMechanic] = useState<Mechanic | undefined>(undefined);
@@ -116,6 +131,9 @@ export function AtlasGuidePanel() {
 
   return (
     <div ref={panelRef}>
+      <Suspense fallback={null}>
+        <MechanicFromQuery />
+      </Suspense>
       <div {...tabPanelProps("atlas-guide", tab)}>
         {tab === "path" ? (
           <>

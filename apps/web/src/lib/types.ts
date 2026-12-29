@@ -133,6 +133,8 @@ export interface MemoryFork {
   /** Exact node names in the Atlas tree data (atlas-tree.json), for "show on tree". */
   treeNodes?: string[];
   description: string;
+  /** Pro text; without it Pro shows `description`. */
+  descriptionPro?: string;
   source: SourceRef;
 }
 

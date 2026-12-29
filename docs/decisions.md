@@ -44,6 +44,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Campaign progress counts rewards only. The Acts 5 and 6 zone route is folded under the cards, not hidden or deleted (Addy, 2026-12-27).
 - Essence Drain and Dark Consequences stay without a core estimate: Essence Drain's TotalDPS is 0 in PoB, Dark Consequences needs about seven mechanics for one support, and the browser engine covers both (Addy, 2026-12-27).
 - Two old-code edge cases stay as they are (#234; Addy, 2026-12-29). A code from before PoB 0.27.0 with a single matching stat, or only charm, flask or threshold choices picked, isn't run on the engine. Either +30 Spirit quest node may be added for either reward, because the data doesn't tie them to acts and the totals are the same.
+- Wording and settings from #237 (Addy, 2026-12-29): the Sheet leaves out a critical damage multiplier of 0, the Farm planner archive is off About the data (`git show 7d83f71:apps/web/src/app/methodology/page.tsx` has it), and Builds cards drop "Guide in progress". The footer keeps its Settings column. The four weakly sourced Atlas traps stay, as decided on 2026-12-22.
 - The PRs of plan #241 are merged once `ci-gate` is green, then checked on the live site (Addy, 2026-12-29).
 
 ## Dropped

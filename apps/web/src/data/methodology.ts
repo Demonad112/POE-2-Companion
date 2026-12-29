@@ -73,7 +73,7 @@ export const METHODOLOGY_SECTIONS: MethodologySection[] = [
   {
     id: 'archive',
     label: 'Archive',
-    title: 'Archive: 0.5.5 rules',
-    summary: 'The ladder damage grade and the 0.5.5 farm planner weights, kept for reference while they are not in use.',
+    title: 'Archive: the ladder damage grade',
+    summary: 'How damage was graded against the ladder, kept for reference while it is not in use.',
   },
 ]

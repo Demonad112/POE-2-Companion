@@ -7,6 +7,7 @@ import { META_BUILDS } from "@/lib/metaBuildsLive";
 import { commonMistakes } from "@/data/commonMistakes";
 import { atlasTrapNodes } from "@/data/trapNodes";
 import { biomes } from "@/data/biomes";
+import { atlasMechanicHref } from "@/lib/atlasMechanic";
 import { oneZeroChanges, primerFacts } from "@/data/mechanicsPrimer";
 import { FORGEMARK_GUIDE_ID, leagueQuestsActive, UPGRADING_FORGEMARKS } from "@/data/leagueQuests";
 import { glossary } from "@/data/glossary";
@@ -120,7 +121,7 @@ export const searchIndex: SearchEntry[] = withoutHidden([
     // active tab in MechanicSubTreeList, so carry the target mechanic
     // through as a query param the tab picker reads on mount.
     href: c.group === "mechanic-subtree" && c.mechanic
-      ? `/atlas?mechanic=${c.mechanic}`
+      ? atlasMechanicHref(c.mechanic)
       : "/atlas",
   })),
   ...memoryForks.filter(isShown).map((f): SearchEntry => ({

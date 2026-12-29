@@ -75,7 +75,6 @@ function Card({ build, chosen, onUse }: { build: BuildRecord; chosen: boolean; o
         {build.kind === "guide" ? (
           <p className="text-sm text-ink-dim">
             {build.creator} · <time dateTime={build.updatedOn}>{build.updatedOn}</time>
-            {build.inProgress ? " · Guide in progress" : null}
           </p>
         ) : (
           <p className="text-sm text-ink-dim">Companion PoB snapshot</p>

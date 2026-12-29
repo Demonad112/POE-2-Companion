@@ -21,7 +21,7 @@ test.describe('on a 390 px phone', () => {
   })
 
   test('page headers drop the data line', async ({ page }) => {
-    // The line is a <p>; the eyebrow above the title is a <div> with the same class. Atlas has no line at all since
+    // Atlas has no line at all since
     // CL11, so check Character, whose line names its source.
     await page.goto('character/')
     const line = page.locator('header.page-title p.label-metric')

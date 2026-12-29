@@ -11,14 +11,18 @@ import Page from '@/app/methodology/page'
 import { CHANGELOG } from '@/data/changelog'
 
 const html = renderToStaticMarkup(<Page />)
+const METHODOLOGY = readFileSync(fileURLToPath(new URL('../src/data/methodology.ts', import.meta.url)), 'utf8')
 const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
 const dates = (part: string) => [...part.matchAll(/<time dateTime="([^"]+)" class="font-mono text-sm/g)].map((m) => m[1])
 const foldAt = html.indexOf('<details id="older-changes"')
 
 describe('About the data', () => {
   it('keeps every section anchor the old pages had, each once', () => {
+    // The Farm planner block was removed on 2026-12-29 (#237); nothing may link to it.
+    expect(html).not.toMatch(/id="farm-planner"|Farm planner \(/)
+    expect(METHODOLOGY).not.toMatch(/farm planner/i)
     const before = ['data-contract', 'character', 'grade', 'largest-hit', 'ehp', 'findings-ranking', 'labels', 'guides', 'pob-config', 'not-guessed', 'archive']
-    const all = [...before, 'farm-planner', 'latest-changes', 'older-changes', 'data-status-h', ...CHANGELOG.map((e) => `changes-${e.date}`)]
+    const all = [...before, 'latest-changes', 'older-changes', 'data-status-h', ...CHANGELOG.map((e) => `changes-${e.date}`)]
     for (const id of new Set(all)) expect(ids.filter((x) => x === id), id).toHaveLength(1)
   })
 

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { farmData as d, findMod, unverifiedCount } from "@/data/farm";
 import { Button } from "@/components/shared/controls";
@@ -279,8 +278,7 @@ export default function QuickSetup({ farmKey, onChangeFarm, onOpenFull }: { farm
           ) : null}
         </div>
         <p className="text-xs text-ink-mute" data-testid="qp-footnote">
-          Map score, not predicted drops. {d.quickPicks.patchNote} {unverifiedCount} unverified values in the data.{" "}
-          <Link href="/methodology/#farm-planner" className="underline">How this is scored</Link>
+          Map score, not predicted drops. {d.quickPicks.patchNote} {unverifiedCount} unverified values in the data.
         </p>
       </div>
 
