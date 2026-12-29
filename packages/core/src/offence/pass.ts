@@ -26,6 +26,8 @@ export interface Weapon {
   critChance: number
   /** Attacks per second, with the weapon's own local mods. */
   attackRate: number
+  /** A crossbow's reload time in seconds, with its own local mods. */
+  reloadTime?: number
 }
 
 export interface PassSkill {
@@ -60,6 +62,8 @@ export interface PassSkill {
   alwaysHits?: boolean
   /** With two weapons it strikes with both at once: twice the damage per attack. */
   doubleHits?: boolean
+  /** A crossbow skill that reloads: the bolts its ammunition loads. */
+  crossbow?: { bolts: number }
   /** `[from, to, percent]` conversions the skill itself carries. */
   conversion: [DamageType, DamageType, number][]
 }
@@ -223,6 +227,17 @@ function handPass(input: PassInput): PassOutput {
   if (skill.cooldown && skill.cooldown > 0) {
     out.Cooldown = skillCooldown(skill.cooldown, list.sum(ctx, 'inc', 'cooldownRecovery'), skill.cooldownUses ?? 1)
     out.Speed = Math.min(out.Speed, 1 / out.Cooldown)
+  }
+  // A crossbow fires its clip, then reloads (PoB CalcOffence: `Speed` is bolts over firing time plus reload time).
+  // Attack speed speeds the reload too.
+  if (skill.crossbow && weapon?.reloadTime) {
+    const reloadRate = (1 + (list.sum(ctx, 'inc', 'speed') + list.sum(ctx, 'inc', 'reloadSpeed')) / 100) * list.more(ctx, 'speed') * list.more(ctx, 'reloadSpeed')
+    const keep = list.sum(ctx, 'base', 'noConsume') / 100
+    if (keep < 1) {
+      const bolts = Math.max(1, skill.crossbow.bolts + list.sum(ctx, 'base', 'bolts')) / (1 - keep)
+      const reload = (weapon.reloadTime / reloadRate) * (1 - Math.min(1, list.sum(ctx, 'base', 'instantReload') / 100))
+      out.Speed = bolts / (bolts / out.Speed + reload)
+    }
   }
 
   // Ancestral Call, as PoB2's calcAncestralBoost: one strike per interval is boosted (100% more, the multiplier PoB

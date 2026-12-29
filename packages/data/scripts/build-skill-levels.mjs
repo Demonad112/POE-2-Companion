@@ -13,6 +13,8 @@
  *
  *   hit?       a trap's hit, when the gem's own effect is only the throw: { flags, constants, types (PoB skill types),
  *              levels: [[baseMultiplier], ...] }. PoB calculates a trap from this effect, which has no cooldown.
+ *   ammo?      a crossbow ammunition skill's loading effect: { levels: [bolts per clip, ...] indexed by gem level - 1,
+ *              reload (its `active_skill_reload_speed_+%_final`, 0 when none), quality ([stat, value per 1% quality]) }.
  *   doubleHits? true for a skill that strikes with both weapons at once when dual wielding
  *              (`display_skill_hits_with_both_weapons_when_dual_wielding`, PoB's doubleHitsWhenDualWielding).
  *   alwaysHits? true when the hit can't be evaded (the `global_always_hit` stat, PoB's cannotBeEvaded); also on `hit`.
@@ -76,6 +78,23 @@ function shieldOf(name, a, set) {
   return { per: Number(per), of: of === 'armour' ? ['Armour'] : ['Armour', 'Evasion'], levels }
 }
 
+const BOLTS = 'base_number_of_crossbow_bolts'
+
+/** A crossbow ammunition's bolts per clip by gem level, its own reload modifier and its quality stats. */
+function ammoOf(name, a) {
+  const set = a.statSet
+  const constant = (stat) => set.constantStats.find(([s]) => s === stat)?.[1]
+  const at = set.stats.indexOf(BOLTS)
+  const levels = a.levels.map((l) => {
+    const fixed = constant(BOLTS)
+    if (at < 0 || fixed !== undefined) return fixed ?? 1
+    const row = set.statLevels.find((s) => s.level === l.level)
+    if (row?.interpolation[at] !== 1) throw new Error(`${name} level ${l.level}: no flat ${BOLTS}`)
+    return row.values[at]
+  })
+  return { levels, reload: constant('active_skill_reload_speed_+%_final') ?? 0, quality: a.qualityStats ?? [] }
+}
+
 /** `{ alwaysHits: true }` for a stat set PoB reads as unevadable (SkillStatMap.lua `global_always_hit`). */
 const alwaysHits = (set) => (set.stats.includes('global_always_hit') ? { alwaysHits: true } : {})
 
@@ -97,6 +116,8 @@ for (const name of Object.keys(exported.actives).sort()) {
   }
   const buffStats = buffStatsOf(name, set)
   if (buffStats) actives[name].buffStats = buffStats
+  const ammo = exported.ammo[name]
+  if (ammo?.statSet) actives[name].ammo = ammoOf(name, ammo)
   const shield = shieldOf(name, a, set)
   if (shield) actives[name].shield = shield
   const hit = exported.hits[name]

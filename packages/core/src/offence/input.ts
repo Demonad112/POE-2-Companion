@@ -16,7 +16,7 @@ import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, liveWeaponS
 
 export interface BaseRow {
   type: string
-  weapon: { AttackRateBase: number; CritChanceBase: number; PhysicalMin: number; PhysicalMax: number } | null
+  weapon: { AttackRateBase: number; CritChanceBase: number; PhysicalMin: number; PhysicalMax: number; ReloadTimeBase?: number } | null
 }
 /** A skill that hits with the shield (PoB's `shieldAttack` flag): the shield as its weapon, per gem level. */
 export interface ShieldLevels {
@@ -40,6 +40,8 @@ export interface SkillLevelRow {
   alwaysHits?: true
   /** With two weapons it strikes with both at once (PoB's `doubleHitsWhenDualWielding`). */
   doubleHits?: true
+  /** A crossbow ammunition skill: bolts per clip by gem level, its own reload modifier and its quality stats. */
+  ammo?: { levels: number[]; reload: number; quality: [string, number][] }
   /** For a `shieldAttack` skill used by hand; absent when another skill triggers it (it has no attack time). */
   shield?: ShieldLevels
   /** A buff's per-level added damage per stack (min, max stats), indexed by gem level - 1. */
@@ -164,6 +166,7 @@ const CONFIG_CONDITIONS: Record<string, string> = {
   conditionIgnitedEnemyRecently: 'ignitedRecently',
   conditionBeenHitRecently: 'hitRecently',
   // PoE2 1.0 combat-state conditions (PoB2 0.25.0 #2705/#2706).
+  conditionReloadedRecently: 'reloadedRecently',
   conditionUsingLifeFlask: 'usedLifeFlask',
   conditionUsingManaFlask: 'usedManaFlask',
   conditionEnemyCriticalWeakness: 'enemyCriticalWeakness',
@@ -256,6 +259,7 @@ function readWeapon(raw: string, bases: Record<string, BaseRow>, unread: string[
   let critFlat = 0
   let critInc = 0
   let speedInc = 0
+  let reloadInc = 0
   const rest: Mod[] = []
   for (const line of itemLines(raw)) {
     const mods = parseModLine(line)
@@ -271,6 +275,7 @@ function readWeapon(raw: string, bases: Record<string, BaseRow>, unread: string[
       else if (m.kind === 'base' && m.stat === 'critChance' && !m.scope) critFlat += m.value
       else if (m.kind === 'inc' && m.stat === 'critChance' && !m.scope && !m.when) critInc += m.value
       else if (m.kind === 'inc' && m.stat === 'speed' && m.scope === 'attack' && !m.weapon && !m.when) speedInc += m.value
+      else if (m.kind === 'inc' && m.stat === 'reloadSpeed' && !m.when) reloadInc += m.value
       else rest.push(m)
     }
   }
@@ -282,7 +287,10 @@ function readWeapon(raw: string, bases: Record<string, BaseRow>, unread: string[
       min,
       max,
       critChance: (base.weapon.CritChanceBase + critFlat) * (1 + critInc / 100),
-      attackRate: base.weapon.AttackRateBase * (1 + speedInc / 100),
+      // PoB Item.lua rounds the weapon's rate to hundredths.
+      attackRate: Math.round(base.weapon.AttackRateBase * (1 + speedInc / 100) * 100) / 100,
+      // PoB Item.lua: local attack speed shortens the reload too, and the time is rounded to hundredths.
+      ...(base.weapon.ReloadTimeBase ? { reloadTime: Math.round((base.weapon.ReloadTimeBase / (1 + (speedInc + reloadInc) / 100)) * 100) / 100 } : {}),
     },
     rest,
   }
@@ -371,7 +379,7 @@ function supportMods(row: SupportRow, unread: string[], gates: Gates, skipCondit
       }
       const text = `${row.name}: ${e.stat}`
       const kind = m.type === 'MORE' ? 'more' : m.type === 'INC' ? 'inc' : null
-      if (!kind && !(m.type === 'BASE' && (m.name.startsWith('DamageGainAs') || m.name.endsWith('Penetration')))) continue
+      if (!kind && !(m.type === 'BASE' && (/^(DamageGainAs|CrossbowBoltCount$|ChanceToNotConsumeAmmo$)/.test(m.name) || m.name.endsWith('Penetration')))) continue
       const flag = { ...(m.flags.includes('Attack') ? { scope: 'attack' as const } : {}), ...(m.flags.includes('Melee') ? { melee: true as const } : {}), ...(m.flags.includes('Area') ? { area: true as const } : {}) }
       if (m.name in SUPPORT_DAMAGE) out.push({ kind: kind!, stat: 'damage', value, dmg: SUPPORT_DAMAGE[m.name], text, ...flag })
       else if (m.name === 'MaxPhysicalDamage') out.push({ kind: kind!, stat: 'maxDamage', value, dmg: 'physical', text, ...flag })
@@ -382,6 +390,10 @@ function supportMods(row: SupportRow, unread: string[], gates: Gates, skipCondit
         const scope = e.global && m.flags.includes('Attack') ? 'attack' : e.global && m.flags.includes('Cast') ? 'spell' : 'skill'
         out.push({ kind: kind!, stat: 'speed', value, scope, text })
       }
+      // A "-%" stat is a reduction: PoB's stat map flips it (`mult = -1`), which pob-skills.json does not carry.
+      else if (m.name === 'ReloadSpeed') out.push({ kind: kind!, stat: 'reloadSpeed', value: e.stat.includes('_-%') ? -value : value, text })
+      else if (m.name === 'CrossbowBoltCount') out.push({ kind: 'base', stat: 'bolts', value, text })
+      else if (m.name === 'ChanceToNotConsumeAmmo') out.push({ kind: 'base', stat: 'noConsume', value, text })
       else if (m.name === 'CritChance') out.push({ kind: kind!, stat: 'critChance', value, text, ...flag })
       else if (m.name === 'CritMultiplier') out.push({ kind: kind!, stat: 'critBonus', value, text, ...flag })
       // PoB's <Type>Penetration BASE (Data/SkillStatMap.lua:1107 `base_penetrate_elemental_resistances_%` →
@@ -688,6 +700,21 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     const channelTime = byShield && row.flags.includes('channelRelease') ? row.constants.find(([k]) => k === 'base_minimum_channel_time_ms')?.[1] : undefined
     if (channelTime) skill.minHitTime = channelTime / 1000
     const typeSet = new Set(types)
+    const supMods: Mod[] = []
+    // A crossbow skill reloads (PoB CalcOffence: every crossbow skill but grenades; one bolt without ammunition data).
+    if (!byShield && typeSet.has('CrossbowSkill') && !typeSet.has('Grenade')) {
+      const ammo = row.ammo
+      skill.crossbow = { bolts: ammo?.levels[Math.min(ammo.levels.length, level) - 1] ?? 1 }
+      // PoB adds the ammunition's own reload modifier and its quality's into one stat (buildSkillInstanceStats).
+      let reload = ammo?.reload ?? 0
+      for (const [stat, per] of ammo?.quality ?? []) {
+        const value = Math.trunc(per * ((gem.quality ?? 0) + qualityBonus))
+        if (!value) continue
+        if (stat === 'base_number_of_crossbow_bolts') supMods.push({ kind: 'base', stat: 'bolts', value, text: `${gem.nameSpec} quality: ${stat}` })
+        else if (stat === 'active_skill_reload_speed_+%_final') reload += value
+      }
+      if (reload) supMods.push({ kind: 'more', stat: 'reloadSpeed', value: reload, text: `${gem.nameSpec}: ammunition reload speed` })
+    }
     if (cooldown > 0) {
       let uses = storedUses
       for (const s of sups) {
@@ -703,7 +730,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     // PoB saves the cost of the main skill only.
     const lifeCost = i + 1 === snap.build.mainSocketGroup ? snap.playerStats.LifeCost : undefined
     const skillGates: Gates = lifeCost === undefined ? gates : { ...gates, lifeCost }
-    const supMods: Mod[] = [...qualityMods(gem.nameSpec, row.quality ?? [], (gem.quality ?? 0) + qualityBonus, supUnread)]
+    supMods.push(...qualityMods(gem.nameSpec, row.quality ?? [], (gem.quality ?? 0) + qualityBonus, supUnread))
     for (const s of sups) {
       const sr = data.supports.find((x) => x.name === s.nameSpec)
       // Its own conditional gain buffs are applied once, from the group pass above.

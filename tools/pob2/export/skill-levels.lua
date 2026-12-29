@@ -140,4 +140,19 @@ for _, gemId in ipairs(L.sortedKeys(data.gems)) do
 	end
 end
 out.hits = hits
+
+-- A crossbow ammunition gem is two effects: loading the ammunition (bolt count, reload speed) and the shot, which
+-- `actives` holds. Keyed by the shot's name.
+local ammo = L.object()
+for _, gemId in ipairs(L.sortedKeys(data.gems)) do
+	local gem = data.gems[gemId]
+	local load = data.skills[gem.grantedEffectId]
+	if load and load.skillTypes and load.skillTypes[SkillType.CrossbowAmmoSkill] then
+		local shot = data.skills[gem.additionalGrantedEffectId1]
+		if shot and ammo[shot.name] == nil then
+			ammo[shot.name] = effectRow(gem.grantedEffectId, load)
+		end
+	end
+end
+out.ammo = ammo
 L.emit(out)

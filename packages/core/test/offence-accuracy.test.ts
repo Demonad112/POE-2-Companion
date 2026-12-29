@@ -68,7 +68,7 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
     'Viper Strike': 2,
   },
   'poe2db-shadow-fire-trap-22': {
-    'Blade of Night': -3,
+    'Blade of Night': -2,
     'Concussive Trap': -0,
     'Ethereal Knives': -3,
     'Fire Trap': -0,
