@@ -10,8 +10,8 @@ export function Skeleton() {
     <div className="grid-cards" aria-busy="true" aria-live="polite">
       <span className="sr-only">Analysing character…</span>
 
-      {/* Section tab bar */}
-      <div className="flex gap-3 border-b border-line py-3.5">
+      {/* Section tab bar, cut off at the edge: its blocks are wider than a phone together */}
+      <div className="flex gap-3 overflow-hidden border-b border-line py-3.5">
         {[16, 20, 20, 16, 12, 16, 20].map((w, i) => (
           <div key={i} className="skeleton h-4" style={{ width: `${w * 4}px` }} />
         ))}

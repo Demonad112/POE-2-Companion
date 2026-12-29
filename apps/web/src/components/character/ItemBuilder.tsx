@@ -480,18 +480,26 @@ type DamageState =
   | { status: 'idle' }
   | { status: 'running' }
   | { status: 'done'; rows: ReturnType<typeof engineDamageChange>['rows']; key: string }
-  | { status: 'error'; message: string }
+  | { status: 'error'; why: keyof typeof DAMAGE_FAILED; key: string }
+
+/** Why there is no damage figure when the calculator fails. Fixed text: the raw error can hold a URL. */
+export const DAMAGE_FAILED = {
+  load: 'Damage is unknown: the full calculator couldn’t load. Reload the page to try again.',
+  code: 'Damage is unknown: the full calculator couldn’t read this character’s code.',
+  plan: 'Damage is unknown: the full calculator couldn’t read this plan.',
+  run: 'Damage is unknown: the full calculator stopped before it finished. Try again, or reload the page.',
+} as const
 
 const dps = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)))
 
 /** Damage for the plan: unknown without a PoB code, calculated on request with the PoB engine. */
-function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | null; slotName: string | null; itemText: string | null; planKey: string }) {
+export function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | null; slotName: string | null; itemText: string | null; planKey: string }) {
   const status = usePobEngineStatus()
   const [calc, setCalc] = useState<DamageState>({ status: 'idle' })
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
   // A different plan makes the last answer stale: show it again as unknown.
-  const shown = calc.status === 'done' && calc.key !== planKey ? ({ status: 'idle' } as const) : calc
+  const shown = (calc.status === 'done' || calc.status === 'error') && calc.key !== planKey ? ({ status: 'idle' } as const) : calc
 
   const baseline: PobEngineResult | null = status.status === 'ready' ? status.result : null
   const why = !pobCode
@@ -505,7 +513,7 @@ function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | nu
         : status.status === 'off'
           ? 'Damage is unknown: the PoB engine isn’t available on this device.'
           : status.status === 'error'
-            ? `Damage is unknown: the PoB engine failed (${status.message}).`
+            ? DAMAGE_FAILED.load
             : status.status === 'tap'
               ? 'Damage is unknown until the PoB engine has calculated this character.'
               : !baseline
@@ -525,10 +533,10 @@ function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | nu
       const result = await calcEditedCode(pobCode, edited, ctrl.signal)
       const change = engineDamageChange(baseline, result)
       if (ctrl.signal.aborted) return
-      setCalc(change.error ? { status: 'error', message: change.error } : { status: 'done', rows: change.rows, key: planKey })
+      setCalc(change.error ? { status: 'error', why: baseline.snapshot.loadError ? 'code' : 'plan', key: planKey } : { status: 'done', rows: change.rows, key: planKey })
     } catch (err) {
       if ((err as Error).name === 'AbortError' || ctrl.signal.aborted) return
-      setCalc({ status: 'error', message: (err as Error).message })
+      setCalc({ status: 'error', why: 'run', key: planKey })
     }
   }
 
@@ -554,7 +562,7 @@ function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | nu
         </p>
       ) : shown.status === 'error' ? (
         <p className="ib-note" data-tone="warn" role="status">
-          Damage is unknown: {shown.message}
+          {DAMAGE_FAILED[shown.why]}
         </p>
       ) : (
         <p className="text-sm text-ink-dim">{why ?? 'Not calculated yet. Damage is shown for the lowest rolls of this plan.'}</p>

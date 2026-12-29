@@ -10,6 +10,7 @@
  */
 
 import { looksLikePobCode, pobSiteLink } from '@poe2/core'
+import { CUT_OFF_CODE } from './pasteText'
 
 export const REFERENCE_KEY = 'poe2c.character.reference.v1'
 
@@ -34,7 +35,7 @@ export interface ReferenceBuild {
   createdAt: string
 }
 
-export type ReferenceError = 'storage-unavailable' | 'invalid-schema' | 'invalid-code' | 'too-large' | 'unsupported-format'
+export type ReferenceError = 'storage-unavailable' | 'invalid-schema' | 'invalid-code' | 'cut-off' | 'too-large' | 'unsupported-format'
 export type SlotResult = { ok: true; reference: ReferenceBuild | null } | { ok: false; error: ReferenceError }
 export type CharacterMode = 'personal' | 'reference' | 'compare'
 
@@ -43,6 +44,7 @@ export const REFERENCE_ERROR_TEXT: Record<ReferenceError, string> = {
   'storage-unavailable': 'This browser is blocking session storage, so a build cannot be kept here. Your own character is unchanged.',
   'invalid-schema': 'The saved build could not be read. Close it and paste the code again.',
   'invalid-code': 'That does not look like a PoB2 code. Copy the whole code from Path of Building or the build page and paste it again.',
+  'cut-off': CUT_OFF_CODE,
   'too-large': 'That code is larger than any real build, so it was not loaded.',
   'unsupported-format': 'That is not a raw PoB2 code. Open the link, copy its PoB code, and paste the code instead.',
 }
@@ -171,7 +173,7 @@ export async function checkDecodedSize(code: string, maxBytes: number = MAX_REFE
     const bin = atob(toStandardBase64(normaliseCode(code)))
     bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0))
   } catch {
-    return 'invalid-code'
+    return 'cut-off'
   }
   const gzip = bytes[0] === 0x1f && bytes[1] === 0x8b
   const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream(gzip ? 'gzip' : 'deflate')).getReader()
@@ -189,7 +191,7 @@ export async function checkDecodedSize(code: string, maxBytes: number = MAX_REFE
       if (head.length < 4096) head += new TextDecoder().decode(value.subarray(0, 4096))
     }
   } catch {
-    return 'invalid-code'
+    return 'cut-off'
   }
   return head.includes('<PathOfBuilding') ? null : 'unsupported-format'
 }

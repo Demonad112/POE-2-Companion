@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   MAX_REFERENCE_CODE_CHARS,
+  REFERENCE_ERROR_TEXT,
   REFERENCE_KEY,
   checkCodeShape,
   checkDecodedSize,
@@ -160,6 +161,12 @@ describe('reference code checks', () => {
     expect(await checkDecodedSize(bomb, 1_000_000)).toBe('too-large')
     // Valid compression, but not a Path of Building document.
     expect(await checkDecodedSize(b64(deflateSync(Buffer.from(`<html>${randomBytes(300).toString('hex')}</html>`))))).toBe('unsupported-format')
+  })
+
+  // #245: a cut-off code still has the shape of one, so it gets its own answer.
+  it('tells a cut-off code from a paste that is no code, and says where to copy a full one', async () => {
+    expect(await checkDecodedSize(CODE.slice(0, 2000))).toBe('cut-off')
+    expect(REFERENCE_ERROR_TEXT['cut-off']).toMatch(/^That code is cut off or damaged\. Copy the full code from /)
   })
 })
 

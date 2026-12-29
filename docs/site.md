@@ -52,7 +52,7 @@ Cluster and fork text names no 0.5 patch in Basic (four traps still do: #248). W
 
 ## Character
 
-- **Bad paste:** in the main paste box, text that isn't a code, and a code that was cut off, both say where to copy a full one.
+- **Bad paste:** in the main paste box, text that isn't a code, and a code that was cut off, both say where to copy a full one. So does a cut-off code pasted under Builds.
 - **First fix:** every tab gives the same one, ordered in core (`rankReplacements`, `rankImprovements`). While a resistance is short, an item that can close it leads. Below level 65 (`ENDGAME_LEVEL`) grades say "endgame scale" and a short elemental resistance comes first.
 - **Header:** a build's analysis has one header with "Change build", and the verdict and grades fit the first screen; on phones the working under each grade opens from a chevron. What to do about an over-cap resistance shows in Pro only when the Gear card leads with another item. The share-card image has its own grade stamp.
 - **Tabs:** Defence and the Sheet open folded; Find in the Sheet opens the sections with a match. While PoB's engine runs, the Damage tab says "Calculating" and holds back the Full DPS advice. Status chips and the tabs' labels and figures are Inter in sentence case, and solid panels have no text halo.

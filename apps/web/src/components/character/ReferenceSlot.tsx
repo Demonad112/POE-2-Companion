@@ -7,8 +7,7 @@
  * turns off every save into the personal character's data. Nothing here puts the code into a URL or a log.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import dynamic from 'next/dynamic'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { analyzeCharacter, pobToCharModel, type Analysis } from '@poe2/core'
 import { Button, Textarea } from '@/components/shared/controls'
 import { Detail } from '@/components/shared/Detail'
@@ -16,6 +15,7 @@ import { Skeleton } from '@/components/Skeleton'
 import { CharacterSlotContext } from '@/lib/characterSlot'
 import { tabForHash, targetForHash, withHash, type TabId } from '@/lib/characterTab'
 import { requestImportFocus } from '@/lib/focus'
+import { COPY_FULL_CODE, CUT_OFF_CODE, isDecodeError } from '@/lib/pasteText'
 import { SHIPPED_DATA_VERSION } from '@/lib/constants'
 import { analysisNeedsDisplay, useModTiers } from '@/lib/useModTiers'
 import { usePassiveTree } from '@/lib/usePassiveTree'
@@ -38,10 +38,7 @@ import type { AnalyzableBuild } from '@/lib/catalogBuilds'
 import type { ReferenceState } from '@/lib/useReference'
 import { BuildList } from './BuildList'
 
-const CharacterResults = dynamic(() => import('@/components/character/CharacterResults').then((m) => m.CharacterResults), {
-  ssr: false,
-  loading: () => <Skeleton />,
-})
+const CharacterResults = lazy(() => import('@/components/character/CharacterResults').then((m) => ({ default: m.CharacterResults })))
 
 /** A reference build keeps no history: the Progress tab is hidden and the since-last panel never shows. */
 const NO_HISTORY: CharacterHistory = { snapshots: [], diff: null }
@@ -78,6 +75,9 @@ export function SlotSwitcher({ mode, onChange }: { mode: CharacterMode; onChange
     </div>
   )
 }
+
+/** Why a build's code could not be read, without the decoder's own error. */
+const readFailure = (err: Error): string => (isDecodeError(err) ? CUT_OFF_CODE : `Could not read that build. ${COPY_FULL_CODE}`)
 
 /** What the Compare tab reads from this slot. */
 export interface ReferenceResult {
@@ -143,7 +143,7 @@ export function ReferenceSlot({
         if (gen === generation.current) setDecoded({ of: reference, model: { ...model, name: referenceName(reference, model.name) } })
       },
       (err: Error) => {
-        if (gen === generation.current) setFailure({ of: reference, text: `Could not read that build: ${err.message}` })
+        if (gen === generation.current) setFailure({ of: reference, text: readFailure(err) })
       },
     )
   }, [reference, openHash])
@@ -214,7 +214,7 @@ export function ReferenceSlot({
         try {
           await pobToCharModel(paste.trim())
         } catch (err) {
-          error = `Could not read that build: ${(err as Error).message}`
+          error = readFailure(err as Error)
         }
       }
       setChecking(false)
@@ -318,6 +318,29 @@ export function ReferenceSlot({
     </span>
   ) : null
 
+  // One header (CHAR-7): the results' banner names the build. Until it is on the page this card does, also while the
+  // results' code downloads (#247).
+  const loading = reference ? (
+    <>
+      <div className="card flex flex-wrap items-center justify-between gap-3" data-surface="data">
+        <div className="min-w-0">
+          <h1 className="title-sentence text-lg">{title}</h1>
+          <p className="mt-1 text-sm text-ink-dim">{about}</p>
+        </div>
+        {changeBuild}
+      </div>
+      <div className="mt-2">
+        {decodeError ? (
+          <p role="alert" data-surface="data" className="card text-sm text-danger">
+            {decodeError}
+          </p>
+        ) : (
+          <Skeleton />
+        )}
+      </div>
+    </>
+  ) : null
+
   return (
     <CharacterSlotContext.Provider value="reference">
       <section aria-label="Builds" data-testid="reference-slot">
@@ -341,48 +364,35 @@ export function ReferenceSlot({
           {choices}
         </div>
 
-        {/* One header (CHAR-7): the results' banner names the build. Until there are results this card does. */}
-        {reference && !analysis ? (
-          <div className="card flex flex-wrap items-center justify-between gap-3" data-surface="data">
-            <div className="min-w-0">
-              <h1 className="title-sentence text-lg">{title}</h1>
-              <p className="mt-1 text-sm text-ink-dim">{about}</p>
+        {analysis && !decodeError ? (
+          <Suspense fallback={loading}>
+            <div className="mt-2">
+              <PobEngineCode value={code}>
+                <CharacterResults
+                  analysis={analysis}
+                  sourceUrl={null}
+                  pobCode={code}
+                  outlineInput={code ? { code, box: 'pob', config: 'own', name: null } : null}
+                  history={NO_HISTORY}
+                  tiersState={tiersState}
+                  treeState={treeState}
+                  catalogState={catalogState}
+                  analysisOptions={analysisOptions}
+                  fixesReady={tiersSettled}
+                  tab={tabForHash(hash)}
+                  target={targetForHash(hash)}
+                  onTab={onTab}
+                  onLink={openHash}
+                  importOpen={false}
+                  onLoadAnother={noop}
+                  referenceHeader={{ about, actions: changeBuild }}
+                />
+              </PobEngineCode>
             </div>
-            {changeBuild}
-          </div>
+          </Suspense>
+        ) : reference ? (
+          loading
         ) : null}
-
-        <div className="mt-2">
-          {decodeError ? (
-            <p role="alert" data-surface="data" className="card text-sm text-danger">
-              {decodeError}
-            </p>
-          ) : reference && !analysis ? (
-            <Skeleton />
-          ) : analysis ? (
-            <PobEngineCode value={code}>
-              <CharacterResults
-                analysis={analysis}
-                sourceUrl={null}
-                pobCode={code}
-                outlineInput={code ? { code, box: 'pob', config: 'own', name: null } : null}
-                history={NO_HISTORY}
-                tiersState={tiersState}
-                treeState={treeState}
-                catalogState={catalogState}
-                analysisOptions={analysisOptions}
-                fixesReady={tiersSettled}
-                tab={tabForHash(hash)}
-                target={targetForHash(hash)}
-                onTab={onTab}
-                onLink={openHash}
-                importOpen={false}
-                onLoadAnother={noop}
-                referenceHeader={{ about, actions: changeBuild }}
-              />
-            </PobEngineCode>
-          ) : null}
-        </div>
       </section>
     </CharacterSlotContext.Provider>
   )
