@@ -24,6 +24,9 @@
 /images/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /icon-*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

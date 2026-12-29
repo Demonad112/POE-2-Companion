@@ -43,6 +43,17 @@ for (const [name, path] of pages) {
     if (name === 'builds') await expect(page.getByTestId('build-card').first()).toBeVisible()
     // The wraith loads after idle; scan it too.
     await page.getByRole('button', { name: /^Companion/ }).waitFor()
+    // The title and motto fade in over the first second; mid-fade the motto measures about 1.2:1 (#240).
+    if (name === 'home') {
+      await page.locator('[data-draw-in]').evaluate((hero) =>
+        Promise.all(
+          [...hero.children]
+            .flatMap((el) => el.getAnimations())
+            .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+            .map((a) => a.finished),
+        ).then(() => undefined),
+      )
+    }
     expect(blockingOf((await wcagScan(page).analyze()).violations)).toEqual([])
   })
 }

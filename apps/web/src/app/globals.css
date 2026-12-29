@@ -505,15 +505,19 @@ main [id] {
   scroll-margin-top: calc(var(--nav-h) + 4rem);
 }
 
-/* Touch: the notice is 32px tall, so its 44px targets reach a little over the header below it. Unlayered, to win over
-   the hit-area utility. */
+/* Touch: the notice is 32px tall, so its 44px targets reach over the header below it, down to 44px from the top. The
+   menu button under the dismiss button starts there: centred, it would start at 42.5px and lose its top edge (#236).
+   Unlayered, to win over the hit-area utility. */
 @media (pointer: coarse) {
   .patch-banner {
     position: relative;
     z-index: calc(var(--z-header) + 1);
   }
   .patch-banner .hit-area::after {
-    height: calc(var(--tap-min) + 0.875rem);
+    height: calc(var(--tap-min) + 0.77rem);
+  }
+  [data-patch-badge] {
+    top: 1.5px;
   }
 }
 

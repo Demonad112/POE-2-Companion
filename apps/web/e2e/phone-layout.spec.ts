@@ -156,6 +156,12 @@ test('Atlas rows and the patch notice take a tap over at least 44 x 44 px', asyn
   expect(small).toEqual([])
 })
 
+test('the patch notice leaves the menu button its full 44 px (#236)', async ({ page }) => {
+  await page.goto('')
+  await expect(page.locator('.patch-banner')).toBeVisible()
+  expect((await tapArea(page.getByRole('button', { name: 'Menu', exact: true }))).height).toBeGreaterThanOrEqual(44)
+})
+
 test('Atlas memory fork ticks take a tap over at least 44 x 44 px', async ({ page }) => {
   await page.goto('atlas/')
   await page.getByRole('tab', { name: /^Memory forks/ }).click()

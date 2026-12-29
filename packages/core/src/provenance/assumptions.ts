@@ -71,8 +71,6 @@ const NOTES: Readonly<Record<string, Note>> = {
   DATA_AGE_STALE_HOURS: judgement('Stale poe.ninja data notice'),
   ELEMENTAL_RES_CAP: { basis: 'game-default', source: 'Game elemental resistance cap before max-resistance bonuses', usedBy: 'Progress checklist gates' },
   LEVEL_THIRD_ASCENDANCY: guide('Progress checklist'),
-  LEVEL_PINNACLE_PUSH: guide('Progress checklist'),
-  POOL_PINNACLE: guide('Progress checklist (life + energy shield)'),
   OFFENCE_WEIGHT: judgement('Build score split'),
   DEFENCE_WEIGHT: judgement('Build score split'),
   'DEFENCE_PART_WEIGHTS.maxHit': judgement('Build score, defence parts'),

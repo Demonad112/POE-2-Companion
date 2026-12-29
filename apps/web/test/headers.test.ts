@@ -49,7 +49,7 @@ describe('Cloudflare _headers', () => {
       else if (line.trim()) rules.get(current)?.push(line.trim())
     }
 
-    it.each(['/images/*', '/icon-*', '/icon.svg', '/apple-touch-icon.png', '/favicon.ico'])('%s is cached for a day', (path) => {
+    it.each(['/images/*', '/icons/*', '/icon-*', '/icon.svg', '/apple-touch-icon.png', '/favicon.ico'])('%s is cached for a day', (path) => {
       expect(rules.get(path)).toContain('Cache-Control: public, max-age=86400, stale-while-revalidate=604800')
     })
 
