@@ -75,6 +75,19 @@ describe('siteLinkError', () => {
     expect(siteLinkError('https://poe.ninja/poe2/profile/Acc-1/vaal/character/Name')).toMatch(/^Open the poe\.ninja link, copy its PoB code/)
     expect(siteLinkError('eNr' + 'A'.repeat(120))).toBeNull()
   })
+
+  it('tells a pasted poe.ninja character page from a code, and links to it', async () => {
+    const { siteLinkError, ninjaPageLink } = await import('../src/components/ImportBar')
+    for (const url of [
+      'https://poe.ninja/poe2/builds/standard/character/Someone-1234/MyExile',
+      'poe.ninja/poe2/profile/Someone-1234/standard/character/MyExile',
+    ]) {
+      expect(siteLinkError(url)).toMatch(/^That’s a poe\.ninja page link/)
+      expect(ninjaPageLink(url)).toBe(`https://${url.replace('https://', '')}`)
+    }
+    expect(ninjaPageLink('https://example.com/poe.ninja/x')).toBeNull()
+    expect(ninjaPageLink('this is not a build code')).toBeNull()
+  })
 })
 
 describe('build-site links', () => {

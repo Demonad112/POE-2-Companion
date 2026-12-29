@@ -18,6 +18,7 @@ const CONFIG_OPTIONS = [
   { value: 'none', label: 'No config' },
 ] as const
 
+const NINJA_BUILDS_URL = 'https://poe.ninja/poe2/builds'
 const CONFIG_KEY = 'poe2.import.configMode'
 
 /** The paste box's config toggle is remembered between visits; storage can be blocked, so every access is guarded. */
@@ -66,7 +67,16 @@ type BusyInfo = { seconds: number; step: number; of: number }
 /** A build-site link (pobb.in, poe.ninja…) can't be fetched from a static site; say what to paste instead. Null for a code. */
 export function siteLinkError(text: string): string | null {
   const site = pobSiteLink(text)
-  return site ? `Open the ${site} link, copy its PoB code, and paste the code here. Links can't be opened from this site.` : null
+  if (site) return `Open the ${site} link, copy its PoB code, and paste the code here. Links can't be opened from this site.`
+  return ninjaPageLink(text)
+    ? 'That’s a poe.ninja page link, not a code. Open it, copy the Path of Building code, and paste that here.'
+    : null
+}
+
+/** A poe.ninja page address (a character or profile page) as an https link, or null. */
+export function ninjaPageLink(text: string): string | null {
+  const m = text.trim().match(/^(?:https?:\/\/)?(?:www\.)?(poe\.ninja\/[^\s"'<>]+)$/i)
+  return m ? `https://${m[1]}` : null
 }
 
 export const BAD_PASTE = `That isn’t a Path of Building code or a supported link. ${COPY_FULL_CODE}`
@@ -320,6 +330,8 @@ export function ImportBar({
   }, [error])
   // The bar's own error wins: it is about what was typed just now.
   const shownError = error ?? pageError
+  // Only when the bar's own error is about the pasted link, so an edited box or a page error gets no stale link.
+  const errorPage = mode === 'paste' && error && error === siteLinkError(paste) ? ninjaPageLink(paste) : null
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     // A page-side failure: back to the field that was used, or the first one, so a fix is one keystroke away.
@@ -486,15 +498,22 @@ export function ImportBar({
             <label htmlFor="import-paste" className="text-sm text-ink">
               PoB code, build link or character JSON
             </label>
+            <p id="import-code-help" className="text-xs leading-relaxed text-ink-dim">
+              No code yet?{' '}
+              <a href={NINJA_BUILDS_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+                Find your character on poe.ninja
+              </a>{' '}
+              and copy its Path of Building import code.
+            </p>
             <Textarea
               value={paste}
               onFocus={(e) => { lastFieldRef.current = e.currentTarget }}
               onChange={(e) => setPaste(e.target.value)}
               id="import-paste"
-              rows={4}
-              placeholder="From poe.ninja's character page, or Import/Export, then Generate in the PoB2 app"
+              rows={3}
+              placeholder="Paste it here. In the PoB2 app: Import/Export, then Generate"
               aria-invalid={shownError ? true : undefined}
-              aria-describedby={shownError ? 'import-pob-hint import-error' : 'import-pob-hint'}
+              aria-describedby={shownError ? 'import-code-help import-pob-hint import-error' : 'import-code-help import-pob-hint'}
               aria-busy={busy}
               className="font-mono"
             />
@@ -608,6 +627,14 @@ export function ImportBar({
         {shownError ? (
           <p id="import-error" role="alert" className="mt-2 text-xs leading-relaxed text-danger">
             {shownError}
+            {errorPage ? (
+              <>
+                {' '}
+                <a href={errorPage} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+                  Open that page
+                </a>
+              </>
+            ) : null}
           </p>
         ) : null}
         {error && canPaste && mode === 'url' ? (
