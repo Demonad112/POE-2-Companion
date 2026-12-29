@@ -60,6 +60,7 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - The in-game Xbox check (2026-12-24).
 - Manifest screenshots for Android's install prompt (#236; Addy, 2026-12-29).
 - From the pob-redux review (MIT, `a2f6b33`): a patch queue on top of the PoB pin, and a corpus of thousands of real builds. Re-pin on PoB releases instead.
+- Speed leftovers (#233; Addy, 2026-12-29): Checklist and Atlas blocking on a slow CPU stays (longest task about 130 ms at 4x on the live site), and the short-link tests stay out of CI.
 
 ## Labels in code comments and tests
 

@@ -159,6 +159,16 @@ describe('offline worker', () => {
     ])
   })
 
+  it('does not store the noModule polyfill, which no browser that runs a service worker loads', async () => {
+    const stores: Stores = new Map()
+    const html = '<script src="/_next/static/chunks/app.js" async=""></script><script src="/_next/static/chunks/old.js" noModule=""></script>'
+    const w = worker('v', stores, (url) => new Response(url === `${ORIGIN}/` ? html : 'x'), 'b1')
+    await w.install()
+    const cached = [...stores.get('poe2-shell-b1')!.keys()]
+    expect(cached).toContain(`${ORIGIN}/_next/static/chunks/app.js`)
+    expect(cached).not.toContain(`${ORIGIN}/_next/static/chunks/old.js`)
+  })
+
   it('still installs when the shell cannot be fetched', async () => {
     const stores: Stores = new Map()
     const w = worker('d1', stores, () => Response.error(), 'build2', [`${ORIGIN}/`])

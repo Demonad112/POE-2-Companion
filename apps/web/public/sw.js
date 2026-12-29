@@ -135,7 +135,9 @@ async function cacheOpenPages() {
     if (!response.ok) continue
     const html = await response.clone().text()
     await cache.put(page, response)
-    for (const m of html.matchAll(/["']([^"']*\/_next\/static\/[^"']+\.(?:js|css|woff2))["']/g)) assets.add(new URL(m[1], page).href)
+    // The noModule polyfill is for browsers too old to run a service worker.
+    const used = html.replace(/<script\b[^>]*\bnoModule\b[^>]*>/gi, '')
+    for (const m of used.matchAll(/["']([^"']*\/_next\/static\/[^"']+\.(?:js|css|woff2))["']/g)) assets.add(new URL(m[1], page).href)
   }
   // The install metadata is fixed, so a build the browser installs from offline still finds it.
   for (const file of INSTALL_FILES) assets.add(new URL(file, root).href)

@@ -107,6 +107,9 @@ export class ModTiers {
   /** stat id -> ids of the mods granting it, built on first use. */
   private statIndex: Map<string, string[]> | null = null
 
+  /** group|kind letter -> that ladder's mods on any base, built on first use. */
+  private groupIndex: Map<string, [string, ModTierRaw][]> | null = null
+
   constructor(data: ModTierData) {
     this.data = data
   }
@@ -123,6 +126,19 @@ export class ModTiers {
       }
     }
     return this.statIndex
+  }
+
+  private modsByGroup(): Map<string, [string, ModTierRaw][]> {
+    if (!this.groupIndex) {
+      this.groupIndex = new Map()
+      for (const entry of Object.entries(this.data.mods)) {
+        const key = `${entry[1].g}|${entry[1].t}`
+        const list = this.groupIndex.get(key)
+        if (list) list.push(entry)
+        else this.groupIndex.set(key, [entry])
+      }
+    }
+    return this.groupIndex
   }
 
   /** Every craftable affix, for the text matcher (`gear/text-mods.ts`). */
@@ -292,12 +308,7 @@ export class ModTiers {
     if (cached) return cached
 
     const short = kind === 'prefix' ? 'p' : 's'
-    const members: [string, ModTierRaw][] = []
-    for (const [id, mod] of Object.entries(this.data.mods)) {
-      if (mod.g !== group || mod.t !== short) continue
-      if (!this.canSpawn(id, tags)) continue
-      members.push([id, mod])
-    }
+    const members = (this.modsByGroup().get(`${group}|${short}`) ?? []).filter(([id]) => this.canSpawn(id, tags))
 
     members.sort((a, b) => b[1].lvl - a[1].lvl || a[0].localeCompare(b[0]))
     const ladder: Ladder = {
