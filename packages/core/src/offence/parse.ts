@@ -132,6 +132,49 @@ const OFFENCE_HINT = /damage|critical|speed|penetrat|as extra|^adds \d|level of 
 const NOT_OFFENCE =
   /movement speed|projectile speed|recovery|damage taken|taken as|damage reduction|reduction|from hits|minion|totem|trap|mine\b|charm|flask|leech|recoup|stun|ailment|thorns|reflect|per second|mana cost|accuracy|armour|evasion|energy shield|resistance|resistances(?! penet)|life|mana|spirit|daze on hit|knocks? back|chance to|duration|area of effect|skill effect|cooldown|rarity|charge|aura|curse|buff|warcry|banner|companion|reservation|regenerat/i
 
+/**
+ * Lines PoB counts towards an attack that core doesn't read, and that the filters below would drop as "no offence effect".
+ * Most need something core has no figure for: a warcry's uptime, an ailment or curse on the enemy, other lines' totals.
+ */
+const NOT_READ: readonly RegExp[] = [
+  // Slams
+  /surpassing chance for (?:empowered slams|shapeshift slam skills) .*aftershock/i,
+  /^every second slam skill you use yourself is ancestrally boosted$/i,
+  // Rage. The other Rage lines are in the code's saved `Rage` stat.
+  /^no rage effect$|increased rage effect\b/i,
+  // Warcries, and the attacks they empower
+  /warcry cooldown recovery rate|total power counted by warcries|warcries have a minimum of \d+ power|^cannot use warcries$/i,
+  /^warcries .*\bempower (?:an|\d+) additional attacks?|^all attacks count as empowered attacks$/i,
+  // Affinities: each bonus needs a number of items with the Affinity's tag, which the code doesn't carry.
+  /^grants .+ affinity$/i,
+  // Enemy resistance and exposure
+  /increased exposure effect|^exposure you inflict lowers|^enemies in your presence have (?:exposure|lightning resistance equal to yours)|^inflict elemental exposure on hit/i,
+  /^enemies (?:you curse|(?:frozen|ignited|ignited or chilled) by you) have -\d+% to \w+ resistances?/i,
+  /^(?:critical )?hits ignore (?:non-negative )?(?:enemy monster )?(?:elemental|lightning) resistances?|treat enemy monster elemental resistance values as inverted/i,
+  /^you can break enemy armour to below/i,
+  // Enemies that take more damage. "Enemies in your Presence are Intimidated" has no condition and is still dropped (#265).
+  /^crushes enemies on hit$|^enemies chilled by your hits increase damage taken|^enemies take \d+% increased damage for each elemental ailment/i,
+  /^enemies you (?:curse take \d+% increased damage|electrocute have \d+% increased damage taken)/i,
+  /\bdark whispers?\b/i,
+  /^(?!enemies in your presence are|with a )(?!.*intimidating cry).*\bintimidated?\b/i,
+  // Onslaught and Unholy Might on the player
+  /^onslaught$|^(?:you )?(?:gain|have) onslaught\b|^\d+% chance to gain onslaught\b/i,
+  /^(?:you have )?unholy might\b|you and allies in your presence have unholy might|magnitude of unholy might buffs you grant/i,
+  // The player's own damage or speed, scaled by or needing a totem or minion
+  /^(?:\d+% (?:increased|more) (?!movement|projectile).*\b(?:damage|speed)|gain \d+% of .*\bas extra\b.*|adds \d.*) (?:while you have a (?:totem|bestial minion)|per minion|for each minion in your presence|per summoned totem in your presence|if you've summoned a totem recently|if a minion has been killed recently)\b/i,
+  // Lines that scale other lines. "in Radius" is a radius jewel, which core leaves out.
+  /bonuses gained from (?:(?:left|right) )?equipped\b|increased effect of small passive skills$/i,
+  /^increases and reductions to (?:(?:minion|companion|spell) damage|minion attack speed|projectile speed) also (?:apply|affect)\b/i,
+  // One or two sources each
+  /^grenades have \d+% chance to activate a second time$/i,
+  /^(?:always deals critical hits|damage with hits is lucky|projectiles deal \d+% increased damage) against heavy stunned enemies$/i,
+  /^deal \d+% more damage for \d+ seconds when you are hit\b|^socketed gems deal \d+% more damage while on low life$/i,
+  /^gain \d+% of damage as fire damage per \d+% chance to block$|^skills gain \d+% of damage as chaos damage per \d+ life cost$/i,
+  /^gain additional critical hit chance equal to \d+% of excess chance to hit\b/i,
+  /^gain the benefits of bonded modifiers\b|^gem quality grants socketed skills an additional effect$/i,
+  /^(?:iron grip|iron will|pain attunement|you are blind)$/i,
+]
+
 const TYPE_WORD: Record<string, DamageType | 'elemental'> = {
   physical: 'physical', fire: 'fire', cold: 'cold', lightning: 'lightning', chaos: 'chaos', elemental: 'elemental',
 }
@@ -250,6 +293,8 @@ export function parseModLine(raw: string): Mod[] | null {
     return [{ kind: 'base', stat: 'aftershockChance', value: Number(m[1]), skillType: 'Slam', ...(m[2] ? { weapon: 'Mace' } : {}), text }]
   if (/^slam skills you use yourself cause an additional aftershock$/i.test(text))
     return [{ kind: 'base', stat: 'aftershockChance', value: 100, skillType: 'Slam', text }]
+
+  if (NOT_READ.some((re) => re.test(text))) return null
 
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []
