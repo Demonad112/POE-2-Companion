@@ -41,6 +41,8 @@ export type ModKind =
 export type StatName = 'damage' | 'maxDamage' | 'critChance' | 'critBonus' | 'speed' | 'added' | 'cooldownRecovery' | 'fullyBrokenEffect'
   /** Crossbows: reload speed (inc, more), and the base clip size, chance to keep a bolt and chance of an instant reload. */
   | 'reloadSpeed' | 'bolts' | 'noConsume' | 'instantReload'
+  /** Slams: percent chance of an Aftershock, which repeats the hit; past 100 it is more than one. */
+  | 'aftershockChance'
 
 export interface Mod {
   kind: ModKind
@@ -61,7 +63,7 @@ export interface Mod {
   melee?: true
   area?: true
   projectile?: true
-  /** Needs this weapon class: PoB's base type (`Quarterstaff`, `Spear`, ...). */
+  /** Needs this weapon class: PoB's base type (`Quarterstaff`, `Spear`, ...), without its "One Hand" or "Two Hand". */
   weapon?: string
   /** True for added damage that is not on a weapon. */
   global?: true
@@ -241,6 +243,13 @@ export function parseModLine(raw: string): Mod[] | null {
     return [{ kind: 'base', stat: 'instantReload', value: Number(m[1]), text }]
   if ((m = /^bolts fired by crossbow attacks have (\d+)% chance to not expend ammunition( if you've reloaded recently)?$/i.exec(text)))
     return [{ kind: 'base', stat: 'noConsume', value: Number(m[1]), ...(m[2] ? { when: 'reloadedRecently' } : {}), text }]
+
+  // Aftershocks (PoB ModParser.lua `AftershockChance`), matched before the same filter. The Empowered and Shapeshift
+  // versions aren't read.
+  if ((m = /^(\d+)% surpassing chance for (mace )?slam skills (?:you use yourself )?to cause an aftershock$/i.exec(text)))
+    return [{ kind: 'base', stat: 'aftershockChance', value: Number(m[1]), skillType: 'Slam', ...(m[2] ? { weapon: 'Mace' } : {}), text }]
+  if (/^slam skills you use yourself cause an additional aftershock$/i.test(text))
+    return [{ kind: 'base', stat: 'aftershockChance', value: 100, skillType: 'Slam', text }]
 
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []

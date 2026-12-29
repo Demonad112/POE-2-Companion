@@ -1,6 +1,6 @@
 # Damage lines the fallback calculator drops silently
 
-Status on 2026-12-29: measured and planned. The plan is #265 and batch 1 is #266; batches 2 to 4 have no issue yet and need the owner's yes. No site, core or data code has changed.
+Status on 2026-12-29: measured and planned. The plan is #265 and batch 1 is #266; batches 2 to 4 have no issue yet and need the owner's yes. Batch 1 changed core: the figures below are from before it.
 
 ## What the owner asked for
 
@@ -43,7 +43,7 @@ The crossbow code has no dropped lines. Core makes no estimate for the two Lich 
 
 ## Findings to keep in mind
 
-- **Rage is counted as typed.** Core uses the config's `multiplierRage` as it is (`input.ts`, `counters.rage`); PoB caps it at maximum Rage. Setting it to 100 on the Smith code raises core's Shield Wall from 209,775 to 323,362 (+54%), and PoB's figure doesn't change. The code saves the real number as the `Rage` stat, but not every code has it (`pob2-own` doesn't).
+- **Rage is counted as typed.** Core uses the config's `multiplierRage` as it is (`input.ts`, `counters.rage`); PoB caps it at maximum Rage. Setting it to 100 on the Smith code raises core's Shield Wall from 209,775 to 323,362 (+54%), and PoB's figure doesn't change. The code saves the real number as the `Rage` stat, but not every code has it.
 - **Core is well under PoB on the Smith's slams even so:** Leap Slam 5,803 against 9,776, Pounce 102 against 252. The dropped lines explain part of that, not all. The rest wasn't looked into.
 - **Affinities.** `Grants Moderate Berserk Affinity` and similar lines carry damage, speed and skill levels. Each bonus needs a number of items with the affinity's tag. PoB counts tagged items from tags in the item text, and no reference code has any, so PoB gives 0 there too. The generated data has no Affinity line.
 - PoB's `ModCache.lua` holds 1,485 more dropped patterns that aren't in the generated data. They weren't sorted into groups.
@@ -58,7 +58,7 @@ Passives and rollable mods are counted from PoB's data. Builds are the reference
 
 | Group | Passives / rollable | Builds | Do | Why, and likely effect |
 |---|---|---|---|---|
-| Aftershocks | 16 / 2 | Smith | **read** the general, Mace and "additional Aftershock" lines | PoB multiplies a slam's DPS by 1 + chance. Smith's Leap Slam and Pounce +15%. "Empowered Slams" and "every second Slam is Ancestrally Boosted" need uptime: report |
+| Aftershocks | 16 / 2 | Smith | **read** the general, Mace and "additional Aftershock" lines | PoB multiplies a slam's DPS by 1 + chance. Smith's Leap Slam +15%, Pounce +10% (the 5% passive isn't in its weapon set). "Empowered Slams" and "every second Slam is Ancestrally Boosted" need uptime: report |
 | Rage | 48 / 24 | Smith | **fix the cap**, leave the lines out | the saved `Rage` stat already includes them. Report only "No Rage effect" and Rage effect per Buried Blade |
 | Warcries, Empowered Attacks | 19 / 9 | Smith | **report** | core has no warcry uptime. Hides about 2% to 5% per line on the Smith |
 | Affinities | none in the data | Smith | **report** | needs item tags the code doesn't have |

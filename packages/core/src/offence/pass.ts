@@ -60,6 +60,8 @@ export interface PassSkill {
   types?: readonly string[]
   /** The hit can't be evaded, whatever the accuracy. */
   alwaysHits?: boolean
+  /** A slam whose hit can't cause Aftershocks (PoB `cannotCauseAftershock`). */
+  noAftershock?: boolean
   /** With two weapons it strikes with both at once: twice the damage per attack. */
   doubleHits?: boolean
   /** A crossbow skill that reloads: the bolts its ammunition loads. */
@@ -168,7 +170,7 @@ export function calcPass(input: PassInput): PassOutput {
   out.AverageDamage = landed / out.HitChance!
   const hitSpeed = input.skill.minHitTime ? Math.min(out.Speed, 1 / input.skill.minHitTime) : out.Speed
   // PoB: a skill that hits with both weapons is "100% more" DPS; its attack rate stays.
-  out.TotalDPS = (landed / 100) * hitSpeed * (input.skill.doubleHits ? 2 : 1)
+  out.TotalDPS = (landed / 100) * hitSpeed * (input.skill.doubleHits ? 2 : 1) * out.AftershockEffect!
   return out
 }
 
@@ -321,6 +323,8 @@ function handPass(input: PassInput): PassOutput {
 
   // 7. DPS. A channelled hit lands on release, so it waits for the channel too (CalcOffence.lua:3406-3416).
   const hitSpeed = skill.minHitTime ? Math.min(out.Speed, 1 / skill.minHitTime) : out.Speed
-  out.TotalDPS = out.AverageDamage * hitSpeed * (out.HitChance / 100)
+  // An Aftershock repeats the hit. As PoB, it multiplies the DPS and leaves the hit's own figures alone.
+  out.AftershockEffect = skill.noAftershock ? 1 : 1 + list.sum(ctx, 'base', 'aftershockChance') / 100
+  out.TotalDPS = out.AverageDamage * hitSpeed * (out.HitChance / 100) * out.AftershockEffect
   return out
 }

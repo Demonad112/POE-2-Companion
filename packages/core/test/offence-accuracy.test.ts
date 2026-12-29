@@ -88,7 +88,8 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
   // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam's 8 was two errors cancelling: core missed the 0.65 s
   // the gem adds to the swing (PoB additionalAttackTime). With it, the row read -44: the damage still missing above.
   // Mageblood's effect per duplicate Legacy is read since #224.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': -41, 'Shield Charge': -11, 'Shield Wall': -9 },
+  // Aftershock chance is read since #266: 10% for Pounce (-60 before), 15% for Leap Slam's weapon set (-41 before).
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -56, 'Leap Slam': -32, 'Shield Charge': -11, 'Shield Wall': -9 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)
