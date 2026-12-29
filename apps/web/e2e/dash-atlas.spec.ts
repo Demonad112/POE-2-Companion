@@ -319,7 +319,7 @@ test('a Farm row opens its mechanic on the Atlas page', async ({ page }) => {
   await page.locator('#breach-genesis-budget').getByRole('link', { name: 'See its Atlas nodes' }).click()
   await expect(page).toHaveURL(/atlas\/?\?mechanic=breach/)
   await expect(page.getByRole('tab', { name: 'Mechanics' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('#cluster-breach-banded-fruit')).toBeVisible()
+  await expect(page.locator('#cluster-breach-banded-fruit')).toBeInViewport()
   // The link opens the tab once; the player can still move on.
   await page.getByRole('tab', { name: 'Path' }).click()
   await expect(page.getByRole('tab', { name: 'Path' })).toHaveAttribute('aria-selected', 'true')

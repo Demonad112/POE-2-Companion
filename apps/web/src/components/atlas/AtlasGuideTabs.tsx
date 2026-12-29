@@ -84,13 +84,22 @@ export function AtlasTabs() {
 /** Opens the Mechanics tab for a `?mechanic=` link (search, Farm); MechanicSubTreeList then picks the mechanic. */
 function MechanicFromQuery() {
   const mechanic = readMechanic(useSearchParams());
-  const { setTab, setFull } = useAtlasMap();
+  const { tab, setTab, setFull } = useAtlasMap();
+  const arriving = useRef(false);
   useEffect(() => {
     if (!mechanic) return;
+    arriving.current = true;
     setTab("mechanics");
     // As for a hash link: phones show the list only outside the map view.
     if (window.matchMedia(PHONE_QUERY).matches) setFull(false);
   }, [mechanic, setTab, setFull]);
+  // On a wide screen the map fills the first view, so the list the link is about would open below it.
+  useEffect(() => {
+    if (!arriving.current || tab !== "mechanics") return;
+    arriving.current = false;
+    const panel = document.getElementById(tabPanelProps("atlas-guide", tab).id);
+    if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.75) panel.scrollIntoView({ block: "start" });
+  }, [tab]);
   return null;
 }
 
