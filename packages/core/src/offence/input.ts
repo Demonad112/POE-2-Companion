@@ -187,11 +187,16 @@ export function configConditions(snap: PobSnapshot): Set<string> {
   return out
 }
 
+/** PoB2 `data.gameConstants["BaseMaximumRage"]`. */
+const BASE_MAXIMUM_RAGE = 30
+
 /** Config counters the mods can scale with. */
 export function configCounters(snap: PobSnapshot): Record<string, number> {
   const inputs = activeConfigSet(snap)?.inputs ?? {}
   const n = (id: string) => (typeof inputs[id] === 'number' ? (inputs[id] as number) : 0)
-  return { combo: n('multiplierCombo'), rage: n('multiplierRage') }
+  // PoB caps the typed Rage at maximum Rage and saves the result. Without it, the build's own maximum isn't known.
+  const rage = snap.playerStats.Rage ?? Math.min(n('multiplierRage'), BASE_MAXIMUM_RAGE)
+  return { combo: n('multiplierCombo'), rage }
 }
 
 /**
@@ -506,6 +511,9 @@ const isSupport = (g: PobGem): boolean => g.enabled && (g.skillId ?? '').startsW
 /** The gem's own level with its corruption, before the build's bonuses (PoB CalcSetup.lua:2486). */
 const baseLevel = (g: PobGem): number => Math.max(1, (g.level ?? 1) + (g.corruptLevel ?? 0))
 
+/** Slams with a separate Aftershock part: PoB gives the hit estimated here `cannotCauseAftershock` (act_str.lua). */
+const NO_AFTERSHOCK: ReadonlySet<string> = new Set(['Earthquake'])
+
 /** Every socket group's skill, as a mini-calc input or the reason it is not estimated. */
 export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInput[] {
   const live = liveWeaponSet(snap)
@@ -606,11 +614,12 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
   global.splice(0, global.length, ...inRange)
   const gates: Gates = {
     on: conditionOn,
-    counter: (v) => (typeof cfgInputs[`multiplier${v}`] === 'number' ? (cfgInputs[`multiplier${v}`] as number) : 0),
+    counter: (v) => (v === 'Rage' ? counters.rage! : typeof cfgInputs[`multiplier${v}`] === 'number' ? (cfgInputs[`multiplier${v}`] as number) : 0),
     distance,
   }
   const qualityBonus = global.filter((m) => m.kind === 'quality').reduce((a, m) => a + m.value, 0)
-  const rage = counters.rage ?? 0
+  // PoB: the effect is whole Rage; a "% more Maximum Rage" can leave a fraction.
+  const rage = Math.floor(counters.rage ?? 0)
   if (rage > 0) global.push({ kind: 'more', stat: 'damage', value: rage, scope: 'attack', text: `Rage: ${rage}` })
   const shockEffect = cfgInputs.conditionShockEffect
   const takenInc = conds.has('enemyShocked') && typeof shockEffect === 'number' ? shockEffect : 0
@@ -718,6 +727,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
       baseMultiplier, attackSpeedMultiplier, castTime: row.castTime, extraAttackTime: (row.constants.find(([k]) => k === 'total_attack_time_+_ms')?.[1] ?? 0) / 1000, conversion: conversionOf(hit?.constants ?? row.constants),
       ...((hit ?? row).alwaysHits ? { alwaysHits: true } : {}),
       ...(row.doubleHits ? { doubleHits: true } : {}),
+      ...(NO_AFTERSHOCK.has(gem.nameSpec) ? { noAftershock: true } : {}),
     }
     if (additionalAttackTime) skill.additionalAttackTime = additionalAttackTime
     const ancestralCallInterval = ancestralCallOf(sups, data, types)
