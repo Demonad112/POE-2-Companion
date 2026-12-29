@@ -1,4 +1,5 @@
-// Opens pages of the built or live site in Chromium, measures them and saves screenshots. Usage: SKILL.md beside this file.
+// Opens pages of the built or live site in Chromium, measures them and saves screenshots. Build apps/web first, or pass --base <url>.
+// Usage: node scripts/look.mjs [--widths 390,1440] [--example] [--save file.json] [--engine] [--screens 3] [--out dir] <route>...
 // Exit 0: nothing found. 1: something to look at. 2: it couldn't run.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
@@ -8,7 +9,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 
-const repo = resolve(import.meta.dirname, '../../..')
+const repo = resolve(import.meta.dirname, '..')
 const stop = (message) => {
   console.error(`look: ${message}`)
   process.exit(2)

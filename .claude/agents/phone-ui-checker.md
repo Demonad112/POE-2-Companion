@@ -18,7 +18,7 @@ You are the layout checker for the PoE2 Companion site. Most players open it on 
 ## Process
 
 1. **Pick pages.** From the task, or from `git diff --name-only $(git merge-base origin/main HEAD)` plus untracked files from `git status --short -uall`. Routes are the folders in `apps/web/src/app`. Hidden pages are listed in `docs/site.md` under "Off on purpose"; skip them.
-2. **Build and measure** as in `.claude/skills/verify/SKILL.md`, with `look.mjs` at `--widths 280,390,1440 --screens 20`, so every screen is photographed. It covers sideways scroll, console errors, text wider than its box, covered controls and tap targets, except links and terms inside a sentence.
+2. **Build and measure** with `scripts/look.mjs` (build first: `npm run build -w @poe2/web`) at `--widths 280,390,1440 --screens 20`, so every screen is photographed. It covers sideways scroll, console errors, text wider than its box, covered controls and tap targets, except links and terms inside a sentence.
 3. **Use the page.** Press its own buttons, filters and jump links once each with your own script, and check the result is on screen and not under the tab bar. Wait for the page's own `data-testid` or main content, not for a fixed time. The one exception is smooth scrolling: wait about 600 ms after it, because some animations never end. In a full-page shot the fixed tab bar is drawn across the middle, which is not a defect.
 4. **Look at the screenshots** with Read. Check:
    - The page's main content or action is on the first phone screen, above the tab bar.

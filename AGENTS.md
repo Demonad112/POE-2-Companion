@@ -101,7 +101,7 @@ Agents in `.claude/agents/`. They report and never fix, push or merge.
 | Before a PR is ready for review | `site-rules-reviewer` |
 | A check is red | `ci-failure-finder` |
 
-The skill `verify` opens the built, preview or live site, measures it and takes screenshots: use it to see a change working before a push. `handoff` covers starting, planning and finishing work; `page-audit` audits one page as a first-time player on phone and desktop, read-only for site code.
+`scripts/look.mjs` opens the built, preview or live site, measures it and takes screenshots. The skill `handoff` covers starting, planning and finishing work; `page-audit` audits one page as a first-time player on phone and desktop, read-only for site code.
 
 The SessionStart hook `.claude/hooks/session-summary.mjs` prints the handoff: open PRs with overlaps, then issues by label. The Stop hook `.claude/hooks/handoff-check.mjs` sends Claude back once per push while the PR's Handoff is incomplete or old. Neither runs in Claude Code Project threads: use the commands under Handoff.
 
