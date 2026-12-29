@@ -40,14 +40,14 @@ const NOT_ATTACK = 'Not estimated: only attack skills are estimated'
  * `reason` is core's own reason when it makes no estimate.
  */
 const MAIN_GAPS: Record<string, { errorPct: number | null; reason: string | undefined; why: string }> = {
-  'pob2-1-0': { errorPct: -9, reason: undefined, why: 'Shrapnel Trap: within the bar' },
-  'poe2db-shadow-fire-trap-22': { errorPct: -4, reason: undefined, why: 'Fire Trap: within the bar' },
+  'pob2-1-0': { errorPct: 0, reason: undefined, why: 'Shrapnel Trap: within the bar' },
+  'poe2db-shadow-fire-trap-22': { errorPct: -0, reason: undefined, why: 'Fire Trap: within the bar' },
   // The main active skill (3) is Dark Consequences, granted by the group's support Doedre's Undoing rather than
   // socketed (PoB Data/Skills/sup_int.lua ChaosFrogExplosionPlayer): core lists no input for it.
   'poe2db-lich-despair-96': { errorPct: null, reason: undefined, why: "the main skill is Doedre's Undoing's granted Dark Consequences, a triggered spell" },
   'poe2db-lich-essence-drain-96': { errorPct: null, reason: NOT_ATTACK, why: 'Essence Drain is a spell DoT (PoB TotalDPS 0, TotalDotDPS 993,454)' },
   'poe2db-oracle-detonate-dead-90': { errorPct: null, reason: NOT_ATTACK, why: 'Detonate Dead is a spell' },
-  'poe2db-smith-of-kitava-shield-wall-99': { errorPct: -14, reason: undefined, why: 'Shield Wall: within the bar' },
+  'poe2db-smith-of-kitava-shield-wall-99': { errorPct: -9, reason: undefined, why: 'Shield Wall: within the bar' },
 }
 
 /** Uncalibrated estimate vs PoB's group row, in percent rounded to a whole number, for every skill core estimates. */
@@ -58,24 +58,24 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
   // exposure uncovered an overestimate elsewhere in that row, not yet traced.
   // A later group of the same skill is keyed with its number; PoB folds it into the first, so its row is the first's.
   'pob2-1-0': {
-    'Blade of Night': -3,
-    'Concussive Trap': -7,
-    'Ethereal Knives': -4,
-    'Freezing Trap': -15,
-    'Shrapnel Trap': -9,
-    'Shrapnel Trap (group 4)': -46,
-    Shroud: -4,
-    'Viper Strike': -4,
+    'Blade of Night': 2,
+    'Concussive Trap': -2,
+    'Ethereal Knives': 1,
+    'Freezing Trap': -7,
+    'Shrapnel Trap': 0,
+    'Shrapnel Trap (group 4)': -43,
+    Shroud: 2,
+    'Viper Strike': 2,
   },
   'poe2db-shadow-fire-trap-22': {
-    'Blade of Night': -6,
-    'Concussive Trap': -4,
-    'Ethereal Knives': -2,
-    'Fire Trap': -4,
-    'Freezing Trap': -4,
-    'Shrapnel Trap': -3,
-    'Shrapnel Trap (group 5)': -37,
-    Shroud: 2,
+    'Blade of Night': -2,
+    'Concussive Trap': -0,
+    'Ethereal Knives': -3,
+    'Fire Trap': -0,
+    'Freezing Trap': -0,
+    'Shrapnel Trap': -0,
+    'Shrapnel Trap (group 5)': -38,
+    Shroud: 1,
     'Viper Strike': -1,
   },
   'poe2db-lich-despair-96': {},
@@ -83,11 +83,12 @@ const SKILL_BASELINE: Record<string, Record<string, number>> = {
   'poe2db-oracle-detonate-dead-90': {},
   // Phase 2 took Shield Wall from -96 to -14 and Shield Charge from -76 to -11: the shield is the weapon, and Shield
   // Charge hits once per 1.3 s channel. Still missing: Infernal Cry's added fire, "Every Rage also grants 1% increased
-  // Fire Damage" and Mageblood's extra effect per duplicate Legacy.
+  // Fire Damage".
   // The lines phase 2 reads (attack damage per 75 shield armour, burning enemies, within 2 metres, no crits) also moved
   // Pounce from -68 to -60 and Leap Slam from -35 to 8. Leap Slam's 8 was two errors cancelling: core missed the 0.65 s
-  // the gem adds to the swing (PoB additionalAttackTime). With it, the row reads -44: the damage still missing above.
-  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': -44, 'Shield Charge': -11, 'Shield Wall': -14 },
+  // the gem adds to the swing (PoB additionalAttackTime). With it, the row read -44: the damage still missing above.
+  // Mageblood's effect per duplicate Legacy is read since #224.
+  'poe2db-smith-of-kitava-shield-wall-99': { Pounce: -60, 'Leap Slam': -41, 'Shield Charge': -11, 'Shield Wall': -9 },
 }
 
 const REFS = Object.keys(MAIN_GAPS)

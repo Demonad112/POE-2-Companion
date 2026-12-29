@@ -39,6 +39,8 @@ export type ModKind =
   | 'flag'
 
 export type StatName = 'damage' | 'maxDamage' | 'critChance' | 'critBonus' | 'speed' | 'added' | 'cooldownRecovery' | 'fullyBrokenEffect'
+  /** Crossbows: reload speed (inc, more), and the base clip size, chance to keep a bolt and chance of an instant reload. */
+  | 'reloadSpeed' | 'bolts' | 'noConsume' | 'instantReload'
 
 export interface Mod {
   kind: ModKind
@@ -228,6 +230,17 @@ export function parseModLine(raw: string): Mod[] | null {
     return [{ kind: 'skillLevel', value: Number(m[1]), skillType: 'ThrowsTrap', text }]
   if ((m = /^(\d+(?:\.\d+)?)% (increased|reduced|more|less) trap damage$/i.exec(text)))
     return [{ kind: /more|less/i.test(m[2]!) ? 'more' : 'inc', stat: 'damage', value: /reduced|less/i.test(m[2]!) ? -Number(m[1]) : Number(m[1]), skillType: 'ThrowsTrap', text }]
+
+  // Crossbows (PoB ModParser.lua "reload speed", "loads an additional bolt", "to not expend ammunition"). Matched before
+  // the filter below, which drops lines that don't name damage, crit or speed.
+  if ((m = /^(\d+(?:\.\d+)?)% (increased|reduced) (?:crossbow )?reload speed$/i.exec(text)))
+    return [{ kind: 'inc', stat: 'reloadSpeed', value: m[2]!.toLowerCase() === 'reduced' ? -Number(m[1]) : Number(m[1]), scope: 'attack', text }]
+  if ((m = /^loads? (an|\d+) additional bolts?$/i.exec(text)))
+    return [{ kind: 'base', stat: 'bolts', value: Number(m[1]) || 1, text }]
+  if ((m = /^(\d+)% chance when you reload a crossbow to be immediate$/i.exec(text)))
+    return [{ kind: 'base', stat: 'instantReload', value: Number(m[1]), text }]
+  if ((m = /^bolts fired by crossbow attacks have (\d+)% chance to not expend ammunition if you've reloaded recently$/i.exec(text)))
+    return [{ kind: 'base', stat: 'noConsume', value: Number(m[1]), when: 'reloadedRecently', text }]
 
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []

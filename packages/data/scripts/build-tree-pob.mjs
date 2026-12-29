@@ -112,6 +112,13 @@ for (const n of kept) {
   if (n.isQuestReward) entry.q = 1
   // A choice reward's options: the effect id a code saves in <VariantOverride>, and what that pick gives.
   if (n.options) entry.o = n.options.map((o) => ({ e: o.effectId, s: o.stats }))
+  // Other stats for some classes or ascendancies, by the name PoB switches on. A variant with the default's lines is left
+  // out. Sorted: Lua's key order isn't fixed.
+  const variants = Object.entries(n.variants ?? {})
+    .map(([name, s]) => [name, Array.isArray(s) ? s : []])
+    .filter(([, s]) => s.join('\n') !== stats.join('\n'))
+    .sort(([a], [b]) => a.localeCompare(b))
+  if (variants.length) entry.v = Object.fromEntries(variants)
   nodes[n.id] = entry
 
   if (x < minX) minX = x

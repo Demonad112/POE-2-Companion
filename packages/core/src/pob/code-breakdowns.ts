@@ -400,7 +400,7 @@ function readBreakdowns(snap: PobSnapshot, model: CharModel, tree: PassiveTree, 
 
   // --- allocated passives (the live tree: main plus the live weapon set) ---------------------------
   for (const id of normalizePassives(model).live) {
-    const node = tree.node(id)
+    const node = tree.node(id, model.class)
     if (!node) continue
     const source = sourceOf(SOURCE.passive, node.name || String(id))
     for (const text of node.stats) readInto(text, source, node.name || `node ${id}`)

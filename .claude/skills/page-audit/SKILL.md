@@ -19,7 +19,7 @@ An audit reports. It changes no site code, and fixes are a separate task the own
 
 Audit the live site (URL in `docs/site.md`): it is what players see. Build locally only if the question is about unmerged code.
 
-- Measure with the `verify` skill's `look.mjs`: `--base <live URL> --widths 280,390,1440`. For the states it can't reach, write your own Playwright script in the scratchpad, launched as `look.mjs` does it. Never turn TLS checking off.
+- Measure with `scripts/look.mjs`: `--base <live URL> --widths 280,390,1440`. For the states it can't reach, write your own Playwright script in the scratchpad, launched as `scripts/look.mjs` does it. Never turn TLS checking off.
 - Read the screenshots. A measurement alone is not a finding about how something looks.
 - Visit every state the page has: empty, bad input, loading, loaded, and every tab, dialog and menu. For Character, load "Try an example character", then paste one code from `packages/core/test/reference/`.
 
