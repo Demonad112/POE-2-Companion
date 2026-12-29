@@ -514,9 +514,9 @@ main [id] {
     z-index: calc(var(--z-header) + 1);
   }
   .patch-banner .hit-area::after {
-    height: calc(var(--tap-min) + 0.77rem);
+    height: calc(var(--tap-min) + 0.78125rem);
   }
-  [data-patch-badge] {
+  :root:not([data-banner-dismissed]) [data-patch-badge] {
     top: 1.5px;
   }
 }

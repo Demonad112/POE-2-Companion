@@ -18,6 +18,17 @@ const blockingOf = (violations: Awaited<ReturnType<AxeBuilder['analyze']>>['viol
     .filter((v) => (v.impact === 'serious' || v.impact === 'critical') && !KNOWN.has(v.id))
     .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)
 
+// Home's title and motto fade in over the first second; mid-fade the motto measures about 1.2:1 (#240).
+const heroSettled = (page: Page) =>
+  page.locator('[data-draw-in]').evaluate((hero) =>
+    Promise.all(
+      [...hero.children]
+        .flatMap((el) => el.getAnimations())
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished),
+    ).then(() => undefined),
+  )
+
 const pages: Array<[string, string]> = [
   ['home', ''],
   ['character', `character/?import=${encodeURIComponent(PROFILE_URL)}`],
@@ -43,17 +54,7 @@ for (const [name, path] of pages) {
     if (name === 'builds') await expect(page.getByTestId('build-card').first()).toBeVisible()
     // The wraith loads after idle; scan it too.
     await page.getByRole('button', { name: /^Companion/ }).waitFor()
-    // The title and motto fade in over the first second; mid-fade the motto measures about 1.2:1 (#240).
-    if (name === 'home') {
-      await page.locator('[data-draw-in]').evaluate((hero) =>
-        Promise.all(
-          [...hero.children]
-            .flatMap((el) => el.getAnimations())
-            .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
-            .map((a) => a.finished),
-        ).then(() => undefined),
-      )
-    }
+    if (name === 'home') await heroSettled(page)
     expect(blockingOf((await wcagScan(page).analyze()).violations)).toEqual([])
   })
 }
@@ -82,6 +83,7 @@ test('the open phone menus have no serious or critical accessibility violations'
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('')
   await page.waitForLoadState('networkidle')
+  await heroSettled(page)
   await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'More' }).click()
   const more = page.getByRole('region', { name: 'More' })
   await expect(more).toBeVisible()
