@@ -358,13 +358,15 @@ export function buildCharacterOutline(snap: PobSnapshot, opts: OutlineOptions): 
   const split = splitTree(snap, spec)
   const tree = opts.tree ?? null
   const live = new Set(split.live)
+  // PoB writes ascendClassName="None" before an ascendancy is chosen.
+  const cls = b.ascendClassName && b.ascendClassName !== 'None' ? b.ascendClassName : b.className
   const keystones: OutlineField<string>[] = []
   const ascNodes: OutlineField<string>[] = []
   let ascPoints: number | null = null
   if (tree) {
     ascPoints = 0
     for (const id of split.live) {
-      const n = tree.node(id)
+      const n = tree.node(id, cls)
       if (!n) continue
       if (n.kind === NODE_KIND.keystone) keystones.push(track(read(`keystone${id}`, 'Keystone', n.name)))
       if (n.ascendancy && !n.isAscendancyClassNode) {

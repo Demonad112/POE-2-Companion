@@ -41,6 +41,9 @@ const early = clusters.filter((c) => c.group === "early-progression").sort((a, b
 const general = clusters.filter((c) => c.group === "general").sort((a, b) => a.order - b.order);
 const mechanics = clusters.filter((c) => c.group === "mechanic-subtree");
 
+/** The element id in the address's hash, or "". */
+const hashId = (): string => decodeURIComponent(window.location.hash.slice(1));
+
 /** Which tab (and mechanic) holds an element id. */
 function locate(id: string): { tab: TabId; mechanic?: Mechanic } | null {
   if (id === "atlas-trap-nodes" || atlasTrapNodes.some((t) => t.id === id)) return { tab: "traps" };
@@ -88,11 +91,16 @@ function MechanicFromQuery({ onMechanic }: { onMechanic: (mechanic: Mechanic) =>
   const arriving = useRef(false);
   useEffect(() => {
     if (!mechanic) return;
-    arriving.current = true;
+    const toRow = locate(hashId()) !== null;
+    // A link to a row scrolls to the row, not to the list.
+    arriving.current = !toRow;
     onMechanic(mechanic);
     setTab("mechanics");
     // As for a hash link: phones show the list only outside the map view.
     if (window.matchMedia(PHONE_QUERY).matches) setFull(false);
+    // Search opens another mechanic's row through the router, which fires no hashchange: announce it, so the page scrolls
+    // to the row and highlights it.
+    if (toRow) window.dispatchEvent(new HashChangeEvent("hashchange"));
   }, [mechanic, onMechanic, setTab, setFull]);
   // On a wide screen the map fills the first view, so the list the link is about would open below it.
   useEffect(() => {
@@ -124,7 +132,7 @@ export function AtlasGuidePanel() {
 
   useEffect(() => {
     const sync = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      const id = hashId();
       const found = id ? locate(id) : null;
       if (!found) return;
       setTab(found.tab);

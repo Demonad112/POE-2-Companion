@@ -40,12 +40,15 @@ for _, id in ipairs(L.sortedKeys(tree.nodes)) do
 			options[#options + 1] = { effectId = option.effectId, stats = L.list(option.stats) or L.array() }
 		end
 	end
-	-- Some nodes give other stats to one class or ascendancy (PoB PassiveSpec: the option named after it replaces the node).
-	local variants
+	-- Some nodes give another name and stats to one class or ascendancy (PoB PassiveSpec: the option named after it
+	-- replaces the node).
+	local variants, variantNames
 	if n.isSwitchable then
 		for key, option in pairs(n.options) do
 			variants = variants or {}
 			variants[key] = L.list(option.stats) or L.array()
+			variantNames = variantNames or {}
+			variantNames[key] = option.dn
 		end
 	end
 	nodes[#nodes + 1] = {
@@ -65,6 +68,7 @@ for _, id in ipairs(L.sortedKeys(tree.nodes)) do
 		isQuestReward = n.isQuestReward or nil,
 		options = options,
 		variants = variants,
+		variantNames = variantNames,
 		classesStart = L.list(n.classesStart),
 		connections = connections,
 	}

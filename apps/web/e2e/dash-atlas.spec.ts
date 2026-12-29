@@ -325,6 +325,19 @@ test('a Farm row opens its mechanic on the Atlas page', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Path' })).toHaveAttribute('aria-selected', 'true')
 })
 
+test('a search result for another mechanic scrolls to its row', async ({ page }) => {
+  await page.goto('atlas/?mechanic=breach')
+  await expect(page.locator('#cluster-breach-diverse-control')).toBeVisible()
+  await page.keyboard.press('Control+k')
+  const search = page.getByRole('dialog', { name: 'Search' })
+  await search.getByRole('combobox').fill('Royal Lenience')
+  await search.getByRole('option', { name: /Royal Lenience/ }).click()
+  await expect(page).toHaveURL(/\?mechanic=ritual#cluster-ritual-royal-lenience/)
+  const row = page.locator('#cluster-ritual-royal-lenience')
+  await expect(row).toHaveClass(/search-highlight/)
+  await expect(row).toBeInViewport()
+})
+
 test('dashboard and atlas do not scroll sideways at 280, 320 and 390px', async ({ page }) => {
   for (const width of [280, 320, 390]) {
     await page.setViewportSize({ width, height: 700 })

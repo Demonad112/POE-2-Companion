@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { readPobSnapshotFromCode } from '../src/pob/export.js'
+import { buildCharacterOutline } from '../src/outline/build.js'
 import { buildSkillInputs, type OffenceData } from '../src/offence/input.js'
 import { PassiveTree, resolveAllocation } from '../src/tree/index.js'
 
@@ -37,6 +38,27 @@ describe('class-specific passives', () => {
     // 1755 adds a minion line for the Witch; a Lich is a Witch.
     expect(stats(1755, 'Lich')).toContain('Minions deal 8% increased Damage')
     expect(stats(1755, 'Witch')).toContain('Minions deal 8% increased Damage')
+  })
+
+  it('names the version the class gets, as PoB does', () => {
+    expect(tree.node(3823)!.name).toBe('Elemental Force')
+    expect(tree.node(3823, 'Witch')!.name).toBe('Power of the Dead')
+    expect(tree.node(3823, 'Lich')!.name).toBe('Power of the Dead')
+    expect(tree.node(3823, 'Warrior')!.name).toBe('Elemental Force')
+  })
+
+  it('lists an Abyssal Lich\'s own ascendancy notables, and a plain Lich\'s', async () => {
+    const id = Object.entries(treeData.nodes as Record<string, { n: string; a?: string }>).find(([, n]) => n.n === 'Price of Power' && n.a)![0]
+    const notables = async (ascendClassName: string) => {
+      // Cloned: decoded codes are cached and shared.
+      const snap = structuredClone(await readPobSnapshotFromCode(readFileSync(here('./reference/pob2-crossbow/code.txt'), 'utf8').trim()))
+      snap.build.className = 'Witch'
+      snap.build.ascendClassName = ascendClassName
+      snap.tree.specs[0]!.nodes.push(Number(id))
+      return buildCharacterOutline(snap, { box: 'pob', tree }).tree.ascendancyNodes.map((f) => f.value)
+    }
+    expect(await notables('Abyssal Lich')).toEqual(['Steward of Kulemak'])
+    expect(await notables('Lich')).toEqual(['Price of Power'])
   })
 
   it('resolves a whole allocation for the class', () => {
