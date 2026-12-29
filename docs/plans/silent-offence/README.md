@@ -36,7 +36,7 @@ Effect of removing a line in PoB, build config unchanged:
 | `pob2-1-0` | +20 Accuracy | about -6.7% |
 | Fire Trap 22 | +19 and +29 Accuracy | up to -1.9%, attacks only |
 
-The crossbow code has no dropped lines. Core makes no estimate for the two Lich codes or Detonate Dead (spells). The removal run for `pob2-own` had not finished, and `ninja-default` was not run.
+The crossbow code has no dropped lines. Core makes no estimate for the two Lich codes or Detonate Dead (spells). On `pob2-own`, removing each of its 12 candidate lines changed no skill's hit DPS (Whirling Assault, Staggering Palm and Storm Wave have one). `ninja-default`, the same character with another config, was not run.
 
 ## Findings to keep in mind
 
@@ -68,7 +68,7 @@ Draft test: a script in CI's `pob2-data` job runs the generated lines plus PoB's
 
 ## Next
 
-1. Finish `pob2-own` with `rm.lua`.
+1. Run `rm.lua` on `ninja-default` if its config could matter.
 2. Review by hand the names the sweep couldn't settle (`rest.py`): maximum Rage, projectile count, Spell Damage applying to Attacks, Double Damage, Shock magnitude, Grenade lines, radius jewels, bow and spear lines. Sort the "other" group in `results.md`.
 3. Check wrapped lines whose joined form core returns `null` for: `joinWrapped` doesn't join those, so they may be dropped instead of reported.
 4. Recount mods without monster, map and heist entries, and give each group its reference builds.
