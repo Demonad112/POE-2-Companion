@@ -1,6 +1,6 @@
 # Damage lines the fallback calculator drops silently
 
-Status on 2026-12-29: measured and planned, waiting for the owner's yes. No site, core or data code has changed.
+Status on 2026-12-29: measured and planned. The plan is #265 and batch 1 is #266; batches 2 to 4 have no issue yet and need the owner's yes. No site, core or data code has changed.
 
 ## What the owner asked for
 
