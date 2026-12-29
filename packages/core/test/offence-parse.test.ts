@@ -55,6 +55,13 @@ describe('parseModLine', () => {
     expect(one("30% increased Elemental Damage if you've Shocked an Enemy Recently")).toMatchObject({ when: 'shockedRecently' })
   })
 
+  it('reads the chance to keep a bolt, with and without its condition', () => {
+    const always = one('Bolts fired by Crossbow Attacks have 20% chance to not expend Ammunition')
+    expect(always).toMatchObject({ kind: 'base', stat: 'noConsume', value: 20 })
+    expect(always).not.toHaveProperty('when')
+    expect(one("Bolts fired by Crossbow Attacks have 30% chance to not expend Ammunition if you've Reloaded Recently")).toMatchObject({ stat: 'noConsume', value: 30, when: 'reloadedRecently' })
+  })
+
   it('returns null for a line it cannot read, and [] for one with no offence effect', () => {
     expect(parseModLine('Skills deal 8% increased Damage per Combo consumed, up to 40%')).toMatchObject([{ kind: 'inc', stat: 'damage', per: { counter: 'combo', limit: 40 } }])
     expect(parseModLine('15% increased Damage with Hits per Frenzy Charge')).toBeNull()

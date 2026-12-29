@@ -239,8 +239,8 @@ export function parseModLine(raw: string): Mod[] | null {
     return [{ kind: 'base', stat: 'bolts', value: Number(m[1]) || 1, text }]
   if ((m = /^(\d+)% chance when you reload a crossbow to be immediate$/i.exec(text)))
     return [{ kind: 'base', stat: 'instantReload', value: Number(m[1]), text }]
-  if ((m = /^bolts fired by crossbow attacks have (\d+)% chance to not expend ammunition if you've reloaded recently$/i.exec(text)))
-    return [{ kind: 'base', stat: 'noConsume', value: Number(m[1]), when: 'reloadedRecently', text }]
+  if ((m = /^bolts fired by crossbow attacks have (\d+)% chance to not expend ammunition( if you've reloaded recently)?$/i.exec(text)))
+    return [{ kind: 'base', stat: 'noConsume', value: Number(m[1]), ...(m[2] ? { when: 'reloadedRecently' } : {}), text }]
 
   // No offence effect: not about damage/crit/speed at all, or about something the calc never reads.
   if (!OFFENCE_HINT.test(text)) return []

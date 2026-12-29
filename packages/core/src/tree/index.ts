@@ -48,6 +48,8 @@ export interface TreeNodeRaw {
   o?: { e: number; s: string[] }[]
   /** Other stat lines for some classes or ascendancies, by name. */
   v?: Record<string, string[]>
+  /** The name that version has, by class or ascendancy, where it isn't `n`. Absent from older tree data. */
+  vn?: Record<string, string>
 }
 
 /** A class and the ascendancies it can take, as PoB's tree lists them. */
@@ -57,12 +59,13 @@ export interface TreeClass {
 }
 
 /**
- * A node's stat lines for one character. `name` is a class or an ascendancy, which is all a model carries. PoB switches
- * the node for the base class first, then the ascendancy (PassiveSpec).
+ * A node's name and stat lines for one character. `cls` is a class or an ascendancy, which is all a model carries. PoB
+ * switches the node for the base class first, then the ascendancy (PassiveSpec), name and stats together.
  */
-export function classStats(node: Pick<TreeNodeRaw, 's' | 'v'>, name: string | null | undefined, classes: readonly TreeClass[] = []): string[] {
-  const base = classes.find((c) => c.ascendancies.includes(name ?? ''))?.name
-  return (base ? node.v?.[base] : undefined) ?? (name ? node.v?.[name] : undefined) ?? node.s ?? []
+function classVersion(node: Pick<TreeNodeRaw, 'n' | 's' | 'v' | 'vn'>, cls: string, classes: readonly TreeClass[]): { name: string; stats: string[] } {
+  const base = classes.find((c) => c.ascendancies.includes(cls))?.name
+  const key = [base, cls].find((k) => k !== undefined && (node.v?.[k] ?? node.vn?.[k]) !== undefined) ?? cls
+  return { name: node.vn?.[key] ?? node.n, stats: node.v?.[key] ?? node.s ?? [] }
 }
 
 export interface PassiveTreeData {
@@ -168,7 +171,7 @@ export class PassiveTree {
     for (const [key, raw] of Object.entries(data.nodes ?? {})) {
       const id = Number(key)
       if (Number.isInteger(id)) this.nodes.set(id, toNode(id, raw))
-      if (raw.v) this.variants.set(id, raw)
+      if (raw.v || raw.vn) this.variants.set(id, raw)
     }
     this.classes = data.classes ?? []
 
@@ -196,11 +199,11 @@ export class PassiveTree {
     return this.nodes.size
   }
 
-  /** `cls` is the character's class or ascendancy: some nodes give it other stats. */
+  /** `cls` is the character's class or ascendancy: some nodes give it another name and stats. */
   node(id: number, cls?: string | null): TreeNode | null {
     const node = this.nodes.get(id) ?? null
     const raw = cls ? this.variants.get(id) : undefined
-    return node && raw ? { ...node, stats: classStats(raw, cls, this.classes) } : node
+    return node && raw && cls ? { ...node, ...classVersion(raw, cls, this.classes) } : node
   }
 
   neighbours(id: number): number[] {

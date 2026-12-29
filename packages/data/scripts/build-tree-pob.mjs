@@ -119,6 +119,11 @@ for (const n of kept) {
     .filter(([, s]) => s.join('\n') !== stats.join('\n'))
     .sort(([a], [b]) => a.localeCompare(b))
   if (variants.length) entry.v = Object.fromEntries(variants)
+  // Their names, where PoB renames the node too (it can rename one and keep its stats).
+  const names = Object.entries(n.variantNames ?? {})
+    .filter(([, name]) => name !== entry.n)
+    .sort(([a], [b]) => a.localeCompare(b))
+  if (names.length) entry.vn = Object.fromEntries(names)
   nodes[n.id] = entry
 
   if (x < minX) minX = x

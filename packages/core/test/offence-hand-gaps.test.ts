@@ -43,6 +43,17 @@ describe('Mageblood\'s effect per duplicate Legacy (PoB CalcPerform `MagesLegacy
     const { core, pob } = await speeds('poe2db-smith-of-kitava-shield-wall-99', 'Shield Wall')
     expect(core).toBeCloseTo(pob, 2)
   })
+
+  // PoB counts each Legacy by name and adds its effect once; a duplicate only raises `MagesLegacyEffect`.
+  it('applies a repeated Legacy once, at the raised effect', async () => {
+    // Cloned: decoded codes are cached and shared.
+    const snap = structuredClone(await readPobSnapshotFromCode(readFileSync(here('./reference/poe2db-smith-of-kitava-shield-wall-99/code.txt'), 'utf8').trim()))
+    const belt = snap.items.items.find((i) => /^Mageblood$/m.test(i.raw))!
+    belt.raw = belt.raw.replaceAll('Legacy of Basalt', 'Legacy of Silver')
+    const mods = buildSkillInputs(snap, data).find((s) => s.name === 'Shield Wall' && s.input)!.input!.mods
+    // Three Silvers are two duplicates: floor(30 x 1.62).
+    expect(mods.filter((m) => m.text === 'Legacy of Silver').map((m) => m.value)).toEqual([48])
+  })
 })
 
 describe('two weapons of one type (PoB runs a pass per hand and alternates)', () => {

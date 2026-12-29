@@ -194,11 +194,29 @@ export function configCounters(snap: PobSnapshot): Record<string, number> {
   return { combo: n('multiplierCombo'), rage: n('multiplierRage') }
 }
 
+/**
+ * A sentence PoB stores over two lines, put back together ("... 30% chance to not" / "expend Ammunition if ..."). As PoB's
+ * `ProcessStats`: only when the first line reads as nothing and the two together read as a modifier.
+ */
+function joinWrapped(lines: readonly string[]): string[] {
+  const out: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!
+    const next = lines[i + 1]
+    const joined = next && /^[a-z]/.test(next) && !parseModLine(line)?.length ? `${line} ${next}` : null
+    if (joined && parseModLine(joined)?.length) {
+      out.push(joined)
+      i++
+    } else out.push(line)
+  }
+  return out
+}
+
 /** An item's mod lines (after the `Implicits: N` line), with PoB's `{...}` tags stripped. */
 function itemLines(raw: string): string[] {
   const lines = raw.split('\n')
   const at = lines.findIndex((l) => /^Implicits:/.test(l))
-  return (at < 0 ? [] : lines.slice(at + 1)).map((l) => l.replace(/\{[^}]*\}/g, '').trim()).filter(Boolean)
+  return joinWrapped((at < 0 ? [] : lines.slice(at + 1)).map((l) => l.replace(/\{[^}]*\}/g, '').trim()).filter(Boolean))
 }
 
 function quality(raw: string): number {
@@ -533,7 +551,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
   const live = new Set([...split.main, ...split[`weaponSet${weaponSet}`]].sort((a, b) => a - b))
   const { className, ascendClassName } = snap.build
   // Some passives give a class or ascendancy other stats. PoB switches for the class first, then the ascendancy.
-  const nodeLines = (node: OffenceData['treeNodes'][string] | undefined): string[] => node?.v?.[className ?? ''] ?? node?.v?.[ascendClassName ?? ''] ?? node?.s ?? []
+  const nodeLines = (node: OffenceData['treeNodes'][string] | undefined): string[] => joinWrapped(node?.v?.[className ?? ''] ?? node?.v?.[ascendClassName ?? ''] ?? node?.s ?? [])
   for (const id of live) lines.push(...nodeLines(data.treeNodes[String(id)]))
   for (const socket of spec?.sockets ?? []) {
     const it = socket.itemId > 0 && live.has(socket.nodeId) ? itemById.get(socket.itemId) : undefined
@@ -553,6 +571,8 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
   const perDuplicate = lines.reduce((a, l) => a + Number(/^all mage's legacies have (\d+)% increased effect per duplicate/i.exec(l)?.[1] ?? 0), 0)
   const legacyEffect = 1 + ((legacies.length - new Set(legacies).size) * perDuplicate) / 100
 
+  const appliedLegacies = new Set<string>()
+
   const global: Mod[] = [...w.rest, ...(second?.rest ?? [])]
   const unread: string[] = [...unreadShared]
   for (const line of lines) {
@@ -562,7 +582,12 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     const named = mods?.length ? null : /^\+(\d+) to Level of all (.+) Skills$/.exec(line)
     if (named && data.skillTypes[named[2]!]) mods = [{ kind: 'skillLevel', value: Number(named[1]), skill: named[2]!, text: line }]
     if (mods === null) unread.push(line)
-    else if (/^legacy of /i.test(line)) for (const m of mods) global.push({ ...m, value: Math.floor(m.value * legacyEffect) })
+    else if (/^legacy of /i.test(line)) {
+      // Each Legacy applies once, by name: a duplicate only raises the effect.
+      if (appliedLegacies.has(line.toLowerCase())) continue
+      appliedLegacies.add(line.toLowerCase())
+      for (const m of mods) global.push({ ...m, value: Math.floor(m.value * legacyEffect) })
+    }
     else for (const m of mods) global.push(m.kind === 'add' && m.stat === 'added' ? { ...m, global: true } : m)
   }
   // Only attacks are estimated, so spell-skill levels never apply.
