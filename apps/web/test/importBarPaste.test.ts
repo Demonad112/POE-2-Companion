@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { pobToCharModel } from '@poe2/core'
 import { describe, expect, it } from 'vitest'
 import { BAD_PASTE, URL_TAB_SHOWN, analyseError, pasteBox } from '../src/components/ImportBar'
+import { ANALYSE_FAILED } from '../src/lib/pasteText'
 import { NINJA_IMPORT_BLOCKED } from '../src/lib/proxy'
 
 // F12: the one paste box sends the code down the path its config toggle names.
@@ -47,7 +48,9 @@ describe('a bad paste', () => {
     expect(analyseError(err!)).not.toMatch(/inflate|base64/)
   })
 
-  it('leaves other failures as they were', () => {
-    expect(analyseError(new Error('boom'))).toBe('Could not analyse that data: boom')
+  it('says what to do about any other failure, without the raw error (#254)', () => {
+    expect(analyseError(new Error('boom'))).toBe(ANALYSE_FAILED)
+    expect(ANALYSE_FAILED).toMatch(/^Could not analyse that build\. /)
+    expect(ANALYSE_FAILED).toMatch(nextStep)
   })
 })

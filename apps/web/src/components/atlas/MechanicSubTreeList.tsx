@@ -1,32 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import type { AtlasCluster, Mechanic } from "@/lib/types";
-import { MECHANICS, readMechanic } from "@/lib/atlasMechanic";
+import { MECHANICS } from "@/lib/atlasMechanic";
 import { MECHANIC_LABELS } from "@/lib/constants";
 import { Tag } from "@/components/shared/Tag";
 import { ScrollFade } from "@/components/shared/ScrollFade";
 import { ClusterNode } from "./ClusterNode";
 import { IconPlate } from "@/components/icons";
 
-export function MechanicSubTreeList({ clusters, initial }: { clusters: AtlasCluster[]; initial?: Mechanic }) {
-  const searchParams = useSearchParams();
-  const mechanicParam = readMechanic(searchParams);
-  const [active, setActive] = useState<Mechanic>(mechanicParam ?? initial ?? "abyss");
-
-  // Search results and Farm rows carry ?mechanic=<x> since
-  // this tab picker only renders the active mechanic's clusters in the DOM —
-  // re-sync whenever that param changes (covers navigating between two
-  // different mechanic links while already on this page). Adjusting
-  // during render (React's recommended pattern) instead of an effect avoids
-  // an extra commit/re-render cycle.
-  const [prevMechanicParam, setPrevMechanicParam] = useState(mechanicParam);
-  if (mechanicParam !== prevMechanicParam) {
-    setPrevMechanicParam(mechanicParam);
-    if (mechanicParam) setActive(mechanicParam);
-  }
-
+export function MechanicSubTreeList({
+  clusters,
+  active,
+  onPick,
+}: {
+  clusters: AtlasCluster[];
+  active: Mechanic;
+  onPick: (mechanic: Mechanic) => void;
+}) {
   const activeNodes = clusters
     .filter((c) => c.group === "mechanic-subtree" && c.mechanic === active)
     .sort((a, b) => a.order - b.order);
@@ -37,7 +27,7 @@ export function MechanicSubTreeList({ clusters, initial }: { clusters: AtlasClus
         {MECHANICS.map((mechanic) => (
           <button
             key={mechanic}
-            onClick={() => setActive(mechanic)}
+            onClick={() => onPick(mechanic)}
             aria-pressed={active === mechanic}
             className={`hit-area flex shrink-0 items-center gap-1.5 px-1 py-1 transition-all ${
               active === mechanic
@@ -54,8 +44,8 @@ export function MechanicSubTreeList({ clusters, initial }: { clusters: AtlasClus
         Priority order for {MECHANIC_LABELS[active]}. Don&apos;t run this mechanic&apos;s own tablets while doing its quest; they slow it down.
       </p>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
-        {activeNodes.map((cluster) => (
-          <ClusterNode key={cluster.id} cluster={cluster} />
+        {activeNodes.map((cluster, i) => (
+          <ClusterNode key={cluster.id} cluster={cluster} num={i + 1} />
         ))}
       </ul>
     </div>

@@ -81,18 +81,19 @@ export function AtlasTabs() {
   );
 }
 
-/** Opens the Mechanics tab for a `?mechanic=` link (search, Farm); MechanicSubTreeList then picks the mechanic. */
-function MechanicFromQuery() {
+/** Opens the Mechanics tab on the mechanic a `?mechanic=` link (search, Farm) asks for. */
+function MechanicFromQuery({ onMechanic }: { onMechanic: (mechanic: Mechanic) => void }) {
   const mechanic = readMechanic(useSearchParams());
   const { tab, setTab, setFull } = useAtlasMap();
   const arriving = useRef(false);
   useEffect(() => {
     if (!mechanic) return;
     arriving.current = true;
+    onMechanic(mechanic);
     setTab("mechanics");
     // As for a hash link: phones show the list only outside the map view.
     if (window.matchMedia(PHONE_QUERY).matches) setFull(false);
-  }, [mechanic, setTab, setFull]);
+  }, [mechanic, onMechanic, setTab, setFull]);
   // On a wide screen the map fills the first view, so the list the link is about would open below it.
   useEffect(() => {
     if (!arriving.current || tab !== "mechanics") return;
@@ -105,7 +106,7 @@ function MechanicFromQuery() {
 
 /** The open tab's list. Its scroller keeps the current row in view; deep-link hashes open the tab that holds them. */
 export function AtlasGuidePanel() {
-  const [mechanic, setMechanic] = useState<Mechanic | undefined>(undefined);
+  const [mechanic, setMechanic] = useState<Mechanic>("abyss");
   const { tab, setTab, current, setFull } = useAtlasMap();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -141,7 +142,7 @@ export function AtlasGuidePanel() {
   return (
     <div ref={panelRef}>
       <Suspense fallback={null}>
-        <MechanicFromQuery />
+        <MechanicFromQuery onMechanic={setMechanic} />
       </Suspense>
       <div {...tabPanelProps("atlas-guide", tab)}>
         {tab === "path" ? (
@@ -174,9 +175,7 @@ export function AtlasGuidePanel() {
         {tab === "mechanics" ? (
           <>
             <Intro>Commit to one mechanic at a time — the payoff nodes sit deep in each sub-tree.</Intro>
-            <Suspense fallback={null}>
-              <MechanicSubTreeList clusters={clusters} {...(mechanic ? { initial: mechanic } : {})} />
-            </Suspense>
+            <MechanicSubTreeList clusters={clusters} active={mechanic} onPick={setMechanic} />
           </>
         ) : null}
 

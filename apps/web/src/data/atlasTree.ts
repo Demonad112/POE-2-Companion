@@ -448,6 +448,20 @@ export const atlasClusters: AtlasCluster[] = [
     order: 1,
     group: "mechanic-subtree",
     mechanic: "expedition",
+    treeNodes: [
+      "Feeling Lucky?",
+      "Gaining Traction",
+      "The Quest Continues",
+      "Sown Seeds",
+      "Buried Ambition",
+      "Face the Past",
+      "Strategic Advantage",
+      "Cultivate the Sea",
+      "Expanding Territory",
+      "Double or Nothing",
+      "Calculated Investment",
+      "Steady Development",
+    ],
     description:
       "Dedicated Expedition Atlas tree (verified in 1.0 tree data, including 'Feeling Lucky?' for Liquid Verisium and Grand Expedition notables).",
     descriptionPro:

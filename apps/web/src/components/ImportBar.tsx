@@ -6,7 +6,7 @@ import { NinjaClient, NinjaError, looksLikePobCode, parseBuildSiteLink, parsePro
 import { NINJA_IMPORT_BLOCKED, PROXY_BASE, PROXY_ENABLED } from '@/lib/proxy'
 import { useLocalStore } from '@/lib/localStore'
 import { fetchExampleCode } from '@/lib/exampleCharacter'
-import { COPY_FULL_CODE, CUT_OFF_CODE, isDecodeError } from '@/lib/pasteText'
+import { ANALYSE_FAILED, COPY_FULL_CODE, CUT_OFF_CODE, isDecodeError } from '@/lib/pasteText'
 import { recentCharacters, type RecentCharacter } from '@/lib/recentCharacters'
 import { isOffline } from '@/lib/online'
 import { Button, Input, Segmented, Textarea, tabPanelProps } from './shared/controls'
@@ -73,7 +73,7 @@ export const BAD_PASTE = `That isn’t a Path of Building code or a supported li
 
 /** Why a paste the box accepted could not be analysed. A cut-off code still looks like one, so it fails only here. */
 export function analyseError(err: Error): string {
-  return isDecodeError(err) ? CUT_OFF_CODE : `Could not analyse that data: ${err.message}`
+  return isDecodeError(err) ? CUT_OFF_CODE : ANALYSE_FAILED
 }
 
 export const BACKOFF_SECONDS = [3, 6, 12] as const

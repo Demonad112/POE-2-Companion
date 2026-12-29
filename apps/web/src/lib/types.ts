@@ -194,6 +194,8 @@ export interface AtlasTrapNode {
   node: string;
   affects: string;
   problem: string;
+  /** The same text plus which 0.5.5 node this one replaces (Pro only). */
+  problemPro?: string;
   /** When to skip it — "always" when there's no build it helps. */
   avoidIf: string;
   severity: "avoid" | "situational" | "optional";
