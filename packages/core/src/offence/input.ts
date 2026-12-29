@@ -536,6 +536,11 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     if (a) lines.push(...(byName.get(a[1]!) ?? []))
   }
 
+  // Mageblood: each duplicate Legacy raises every Legacy's effect (PoB CalcPerform `MagesLegacyEffect`, rounded down).
+  const legacies = lines.filter((l) => /^legacy of /i.test(l)).map((l) => l.toLowerCase())
+  const perDuplicate = lines.reduce((a, l) => a + Number(/^all mage's legacies have (\d+)% increased effect per duplicate/i.exec(l)?.[1] ?? 0), 0)
+  const legacyEffect = 1 + ((legacies.length - new Set(legacies).size) * perDuplicate) / 100
+
   const global: Mod[] = [...w.rest, ...(second?.rest ?? [])]
   const unread: string[] = [...unreadShared]
   for (const line of lines) {
@@ -545,6 +550,7 @@ function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 
     const named = mods?.length ? null : /^\+(\d+) to Level of all (.+) Skills$/.exec(line)
     if (named && data.skillTypes[named[2]!]) mods = [{ kind: 'skillLevel', value: Number(named[1]), skill: named[2]!, text: line }]
     if (mods === null) unread.push(line)
+    else if (/^legacy of /i.test(line)) for (const m of mods) global.push({ ...m, value: Math.floor(m.value * legacyEffect) })
     else for (const m of mods) global.push(m.kind === 'add' && m.stat === 'added' ? { ...m, global: true } : m)
   }
   // Only attacks are estimated, so spell-skill levels never apply.

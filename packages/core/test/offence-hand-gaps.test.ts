@@ -30,12 +30,18 @@ async function speeds(name: string, skill: string): Promise<{ core: number; pob:
 }
 
 describe('a gem level that adds to the attack time (PoB additionalAttackTime)', () => {
-  // This build's attack speed reads about 5% low in core on every skill, so Leap Slam is held to the same ratio as
-  // Shield Charge, which has no added time.
-  it('Leap Slam is as close to PoB\'s rate as a skill without it', async () => {
-    const leap = await speeds('poe2db-smith-of-kitava-shield-wall-99', 'Leap Slam')
-    const charge = await speeds('poe2db-smith-of-kitava-shield-wall-99', 'Shield Charge')
-    expect(leap.core / leap.pob).toBeCloseTo(charge.core / charge.pob, 2)
+  it.each(['Leap Slam', 'Shield Charge'])('%s attacks at PoB\'s rate', async (skill) => {
+    const { core, pob } = await speeds('poe2db-smith-of-kitava-shield-wall-99', skill)
+    expect(core).toBeCloseTo(pob, 2)
+  })
+})
+
+// #224: the build wears Mageblood with Legacy of Basalt twice and "31% increased effect per duplicate", so PoB counts
+// Legacy of Silver's 30% as floor(30 x 1.31) = 39%.
+describe('Mageblood\'s effect per duplicate Legacy (PoB CalcPerform `MagesLegacyEffect`)', () => {
+  it('Shield Wall attacks at PoB\'s rate', async () => {
+    const { core, pob } = await speeds('poe2db-smith-of-kitava-shield-wall-99', 'Shield Wall')
+    expect(core).toBeCloseTo(pob, 2)
   })
 })
 
