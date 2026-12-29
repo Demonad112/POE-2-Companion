@@ -1,5 +1,6 @@
 # Lessons: working in this repo
 
+- (2026-12-29, #246) Ask for the merge yes in the chat that merges: one passed on from another chat was blocked twice. On trial.
 - (2026-12-28, #215) Push to a draft PR early and before you stop: a cloud container is temporary, and finished work was stranded in one. On trial.
 - (2026-12-28, #140) Read queued messages from other sessions before fixing something that broke on `main`: two sessions fixed the same thing. On trial.
 - (2026-12-28, #140) Don't run `npm ci` or a build while tests are running: it can skew their results. On trial.
