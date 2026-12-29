@@ -1,16 +1,23 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { defaultState, parsePersisted } from "../src/lib/storage";
+import { parsePersisted } from "../src/lib/storage";
 
 // Random saves: they exist only in players' browsers, so a mistake here can't be undone. The seed is fixed, so a run
 // never differs from the last one. To search further, change it locally.
 const RUNS = { seed: 20261229, numRuns: 500 };
 
 const ids = fc.array(fc.string());
+const figure = fc.option(fc.integer());
+const row = fc.record({
+  at: fc.string(), updatedUtc: fc.option(fc.string()), key: fc.string({ minLength: 1 }), level: figure, life: figure,
+  energyShield: figure, ward: figure, armour: figure, evasion: figure, pool: figure, ehp: figure, fire: figure, cold: figure,
+  lightning: figure, chaos: figure, dps: figure, weakestHit: figure, passives: fc.integer(), schema: fc.constant(2),
+});
 const parts = {
   checklist: fc.record({ completedStepIds: ids, completedActionItemKeys: ids, hideCompleted: fc.boolean(), highestTier: fc.integer() }),
   atlas: fc.record({ allocatedClusterIds: ids, allocatedForkIds: ids }),
   dashboard: fc.record({ lastQuizAnswers: fc.dictionary(fc.string(), fc.string()), pinnedStrategyId: fc.string() }),
+  character: fc.record({ snapshots: fc.array(row) }),
   farm: fc.record({ loadouts: fc.dictionary(fc.string(), fc.jsonValue()) }),
   gems: fc.dictionary(fc.string(), fc.jsonValue()),
   campaign: fc.record({ doneStepIds: ids, picks: fc.dictionary(fc.string(), fc.array(fc.option(fc.nat())), { minKeys: 1 }) }),
@@ -47,12 +54,30 @@ describe("parsePersisted, on random saves", () => {
     }), RUNS);
   });
 
+  it("junk inside a list costs only the junk", () => {
+    const junk = fc.array(fc.jsonValue().filter((v) => typeof v !== "string"));
+    fc.assert(fc.property(save, junk, (value, bad) => {
+      const mixed = (good: unknown[]) => [...bad, ...good, ...bad];
+      const out = parsePersisted(JSON.stringify({
+        ...value,
+        checklist: { ...value.checklist, completedStepIds: mixed(value.checklist.completedStepIds), hideCompleted: "yes" },
+        atlas: { ...value.atlas, allocatedClusterIds: mixed(value.atlas.allocatedClusterIds) },
+        character: { snapshots: mixed(value.character.snapshots) },
+        campaign: { ...value.campaign, doneStepIds: mixed(value.campaign.doneStepIds) },
+      }));
+      expect(out.checklist.completedStepIds).toEqual(value.checklist.completedStepIds);
+      expect(out.checklist.completedActionItemKeys).toEqual(value.checklist.completedActionItemKeys);
+      expect(out.atlas).toEqual(value.atlas);
+      expect(out.character).toEqual(value.character);
+      expect(out.campaign).toEqual(stored(value.campaign));
+    }), RUNS);
+  });
+
   it("one damaged part leaves the others as they were", () => {
     fc.assert(fc.property(save, fc.constantFrom(...names), fc.jsonValue(), (value, broken, junk) => {
       const good = parsePersisted(JSON.stringify(value));
       const out = parsePersisted(JSON.stringify({ ...value, [broken]: junk }));
       for (const name of names) if (name !== broken) expect(out[name]).toEqual(good[name]);
-      expect(out.character).toEqual(defaultState().character);
     }), RUNS);
   });
 });

@@ -71,10 +71,12 @@ describe('Path of Building codes, on random text', () => {
 
   it('anything else gives a PobDecodeError, never another error', async () => {
     const code = await encodePobExport(`<PathOfBuilding2>${'<Item id="1"/>'.repeat(50)}</PathOfBuilding2>`)
-    const cutOrChanged = fc.tuple(fc.nat(code.length - 1), fc.string({ maxLength: 5 })).map(([at, text]) => code.slice(0, at) + text)
-    await fc.assert(fc.asyncProperty(fc.oneof(fc.string(), fc.base64String(), cutOrChanged), async (text) => {
+    const otherXml = await encodePobExport('<NotABuild/>')
+    // Cut before the checksum at the end, so what is left can't be whole.
+    const cutOrChanged = fc.tuple(fc.nat(code.length - 10), fc.string({ maxLength: 5 })).map(([at, text]) => code.slice(0, at) + text)
+    await fc.assert(fc.asyncProperty(fc.oneof(fc.string(), fc.base64String(), cutOrChanged, fc.constant(otherXml)), async (text) => {
       const error = await decodePobExport(text).then(() => null, (e: unknown) => e)
-      if (error !== null) expect(error).toBeInstanceOf(PobDecodeError)
+      expect(error).toBeInstanceOf(PobDecodeError)
     }), RUNS)
   })
 })
