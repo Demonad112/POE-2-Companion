@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Stale-data guard (run by .github/workflows/freshness.yml on a schedule; never on PRs).
 // Fails with a plain message when the site is behind:
-//   - PoB: the latest PathOfBuilding-PoE2 release vs vendor/pob2/PIN.json, generated/version.json and the browser
-//     engine lock (apps/web/pob-calc.lock.json). These three also have to agree with each other.
+//   - PoB: the newer of the latest PathOfBuilding-PoE2 release and the version in master's manifest.xml (upstream
+//     doesn't always tag a release: 0.28.1) vs vendor/pob2/PIN.json, generated/version.json and the browser engine
+//     lock (apps/web/pob-calc.lock.json). These three also have to agree with each other.
 //   - Game: the newest patch and hotfix on PoE2DB vs CHECKED_GAME in apps/web/src/data/checkedGame.ts. PoE2DB's home
 //     page links a Version_<patch> page per patch, and that page carries the notes and every hotfix. GGG's own pages
 //     need a browser, and its old Early Access forum stopped at 0.5.5h.
@@ -14,6 +15,7 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { manifestVersion } from './lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const POB_RELEASE_REPO = process.env.POB_RELEASE_REPO ?? 'PathOfBuildingCommunity/PathOfBuilding-PoE2';
@@ -94,10 +96,11 @@ export function checkedGame(source) {
 const label = (p) => (p.hotfix ? `${p.patch} hotfix ${p.hotfix}` : p.patch);
 
 /**
- * Pure verdict. `latestPob` is a release tag or null (not checked); `latestGame` is { patch, hotfix } or null.
+ * Pure verdict. `latestPob` is a release tag, `masterPob` the version in upstream master's manifest.xml and
+ * `latestGame` is { patch, hotfix }; each is null when it couldn't be read.
  * Returns { errors, warnings, notes } as plain sentences.
  */
-export function evaluate({ pin, version, lock, checked, latestPob, latestGame }) {
+export function evaluate({ pin, version, lock, checked, latestPob, masterPob, latestGame }) {
   const errors = [];
   const warnings = [];
   const notes = [];
@@ -109,14 +112,23 @@ export function evaluate({ pin, version, lock, checked, latestPob, latestGame })
   if (lock.pinCommit !== pin.commit || !lockV || !pinV || compareSemver(lockV, pinV) !== 0)
     errors.push(`Browser engine is out of step with the data: pob-calc.lock.json is ${lock.tag} (${String(lock.pinCommit).slice(0, 7)}), PIN.json is ${pin.manifestVersion} (${pin.commit.slice(0, 7)}). The in-browser calculator stays off until they match (runbook §1).`);
 
-  if (latestPob == null) warnings.push(`Could not read the latest ${POB_RELEASE_REPO} release, so the PoB version was not checked.`);
-  else {
-    const latestV = semver(latestPob);
-    if (!latestV) warnings.push(`Latest ${POB_RELEASE_REPO} release tag "${latestPob}" has no version number, so the PoB version was not checked.`);
-    else if (pinV && compareSemver(latestV, pinV) > 0)
-      errors.push(`PoB is a release behind: the site pins ${pin.manifestVersion}, and ${POB_RELEASE_REPO} has released ${latestPob}. Re-pin data, engine and oracles together (runbook §1).`);
-    else notes.push(`PoB ${pin.manifestVersion} is the latest release (${latestPob}).`);
+  const sources = [
+    { name: `the latest ${POB_RELEASE_REPO} release`, text: latestPob, said: `${POB_RELEASE_REPO} has released ${latestPob}` },
+    { name: `the version on ${POB_RELEASE_REPO}'s master`, text: masterPob, said: `${POB_RELEASE_REPO}'s master is at ${masterPob}` },
+  ];
+  const read = [];
+  const unread = [];
+  for (const source of sources) {
+    const v = semver(source.text);
+    if (v) read.push({ ...source, v });
+    else unread.push(source.text == null ? source.name : `${source.name} ("${source.text}" has no version number)`);
   }
+  if (unread.length) warnings.push(`Could not read ${unread.join(' or ')}, so the PoB version was not fully checked.`);
+  const newest = read.sort((a, b) => compareSemver(b.v, a.v))[0];
+  if (newest && pinV && compareSemver(newest.v, pinV) > 0)
+    errors.push(`PoB is a release behind: the site pins ${pin.manifestVersion}, and ${newest.said}. Re-pin data, engine and oracles together (runbook §1).`);
+  else if (read.length === sources.length)
+    notes.push(`PoB ${pin.manifestVersion} is current (release ${latestPob}, master ${masterPob}).`);
 
   if (latestGame == null) warnings.push(`Could not read PoE2DB's patch pages (${PATCH_INDEX_URL}), so the game patch was not checked. Last hand check: ${label(checked)}.`);
   else {
@@ -152,6 +164,15 @@ async function latestPobRelease() {
   }
 }
 
+async function masterPobVersion() {
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${POB_RELEASE_REPO}/master/manifest.xml`);
+    return res.ok ? manifestVersion(await res.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function latestGamePatch() {
   const get = async (url) => {
     const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (poe2-companion freshness check)' } });
@@ -176,6 +197,7 @@ async function main() {
     lock: json('apps/web/pob-calc.lock.json'),
     checked: checkedGame(readFileSync(join(ROOT, 'apps/web/src/data/checkedGame.ts'), 'utf8')),
     latestPob: await latestPobRelease(),
+    masterPob: await masterPobVersion(),
     latestGame: await latestGamePatch(),
   });
   for (const n of result.notes) console.log(`ok: ${n}`);
