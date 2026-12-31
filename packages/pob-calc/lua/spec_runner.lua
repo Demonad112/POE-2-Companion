@@ -234,11 +234,9 @@ local knownGaps = {
 -- v0.26.0 release commit failed too). They are run and reported but do not fail the file. The list is tied to
 -- UPSTREAM_FAILURES_PIN: when the pin moves the run fails until the list is re-checked, and a listed spec that
 -- passes fails the run so its entry gets removed.
-local UPSTREAM_FAILURES_PIN = "e149e23ace8f0af29a50b385d0703c28b3b74701"
-local upstreamFailures = {
-	-- 0.28.0 removed the base Runemastered Torment Jacket without a Data/RenamedBases_1_0.lua entry for it.
-	["TestItemParse Bases renamed in 1.0"] = "fails upstream at e149e23 (LuaJIT)",
-}
+local UPSTREAM_FAILURES_PIN = "60e8e7c4b761f12421c6b883e17cf6fa7a94ab65"
+-- None at this pin.
+local upstreamFailures = {}
 local upstream, upstreamFixed = 0, 0
 
 local function fullName(block, leaf)

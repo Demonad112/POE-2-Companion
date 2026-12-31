@@ -8,10 +8,9 @@ Settled: don't reopen one without new evidence. Search this file, or read the on
 - Doryani's Act 6 reward counts, for 24 weapon set points in total. Arbiter kills give 3 Atlas points each; two guides agree and GGG gives no number (#119).
 - Lumerius is the Act 5 boss and The Beast ends Act 6. poe2db puts Lumerius in Square of the Saviour, Act 5, area level 60 (#134).
 - Two PoB 0.27.0 changes are accepted as shipped: three Monk skills leave Full DPS, Lich Despair DPS rises 12% (#127). The third, Pure Brutality losing its 30% more Physical, was a PoB bug that 0.28.0 fixed.
-- PoB 0.28.0 has three bugs, accepted as shipped because `vendor/pob2` is never edited. Re-check them at the next pin:
-  - Charged Staff adds no damage to quarterstaff attacks (the reference Monk loses 13%): `Data/Skills/act_int.lua:3324,3327` ask for `ModFlag.Staff`, now caster staves only. Core still counts it, as the gem's text says.
-  - Thunderstorm's DPS reads 1000 times too low: `Data/SkillStatMap.lua:40` lacks `div = 1000`.
-  - Fortifying Cry shows no figures: its new `weaponTypes = { Targe }` is checked against the main-hand weapon (`Modules/CalcActiveSkill.lua:559`), which is never a shield. Shield Wall is unaffected; the other shield skills with such a list weren't checked.
+- PoB 0.28.1 fixes the three 0.28.0 bugs (Charged Staff on quarterstaves, Thunderstorm's DPS, Fortifying Cry's figures); `packages/core/test/pob-0-28-1.test.ts` holds them.
+- PoB 0.28.1 has Iron Will and Iron Grip swapped, fixed only on upstream `dev`; accepted as shipped. Re-check at the next pin.
+- A pin may be upstream's "Release X.Y.Z" commit on `master` when it has no tag: 0.28.1 is `60e8e7c` (2026-12-30).
 
 ## Product
 

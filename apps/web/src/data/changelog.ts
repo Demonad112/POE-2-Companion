@@ -18,6 +18,24 @@ export const KIND_LABEL = { data: 'Data', app: 'App', caveat: 'Unverified', game
 export const CHANGELOG: ChangelogEntry[] = [
   {
     patch: '1.0.1',
+    date: '2026-12-31',
+    items: [
+      {
+        kind: 'data',
+        text: 'The game data and the browser calculator now run Path of Building 0.28.1.',
+        source: { label: 'Data version file', href: 'https://github.com/Demonad112/POE-2-Companion/blob/main/packages/data/generated/version.json' },
+      },
+      {
+        kind: 'app',
+        text: {
+          basic: 'Calculator fixes: Charged Staff adds its damage again, and Thunderstorm and Fortifying Cry show correct figures.',
+          pro: 'PoB 0.28.1 fixes three figures: Charged Staff adds its Lightning damage to quarterstaff attacks again, Thunderstorm’s DPS no longer reads 1000 times too low, and Fortifying Cry shows its cooldown and area again.',
+        },
+      },
+    ],
+  },
+  {
+    patch: '1.0.1',
     date: '2026-12-27',
     items: [
       {
