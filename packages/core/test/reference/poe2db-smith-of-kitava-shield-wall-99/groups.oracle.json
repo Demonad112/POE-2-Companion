@@ -20,7 +20,17 @@
       "skill": "Raise Shield"
     },
     {
+      "AreaOfEffectRadiusMetres": 4.5,
+      "AverageDamage": 0,
       "CombinedDPS": 0,
+      "Cooldown": 4.686,
+      "CritChance": 0,
+      "CritMultiplier": 0,
+      "HitChance": 100,
+      "ManaCost": 0,
+      "Speed": 0.21340162185233,
+      "TotalDPS": 0,
+      "TotalDotDPS": 0,
       "activeSkill": 1,
       "enabled": true,
       "group": 2,

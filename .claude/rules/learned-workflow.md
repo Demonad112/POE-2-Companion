@@ -7,3 +7,4 @@
 - (2026-12-28, #177) `git diff --name-only` misses new files (add `git ls-files --others --exclude-standard`), and `git log --merges` misses squash merges. On trial.
 - (2026-12-28, #180) A branch GitHub deleted after its merge needs a plain `git push -u origin <branch>`: `--force-with-lease` is refused as stale. On trial.
 - (2026-12-27, #174) Settings that don't parse switch every permission rule off, cloud sessions skip plugins a repo declares, and session links must not reach commits or PRs. Check: scripts/check-claude-setup.mjs
+- (2026-12-31, #273) Upstream can release without a tag: read the version on its `master` too. Check: scripts/pob2/freshness.test.mjs

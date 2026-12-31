@@ -22,7 +22,7 @@ The browser PoB engine now lives in-repo at `packages/pob-calc` (`@poe2/pob-calc
 ### Bump procedure
 This is the release half. Regenerate the data and oracles first: [PoB upgrade](pob-upgrade.md).
 
-1. **Update PoB2 pin & publish release:** update `vendor/pob2/PIN.json`, verify `pob-calc` CI is green on `main`, then push tag `pob-calc-vX.Y.Z-N` (tag must match `PIN.json` `manifestVersion`) and wait for the release assets to attach.
+1. **Update PoB2 pin & publish release:** update `vendor/pob2/PIN.json`, verify `pob-calc` CI is green on the bump PR, then create the GitHub release `pob-calc-vX.Y.Z-N` with that branch as target (tag must match `PIN.json` `manifestVersion`) and wait for the release assets to attach.
 2. **Pin in web app:** run `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N` (writes `repo` and `sha256` into `apps/web/pob-calc.lock.json`).
 3. **Verify locally:**
    - `npm run build -w @poe2/web` prints `fetch-pob-calc: PoB X.Y.Z @ <sha> -> public/pob-calc/<16 hex>/`.
@@ -30,7 +30,7 @@ This is the release half. Regenerate the data and oracles first: [PoB upgrade](p
    - Check `out/_headers` keeps `/pob-calc/*` immutable and CSP retains `'wasm-unsafe-eval'` and `worker-src 'self'`.
    - Confirm no file exceeds 25 MiB and total assets stay under 20,000 (Workers static assets limits).
 4. **Ship & verify live:**
-   - Merge PR; Workers Builds downloads the tarball fresh during build (`node_modules/.cache/pob-calc` is not cached).
+   - Merge the same PR once the pin is in it, so the calculator never goes off; Workers Builds downloads the tarball fresh during build (`node_modules/.cache/pob-calc` is not cached).
    - `curl -sI $URL/pob-calc/<id>/manifest.json` → `200`, `cache-control: public, max-age=31536000, immutable`.
    - On desktop, paste a PoB code on `/character/`: Damage tab shows "PoB calc" figures.
 

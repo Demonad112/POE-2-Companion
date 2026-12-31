@@ -8,7 +8,7 @@ Path of Building 2's own calc engine, running fully in the browser: PoB2's Lua (
 
 - `vendor/pob2` is a symlink to the repo's `vendor/pob2` (written by `npm run pob2:sync -- --pinned`, pinned by `vendor/pob2/PIN.json`). There is no submodule; `pinCommit()` and `test/data-fresh.test.mjs` read `PIN.json`.
 - `scripts/checkout-pob2.sh --specs` no longer checks out PoB2. It writes `build/pob2-full/`: a copy of `vendor/pob2` plus PoB2's `spec/` and `src/Export/Scripts/` at the pinned commit (the root `pob2:verify` rejects extra files in `vendor/pob2`). `scripts/pob-specs.sh` points the runner at it with `POB2_VENDOR`.
-- `lua/spec_runner.lua` has an `upstreamFailures` list: specs that fail in PoB2 itself at the pin on LuaJIT and here too. At `e149e23` (v0.28.0) it holds one: "Bases renamed in 1.0", since 0.28.0 dropped the base Runemastered Torment Jacket without a rename entry. Listed specs run and are reported, but don't fail the file. The list is tied to `UPSTREAM_FAILURES_PIN`: a pin bump fails every spec file until the list is re-checked, and a listed spec that passes fails its file.
+- `lua/spec_runner.lua` has an `upstreamFailures` list: specs that fail in PoB2 itself at the pin on LuaJIT and here too. At `60e8e7c` (0.28.1) it is empty. Listed specs run and are reported, but don't fail the file. The list is tied to `UPSTREAM_FAILURES_PIN`: a pin bump fails every spec file until the list is re-checked, and a listed spec that passes fails its file.
 - CI is the `pob-calc` job in `.github/workflows/ci.yml`; releases come from `.github/workflows/pob-calc-release.yml` on a `pob-calc-v*` tag of this repo.
 
 ## Numbers
@@ -43,7 +43,7 @@ import { init, calc } from './pob-calc.js'   // from a copy of dist/ on the same
 
 await init({ onProgress: ({ phase, loaded, total }) => {} })  // once; ~3 s
 const r = await calc(code)                    // a PoB2 code or its decoded XML
-r.snapshot.stats.TotalDPS                     // 123122.16816916
+r.snapshot.stats.TotalDPS                     // 141202.76625009
 const all = await calc(code, { groups: true })  // + every skill group recalculated (slow)
 ```
 
@@ -77,7 +77,7 @@ The result has the same shape as `upgraded-disco-companion`'s `services/pob-engi
 
 | Piece | What |
 |---|---|
-| `vendor/pob2` | Symlink to the repo's `vendor/pob2`: `Demonad112/PathOfBuilding-PoE2` at `e149e23` (tag v0.28.0). Never edited. |
+| `vendor/pob2` | Symlink to the repo's `vendor/pob2`: `Demonad112/PathOfBuilding-PoE2` at `60e8e7c` (upstream's "Release 0.28.1" commit, which has no tag). Never edited. |
 | `third_party/` | Pristine Lua 5.2.4, LuaBitOp 1.0.2, luautf8 0.1.6, zlib 1.3.1. |
 | `native/patches/` | Six small Lua patches so PoB runs as on its LuaJIT (below). |
 | `native/pobcalc.c` | The host: `bit` as a global, `lua-utf8`, `pobhost` (zlib inflate/deflate, chdir, clock). Builds natively (CLI) and with emcc (`pob_boot` / `pob_eval`). |
@@ -123,18 +123,20 @@ Native CLI, for debugging PoB itself: `build/native/pobcalc lua/cli.lua fixtures
 
 ## Release
 
-Tag `pob-calc-vX.Y.Z-N` on `main` (X.Y.Z = the PoB2 version in `vendor/pob2/PIN.json`, N = engine revision for that PoB2 version, from 1). `.github/workflows/pob-calc-release.yml` rebuilds and retests the engine and publishes `pob-calc-<pinCommit>.tar.gz` and its `.sha256` as a GitHub Release of this repo. Then pin it in `apps/web/pob-calc.lock.json` with `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N`.
+Tag `pob-calc-vX.Y.Z-N` (X.Y.Z = the PoB2 version in `vendor/pob2/PIN.json`, N = engine revision for that PoB2 version, from 1). `.github/workflows/pob-calc-release.yml` rebuilds and retests the engine and publishes `pob-calc-<pinCommit>.tar.gz` and its `.sha256` as a GitHub Release of this repo. Then pin it in `apps/web/pob-calc.lock.json` with `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N`.
+
+The tag may point at the bump's own PR branch: release from there and pin in the same PR, so the live calculator never goes off. If the engine source changes after the release, release `-N+1` before merging.
 
 ## Bump PoB2
 
-The pin is a PoB2 **release tag** commit, not the head of `dev`.
+The pin is a PoB2 release commit, not the head of `dev`: its tag, or, when upstream didn't tag it, the "Release X.Y.Z" commit on upstream's `master`.
 
 1. Repo root: `npm run pob2:sync -- --commit <sha>` (rewrites `vendor/pob2/PIN.json`), `npm run data:build`, `npm run pob2:oracle`.
 2. Copy `packages/core/test/reference/{ninja-default,pob2-1-0}/{code.txt,oracle.json,groups.oracle.json}` into `fixtures/oracle/` when they changed (see `fixtures/README.md`).
 3. `scripts/checkout-pob2.sh --specs && native/build.sh all && scripts/pob-specs.sh`. Re-run every `upstreamFailures` spec on LuaJIT at the new commit (`busted --lua=luajit ../spec/System/<File>_spec.lua` in a PoB2 checkout), update the list and `UPSTREAM_FAILURES_PIN` in `lua/spec_runner.lua`.
 4. `node --test test/parity.test.mjs && node scripts/pack.mjs`. A new Lua construct shows up as a compile-check failure in `pack.mjs` (fix it with a patch in `native/patches/`), a new runtime gap as a parity diff (`parity-diff.json`).
 5. `npm run extract` (writes `web/data/{affixes,gems,tree-nodes}.json`) and `node scripts/make-corpus.mjs`; commit the results.
-6. Merge, tag, and bump `apps/web/pob-calc.lock.json` (see Release).
+6. Release from the PR branch, bump `apps/web/pob-calc.lock.json` in the same PR, then merge (see Release).
 
 ## Affix tiers
 

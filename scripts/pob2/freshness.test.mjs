@@ -11,7 +11,7 @@ const pin = { manifestVersion: '0.26.0', commit: 'a'.repeat(40) };
 const version = { pobVersion: '0.26.0', pobCommit: 'a'.repeat(40) };
 const lock = { tag: 'pob-calc-v0.26.0-1', pinCommit: 'a'.repeat(40) };
 const checked = { patch: '1.0.0c', hotfix: 5 };
-const base = { pin, version, lock, checked, latestPob: 'v0.26.0', latestGame: { patch: '1.0.0c', hotfix: 5 } };
+const base = { pin, version, lock, checked, latestPob: 'v0.26.0', masterPob: '0.26.0', latestGame: { patch: '1.0.0c', hotfix: 5 } };
 
 test('all current: no errors or warnings', () => {
   const r = evaluate(base);
@@ -24,6 +24,23 @@ test('a newer PoB release fails and names both versions', () => {
   const r = evaluate({ ...base, latestPob: 'v0.27.0' });
   assert.equal(r.errors.length, 1);
   assert.match(r.errors[0], /pins 0\.26\.0.*v0\.27\.0/);
+});
+
+test('a version merged to upstream master without a release fails too', () => {
+  const r = evaluate({ ...base, masterPob: '0.26.1' });
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /pins 0\.26\.0.*master.*0\.26\.1/);
+});
+
+test('one unreadable PoB source never passes as current, and a newer version in the other still fails', () => {
+  for (const missing of ['latestPob', 'masterPob']) {
+    const r = evaluate({ ...base, [missing]: null });
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.warnings.length, 1);
+    assert.ok(!r.notes.some((n) => /PoB/.test(n)));
+  }
+  assert.equal(evaluate({ ...base, latestPob: null, masterPob: '0.27.0' }).errors.length, 1);
+  assert.equal(evaluate({ ...base, latestPob: 'v0.27.0', masterPob: null }).errors.length, 1);
 });
 
 test('data or engine out of step with PIN.json fails', () => {
@@ -40,7 +57,7 @@ test('a newer letter patch or line fails; a newer hotfix only warns', () => {
 });
 
 test('an unreadable source warns, never passes as current or fails', () => {
-  const r = evaluate({ ...base, latestPob: null, latestGame: null });
+  const r = evaluate({ ...base, latestPob: null, masterPob: null, latestGame: null });
   assert.deepEqual(r.errors, []);
   assert.equal(r.warnings.length, 2);
 });
