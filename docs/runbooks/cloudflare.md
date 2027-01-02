@@ -13,7 +13,7 @@ Bindings and variables last verified on `main` @ `c6fe52c` (2026-12-18); engine 
 | Workers Builds (previews) | Non-production builds on (`previews_enabled: true`). Build: `npm run build -w @poe2/web`, deploy: `npx wrangler preview --config apps/web/wrangler.jsonc`. Preview URL: `https://<branch-slug>-poe2-companion.demonad.workers.dev` (`auto_delete: true`). |
 | Build-site link import (`/api/pob-link`) | **Live in production** (`NEXT_PUBLIC_NINJA_PROXY_BASE` set in Workers Builds). Unset in Previews so branches never call prod cross-origin. |
 | poe.ninja endpoints (`/api/character`, `/api/ladder`) | **Not routed.** `NINJA_IMPORT_BLOCKED = true` stays on in `apps/web/src/lib/proxy.ts`. |
-| Browser PoB engine | **Live.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.28.0-1` (`e149e23`) from this repo (`packages/pob-calc`). |
+| Browser PoB engine | **Live.** `apps/web/pob-calc.lock.json` pins `pob-calc-v0.28.1-1` (`60e8e7c`) from this repo (`packages/pob-calc`). |
 
 ## 1. Bump & Pin the Browser PoB Engine
 
@@ -22,8 +22,8 @@ The browser PoB engine now lives in-repo at `packages/pob-calc` (`@poe2/pob-calc
 ### Bump procedure
 This is the release half. Regenerate the data and oracles first: [PoB upgrade](pob-upgrade.md).
 
-1. **Update PoB2 pin & publish release:** update `vendor/pob2/PIN.json`, verify `pob-calc` CI is green on the bump PR, then create the GitHub release `pob-calc-vX.Y.Z-N` with that branch as target (tag must match `PIN.json` `manifestVersion`) and wait for the release assets to attach.
-2. **Pin in web app:** run `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N` (writes `repo` and `sha256` into `apps/web/pob-calc.lock.json`).
+1. **Update PoB2 pin & publish release:** update `vendor/pob2/PIN.json`, use `sha256: null` on the upgrade branch while the matching browser release is pending, and verify `pob-calc` CI is green. Tag the reviewed commit `pob-calc-vX.Y.Z-N` (it must match `PIN.json` `manifestVersion`) and wait for GitHub to publish the assets.
+2. **Pin in web app:** run `node apps/web/scripts/fetch-pob-calc.mjs --update pob-calc-vX.Y.Z-N <full PoB2 commit>` (writes the release and data pin into `apps/web/pob-calc.lock.json`).
 3. **Verify locally:**
    - `npm run build -w @poe2/web` prints `fetch-pob-calc: PoB X.Y.Z @ <sha> -> public/pob-calc/<16 hex>/`.
    - `npx playwright test e2e/pob-engine-browser.spec.ts --project desktop --trace off` passes (not skipped).
@@ -34,7 +34,7 @@ This is the release half. Regenerate the data and oracles first: [PoB upgrade](p
    - `curl -sI $URL/pob-calc/<id>/manifest.json` → `200`, `cache-control: public, max-age=31536000, immutable`.
    - On desktop, paste a PoB code on `/character/`: Damage tab shows "PoB calc" figures.
 
-*Safety note:* `apps/web/src/lib/pobEngineBrowser.ts` keeps the engine OFF whenever `pob-calc.lock.json` `pinCommit !== version.json` `pobCommit` (`engineMatchesData`). `usePobEngine.ts` also refuses codes whose passive tree differs from shipped data (`unsupportedTree`).
+Prebuild requires the generated data, lock and manifest to name the same full PoB2 commit when a browser artifact is enabled. This also applies to a local tarball. Set `sha256: null` and omit `POB_CALC_LOCAL` to build without a browser calculator. The runtime mismatch and unsupported-tree checks still protect Character.
 
 ## 2. Build-Site Link Import Proxy & KV Caching (`/api/pob-link`)
 
