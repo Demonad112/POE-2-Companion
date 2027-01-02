@@ -77,7 +77,7 @@ export function AtlasTreeMap() {
 function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
   const { tree } = atlas
   const { request, focus, clear, tab, route, legs, current, isTaken, selectStep } = useAtlasMap()
-  const { isClusterAllocated, isForkAllocated, toggleCluster, toggleFork } = useAtlasProgress()
+  const { isClusterAllocated, isForkAllocated, setClusterAllocated, setForkAllocated } = useAtlasProgress()
 
   const wrapRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<HTMLDivElement>(null)
@@ -535,7 +535,7 @@ function AtlasMapCanvas({ atlas }: { atlas: AtlasTree }) {
               ) : null}
               {item ? (
                 <div className="mt-2 flex gap-1.5">
-                  <Button size="sm" variant={itemDone ? 'secondary' : 'primary'} aria-pressed={itemDone} onClick={() => (item.kind === 'cluster' ? toggleCluster(item.id) : toggleFork(item.id))}>
+                  <Button size="sm" variant={itemDone ? 'secondary' : 'primary'} aria-pressed={itemDone} onClick={() => (item.kind === 'cluster' ? setClusterAllocated(item.id, !itemDone) : setForkAllocated(item.id, !itemDone))}>
                     {itemDone ? '✓ Ticked' : 'Tick'}
                   </Button>
                   {route.length > 1 ? (

@@ -16,7 +16,7 @@ const NO_PICKS: Picks = {};
  */
 export function useReliquary() {
   const { state, setState } = usePersistedState();
-  const { done: lit, toggle } = useCampaignProgress();
+  const { done: lit, setDone } = useCampaignProgress();
   const picks = state.campaign?.picks ?? NO_PICKS;
   const totals = useMemo(() => reliquaryTotals(lit, picks), [lit, picks]);
   const [revert, setRevert] = useState<((s: PersistedState) => PersistedState) | null>(null);
@@ -28,31 +28,34 @@ export function useReliquary() {
   );
 
   /** Claims one card or a whole act. Picks are left as they are. */
-  const claim = useCallback((ids: readonly string[]) => {
-    setState((before) => {
-      setRevert(() => (s: PersistedState) => undoClaim(s, before, ids));
-      return claimCards(before, ids);
-    });
+  const claim = useCallback(async (ids: readonly string[]) => {
+    const result = await setState((before) => claimCards(before, ids));
+    if (result.ok && result.state !== result.before) {
+      setRevert(() => (s: PersistedState) => undoClaim(s, result.before, ids));
+    }
+    return result;
   }, [setState]);
 
   /** Unticks the 26 cards and clears their picks. */
-  const reset = useCallback(() => {
-    setState((before) => {
-      setRevert(() => (s: PersistedState) => undoReset(s, before, RELIQUARY_CARD_IDS));
-      return resetCards(before, RELIQUARY_CARD_IDS);
-    });
+  const reset = useCallback(async () => {
+    const result = await setState((before) => resetCards(before, RELIQUARY_CARD_IDS));
+    if (result.ok && result.state !== result.before) {
+      setRevert(() => (s: PersistedState) => undoReset(s, result.before, RELIQUARY_CARD_IDS));
+    }
+    return result;
   }, [setState]);
 
   /** Takes back the last `claim` or `reset` made here; `null` when there is none. */
   const undo = useMemo(
     () =>
       revert &&
-      (() => {
-        setState(revert);
-        setRevert(null);
+      (async () => {
+        const result = await setState(revert);
+        if (result.ok) setRevert(null);
+        return result;
       }),
     [revert, setState],
   );
 
-  return { lit, picks, totals, toggle, setPick, claim, reset, undo };
+  return { lit, picks, totals, setDone, setPick, claim, reset, undo };
 }

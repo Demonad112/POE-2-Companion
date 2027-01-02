@@ -125,7 +125,7 @@ function Fold({ title, note, id, children, ...data }: { title: string; note: str
  * The act's main route, zone by zone (Acts 5 and 6). Closed and uncounted, so every act opens on its reward cards alone.
  * A zone with a reward has its card above, so here it only links there and keeps the zones in play order.
  */
-function RouteSection({ act, done, toggle }: { act: CampaignAct; done: Set<string>; toggle: (id: string) => void }) {
+function RouteSection({ act, done, setDone }: { act: CampaignAct; done: Set<string>; setDone: (id: string, checked: boolean) => void }) {
   if (act.steps.every(isRewardStep)) return null;
   return (
     <Fold title={`${act.title} route`} note="Every zone in order, not counted" data-act-route>
@@ -139,7 +139,7 @@ function RouteSection({ act, done, toggle }: { act: CampaignAct; done: Set<strin
               </a>
             </li>
           ) : (
-            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
+            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => setDone(s.id, !done.has(s.id))} />
           ),
         )}
       </ol>
@@ -148,7 +148,7 @@ function RouteSection({ act, done, toggle }: { act: CampaignAct; done: Set<strin
 }
 
 /** Optional league-only rows (see `data/leagueQuests.ts`). Not counted in the act progress or the reward tracker. */
-function LeagueQuests({ act, done, toggle }: { act: CampaignAct["act"]; done: Set<string>; toggle: (id: string) => void }) {
+function LeagueQuests({ act, done, setDone }: { act: CampaignAct["act"]; done: Set<string>; setDone: (id: string, checked: boolean) => void }) {
   const steps = leagueQuestsForAct(act).filter(isShown);
   const note = leagueNoteForAct(act);
   if (!steps.length && !note) return null;
@@ -161,7 +161,7 @@ function LeagueQuests({ act, done, toggle }: { act: CampaignAct["act"]; done: Se
       {steps.length ? (
         <ol className="mt-3 space-y-2">
           {steps.map((s) => (
-            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => toggle(s.id)} />
+            <Step key={s.id} step={s} done={done.has(s.id)} onToggle={() => setDone(s.id, !done.has(s.id))} />
           ))}
         </ol>
       ) : null}
@@ -214,7 +214,7 @@ function ActNotes({ act }: { act: CampaignAct }) {
 
 /** `forgemarks` is the league's Forgemark reference, folded under the route while the league is on. */
 export function CampaignChecklist({ forgemarks }: { forgemarks?: { id: string; body: ReactNode } }) {
-  const { done, toggle } = useCampaignProgress();
+  const { done, setDone } = useCampaignProgress();
   const reliquary = useReliquary();
   const { currentAct, setCurrentAct } = usePrefs();
   const [picked, setPicked] = useState<number | null>(null);
@@ -274,18 +274,22 @@ export function CampaignChecklist({ forgemarks }: { forgemarks?: { id: string; b
     const button = (row: string) => document.querySelector<HTMLElement>(`${row} button[aria-label^="Done:"]`);
     (button(`[data-campaign-step="${id}"]`) ?? button("[data-campaign-step]"))?.focus({ preventScroll: true });
   }, [done, opened]);
-  const claim = (id: string) => {
+  const claim = async (id: string, checked: boolean) => {
     landOn.current = id;
     // Stay on this act when its last reward is claimed, so the claim can be taken back; the end of the route leads on.
     setPicked(act.act);
-    setSaid(`${CARD_BY_ID.get(id)?.name ?? "Bench"} ${done.has(id) ? "unclaimed" : "claimed"}.`);
-    toggle(id);
+    const result = await setDone(id, checked);
+    if (!result.ok) {
+      if (landOn.current === id) landOn.current = null;
+      return;
+    }
+    setSaid(`${CARD_BY_ID.get(id)?.name ?? "Bench"} ${checked ? "claimed" : "unclaimed"}.`);
   };
   const open = (id: string) => (from: HTMLElement | undefined, back: boolean) =>
     setOpened({ id, from, back, list: actCards(CARD_BY_ID.get(id)!.act).map((c) => c.id) });
   const missed = route.missedIds
     .filter((id) => !steps.some((s) => s.id === id))
-    .map((id) => ({ step: STEP_BY_ID.get(id)!, card: CARD_BY_ID.get(id), picks: reliquary.picks[id], onToggle: () => claim(id), onOpen: open(id) }));
+    .map((id) => ({ step: STEP_BY_ID.get(id)!, card: CARD_BY_ID.get(id), picks: reliquary.picks[id], onToggle: () => claim(id, true), onOpen: open(id) }));
 
   return (
     <GlossContext value={glossary}>
@@ -310,7 +314,7 @@ export function CampaignChecklist({ forgemarks }: { forgemarks?: { id: string; b
                 key={s.id}
                 step={s}
                 done={done.has(s.id)}
-                onToggle={() => claim(s.id)}
+                onToggle={() => claim(s.id, !done.has(s.id))}
                 row={{ state: stateOf.get(s.id)!, picks: reliquary.picks[s.id], onOpen: open(s.id) }}
               />
             ))}
@@ -328,8 +332,8 @@ export function CampaignChecklist({ forgemarks }: { forgemarks?: { id: string; b
           </ol>
 
           <div className="folds">
-            <RouteSection key={`route-${act.act}`} act={act} done={done} toggle={toggle} />
-            <LeagueQuests key={`league-${act.act}`} act={act.act} done={done} toggle={toggle} />
+            <RouteSection key={`route-${act.act}`} act={act} done={done} setDone={setDone} />
+            <LeagueQuests key={`league-${act.act}`} act={act.act} done={done} setDone={setDone} />
             <RewardTracker done={done} />
             {forgemarks ? (
               <Fold id={forgemarks.id} title="Upgrading Forgemarks" note="Varric’s Reforging Bench">
@@ -362,8 +366,8 @@ export function CampaignChecklist({ forgemarks }: { forgemarks?: { id: string; b
           open={opened}
           lit={done}
           picks={reliquary.picks}
-          onClaim={claim}
-          onUnclaim={claim}
+          onClaim={(id) => claim(id, true)}
+          onUnclaim={(id) => claim(id, false)}
           onPick={reliquary.setPick}
           onClose={() => setOpened(null)}
         />

@@ -10,8 +10,10 @@ export function liftCard(lead: HTMLElement, id: string): (() => void) | null {
   copy.classList.add("rlq-fly");
   copy.setAttribute("aria-hidden", "true");
   Object.assign(copy.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` });
-  document.body.append(copy);
-  return () => void land(copy, box, id).finally(() => copy.remove());
+  return () => {
+    document.body.append(copy);
+    void land(copy, box, id).finally(() => copy.remove());
+  };
 }
 
 async function land(copy: HTMLElement, box: DOMRect, id: string) {

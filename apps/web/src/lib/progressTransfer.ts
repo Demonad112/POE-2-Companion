@@ -1,11 +1,12 @@
 /**
- * Progress export / import (RV1-6). Pure: no window, no DOM, so it is testable alone.
+ * Progress export / import (RV1-6). File rules and previews have no browser dependencies.
  *
  * What travels: checklist, Atlas, dashboard, Farm Planner, gem-tier and campaign progress.
  * What does not: character history (its keys are `account/name` handles), display
  * prefs, caches, banner dismissals and every UI/fx setting. The file holds no
  * account, name, key or contact detail.
  */
+import type { setPersistedState } from "./storage";
 import type { Picks, FarmPersisted, PersistedState } from "./types";
 
 export const EXPORT_APP = "poe2-endgame-companion";
@@ -233,4 +234,109 @@ export function applyImport(prev: PersistedState, data: ProgressData, mode: Impo
         }
       : {}),
   };
+}
+
+type PreviewGroup = {
+  group: string;
+  items: { label: string; values: unknown[]; ids?: string[] }[];
+};
+
+export type ImportPreview = { merge: PreviewGroup[]; replace: PreviewGroup[] };
+
+function previewChanges(from: PersistedState, to: PersistedState): PreviewGroup[] {
+  const groups: PreviewGroup[] = [];
+  const section = (group: string) => {
+    const items: PreviewGroup["items"] = [];
+    groups.push({ group, items });
+    return {
+      list(label: string, plural: string, before: string[] = [], after: string[] = []) {
+        const kept = new Set(after);
+        const changed = [...new Set(before)].filter((id) => !kept.has(id)).sort();
+        if (changed.length) items.push({ label: `${changed.length} ${changed.length === 1 ? label : plural}`, values: changed, ids: changed });
+      },
+      entries(label: string, plural: string, before: unknown, incoming: unknown, listIds = false) {
+        if (!isRecord(before)) return;
+        const after = isRecord(incoming) ? incoming : {};
+        const changed = Object.keys(before).sort()
+          .filter((key) => !Object.hasOwn(after, key) || JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+          .map((key) => [key, before[key]] as const);
+        if (changed.length) {
+          items.push({
+            label: `${changed.length} ${changed.length === 1 ? label : plural}`,
+            values: changed,
+            ...(listIds ? { ids: changed.map(([id]) => id) } : {}),
+          });
+        }
+      },
+      setting(label: string, before: unknown, after: unknown) {
+        if (before !== undefined && JSON.stringify(before) !== JSON.stringify(after)) items.push({ label, values: [before] });
+      },
+    };
+  };
+  const picks = (state: PersistedState) =>
+    Object.fromEntries(Object.entries(state.campaign?.picks ?? {}).flatMap(([id, choices]) =>
+      choices.flatMap((option, index) => option === null ? [] : [[`${id}::${index}`, option]]),
+    ));
+
+  const campaign = section("Campaign");
+  campaign.list("campaign tick", "campaign ticks", from.campaign?.doneStepIds, to.campaign?.doneStepIds);
+  campaign.entries("bonus choice", "bonus choices", picks(from), picks(to), true);
+
+  const checklist = section("Checklist");
+  checklist.list("completed step", "completed steps", from.checklist.completedStepIds, to.checklist.completedStepIds);
+  checklist.list("completed sub-step", "completed sub-steps", from.checklist.completedActionItemKeys, to.checklist.completedActionItemKeys);
+  checklist.setting("Highest Waystone tier", from.checklist.highestTier, to.checklist.highestTier);
+  checklist.setting("Hide completed setting", from.checklist.hideCompleted, to.checklist.hideCompleted);
+
+  const atlas = section("Atlas");
+  atlas.list("cluster", "clusters", from.atlas.allocatedClusterIds, to.atlas.allocatedClusterIds);
+  atlas.list("Memory Fork", "Memory Forks", from.atlas.allocatedForkIds, to.atlas.allocatedForkIds);
+
+  const other = section("Other progress");
+  other.entries("quiz answer", "quiz answers", from.dashboard.lastQuizAnswers, to.dashboard.lastQuizAnswers);
+  other.setting("Pinned strategy", from.dashboard.pinnedStrategyId, to.dashboard.pinnedStrategyId);
+  other.setting("Support gem tier", from.gems?.maxSupportTier, to.gems?.maxSupportTier);
+  other.entries("Farm loadout", "Farm loadouts", from.farm?.loadouts, to.farm?.loadouts);
+  other.entries("Farm preset", "Farm presets", from.farm?.presets, to.farm?.presets);
+  const farmSettings = (farm: FarmPersisted | undefined) => {
+    const values = [farm?.current, farm?.risk, farm?.buildAware, farm?.view];
+    return values.some((value) => value !== undefined) ? values : undefined;
+  };
+  other.setting("Farm planner settings", farmSettings(from.farm), farmSettings(to.farm));
+  return groups.filter(({ items }) => items.length > 0);
+}
+
+export function previewImport(current: PersistedState, data: ProgressData): ImportPreview {
+  return {
+    merge: previewChanges(applyImport(current, data, "merge"), current),
+    replace: previewChanges(current, applyImport(current, data, "replace")),
+  };
+}
+
+type RestoreResult = { status: "saved" | "failed" | "cancelled" } | { status: "review"; preview: ImportPreview };
+
+export async function restoreProgress(
+  commit: typeof setPersistedState,
+  data: ProgressData,
+  mode: ImportMode,
+  reviewed: ImportPreview,
+  signal?: AbortSignal,
+): Promise<RestoreResult> {
+  let outcome: RestoreResult = { status: "saved" };
+  const result = await commit((current) => {
+    if (signal?.aborted) {
+      outcome = { status: "cancelled" };
+      return current;
+    }
+    const next = applyImport(current, data, mode);
+    if (mode === "replace") {
+      const replace = previewChanges(current, next);
+      if (JSON.stringify(replace) !== JSON.stringify(reviewed.replace)) {
+        outcome = { status: "review", preview: { ...previewImport(current, data), replace } };
+        return current;
+      }
+    }
+    return next;
+  });
+  return result.ok ? outcome : { status: "failed" };
 }

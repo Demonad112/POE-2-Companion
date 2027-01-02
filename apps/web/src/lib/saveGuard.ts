@@ -24,10 +24,11 @@ export function reportSaveFailure(): void {
  * Copies `raw` to `<key>:unreadable` unless a copy is already there, which is never overwritten. False when the browser
  * refused, and then `key` must be left as it is: it is the only copy.
  */
-export function keepUnreadable(key: string, raw: string): boolean {
+export function keepUnreadable(key: string, raw: string, storage?: Storage): boolean {
   const copy = `${key}:unreadable`
   try {
-    if (window.localStorage.getItem(copy) === null) window.localStorage.setItem(copy, raw)
+    const target = storage ?? window.localStorage
+    if (target.getItem(copy) === null) target.setItem(copy, raw)
     return true
   } catch {
     reportSaveFailure()

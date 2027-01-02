@@ -5,10 +5,13 @@ import { Button } from "@/components/shared/controls";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import {
   MAX_IMPORT_BYTES,
-  applyImport,
   buildExport,
   exportFileName,
   parseImport,
+  previewImport,
+  restoreProgress,
+  type ImportMode,
+  type ImportPreview,
   type ProgressData,
 } from "@/lib/progressTransfer";
 
@@ -16,16 +19,55 @@ import {
 const BACKED_UP = "Campaign, Checklist and Atlas";
 const NOT_BACKED_UP = "Saved characters are not in the file.";
 
+function Preview({
+  groups, empty, detailsLabel, titles,
+}: { groups: ImportPreview["merge"]; empty: string; detailsLabel: string; titles: Record<string, string> }) {
+  if (!groups.length) return <p className="text-sm text-ink-dim">{empty}</p>;
+  const affectedItems = groups.flatMap(({ group, items }) =>
+    items.flatMap(({ ids }) => (ids ?? []).map((id) => ({ id, group }))),
+  );
+  const nameOf = (key: string, group: string) => {
+    const [id, index] = key.split("::");
+    const name = id && Object.hasOwn(titles, id) ? titles[id] : id;
+    if (index === undefined) return name;
+    const part = group === "Campaign" ? "bonus choice" : "sub-step";
+    return `${name} (${part} ${Number(index) + 1})`;
+  };
+  return (
+    <div className="text-sm text-ink-dim">
+      <dl className="space-y-1">
+        {groups.map(({ group, items }) => (
+          <div key={group}>
+            <dt className="inline font-semibold text-ink">{group} </dt>
+            <dd className="inline">{items.map(({ label }) => label).join(" · ")}</dd>
+          </div>
+        ))}
+      </dl>
+      {affectedItems.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3">{detailsLabel}</summary>
+          <ul className="list-disc space-y-1 break-words pl-5">
+            {affectedItems.map(({ id, group }) => <li key={`${group}:${id}`}>{nameOf(id, group)}</li>)}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 /**
  * Save progress to a JSON file and load it back, so it survives a cleared browser or
  * moves to another device. Lives on the Checklist, where the progress is ticked off.
  * Nothing is written until a file passes validation and the player picks Merge or Replace.
  */
-export function ProgressTransfer() {
+export function ProgressTransfer({ titles }: { titles: Record<string, string> }) {
   const { state, setState } = usePersistedState();
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [pending, setPending] = useState<ProgressData | null>(null);
+  const [pending, setPending] = useState<{ data: ProgressData; preview: ImportPreview } | null>(null);
+  const operation = useRef<AbortController | null>(null);
+  const [applying, setApplying] = useState(false);
+  const [reviewAgain, setReviewAgain] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
 
   const exportFile = () => {
@@ -46,24 +88,49 @@ export function ProgressTransfer() {
       setMessage({ kind: "error", text: "File is too large to be a progress export." });
       return;
     }
-    const result = parseImport(await file.text());
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setMessage({ kind: "error", text: "The file could not be opened." });
+      return;
+    }
+    const result = parseImport(text);
     if (!result.ok) {
       setMessage({ kind: "error", text: `Nothing was changed. ${result.error}` });
       return;
     }
     setMessage(null);
-    setPending(result.data);
+    setReviewAgain(false);
+    setPending({ data: result.data, preview: previewImport(state, result.data) });
     dialog.current?.showModal();
   };
 
-  const apply = (mode: "merge" | "replace") => {
-    if (pending) setState((prev) => applyImport(prev, pending, mode));
+  const apply = async (mode: ImportMode) => {
+    if (!pending || operation.current) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setApplying(true);
+    const result = await restoreProgress(setState, pending.data, mode, pending.preview, controller.signal);
+    if (controller.signal.aborted) return;
+    operation.current = null;
+    setApplying(false);
+    if (result.status === "review") {
+      setPending({ data: pending.data, preview: result.preview });
+      setReviewAgain(true);
+      return;
+    }
     setPending(null);
     dialog.current?.close();
-    setMessage({ kind: "ok", text: mode === "merge" ? "Progress merged." : "Progress replaced." });
+    setMessage(result.status === "saved"
+      ? { kind: "ok", text: mode === "merge" ? "Progress merged." : "Progress replaced." }
+      : { kind: "error", text: "The browser refused to save the restore. Your saved progress is still in place." });
   };
 
   const cancel = () => {
+    operation.current?.abort();
+    operation.current = null;
+    setApplying(false);
     setPending(null);
     dialog.current?.close();
   };
@@ -105,21 +172,34 @@ export function ProgressTransfer() {
         className="confirm"
         aria-labelledby="import-title"
         aria-describedby="import-body"
-        onClose={() => setPending(null)}
+        onCancel={(event) => { event.preventDefault(); cancel(); }}
       >
         <h2 id="import-title" className="text-base">
           Import progress?
         </h2>
-        <p id="import-body" className="mt-3 text-sm text-ink-dim">
-          <strong className="text-ink">Merge</strong> keeps what you have ticked and adds the file&apos;s.{" "}
-          <strong className="text-ink">Replace</strong> makes your {BACKED_UP} progress match the file. {NOT_BACKED_UP}
+        <p id="import-body" className="mt-3 text-sm text-ink-dim">{NOT_BACKED_UP}</p>
+        <p role="status" className="mt-2 text-sm text-warn-ink">
+          {reviewAgain ? "Your saved progress changed. Review what Replace will clear before continuing." : ""}
         </p>
+        {pending && (
+          <div className="mt-3 space-y-3">
+            <section aria-labelledby="merge-preview">
+              <h3 id="merge-preview" className="text-sm font-semibold text-ink">Merge adds or updates</h3>
+              <Preview groups={pending.preview.merge} empty="This file adds no progress." detailsLabel="Show incoming items" titles={titles} />
+            </section>
+            <section aria-labelledby="replace-preview">
+              <h3 id="replace-preview" className="text-sm font-semibold text-ink">Replace clears or overwrites</h3>
+              <Preview groups={pending.preview.replace} empty="No saved progress will be cleared." detailsLabel="Show affected items" titles={titles} />
+            </section>
+          </div>
+        )}
         <div className="mt-5 flex flex-wrap justify-end gap-2">
+          {pending?.preview.replace.length ? <Button onClick={exportFile}>Export file</Button> : null}
           <Button onClick={cancel}>Cancel</Button>
-          <Button variant="danger" onClick={() => apply("replace")}>
+          <Button variant="danger" disabled={applying} onClick={() => void apply("replace")}>
             Replace
           </Button>
-          <Button variant="primary" onClick={() => apply("merge")}>
+          <Button variant="primary" disabled={applying} onClick={() => void apply("merge")}>
             Merge
           </Button>
         </div>

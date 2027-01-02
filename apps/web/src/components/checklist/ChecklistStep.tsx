@@ -34,7 +34,7 @@ export function ChecklistStep({
   isNext: boolean;
 }) {
   const { proDetail } = usePrefs();
-  const { isStepComplete, toggleStep, isActionItemComplete, toggleActionItem, hideCompleted } = useChecklistState();
+  const { isStepComplete, setStepComplete, isActionItemComplete, setActionItemComplete, hideCompleted } = useChecklistState();
   const complete = isStepComplete(step.id);
   const items = step.actionItems ?? [];
   const itemsDone = items.filter((_, i) => isActionItemComplete(actionItemKey(step.id, i))).length;
@@ -57,7 +57,7 @@ export function ChecklistStep({
       {/* A sibling of <details>, not a child of <summary>: interactive content inside a summary is invalid (axe nested-interactive). */}
       <CircleToggle
         done={complete}
-        onToggle={() => toggleStep(step.id)}
+        onToggle={() => setStepComplete(step.id, !complete)}
         label={`Done: ${step.title}`}
         className="absolute top-[0.9rem] left-3 z-[1] pointer-coarse:-left-px pointer-coarse:top-px pointer-coarse:size-11 pointer-coarse:place-items-center"
       />
@@ -135,7 +135,7 @@ export function ChecklistStep({
                 const done = isActionItemComplete(key);
                 return (
                   <li key={key}>
-                    <CircleToggle done={done} onToggle={() => toggleActionItem(key)} className="text-sm">
+                    <CircleToggle done={done} onToggle={() => setActionItemComplete(key, !done)} className="text-sm">
                       <span className={done ? "text-ink-mute line-through" : "text-ink-dim"}>{item}</span>
                     </CircleToggle>
                   </li>

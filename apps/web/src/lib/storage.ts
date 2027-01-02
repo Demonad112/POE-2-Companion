@@ -18,15 +18,6 @@ export function defaultState(): PersistedState {
   return DEFAULT_STATE;
 }
 
-// Module-level cache + subscriber list backing useSyncExternalStore, so the
-// localStorage read only ever happens once per client session (lazily, on
-// first getSnapshot() call) instead of inside a render/effect body.
-let cache: PersistedState = DEFAULT_STATE;
-let cacheInitialized = false;
-const listeners = new Set<() => void>();
-// Set when unreadable or damaged data could not be copied aside, so nothing may replace it.
-let locked = false;
-
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 const strings = (v: unknown): string[] =>
@@ -186,60 +177,121 @@ function intact(raw: string): boolean {
   }
 }
 
-function readFromLocalStorage(): PersistedState {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw && !intact(raw)) locked = !keepUnreadable(STORAGE_KEY, raw);
-    return parsePersisted(raw);
-  } catch {
-    return DEFAULT_STATE;
-  }
-}
+type ProgressCommit =
+  | { ok: true; before: PersistedState; state: PersistedState }
+  | { ok: false; state: PersistedState };
 
-function writeToLocalStorage(state: PersistedState): void {
-  if (locked) return;
-  try {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ ...state, updatedAt: new Date().toISOString() })
-    );
-  } catch {
-    // Full or blocked storage: the change stays on screen, and the page says it was not saved.
+export function createProgressStore(
+  getWindow = (): Window | undefined => typeof window === "undefined" ? undefined : window,
+) {
+  let cache = DEFAULT_STATE;
+  let cachedRaw: string | null | undefined;
+  let invalidated = true;
+  const listeners = new Set<() => void>();
+
+  function read(raw: string | null): PersistedState {
+    if (raw !== cachedRaw) {
+      cachedRaw = raw;
+      cache = parsePersisted(raw);
+    }
+    invalidated = false;
+    return cache;
+  }
+
+  function getSnapshot(): PersistedState {
+    const browser = getWindow();
+    if (browser && invalidated) {
+      try {
+        read(browser.localStorage.getItem(STORAGE_KEY));
+      } catch {
+        // A blocked read leaves the last known saved state visible.
+      }
+    }
+    return cache;
+  }
+
+  function invalidate(event: StorageEvent): void {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    invalidated = true;
+    listeners.forEach((listener) => listener());
+  }
+
+  function subscribe(callback: () => void): () => void {
+    const browser = getWindow();
+    if (!listeners.size) {
+      invalidated = true;
+      browser?.addEventListener?.("storage", invalidate);
+    }
+    listeners.add(callback);
+    return () => {
+      listeners.delete(callback);
+      if (!listeners.size) browser?.removeEventListener?.("storage", invalidate);
+    };
+  }
+
+  function refuse(): ProgressCommit {
     reportSaveFailure();
+    return { ok: false, state: cache };
   }
-}
 
-export function getSnapshot(): PersistedState {
-  if (typeof window === "undefined") return DEFAULT_STATE;
-  if (!cacheInitialized) {
-    cache = readFromLocalStorage();
-    cacheInitialized = true;
+  async function setPersistedState(
+    updater: (prev: PersistedState) => PersistedState,
+  ): Promise<ProgressCommit> {
+    const browser = getWindow();
+    if (!browser) return { ok: false, state: cache };
+
+    const commit = (): ProgressCommit => {
+      const shown = cache;
+      try {
+        let storage: Storage;
+        let raw: string | null;
+        try {
+          storage = browser.localStorage;
+          raw = storage.getItem(STORAGE_KEY);
+        } catch {
+          return refuse();
+        }
+
+        const before = read(raw);
+        const next = updater(before);
+        if (next === before) return { ok: true, before, state: before };
+
+        if (raw !== null && !intact(raw) && !keepUnreadable(STORAGE_KEY, raw, storage)) return refuse();
+        const state = { ...next, updatedAt: new Date().toISOString() };
+        try {
+          const saved = JSON.stringify(state);
+          storage.setItem(STORAGE_KEY, saved);
+          cachedRaw = saved;
+          cache = state;
+          return { ok: true, before, state };
+        } catch {
+          return refuse();
+        }
+      } finally {
+        if (cache !== shown) listeners.forEach((listener) => listener());
+      }
+    };
+
+    const locks = browser.navigator?.locks;
+    // A fresh read handles sequential writes without Web Locks. Simultaneous writes in different tabs can still race.
+    if (!locks) return commit();
+    let acquired = false;
+    try {
+      return await locks.request(STORAGE_KEY, () => {
+        acquired = true;
+        return commit();
+      });
+    } catch (error) {
+      if (acquired) throw error;
+      return refuse();
+    }
   }
-  return cache;
+
+  return { getSnapshot, setPersistedState, subscribe };
 }
 
 export function getServerSnapshot(): PersistedState {
   return DEFAULT_STATE;
 }
 
-export function subscribe(callback: () => void): () => void {
-  listeners.add(callback);
-  return () => listeners.delete(callback);
-}
-
-export function setPersistedState(
-  updater: (prev: PersistedState) => PersistedState
-): void {
-  const prev = getSnapshot();
-  const next = updater(prev);
-  // An updater that returns exactly what it was given has decided nothing
-  // changed, and serialising the whole state to localStorage and waking every
-  // subscriber for that is pure cost. One character import runs the analysis
-  // several times as the affix data, tree and ladder arrive, and each pass
-  // re-recorded a history that had not moved.
-  if (next === prev) return;
-  cache = next;
-  cacheInitialized = true;
-  writeToLocalStorage(next);
-  listeners.forEach((listener) => listener());
-}
+export const { getSnapshot, setPersistedState, subscribe } = createProgressStore();

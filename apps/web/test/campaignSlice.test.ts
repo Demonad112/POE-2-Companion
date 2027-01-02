@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RELIQUARY_CARD_IDS } from "@/data/reliquary";
-import { claimCards, resetCards, setPick, toggleStep, undoClaim, undoReset } from "@/lib/campaignSlice";
+import { claimCards, resetCards, setPick, setStepDone, undoClaim, undoReset } from "@/lib/campaignSlice";
 import { applyImport, buildExport, parseImport } from "@/lib/progressTransfer";
 import { defaultState, parsePersisted } from "@/lib/storage";
 import type { PersistedState } from "@/lib/types";
@@ -14,9 +14,9 @@ const state = (campaign?: PersistedState["campaign"]): PersistedState => ({ ...d
 describe("campaign ticks and picks", () => {
   it("toggles a step without dropping picks, newest last", () => {
     const s = state({ doneStepIds: [A], picks: { [TATTOOS]: [1] } });
-    expect(toggleStep(s, B).campaign).toEqual({ doneStepIds: [A, B], picks: { [TATTOOS]: [1] } });
-    expect(toggleStep(s, A).campaign).toEqual({ doneStepIds: [], picks: { [TATTOOS]: [1] } });
-    expect(toggleStep(state(), A).campaign).toEqual({ doneStepIds: [A] });
+    expect(setStepDone(s, B, true).campaign).toEqual({ doneStepIds: [A, B], picks: { [TATTOOS]: [1] } });
+    expect(setStepDone(s, A, false).campaign).toEqual({ doneStepIds: [], picks: { [TATTOOS]: [1] } });
+    expect(setStepDone(state(), A, true).campaign).toEqual({ doneStepIds: [A] });
   });
 
   it("sets, changes and clears a pick per group", () => {
@@ -35,7 +35,7 @@ describe("campaign ticks and picks", () => {
     expect(claimed.campaign!.doneStepIds).toHaveLength(27);
     expect(claimed.campaign!.doneStepIds.slice(0, 2)).toEqual([ROUTE, B]);
     expect(claimCards(claimed, CARDS)).toBe(claimed);
-    expect(undoClaim(toggleStep(claimed, "bench"), before, CARDS).campaign).toEqual({ doneStepIds: [ROUTE, B, "bench"] });
+    expect(undoClaim(setStepDone(claimed, "bench", true), before, CARDS).campaign).toEqual({ doneStepIds: [ROUTE, B, "bench"] });
   });
 
   it("resets only the cards, and takes it back with picks and order", () => {
@@ -45,7 +45,7 @@ describe("campaign ticks and picks", () => {
     expect(resetCards(reset, CARDS)).toBe(reset);
     expect(undoReset(reset, before, CARDS)).toEqual(before);
     // Ticked, unticked and picked in between: all kept.
-    const later = setPick(toggleStep(toggleStep(reset, "bench"), ROUTE), TATTOOS, 0, 0);
+    const later = setPick(setStepDone(setStepDone(reset, "bench", true), ROUTE, false), TATTOOS, 0, 0);
     expect(undoReset(later, before, CARDS).campaign).toEqual({ doneStepIds: [A, B, "bench"], picks: { [TATTOOS]: [0] } });
   });
 });
