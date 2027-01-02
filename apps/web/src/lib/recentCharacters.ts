@@ -37,7 +37,7 @@ export interface RecentCharacter {
   at: string
 }
 
-const MAX_RECENT = 5
+export const MAX_RECENT = 5
 
 /**
  * The in-app path that re-imports a poe.ninja character. Without the base

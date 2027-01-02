@@ -53,6 +53,7 @@ const CharacterResults = dynamic(() => loadResults().then((m) => m.CharacterResu
 })
 
 // Shown once Compare is chosen.
+const CharacterBackup = dynamic(() => import('@/components/character/CharacterBackup'), { ssr: false })
 const ComparePanel = dynamic(() => import('@/components/character/ComparePanel').then((m) => m.ComparePanel), {
   ssr: false,
   loading: () => <Skeleton />,
@@ -563,6 +564,8 @@ function PersonalCharacter({
           </PobEngineCode>
         ) : null}
       </div>
+
+      <CharacterBackup />
 
       <footer className="mt-12 border-t border-line pt-5 text-[length:var(--fs-11)] leading-relaxed text-ink-mute">
         Character data from your Path of Building code (poe.ninja&apos;s character page exports one). Path of Exile 2 is a trademark of Grinding Gear Games; this is an unofficial

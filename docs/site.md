@@ -50,7 +50,7 @@ Cluster, fork and trap text names no 0.5 patch in Basic. Which removed 0.5.5 nod
 
 ## Farm
 
-`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link).
+`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link). A mechanic filter (behind a Filters button on phones) narrows the list; the order and ranks don't change, and the choice isn't saved.
 
 ## Character
 
@@ -62,6 +62,8 @@ Cluster, fork and trap text names no 0.5 patch in Basic. Which removed 0.5.5 nod
 - **Estimates:** each estimated row lists the modifier lines it left out (three, then "Show all"); the list says a line may not affect that skill. The code's own figures read "from your code". A code whose tree is not the data's (another declared version, or any unknown node id) gets no estimate and no immunity from a passive; its own figures stay. Stat attribution is still read, and counts only where it adds up to PoB's total.
 - **Damage comparisons:** main-skill DPS is compared only when every effective calculation setting matches (enemy figures, custom modifiers, buffs, conditions, full PoB2 commit). The Item Builder matches a skill by group and name; a changed granted skill reads as removed (#277).
 - **Compare:** opens on the biggest gap in one sentence, then ranked rows in two groups: what decides a fight, then where it comes from. A saved character has a plain table only, because its snapshot holds fewer figures.
+- **Check a fix:** under Next 3 steps, each elemental resistance finding can be tracked (named characters only, one per character, key `…:fix-checks:v1`). The next import under the same name with a different code is read as closed, closer, unchanged, lower or unknown, with a warning when the largest hit fell. It never says which gear did it.
+- **Back up saved characters:** at the foot of the page, an opt-in file of history and recents, codes included. Restoring only adds: nothing here is replaced, and rows past the limits are counted and left out. The progress export is separate and unchanged.
 
 ## Damage calculators
 

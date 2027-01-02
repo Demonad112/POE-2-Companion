@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { FarmList } from '@/components/farm/FarmList'
+import { FARM_MECHANICS, FarmList, strategiesFor } from '@/components/farm/FarmList'
 import { farmingStrategies, rankedStrategies } from '@/data/strategies'
 import { TIER_LISTS_10 } from '@/data/sourceMeta'
 import { atlasClusters } from '@/data/atlasTree'
@@ -75,5 +75,18 @@ describe('Farm list Atlas links', () => {
     for (const id of ['boss-rush-tablet-rush', 'trial-of-chaos-soul-cores', 'vaal-temple-atziri']) {
       expect(row(id), id).not.toContain('Atlas nodes')
     }
+  })
+})
+
+// F3: filtering by a mechanic keeps the published order, and no choice is empty.
+describe('Farm list mechanic filter', () => {
+  it('offers only mechanics a shown strategy has', () => {
+    expect(FARM_MECHANICS).toEqual(['abyss', 'breach', 'expedition', 'ritual', 'delirium'])
+    for (const m of FARM_MECHANICS) expect(strategiesFor(m).length, m).toBeGreaterThan(0)
+  })
+
+  it('keeps the published order, and clearing it restores the whole list', () => {
+    expect(strategiesFor('abyss').map((s) => s.id)).toEqual(['abyss-amanamu', 'currency-abyss-hardwell'])
+    expect(strategiesFor(null)).toBe(rankedStrategies)
   })
 })

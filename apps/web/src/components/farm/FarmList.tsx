@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { StrategyTierBadge } from "@/components/dashboard/StrategyTierBadge";
 import { Detail, DetailToggle } from "@/components/shared/Detail";
 import { atlasClusters } from "@/data/atlasTree";
 import { TIER_LISTS_10, TIER_LISTS_10_FETCHED } from "@/data/sourceMeta";
 import { rankedStrategies } from "@/data/strategies";
-import { atlasMechanicHref } from "@/lib/atlasMechanic";
+import { MECHANICS, atlasMechanicHref } from "@/lib/atlasMechanic";
+import type { Mechanic } from "@/lib/types";
 import { isShown } from "@/lib/visibleRows";
 
 type TierListId = keyof typeof TIER_LISTS_10;
@@ -13,6 +17,13 @@ const listsOf = (s: (typeof rankedStrategies)[number]) => (s.source.tierLists ??
 /** "Maxroll 1.0 endgame farming tier list (Dec 17)" → "Maxroll". */
 const siteName = (id: TierListId) => TIER_LISTS_10[id].name.split(" 1.0")[0];
 const USED = (Object.keys(TIER_LISTS_10) as TierListId[]).filter((id) => rankedStrategies.some((s) => listsOf(s).includes(id)));
+
+/** Only mechanics a shown strategy has, so no choice leads to an empty list. */
+export const FARM_MECHANICS = MECHANICS.filter((m) => rankedStrategies.some((s) => s.mechanics.includes(m)));
+
+/** The published order is kept; null is every strategy. */
+export const strategiesFor = (mechanic: Mechanic | null) =>
+  mechanic ? rankedStrategies.filter((s) => s.mechanics.includes(mechanic)) : rankedStrategies;
 
 /** Links a row to its first mechanic with nodes shown on the Atlas page; nothing when it has none. */
 function AtlasLink({ strategy: s }: { strategy: (typeof rankedStrategies)[number] }) {
@@ -30,13 +41,47 @@ function AtlasLink({ strategy: s }: { strategy: (typeof rankedStrategies)[number
  * investment and risk ratings stay off it, because no 1.0 source backs them.
  */
 export function FarmList() {
+  const [mechanic, setMechanic] = useState<Mechanic | null>(null);
+  const shown = strategiesFor(mechanic);
+  // Phones fold the filter behind one button (TASTE.md); from 981px it always shows.
+  const [open, setOpen] = useState(false);
   return (
     <section data-testid="farm-list" className="flex flex-col gap-3">
       <div className="flex justify-end">
         <DetailToggle />
       </div>
+      <button
+        type="button"
+        className="btn btn-secondary self-start min-[981px]:hidden"
+        aria-expanded={open}
+        aria-controls="farm-filters"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {mechanic ? "Filters (1 active)" : "Filters"}
+      </button>
+      <div
+        id="farm-filters"
+        role="group"
+        aria-label="Filter by mechanic"
+        className={`${open ? "flex" : "hidden min-[981px]:flex"} flex-wrap gap-2`}
+      >
+        {[null, ...FARM_MECHANICS].map((m) => (
+          <button
+            key={m ?? "all"}
+            type="button"
+            aria-pressed={mechanic === m}
+            className={`btn btn-sm min-h-11 capitalize ${mechanic === m ? "btn-primary" : "btn-quiet"}`}
+            onClick={() => setMechanic(m)}
+          >
+            {m ?? "All"}
+          </button>
+        ))}
+      </div>
+      <p role="status" className="text-sm text-ink-mute">
+        {mechanic ? `Showing ${shown.length} of ${rankedStrategies.length} strategies.` : ""}
+      </p>
       <ol data-surface="data" className="card overflow-hidden p-0!">
-        {rankedStrategies.map((s) => (
+        {shown.map((s) => (
           <li id={s.id} key={s.id} className="flex scroll-mt-24 gap-3 border-b border-line p-4 last:border-b-0 sm:gap-4 sm:p-5">
             <StrategyTierBadge tier={s.tier} />
             <div className="flex min-w-0 flex-1 flex-col gap-2">

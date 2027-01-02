@@ -51,6 +51,7 @@ const DamageTab = lazyTab(() => import('./tabs/DamageTab'))
 const GearTab = dynamic(() => import('./tabs/GearTab'), { ssr: false, loading: () => <Skeleton /> })
 const ProgressTab = lazyTab(() => import('./tabs/ProgressTab'))
 const AdvancedTab = lazyTab(() => import('./tabs/AdvancedTab'))
+const FixCheck = dynamic(() => import('./FixCheck'), { ssr: false })
 
 const TABS: TabDef[] = [
   { id: 'overview', label: 'Overview' },
@@ -92,6 +93,7 @@ function OverviewPanel({
   expandFindings,
   fixesReady,
   onLink,
+  pobCode = null,
 }: PanelProps & { defAxis: DefenceAxis; damage: DamageAxis | null; damageReady: boolean; damageFailed: boolean; expandFindings: boolean; fixesReady: boolean; onLink?: (hash: string) => void }) {
   const returning = changedFor(a, history.snapshots).available
   const { proDetail } = usePrefs()
@@ -100,6 +102,8 @@ function OverviewPanel({
   // Gear is graded on load: "grading…" until the affix data and the gem data are in (or either failed, then it is not graded).
   const gearState = ready || gearFailed ? 'ready' : 'loading'
   const stepsReady = fixesReady && gearState === 'ready' && damageReady
+  // A reference build keeps no history, so nothing is checked against it.
+  const own = useCharacterSlot() === 'personal'
   const axes = { defence: defAxis, gear: ready ? review : null, gearState, gearFailed, damage, damageReady, damageFailed } as const
   return (
     <Panel id="overview" title="Overview">
@@ -108,6 +112,7 @@ function OverviewPanel({
         <GradeCards analysis={a} axes={axes} />
         <div className="ov2-cols">
           <div className="ov2-next">
+            {own && fixesReady ? <FixCheck view="note" analysis={a} code={pobCode} /> : null}
             <NextSteps
               steps={steps}
               report={a.recommendations}
@@ -127,6 +132,7 @@ function OverviewPanel({
                 </>
               }
             />
+            {own && fixesReady ? <FixCheck view="offer" analysis={a} code={pobCode} /> : null}
           </div>
           <div className="ov2-since">
             <FreshnessLine analysis={a} />
