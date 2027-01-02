@@ -36,6 +36,8 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   await expect(sheet).toContainText('+25% Stun Threshold')
   await sheet.getByRole('button', { name: 'Claim card' }).click()
   await expect(sheet).toBeHidden()
+  // Load another page first: a hash jump on this one can be rewritten away by the router after the sheet closes.
+  await page.goto('')
   await page.goto('reliquary/#campaign-a1-crowbell')
   const crowbell = page.getByRole('dialog', { name: 'The Crowbell' })
   await crowbell.getByRole('button', { name: 'Claim card' }).click()
