@@ -492,6 +492,14 @@ export const DAMAGE_FAILED = {
 
 const dps = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)))
 
+/** One skill's line: a percentage only where the same skill is on both sides. */
+export function damageChangeText(r: ReturnType<typeof engineDamageChange>['rows'][number]): string {
+  if (r.ambiguous) return 'set up more than once here, so the change can’t be matched'
+  if (r.before === null) return `added, ${dps(r.after!)}`
+  if (r.after === null) return `removed, was ${dps(r.before)}`
+  return `${dps(r.before)} → ${dps(r.after)}${r.pct !== null ? ` (${r.pct >= 0 ? '+' : ''}${r.pct.toFixed(1)}%)` : ''}`
+}
+
 /** Damage for the plan: unknown without a PoB code, calculated on request with the PoB engine. */
 export function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: string | null; slotName: string | null; itemText: string | null; planKey: string }) {
   const status = usePobEngineStatus()
@@ -546,10 +554,9 @@ export function Damage({ pobCode, slotName, itemText, planKey }: { pobCode: stri
       {shown.status === 'done' ? (
         shown.rows.length ? (
           <ul className="ib-changes">
-            {shown.rows.slice(0, 5).map((r) => (
-              <li key={r.skill}>
-                {r.skill}: {dps(r.before)} → {dps(r.after)}
-                {r.pct !== null ? ` (${r.pct >= 0 ? '+' : ''}${r.pct.toFixed(1)}%)` : ''}
+            {shown.rows.slice(0, 5).map((r, i) => (
+              <li key={`${r.skill}-${i}`}>
+                {r.skill}: {damageChangeText(r)}
               </li>
             ))}
           </ul>

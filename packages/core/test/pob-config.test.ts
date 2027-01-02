@@ -208,3 +208,17 @@ describe('enemyIsBoss load migration (PoB2 ConfigTab.lua:657-659)', () => {
     expect(readPobConfig(doc('NONE')).versusBoss).toBe(false)
   })
 })
+
+describe('the calculation settings a DPS figure was made with', () => {
+  const code = (xml: string) => readPobConfig(`<?xml version="1.0"?><PathOfBuilding2><Build level="90"/><Calcs><Input name="misc_buffMode" string="EFFECTIVE"/><Input name="skill_number" number="2"/></Calcs><Config activeConfigSet="1"><ConfigSet id="1">${xml}</ConfigSet></Config></PathOfBuilding2>`).settings
+
+  it('takes the typed value over the placeholder, and leaves out what cannot change damage', () => {
+    expect(
+      code(
+        '<Placeholder name="enemyArmour" number="8063"/><Input name="enemyArmour" number="0"/><Placeholder name="enemyEvasion" number="500"/>' +
+          '<Placeholder name="enemyFireDamage" number="900"/><Placeholder name="ShockStacks" number="1"/><Input name="questAct 2Medallion" string="x"/>' +
+          '<Input name="multiplierRage" number="0"/><Input name="conditionMoving" boolean="false"/><Input name="customMods" string="  10% more Damage \n"/>',
+      ),
+    ).toEqual({ misc_buffMode: 'EFFECTIVE', enemyArmour: '0', enemyEvasion: '500', customMods: '10% more Damage' })
+  })
+})

@@ -2,18 +2,18 @@
   "unit": "gzip bytes",
   "headroom": 1.05,
   "routes": {
-    "/": 171552,
-    "/404": 166432,
-    "/atlas/": 193056,
-    "/builds/": 171552,
-    "/campaign/": 186912,
-    "/character/": 265760,
-    "/checklist/": 188960,
-    "/dashboard/": 212512,
-    "/methodology/": 168480,
+    "/": 177152,
+    "/404": 169984,
+    "/atlas/": 199680,
+    "/builds/": 175104,
+    "/campaign/": 194560,
+    "/character/": 279552,
+    "/checklist/": 193536,
+    "/dashboard/": 214016,
+    "/methodology/": 171008,
     "/offline/": 0,
-    "/reliquary/": 187936,
-    "/start/": 167456,
-    "/trade/": 176672
+    "/reliquary/": 194560,
+    "/start/": 171008,
+    "/trade/": 180224
   }
 }

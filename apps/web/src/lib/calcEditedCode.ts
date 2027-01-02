@@ -1,7 +1,7 @@
 'use client'
 
 import { fetchPobEngine, withQuestRewards, type PobEngineResult } from '@poe2/core'
-import { calcInBrowser } from './pobEngineBrowser'
+import { calcInBrowser, ENGINE_POB_COMMIT } from './pobEngineBrowser'
 import { pickTransport, POB_ENGINE_BASE } from './usePobEngine'
 import { questRewardsFor } from './questRewards'
 
@@ -14,7 +14,7 @@ export async function calcEditedCode(original: string, edited: string, signal: A
   const first = pickTransport()
   if (!first) throw new Error('The PoB engine is not available on this device.')
   const code = await withQuestRewards(edited, await questRewardsFor(original))
-  const viaServer = () => fetchPobEngine(code, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal })
+  const viaServer = () => fetchPobEngine(code, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal, expectedCommit: ENGINE_POB_COMMIT })
   if (first === 'server') return viaServer()
   try {
     return await calcInBrowser(code, { signal })

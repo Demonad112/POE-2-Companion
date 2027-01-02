@@ -515,7 +515,8 @@ export async function analyzeCharacter(
     items,
     inactiveSet: pobSkillGroups ? inactiveSetFromPob(inactiveSetReport(model), pobSkillGroups) : inactiveSetReport(model),
     pobSkillGroups,
-    ailments: ailmentImmunities(items, resolvedTree ? resolvedTree.live : null),
+    // A stale tree's ids can name other nodes, so only gear proves an immunity then.
+    ailments: ailmentImmunities(items, resolvedTree && treeCheck.status === 'current' ? resolvedTree.live : null),
     breakdowns,
     attribution: attributeToItems(breakdowns, items, defense),
     keystones,

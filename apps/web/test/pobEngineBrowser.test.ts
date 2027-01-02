@@ -95,9 +95,10 @@ describe('browser PoB engine', () => {
         }),
     })
     const run = calcInBrowser('x', { load: async () => mod, signal: ctrl.signal })
+    const rejected = expect(run).rejects.toMatchObject({ name: 'AbortError' })
     await vi.waitFor(() => expect(mod.terminate).toHaveBeenCalled())
     release()
-    await expect(run).rejects.toMatchObject({ name: 'AbortError' })
+    await rejected
   })
 })
 
@@ -163,5 +164,80 @@ describe('fetch-pob-calc', () => {
     const files = untar(tar)
     expect(files.map((f: { name: string }) => f.name)).toEqual(['manifest.json'])
     expect(files[0].data.toString()).toBe(body.toString())
+  })
+})
+
+describe('one owner for the browser worker (C5)', () => {
+  beforeEach(() => vi.stubGlobal('location', { href: 'https://site.example/character/' }))
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** A module whose calcs finish only when the test says so; `terminate` fails the running one, as pob-calc.js does. */
+  function held() {
+    const open: { code: string; done: () => void; fail: (e: Error) => void }[] = []
+    const mod = fakeModule({
+      calc: vi.fn((code: string) => new Promise((resolve, reject) => open.push({ code, done: () => resolve(discoAnswer()), fail: reject }))),
+      terminate: vi.fn(() => open.at(-1)?.fail(Object.assign(new Error('terminated'), { kind: 'usage' }))),
+    })
+    return { mod, open, load: async () => mod as PobCalcModule }
+  }
+  const started = (open: unknown[], n: number) => vi.waitFor(() => expect(open).toHaveLength(n))
+
+  it('drops a cancelled queued request before it starts, and the running one survives', async () => {
+    const { mod, open, load } = held()
+    const ctrl = new AbortController()
+    const a = calcInBrowser('A', { load })
+    const b = calcInBrowser('B', { load, signal: ctrl.signal })
+    await started(open, 1)
+    ctrl.abort()
+    await expect(b).rejects.toMatchObject({ name: 'AbortError' })
+    const c = calcInBrowser('C', { load })
+    open[0]!.done()
+    await expect(a).resolves.toMatchObject({ pinCommit: lock.pinCommit })
+    await started(open, 2)
+    open[1]!.done()
+    await c
+    expect(open.map((o) => o.code)).toEqual(['A', 'C'])
+    expect(mod.terminate).not.toHaveBeenCalled()
+  })
+
+  it('keeps a same-code run for the caller still waiting', async () => {
+    const { mod, open, load } = held()
+    const ctrl = new AbortController()
+    const a = calcInBrowser('same', { load, signal: ctrl.signal })
+    const b = calcInBrowser('same', { load })
+    await started(open, 1)
+    ctrl.abort()
+    await expect(a).rejects.toMatchObject({ name: 'AbortError' })
+    expect(mod.terminate).not.toHaveBeenCalled()
+    open[0]!.done()
+    await expect(b).resolves.toMatchObject({ pinCommit: lock.pinCommit })
+    expect(open).toHaveLength(1)
+  })
+
+  it('ends a run nobody waits for, and the next one starts', async () => {
+    const { mod, open, load } = held()
+    const ctrl = new AbortController()
+    const a = calcInBrowser('A', { load, signal: ctrl.signal })
+    const b = calcInBrowser('B', { load })
+    await started(open, 1)
+    ctrl.abort()
+    await expect(a).rejects.toMatchObject({ name: 'AbortError' })
+    expect(mod.terminate).toHaveBeenCalledTimes(1)
+    await started(open, 2)
+    open[1]!.done()
+    await b
+  })
+
+  it('stops the engine after a fatal error and runs the next request', async () => {
+    const { mod, open, load } = held()
+    const a = calcInBrowser('A', { load })
+    const b = calcInBrowser('B', { load })
+    await started(open, 1)
+    open[0]!.fail(Object.assign(new Error('out of memory'), { kind: 'fatal' }))
+    await expect(a).rejects.toMatchObject({ kind: 'fatal' })
+    expect(mod.terminate).toHaveBeenCalled()
+    await started(open, 2)
+    open[1]!.done()
+    await b
   })
 })

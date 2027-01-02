@@ -152,7 +152,12 @@ describe('the enemy the code was calculated against', () => {
     const set = snap.config.sets[0]!
     return { ...snap, config: { activeConfigSet: set.id, sets: [{ ...set, inputs: { ...set.inputs, ...inputs } }] } }
   }
-  const enemyOf = (snap: Awaited<ReturnType<typeof readPobSnapshotFromCode>>) => buildSkillInputs(snap, data()).find((s) => s.input)!.input!.enemy
+  // pob2-own is a 0.5 code: its ids the 1.0 data lacks are stubbed, so the tree check (C2) doesn't stop the estimate.
+  const covered = (snap: Awaited<ReturnType<typeof readPobSnapshotFromCode>>, d: OffenceData = data()): OffenceData => {
+    for (const spec of snap.tree.specs) for (const id of spec.nodes) d.treeNodes[String(id)] ??= {} as OffenceData['treeNodes'][string]
+    return d
+  }
+  const enemyOf = (snap: Awaited<ReturnType<typeof readPobSnapshotFromCode>>) => buildSkillInputs(snap, covered(snap)).find((s) => s.input)!.input!.enemy
 
   it('reads armour and resistances from the code: its placeholders when the fields were left empty', async () => {
     const enemy = enemyOf(await readPobSnapshotFromCode(code))
@@ -174,7 +179,7 @@ describe('the enemy the code was calculated against', () => {
     const snap = await readPobSnapshotFromCode(code)
     const bare = { ...snap, config: { activeConfigSet: null, sets: [] } }
     const { defaultResist: _omit, ...rest } = data()
-    const enemy = buildSkillInputs(bare, rest).find((s) => s.input)!.input!.enemy
+    const enemy = buildSkillInputs(bare, covered(snap, rest)).find((s) => s.input)!.input!.enemy
     expect(enemy.resist).toEqual({ physical: 0, lightning: 50, cold: 50, fire: 50, chaos: 0 })
     expect(enemy.armour ?? 0).toBe(0)
   })

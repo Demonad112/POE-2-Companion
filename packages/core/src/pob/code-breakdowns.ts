@@ -34,7 +34,7 @@ import type { CharModel, NinjaBreakdowns, NinjaBreakdownStat } from '../model/ty
 import { CAPPED_STATS, computeTotal, indexBreakdowns, verifyTotal } from '../model/breakdowns.js'
 import { normalizePassives } from '../model/passives.js'
 import { activeWeaponSet, slotDef, type WeaponSet } from '../model/slots.js'
-import type { CharacterBase, PassiveTree } from '../tree/index.js'
+import { checkTreeVersion, resolveAllocation, type CharacterBase, type PassiveTree } from '../tree/index.js'
 import { snapshotEquipment, type SnapshotEquipment } from './items.js'
 import { activeConfigSet, type PobSnapshot } from './snapshot.js'
 
@@ -282,10 +282,17 @@ export function questRewardFit(snap: PobSnapshot, model: CharModel, tree: Passiv
  */
 export function codeBreakdowns(snap: PobSnapshot, model: CharModel, tree: PassiveTree): CodeBreakdowns | null {
   const old = tree.characterBase !== null && !hasQuestNodes(model, tree) && savedQuestRewards(snap, tree.characterBase).length > 0
-  return readBreakdowns(snap, model, tree, old && questRewardFit(snap, model, tree) !== 'none')
+  const stale = checkTreeVersion(tree, resolveAllocation(tree, normalizePassives(model), model.class), model.passiveTreeName).status === 'stale'
+  return readBreakdowns(snap, model, tree, old && questRewardFit(snap, model, tree) !== 'none', !stale)
 }
 
-function readBreakdowns(snap: PobSnapshot, model: CharModel, tree: PassiveTree, addSavedRewards: boolean): CodeBreakdowns | null {
+function readBreakdowns(
+  snap: PobSnapshot,
+  model: CharModel,
+  tree: PassiveTree,
+  addSavedRewards: boolean,
+  namePassives = true,
+): CodeBreakdowns | null {
   const base: CharacterBase | null = tree.characterBase
   if (!base) return null
   const stats = snap.playerStats
@@ -402,8 +409,11 @@ function readBreakdowns(snap: PobSnapshot, model: CharModel, tree: PassiveTree, 
   for (const id of normalizePassives(model).live) {
     const node = tree.node(id, model.class)
     if (!node) continue
-    const source = sourceOf(SOURCE.passive, node.name || String(id))
-    for (const text of node.stats) readInto(text, source, node.name || `node ${id}`)
+    // On a stale tree an id can name another node. Its lines still count only where they add up to PoB's own total
+    // (the check below), but no node is named as theirs.
+    const name = namePassives ? node.name || `node ${id}` : 'Passive tree'
+    const source = sourceOf(SOURCE.passive, name)
+    for (const text of node.stats) readInto(text, source, name)
   }
 
   // --- quest rewards of a pre-0.27.0 code (0.27.0's are passives, read above) ------------------------
