@@ -59,6 +59,7 @@ const ComparePanel = dynamic(() => import('@/components/character/ComparePanel')
 })
 
 /** How long Top 3 waits for the ladder sample once the tiers and the tree are in. It then lands as one more run. */
+const CharacterBackup = dynamic(() => import('@/components/character/CharacterBackup'), { ssr: false })
 const LADDER_GRACE_MS = 600
 /** An `?import=` link opened while poe.ninja blocks URL imports: the fetch cannot work, so say what to ask for. */
 /** A `/character/<id>` short link whose share is gone (30 days unused), never existed, or whose API did not answer. */
@@ -563,6 +564,8 @@ function PersonalCharacter({
           </PobEngineCode>
         ) : null}
       </div>
+
+      <CharacterBackup />
 
       <footer className="mt-12 border-t border-line pt-5 text-[length:var(--fs-11)] leading-relaxed text-ink-mute">
         Character data from your Path of Building code (poe.ninja&apos;s character page exports one). Path of Exile 2 is a trademark of Grinding Gear Games; this is an unofficial

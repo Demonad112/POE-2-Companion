@@ -50,7 +50,7 @@ Cluster, fork and trap text names no 0.5 patch in Basic. Which removed 0.5.5 nod
 
 ## Farm
 
-`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link).
+`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link). Buttons filter the list by mechanic; the order and ranks don't change, and the choice isn't saved.
 
 ## Character
 
@@ -60,6 +60,8 @@ Cluster, fork and trap text names no 0.5 patch in Basic. Which removed 0.5.5 nod
 - **Tabs:** Defence and the Sheet open folded; Find in the Sheet opens the sections with a match. While PoB's engine runs, the Damage tab says "Calculating" and holds back the Full DPS advice. Status chips and the tabs' labels and figures are Inter in sentence case, and solid panels have no text halo.
 - **Builds list:** each row shows the three grades, the main skill with its DPS and the largest hit survived. The figures are in `apps/web/src/data/buildFigures.ts`; `test/buildFigures.test.ts` works them out again with core and fails when they differ, so a data or PoB update may need them copied over. Essence Drain and Despair show no damage grade there, and the row says why; once opened, the browser calculator grades them from Dark Consequences.
 - **Compare:** opens on the biggest gap in one sentence, then ranked rows in two groups: what decides a fight, then where it comes from. A saved character has a plain table only, because its snapshot holds fewer figures.
+- **Check a fix:** under Next 3 steps, each elemental resistance finding can be tracked (named characters only, one per character, key `…:fix-checks:v1`). The next import under the same name with a different code is read as closed, closer, unchanged, lower or unknown, with a warning when the largest hit fell. It never says which gear did it.
+- **Back up saved characters:** at the foot of the page, an opt-in file of history and recents, codes included. Restoring only adds: nothing here is replaced, and rows past the limits are counted and left out. The progress export is separate and unchanged.
 
 ## Damage calculators
 

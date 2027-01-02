@@ -14,7 +14,8 @@ import { keepUnreadable, reportSaveFailure } from './saveGuard'
  */
 interface LocalStore<T> {
   get: () => T
-  set: (update: (prev: T) => T) => void
+  /** False when the browser did not keep the change. */
+  set: (update: (prev: T) => T) => boolean
   subscribe: (listener: () => void) => () => void
   server: () => T
 }
@@ -49,16 +50,19 @@ export function createLocalStore<T>(key: string, fallback: T, accept: (v: unknow
     set(update) {
       const prev = get()
       const next = update(prev)
-      if (next === prev) return
+      if (next === prev) return true
       cache = next
+      let saved = false
       if (!locked) {
         try {
           window.localStorage.setItem(key, JSON.stringify(next))
+          saved = true
         } catch {
           reportSaveFailure()
         }
       }
       listeners.forEach((l) => l())
+      return saved
     },
     subscribe(listener) {
       listeners.add(listener)

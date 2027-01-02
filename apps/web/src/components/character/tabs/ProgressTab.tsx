@@ -9,6 +9,7 @@ import type { PanelProps } from './types'
 import { savedToHistory, type CharacterHistory } from '@/lib/useCharacterHistory'
 import { Stat } from '../../ui'
 import { ImportTrail } from '../ImportTrail'
+import FixCheck from '../FixCheck'
 import { TargetsCard, targetsSummary, useTargets } from '../TargetsCard'
 
 /** The line under the tiles before there is a change to show. An unnamed import is never saved, so it says so (C12). */
@@ -47,11 +48,12 @@ function SinceLastImport({ history, saved }: { history: CharacterHistory; saved:
   )
 }
 
-export default function ProgressTab({ analysis: a, history }: PanelProps) {
+export default function ProgressTab({ analysis: a, history, pobCode = null }: PanelProps) {
   const targets = checkTargets(a, useTargets())
   const short = targets.filter((r) => r.met === false).length
   return (
     <Panel id="progress" title="Progress">
+      <FixCheck view="card" analysis={a} code={pobCode} />
       <SinceLastImport history={history} saved={savedToHistory(a.identity)} />
       <Accordion
         id="progress-targets"
