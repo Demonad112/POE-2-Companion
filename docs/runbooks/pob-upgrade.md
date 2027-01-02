@@ -2,7 +2,7 @@
 
 How to move the site to a new PoB2 release, and the rules for accepting test results that change. A live runbook, last used for 0.28.1. The 1.0 upgrade it was written for (Batches 0–4) is finished; its PRs are in [decisions.md](../decisions.md), under Labels.
 
-The data, the browser calculator and the test oracles move together. The calculator stays off while `pob-calc.lock.json` `pinCommit` differs from `version.json` `pobCommit`.
+The data, the browser calculator and the test oracles move together. An enabled web build fails unless `pob-calc.lock.json`, the calculator manifest and generated `version.json` name the same PoB2 commit. On the upgrade branch, use `sha256: null` while the artifact builds, then pin the matching release before merge.
 
 ## Steps
 

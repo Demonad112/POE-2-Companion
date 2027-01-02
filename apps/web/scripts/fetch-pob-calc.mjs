@@ -3,7 +3,7 @@
  * static export serves it from the site's own origin (browsers start module workers only from the page's origin).
  *
  *   node scripts/fetch-pob-calc.mjs              download the release pinned in pob-calc.lock.json, verify, unpack
- *   node scripts/fetch-pob-calc.mjs --check      only check the lock is well formed (no network)
+ *   node scripts/fetch-pob-calc.mjs --check      check the lock and its data pin (no network)
  *   node scripts/fetch-pob-calc.mjs --update <tag> [pinCommit]   pin <tag> (built from pinCommit, default the lock's):
  *     read its published .sha256 and write the lock. A pob-calc-vX.Y.Z-N tag is a release of this repo
  *     (.github/workflows/pob-calc-release.yml) and sets the lock's repo to it; a vX.Y.Z-N tag is a release of the
@@ -15,8 +15,8 @@
  * changes whenever any file in it does and `immutable` caching is safe. Must match src/lib/pobEngineBrowser.ts.
  *
  * The lock pins the release by tag and sha256. Its pinCommit is the PoB2 commit the release was built from, and the
- * tarball's manifest.json must say the same, or the build fails. packages/core's oracle fixtures are checked against
- * the same pinCommit. With no sha256 in the lock (no release yet) the build goes on without the engine; the site then uses the
+ * tarball's manifest.json and generated data must say the same, or the build fails. With no sha256 in the lock
+ * (no release yet) or local override, the build goes on without the browser engine; the site then uses the
  * server engine if NEXT_PUBLIC_POB_ENGINE_BASE is set, else none.
  *
  * Downloads are cached in node_modules/.cache/pob-calc/. public/pob-calc/ is generated and gitignored.
@@ -32,6 +32,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const webRoot = join(here, '..')
 const repoRoot = join(webRoot, '..', '..')
 const LOCK = join(webRoot, 'pob-calc.lock.json')
+const DATA_VERSION = join(repoRoot, 'packages', 'data', 'generated', 'version.json')
 const OUT_ROOT = join(webRoot, 'public', 'pob-calc')
 const CACHE = join(repoRoot, 'node_modules', '.cache', 'pob-calc')
 
@@ -58,6 +59,13 @@ function checkPin() {
   if (lock.repo !== THIS_REPO && lock.repo !== LEGACY_REPO) fail(`pob-calc.lock.json repo must be ${THIS_REPO} or ${LEGACY_REPO} (got "${lock.repo}")`)
   if (!/^[0-9a-f]{40}$/.test(lock.pinCommit ?? '')) fail(`pob-calc.lock.json pinCommit must be a 40-hex PoB2 commit (got "${lock.pinCommit}")`)
   if (!(lock.sha256 === null || /^[0-9a-f]{64}$/.test(lock.sha256))) fail(`pob-calc.lock.json sha256 must be null or 64 hex digits`)
+}
+
+function checkDataPin() {
+  const { pobCommit } = JSON.parse(readFileSync(DATA_VERSION, 'utf8'))
+  if (lock.pinCommit !== pobCommit) {
+    fail(`pob-calc.lock.json pins PoB2 ${lock.pinCommit}, but packages/data/generated/version.json pins ${pobCommit ?? '(missing)'}. Pin the matching release with --update <tag> <data commit>, or use sha256: null without POB_CALC_LOCAL to ship without the browser calculator.`)
+  }
 }
 
 /** Entries of an uncompressed ustar archive (regular files only). */
@@ -126,9 +134,10 @@ async function main() {
   const args = process.argv.slice(2)
   if (args[0] === '--update') return update(args[1], args[2])
   checkPin()
-  if (args[0] === '--check') return console.log(`fetch-pob-calc: lock is well formed (PoB2 ${lock.pinCommit.slice(0, 7)})`)
-
   const local = process.env.POB_CALC_LOCAL
+  if (lock.sha256 || local) checkDataPin()
+  if (args[0] === '--check') return console.log(`fetch-pob-calc: lock is valid (PoB2 ${lock.pinCommit.slice(0, 7)})`)
+
   if (local) return unpack(readFileSync(local), lock.pinCommit)
 
   if (!lock.sha256) {
