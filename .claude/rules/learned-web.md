@@ -13,4 +13,4 @@ paths:
 - (2026-12-27, #205) Text about a sample build goes through `useSay`, or it says "your". Check: apps/web/e2e/reference-slot.spec.ts
 - (2026-12-27, #197) Font sizes come from the type scale. Check: apps/web/test/typeScale.test.ts
 - (2026-12-27, #197) An e2e spec never imports core at the top, directly or through `src`: it breaks sheet.spec.ts. Use `await import('@poe2/core')`. Check: apps/web/test/e2eImports.test.ts
-- (2027-01-02, #279) `/character/` sits within 1 KB of its JS budget: run preflight soon after adding code it loads. Check: apps/web/js-budget.json
+- (2027-01-02, #279) CI's web build sets `basePath` (`GITHUB_ACTIONS=true`), adding ~0.1 KB gzip per route over a local build; run `npm run js-budget -w @poe2/web -- --update` after a CI-style build when intentional growth nears the cap. Check: apps/web/js-budget.json

@@ -21,7 +21,7 @@ function codeWithTotalDps(code: string, totalDps: number): string {
 
 /** The 0.5 reference code moved onto the shipped tree, dropping the ids it lacks: estimates need a matching tree (C2). */
 function onShippedTree(code: string): string {
-  const { nodes } = JSON.parse(readFileSync(resolve('../../packages/data/generated/passive-tree.json'), 'utf8')) as { nodes: Record<string, unknown> }
+  const { nodes } = JSON.parse(readFileSync(resolve(__dirname, '../../../packages/data/generated/passive-tree.json'), 'utf8')) as { nodes: Record<string, unknown> }
   const xml = inflateSync(Buffer.from(code, 'base64url'))
     .toString('utf8')
     .replace(/treeVersion="[^"]*"/g, 'treeVersion="1_0"')
