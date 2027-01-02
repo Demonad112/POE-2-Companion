@@ -163,3 +163,15 @@ describe('fetchPobEngine', () => {
     expect(parsePobEngineResult({ snapshot: {}, groups: { rows: [] } })).toEqual({ pobVersion: null, pinCommit: null, snapshot: { loadError: null }, groups: { groups: 0, rows: [] } })
   })
 })
+
+describe('fetchPobEngine and the expected PoB2 commit', () => {
+  const answer = (pinCommit?: string) =>
+    (async () => new Response(JSON.stringify({ pobVersion: '0.28.1', ...(pinCommit ? { pinCommit } : {}), snapshot: { loadError: null }, groups: { groups: 0, rows: [] } }))) as typeof fetch
+  const ask = (pin?: string) => fetchPobEngine('x', { baseUrl: 'https://e.example', fetch: answer(pin), expectedCommit: 'a'.repeat(40) })
+
+  it('takes a matching answer and refuses another commit or none', async () => {
+    await expect(ask('a'.repeat(40))).resolves.toMatchObject({ pinCommit: 'a'.repeat(40) })
+    await expect(ask('b'.repeat(40))).rejects.toThrow(/runs another version/)
+    await expect(ask()).rejects.toThrow(/runs another version/)
+  })
+})

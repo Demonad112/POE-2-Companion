@@ -136,7 +136,89 @@ function loadModule(): Promise<PobCalcModule> {
   return loading
 }
 
-/** Run one code through the engine, every skill group included. Aborting stops the engine (it restarts from cache). */
+type Caller = {
+  resolve: (r: PobEngineResult) => void
+  reject: (e: unknown) => void
+  onPhase: ((phase: BrowserEnginePhase) => void) | undefined
+}
+
+/** One calculation: one code (already adjusted for quest rewards), shared by every caller asking for it. */
+type Job = {
+  code: string
+  mod: PobCalcModule
+  callers: Set<Caller>
+  phase?: BrowserEnginePhase
+}
+
+// This module owns the worker's requests: one at a time (`queue[0]` while `busy`), so cancelling one caller can't take
+// another's work.
+const queue: Job[] = []
+let busy = false
+
+const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' })
+
+function browserError(err: unknown): BrowserEngineError {
+  if (err instanceof BrowserEngineError) return err
+  const e = err as Error & { kind?: string }
+  // A crash message can carry a whole CSP header or stack; the status line needs the gist.
+  const msg = (e.message || 'the engine failed').replace(/\s+/g, ' ')
+  return new BrowserEngineError(msg.length > 160 ? `${msg.slice(0, 157)}…` : msg, e.kind ?? 'fatal')
+}
+
+const phase = (job: Job, next: BrowserEnginePhase) => {
+  job.phase = next
+  for (const c of job.callers) c.onPhase?.(next)
+}
+
+async function perform(job: Job): Promise<PobEngineResult> {
+  let started = false
+  phase(job, 'download')
+  await job.mod.init({
+    baseUrl: new URL(POB_CALC_DIR, location.href).href,
+    onProgress: (p) => {
+      if (!started && (p.phase === 'unpack' || p.phase === 'start')) {
+        started = true
+        phase(job, 'start')
+      }
+    },
+  })
+  if (!job.callers.size) throw abortError()
+  phase(job, 'calc')
+  return parsePobEngineResult(await job.mod.calc(job.code, { groups: true }))
+}
+
+async function next(): Promise<void> {
+  const job = queue[0]
+  if (busy || !job) return
+  busy = true
+  try {
+    const result = await perform(job)
+    for (const c of job.callers) c.resolve(result)
+  } catch (err) {
+    const error = browserError(err)
+    // A crashed or out-of-memory engine is dropped; the next job boots a fresh one.
+    if (error.kind === 'fatal') job.mod.terminate()
+    for (const c of job.callers) c.reject(error)
+  }
+  queue.shift()
+  busy = false
+  void next()
+}
+
+/** A caller gave up. The work goes on for the others; with none left it is dropped, or ended if already running. */
+function leave(job: Job, caller: Caller) {
+  job.callers.delete(caller)
+  const at = queue.indexOf(job)
+  if (job.callers.size || at < 0) return
+  // A calc can't be cancelled midway; terminating frees the ~500 MB. What waits is still in our queue, not the worker's.
+  if (at === 0 && busy) job.mod.terminate()
+  else queue.splice(at, 1)
+}
+
+/**
+ * Run one code through the engine, every skill group included. Calls for the same code share one run, and aborting
+ * one leaves the others' work alone.
+ */
 export async function calcInBrowser(
   code: string,
   {
@@ -145,38 +227,26 @@ export async function calcInBrowser(
     load = loadModule,
   }: { signal?: AbortSignal; onPhase?: (phase: BrowserEnginePhase) => void; load?: () => Promise<PobCalcModule> } = {},
 ): Promise<PobEngineResult> {
-  const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' })
   if (signal?.aborted) throw abortError()
   const mod = await load()
   if (signal?.aborted) throw abortError()
-  let started = false
-  // A calc can't be cancelled midway; terminating frees the ~500 MB and lets the next code start at once.
-  const onAbort = () => mod.terminate()
-  signal?.addEventListener('abort', onAbort, { once: true })
-  try {
-    onPhase?.('download')
-    await mod.init({
-      baseUrl: new URL(POB_CALC_DIR, location.href).href,
-      onProgress: ({ phase }) => {
-        if (!started && (phase === 'unpack' || phase === 'start')) {
-          started = true
-          onPhase?.('start')
-        }
+  const input = code.trim()
+  let job = queue.find((j) => j.code === input && j.callers.size)
+  if (!job) queue.push((job = { code: input, mod, callers: new Set() }))
+  const shared = job
+  return new Promise<PobEngineResult>((resolve, reject) => {
+    const caller: Caller = { resolve, reject, onPhase }
+    shared.callers.add(caller)
+    // After the answer this finds no job to leave and rejects a settled promise: both do nothing.
+    signal?.addEventListener(
+      'abort',
+      () => {
+        reject(abortError())
+        leave(shared, caller)
       },
-    })
-    if (signal?.aborted) throw abortError()
-    onPhase?.('calc')
-    const raw = await mod.calc(code.trim(), { groups: true })
-    if (signal?.aborted) throw abortError()
-    return parsePobEngineResult(raw)
-  } catch (err) {
-    if (signal?.aborted) throw abortError()
-    if (err instanceof BrowserEngineError) throw err
-    const e = err as Error & { kind?: string }
-    // A crash message can carry a whole CSP header or stack; the status line needs the gist.
-    const msg = (e.message || 'the engine failed').replace(/\s+/g, ' ')
-    throw new BrowserEngineError(msg.length > 160 ? `${msg.slice(0, 157)}…` : msg, e.kind ?? 'fatal')
-  } finally {
-    signal?.removeEventListener('abort', onAbort)
-  }
+      { once: true },
+    )
+    if (shared.phase) onPhase?.(shared.phase)
+    void next()
+  })
 }

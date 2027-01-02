@@ -149,6 +149,34 @@ export interface PobConfig {
   unlabelledConditionals: string[]
   /** Enemy-count and similar multipliers with a non-zero value. */
   multipliers: PobMultiplier[]
+  /**
+   * Every saved or defaulted input that can change a damage figure, by PoB's name: what two figures are compared
+   * under (`calculationSettings`). Null when the export carries no configuration to read.
+   */
+  settings: Record<string, string> | null
+}
+
+/** Character settings and Calcs-tab navigation, not what a hit is calculated against. `enemyIsBoss` is `boss`. */
+const NOT_A_SETTING = /^(?:quest|skill_|resistancePenalty$|enemyIsBoss$)/
+/** The enemy's own offence: it changes what you survive, never what you deal. */
+const ENEMY_OFFENCE = /^enemy(?:Speed|Crit[CD]|\w*(?:Damage|Pen))/
+
+/**
+ * The effective value of each damage-relevant input: typed over the placeholder PoB filled in (enemy figures only),
+ * with PoB's "off" (an unticked box, a zero count) left out. An enemy figure of 0 is kept: its default is not 0.
+ */
+function calculationSettings(inputs: ReadonlyMap<string, string>, placeholders: Record<string, unknown>): Record<string, string> {
+  const all = new Map<string, string>()
+  for (const [name, value] of Object.entries(placeholders)) if (name.startsWith('enemy')) all.set(name, String(value))
+  for (const [name, value] of inputs) all.set(name, value.replace(/\s+/g, ' ').trim())
+  const out: Record<string, string> = {}
+  for (const [name, value] of all) {
+    if (NOT_A_SETTING.test(name) || ENEMY_OFFENCE.test(name) || value === '') continue
+    if (value === 'false' && /^(?:condition|use)/.test(name)) continue
+    if (value === '0' && name.startsWith('multiplier')) continue
+    out[name] = value
+  }
+  return out
 }
 
 const NO_STRINGS = Object.freeze([] as string[]) as string[]
@@ -165,6 +193,7 @@ export const NO_POB_CONFIG: Readonly<PobConfig> = Object.freeze({
   conditionals: NO_STRINGS,
   unlabelledConditionals: NO_STRINGS,
   multipliers: NO_MULTIPLIERS,
+  settings: null,
 })
 
 /**
@@ -193,6 +222,7 @@ export function readPobInputs(source: PobSource): Map<string, string> {
 export function readPobConfig(source: PobSource): PobConfig {
   const inputs = readPobInputs(source)
 
+  const placeholders = activeConfigSet(snapshotOf(source))?.placeholders ?? {}
   const conditionals: string[] = []
   const unlabelled: string[] = []
   const multipliers: PobMultiplier[] = []
@@ -235,6 +265,8 @@ export function readPobConfig(source: PobSource): PobConfig {
     conditionals: conditionals.sort(),
     unlabelledConditionals: unlabelled.sort(),
     multipliers: multipliers.sort((a, b) => a.name.localeCompare(b.name)),
+    // Nothing saved and nothing filled in: what the figures were calculated under isn't known.
+    settings: inputs.size || Object.keys(placeholders).length ? calculationSettings(inputs, placeholders) : null,
   }
 }
 

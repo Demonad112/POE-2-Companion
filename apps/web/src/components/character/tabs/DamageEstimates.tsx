@@ -23,7 +23,7 @@ async function loadOffenceData(): Promise<{ data: OffenceData; catalog: SupportC
     loadDataFile<{ bases: OffenceData['bases'] }>('bases.json'),
     loadDataFile<{ actives: OffenceData['skillLevels']; exposure?: OffenceData['exposure'] }>('skill-levels.json'),
     loadDataFile<PobSkillData & { supports: OffenceData['supports'] }>('pob-skills.json'),
-    loadDataFile<{ nodes: OffenceData['treeNodes'] }>('passive-tree.json'),
+    loadDataFile<{ nodes: OffenceData['treeNodes']; treeName: string }>('passive-tree.json'),
   ])
   return { catalog: new SupportCatalog(skills), data: {
     bases: bases.bases,
@@ -32,6 +32,7 @@ async function loadOffenceData(): Promise<{ data: OffenceData; catalog: SupportC
     skillTypes: skills.actives,
     supports: skills.supports,
     treeNodes: tree.nodes,
+    treeName: tree.treeName,
   } }
 }
 
@@ -91,6 +92,33 @@ function LinkFindings({ links }: { links: Extract<SkillEstimates, { status: 'rea
   )
 }
 
+/**
+ * The modifier lines the estimate couldn't read. They are every unread line on the character, not only ones that apply
+ * to this skill, so nothing here says a line changes the figure.
+ */
+function LeftOut({ lines }: { lines: string[] }) {
+  const unique = [...new Set(lines)]
+  const list = (part: string[]) => (
+    <ul className="list-disc pl-4">
+      {part.map((l) => (
+        <li key={l} className="break-words">{l}</li>
+      ))}
+    </ul>
+  )
+  return (
+    <div className="mt-1 text-xs leading-relaxed text-ink-mute" data-left-out={unique.length}>
+      <p>Some modifiers were left out:</p>
+      {list(unique.slice(0, 3))}
+      {unique.length > 3 ? (
+        <details>
+          <summary className="cursor-pointer py-2 underline">Show all {unique.length}</summary>
+          {list(unique.slice(3))}
+        </details>
+      ) : null}
+    </div>
+  )
+}
+
 export function DamageEstimates({ estimates: est, listSkills = true, calculating = false }: { estimates: SkillEstimates; listSkills?: boolean; calculating?: boolean }) {
   if (est.status === 'none') return null
   if (!listSkills) {
@@ -110,6 +138,9 @@ export function DamageEstimates({ estimates: est, listSkills = true, calculating
   return (
     <section data-surface="data" className="card p-4 sm:p-5" data-estimates={report.state} aria-labelledby="skill-estimates-title">
       <h3 id="skill-estimates-title" className="h3">Damage per skill</h3>
+      {report.skills.some((s) => (s.label || s.mix?.length) && s.unread.length) ? (
+        <p className="mt-1 text-xs leading-relaxed text-ink-dim">An estimate leaves out modifiers this site can’t read. A listed line may not affect that skill.</p>
+      ) : null}
       <ul className="mt-2">
         {report.skills.map((s) => (
           <li key={s.group} className="flex items-start justify-between gap-3 border-b border-line/60 py-1.5 last:border-b-0" data-skill-row={s.name} data-main={s.group === report.mainGroup || undefined}>
@@ -124,10 +155,11 @@ export function DamageEstimates({ estimates: est, listSkills = true, calculating
                   {s.mix.map((m) => `${m.type[0]!.toUpperCase()}${m.type.slice(1)} ${Math.round(m.percent)}%`).join(' · ')} <span>(≈ est. mix)</span>
                 </p>
               ) : null}
+              {s.value !== null && (s.label || s.mix?.length) && s.unread.length ? <LeftOut lines={s.unread} /> : null}
             </div>
             <div className="text-right">
               {s.value !== null ? <div className="tabular text-sm text-ink" data-outline-field data-provenance={s.label ? 'estimate' : 'pob-export'}>{fmt(Math.round(s.value))}</div> : <div className="text-xs text-ink-mute">not shown</div>}
-              {s.label ? <div className="text-[length:var(--fs-11)] text-ink-mute">{s.label}</div> : null}
+              {s.value !== null ? <div className="text-[length:var(--fs-11)] text-ink-mute">{s.label ?? 'from your code'}</div> : null}
             </div>
           </li>
         ))}

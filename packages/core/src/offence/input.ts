@@ -12,6 +12,8 @@ import { zeroTypes, type TypeMap } from './conversion.js'
 import { accuracyAt } from './pass.js'
 import type { PassInput, PassSkill, Weapon } from './pass.js'
 import { typeExpressionMatches } from '../gems/catalog.js'
+import { passiveTreeNameOf } from '../pob/to-model.js'
+import { declaredTreeDiffers } from '../tree/index.js'
 import { activeConfigSet, activeItemSet, activeSkillSet, activeSpec, liveWeaponSet, splitTree, weaponSetSlotName, type PobGem, type PobSnapshot, type PobSocketGroup } from '../pob/snapshot.js'
 
 export interface BaseRow {
@@ -78,6 +80,8 @@ export interface OffenceData {
   supports: SupportRow[]
   /** Passive node id → `{ s: stat lines }`. */
   treeNodes: Record<string, { n?: string; s?: string[]; v?: Record<string, string[]> }>
+  /** The tree data's `treeName`, checked against the code's own tree version. Absent: only node coverage is checked. */
+  treeName?: string
   /** Skill name → the Elemental Exposure it puts on the enemy (`skill-levels.json` `exposure`). */
   exposure?: Record<string, number>
   /** Enemy resistance in percent when the code's config gives none; `DEFAULT_ENEMY_RESIST` when omitted. */
@@ -522,6 +526,17 @@ export function buildSkillInputs(snap: PobSnapshot, data: OffenceData): SkillInp
   return [...new Set(setOf)]
     .flatMap((set) => skillInputsForSet(snap, data, set).filter((s) => setOf[s.group - 1] === set))
     .sort((a, b) => a.group - b.group)
+    .map((s) => (treeIsStale(snap, data) ? { ...s, input: null, reason: STALE_TREE_REASON, unread: [] } : s))
+}
+
+export const STALE_TREE_REASON = 'Not estimated: the code’s passive tree is not the one this site’s data covers.'
+
+/** The tree check (`checkTreeVersion`'s rule) on a code: a declared mismatch, or any allocated id the data lacks. */
+function treeIsStale(snap: PobSnapshot, data: OffenceData): boolean {
+  const spec = activeSpec(snap)
+  if (declaredTreeDiffers(passiveTreeNameOf(spec?.treeVersion), data.treeName)) return true
+  const split = splitTree(snap, spec)
+  return [...split.main, ...split.weaponSet1, ...split.weaponSet2, ...split.weaponSet3].some((id) => !data.treeNodes[String(id)])
 }
 
 function skillInputsForSet(snap: PobSnapshot, data: OffenceData, weaponSet: 1 | 2 | 3): SkillInput[] {

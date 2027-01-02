@@ -378,6 +378,10 @@ export const TREE_UNCHECKED: Readonly<TreeCheck> = Object.freeze({ status: 'unch
 /** `PassiveTree-0.5@7d6f530` → `PassiveTree-0.5`: the data pins a commit, a character names only the version. */
 const treeVersionOf = (name: string): string => name.split('@')[0]!.trim()
 
+/** The declared-version half of the check. An undeclared tree, or data with no name, differs from nothing. */
+export const declaredTreeDiffers = (declared: string | null | undefined, treeName: string | null | undefined): boolean =>
+  !!declared && !!treeName && treeVersionOf(declared) !== treeVersionOf(treeName)
+
 export function checkTreeVersion(tree: PassiveTree, resolved: ResolvedAllocation, declared?: string | null): TreeCheck {
   const missing = [
     ...new Set([
@@ -388,7 +392,7 @@ export function checkTreeVersion(tree: PassiveTree, resolved: ResolvedAllocation
       ...resolved.unresolvedBySet.set3,
     ]),
   ].sort((a, b) => a - b)
-  const mismatch = !!declared && treeVersionOf(declared) !== treeVersionOf(tree.treeName)
+  const mismatch = declaredTreeDiffers(declared, tree.treeName)
   return {
     status: missing.length || mismatch ? 'stale' : 'current',
     treeName: tree.treeName,

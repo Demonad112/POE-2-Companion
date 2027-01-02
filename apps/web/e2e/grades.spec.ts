@@ -47,9 +47,9 @@ test('the reference code shows the defence, gear and over-cap review', async ({ 
   const main = page.locator('[data-skill-row][data-main]')
   await expect(main).toBeVisible({ timeout: 30_000 })
   await expect(main.locator('[data-provenance="pob-export"]')).toHaveText('186,706')
-  // The 0.5 code against the 1.0 skill and tree data: the mini-calc misses the code's own DPS by more than calibration
-  // allows, so the per-skill estimates are hidden rather than shown wrong (they return with the 1.0 reference code).
-  await expect(page.locator('[data-estimates]')).toHaveAttribute('data-estimates', 'hidden')
+  // The 0.5 code against the 1.0 tree data (C2): its node ids can't be read, so nothing is estimated from them.
+  await expect(page.locator('[data-estimates]')).toHaveAttribute('data-estimates', 'unchecked')
+  await expect(page.locator('[data-estimates] [data-provenance="estimate"]')).toHaveCount(0)
 
   await openTab(page, 'gear')
   await expect(page.locator('[data-gear-review="ready"]')).toBeVisible({ timeout: 30_000 })

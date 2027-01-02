@@ -263,3 +263,35 @@ describe('engine damage change', async () => {
     expect(engineDamageChange(res([]), res([], 'bad item')).error).toBe('bad item')
   })
 })
+
+describe('engine damage change across an item swap', async () => {
+  const { engineDamageChange } = await import('../src/pob/item-edit.js')
+  const res = (rows: object[]) => ({ pobVersion: null, pinCommit: null, snapshot: { loadError: null }, groups: { groups: 3, rows } }) as never
+  const row = (group: number, activeSkill: number, skill: string, TotalDPS: number) => ({ group, activeSkill, skill, TotalDPS })
+  const change = (a: object[], b: object[]) => engineDamageChange(res(a), res(b)).rows
+
+  it('shows a different skill in the same slot as a removal and an addition, never a percentage', () => {
+    expect(change([row(1, 1, 'Ember', 100)], [row(1, 1, 'Frost', 400)])).toEqual([
+      { skill: 'Ember', before: 100, after: null, pct: null },
+      { skill: 'Frost', before: null, after: 400, pct: null },
+    ])
+  })
+
+  it('keeps a same-skill percentage, an unchanged row, and a skill that moved within its group', () => {
+    expect(change([row(1, 1, 'Ember', 100), row(2, 1, 'Still', 50)], [row(1, 2, 'Ember', 125), row(2, 1, 'Still', 50)])).toEqual([
+      { skill: 'Ember', before: 100, after: 125, pct: 25 },
+      { skill: 'Still', before: 50, after: 50, pct: 0 },
+    ])
+  })
+
+  it('leaves duplicate names in one group unranked when they cannot be told apart', () => {
+    const out = change([row(1, 1, 'Ember', 100), row(1, 2, 'Ember', 300)], [row(1, 1, 'Ember', 300), row(1, 2, 'Ember', 120)])
+    expect(out).toEqual([{ skill: 'Ember', before: null, after: null, pct: null, ambiguous: true }])
+  })
+
+  it('counts a group PoB dropped with the item as a removal, and claims nothing for one it failed on', () => {
+    const dropped = { group: 1, activeSkill: 1, loadError: 'PoB kept no group for this skill' }
+    expect(change([row(1, 1, 'Granted', 100)], [dropped])).toEqual([{ skill: 'Granted', before: 100, after: null, pct: null }])
+    expect(change([row(1, 1, 'Granted', 100)], [{ ...dropped, loadError: 'attempt to index nil' }])).toEqual([])
+  })
+})

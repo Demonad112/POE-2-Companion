@@ -98,10 +98,14 @@ export async function replaceSlotItem(code: string, slotName: PobSlotName, itemT
 
 export interface DamageChange {
   skill: string
-  before: number
-  after: number
-  /** Percent change; null when `before` is 0. */
+  /** Null: the skill wasn't there before (an addition), or which figure is its own is unknown (`ambiguous`). */
+  before: number | null
+  /** Null: the skill is gone (a removal), or `ambiguous`. */
+  after: number | null
+  /** Percent change; null when `before` is 0, or either side is null. */
   pct: number | null
+  /** Several skills of this name in one group, with figures that can't be paired. */
+  ambiguous?: true
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -120,18 +124,44 @@ function rowDamage(row: PobEngineGroupRow): number {
 export function engineDamageChange(before: PobEngineResult, after: PobEngineResult): { rows: DamageChange[]; error: string | null } {
   if (after.snapshot.loadError) return { rows: [], error: after.snapshot.loadError }
   if (before.snapshot.loadError) return { rows: [], error: before.snapshot.loadError }
-  const key = (r: PobEngineGroupRow) => `${r.group}:${r.activeSkill}`
   const usable = (r: PobEngineGroupRow) => !r.loadError && r.enabled !== false && typeof r.skill === 'string' && r.skill !== '' && r.skill !== '?'
-  const was = new Map(before.groups.rows.filter(usable).map((r) => [key(r), r]))
-  const rows: DamageChange[] = []
-  for (const r of after.groups.rows.filter(usable)) {
-    const b = was.get(key(r))
-    if (!b) continue
-    const x = rowDamage(b)
-    const y = rowDamage(r)
-    if (!(x > 0) && !(y > 0)) continue
-    rows.push({ skill: r.skill!, before: x, after: y, pct: x > 0 ? ((y - x) / x) * 100 : null })
+  // A skill is itself within its group: the engine's rows carry no stable skill id, and an item can grant another
+  // skill in the same place.
+  const byIdentity = (res: PobEngineResult) => {
+    const out = new Map<string, PobEngineGroupRow[]>()
+    for (const r of res.groups.rows.filter(usable)) {
+      const key = `${r.group}:${r.skill}`
+      out.set(key, [...(out.get(key) ?? []), r])
+    }
+    return out
   }
-  rows.sort((a, b) => b.before - a.before || a.skill.localeCompare(b.skill))
+  // A group PoB failed on says nothing about its skills. One it no longer keeps is the item's grant gone.
+  const failed = new Set(after.groups.rows.filter((r) => r.loadError && !r.loadError.startsWith('PoB kept no group')).map((r) => r.group))
+  const was = byIdentity(before)
+  const now = byIdentity(after)
+  const rows: DamageChange[] = []
+  for (const key of new Set([...was.keys(), ...now.keys()])) {
+    const a = was.get(key) ?? []
+    const b = now.get(key) ?? []
+    const { group, skill } = (a[0] ?? b[0])!
+    if (failed.has(group)) continue
+    const damage = [...a, ...b].map(rowDamage)
+    if (!damage.some((d) => d > 0)) continue
+    if (a.length > 1 || b.length > 1) {
+      // Several of one name: only an identical set of figures can be read without guessing which is which.
+      const values = (l: PobEngineGroupRow[]) => l.map(rowDamage).sort((x, y) => x - y)
+      if (values(a).join() === values(b).join()) for (const v of values(a)) rows.push({ skill: skill!, before: v, after: v, pct: v > 0 ? 0 : null })
+      else rows.push({ skill: skill!, before: null, after: null, pct: null, ambiguous: true })
+      continue
+    }
+    const x = a[0] ? rowDamage(a[0]) : null
+    const y = b[0] ? rowDamage(b[0]) : null
+    // A new or lost skill with no damage is nothing to show.
+    if (!((x ?? 0) > 0) && !((y ?? 0) > 0)) continue
+    rows.push({ skill: skill!, before: x, after: y, pct: x !== null && y !== null && x > 0 ? ((y - x) / x) * 100 : null })
+  }
+  // Additions, removals and unpaired names first: the page shows only the first few rows.
+  const replaced = (r: DamageChange) => Number(r.before === null || r.after === null)
+  rows.sort((a, b) => replaced(b) - replaced(a) || (b.before ?? 0) - (a.before ?? 0) || a.skill.localeCompare(b.skill))
   return { rows, error: null }
 }

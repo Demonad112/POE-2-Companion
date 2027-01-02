@@ -170,7 +170,7 @@ export function usePobEngine(code: string | null, declaredTree: string | null = 
     const viaServer = () => {
       where = 'server'
       if (live()) set({ status: 'loading', where: 'server' })
-      return fetchPobEngine(engineCode, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal: ctrl.signal })
+      return fetchPobEngine(engineCode, { baseUrl: POB_ENGINE_BASE, fetch: (i, init) => fetch(i, init), signal: ctrl.signal, expectedCommit: ENGINE_POB_COMMIT })
     }
     // The pasted code stays the status key and the character; this copy of it is only what the engine calculates.
     let engineCode = code

@@ -179,7 +179,23 @@ function resistanceRow(type: Exclude<DamageType, 'physical'>, p: ComparableAnaly
   return row(type, RES_LABEL[type], 'percent', mine.side, theirs.side, { group: 'outcome', reason })
 }
 
-/** The calculation settings that change a DPS figure, as one comparable string. Null when they are not known. */
+const differ = (a: string | null | undefined, b: string | null | undefined): boolean => !!a && !!b && a !== b
+
+/** Why two sides' settings don't let their damage be compared, or null when they match. */
+function settingsGap(a: PobConfig | null | undefined, b: PobConfig | null | undefined): string | null {
+  const pc = dpsConfigSignature(a)
+  const rc = dpsConfigSignature(b)
+  const x = a?.settings
+  const y = b?.settings
+  if (pc === null || rc === null || !x || !y) return 'Calculation settings are unknown for one side, so the damage is not comparable.'
+  const names = [...new Set([...Object.keys(x), ...Object.keys(y)])]
+  if (pc !== rc || names.some((k) => k in x && k in y && x[k] !== y[k])) return 'Calculated with different settings (enemy, buffs or conditions).'
+  const oneSided = names.filter((k) => !(k in x && k in y))
+  if (oneSided.some((k) => k.startsWith('enemy'))) return 'Only one side records an enemy setting, so the damage is not comparable.'
+  return oneSided.length ? 'Calculated with different settings (enemy, buffs or conditions).' : null
+}
+
+/** The named settings that change a DPS figure, as one comparable string. Null when they are not known. */
 export function dpsConfigSignature(config: PobConfig | null | undefined): string | null {
   if (!config) return null
   const conditions = [...config.conditionals, ...config.unlabelledConditionals].sort()
@@ -206,13 +222,8 @@ function dpsRow(p: ComparableAnalysis, r: ComparableAnalysis): ComparisonRow {
     if (ps.name !== rs.name) notComparable = 'Different main skills, so the damage is not comparable.'
     else if (headlineDps(ps)?.includesDot !== headlineDps(rs)?.includesDot) notComparable = 'One side is damage over time and the other is hits.'
     else if (ps.provenance !== rs.provenance) notComparable = 'Calculated by different sources, so the damage is not comparable.'
-    else if (pv !== null && rv !== null && pv !== rv) notComparable = 'Calculated by different Path of Building versions.'
-    else {
-      const pc = dpsConfigSignature(p.pobConfig)
-      const rc = dpsConfigSignature(r.pobConfig)
-      if (pc === null || rc === null) notComparable = 'Calculation settings are unknown for one side, so the damage is not comparable.'
-      else if (pc !== rc) notComparable = 'Calculated with different settings (enemy, buffs or conditions).'
-    }
+    else if (differ(pv, rv) || differ(p.engine?.pinCommit, r.engine?.pinCommit)) notComparable = 'Calculated by different Path of Building versions.'
+    else notComparable = settingsGap(p.pobConfig, r.pobConfig)
   }
   return row('mainSkillDps', 'Main skill DPS', 'dps', mine, theirs, { group: 'outcome', notComparable })
 }

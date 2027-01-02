@@ -21,6 +21,7 @@ const config = (over: Partial<PobConfig> = {}): PobConfig => ({
   conditionals: [],
   unlabelledConditionals: [],
   multipliers: [],
+  settings: {},
   ...over,
 })
 
@@ -158,6 +159,39 @@ describe('buildComparison', () => {
       expect(dps({}, { primary: skill('Spark', 1, 'pob-calc') }).reason).toMatch(/different sources/)
       expect(dps({ pobVersion: '0.25.0' }, { pobVersion: '0.26.0' }).reason).toMatch(/Path of Building versions/)
       expect(dps({ pobVersion: '0.25.0' }, {}).status).toBe('compared')
+    })
+
+    const withSettings = (settings: Record<string, string>) => ({ pobConfig: config({ settings }) })
+
+    it('compares equivalent settings and withholds armour 0 against 10,000, keeping both readings', () => {
+      expect(dps(withSettings({ enemyArmour: '10000' }), withSettings({ enemyArmour: '10000' })).status).toBe('compared')
+      const r = dps(withSettings({ enemyArmour: '0' }), withSettings({ enemyArmour: '10000' }))
+      expect(r).toMatchObject({ status: 'notComparable', delta: null })
+      expect(r.reason).toMatch(/different settings/)
+      expect(r.personal.value).not.toBeNull()
+      expect(r.reference.value).not.toBeNull()
+    })
+
+    it('withholds it when only one side records an enemy setting, an explicit zero included', () => {
+      expect(dps(withSettings({ enemyEvasion: '0' }), withSettings({})).reason).toMatch(/only one side records/i)
+      expect(dps(withSettings({}), withSettings({ customMods: '10% more Damage' })).reason).toMatch(/different settings/)
+    })
+
+    it('withholds it when a side’s settings are unknown', () => {
+      expect(dps({}, { pobConfig: config({ settings: null }) }).reason).toMatch(/unknown for one side/)
+    })
+
+    it('withholds it across full commits of one version', () => {
+      const engine = (pinCommit: string | null) => ({ engine: { pobVersion: '0.28.1', pinCommit } }) as never
+      const a = { ...analysis(), ...(engine('a'.repeat(40)) as object) }
+      const b = { ...analysis(), ...(engine('b'.repeat(40)) as object) }
+      expect(by(buildComparison(a, b)).mainSkillDps.reason).toMatch(/Path of Building versions/)
+      expect(by(buildComparison(a, { ...analysis(), ...(engine(null) as object) })).mainSkillDps.status).toBe('compared')
+    })
+
+    it('never leads with a DPS difference it withheld', () => {
+      const rows = buildComparison(analysis({ pobConfig: config({ settings: { enemyArmour: '0' } }) }), analysis({ primary: skill('Spark', 900_000), pobConfig: config({ settings: { enemyArmour: '10000' } }) }))
+      expect(comparisonVerdict(rows).metric).not.toBe('mainSkillDps')
     })
 
     it('is missing, not zero, when a side has no hit skill', () => {

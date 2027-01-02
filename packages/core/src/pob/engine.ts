@@ -74,6 +74,8 @@ export interface EngineAgreement {
 /** Summary of what the engine added, for the analysis and the page. */
 export interface EngineNote {
   pobVersion: string | null
+  /** The engine's full PoB2 commit; absent or null when it did not say. */
+  pinCommit?: string | null
   /** Null when the engine could not load the build. */
   agreement: EngineAgreement | null
   /** Skill damage entries added from the engine. */
@@ -150,7 +152,7 @@ export function applyPobEngine(
   engine: PobEngineResult,
 ): { model: CharModel; note: EngineNote } {
   const loadError = engine.snapshot.loadError ?? null
-  const note: EngineNote = { pobVersion: engine.pobVersion ?? null, agreement: null, skillsAdded: 0, splitsAdded: 0, loadError }
+  const note: EngineNote = { pobVersion: engine.pobVersion ?? null, pinCommit: engine.pinCommit ?? null, agreement: null, skillsAdded: 0, splitsAdded: 0, loadError }
   if (loadError) return { model, note }
   note.agreement = engineAgreement(codeStats, engine)
 
@@ -266,7 +268,12 @@ export class PobEngineError extends Error {
 /** Ask the engine service at `baseUrl` to calculate a code. */
 export async function fetchPobEngine(
   code: string,
-  { baseUrl, fetch: fetchImpl, signal }: { baseUrl: string; fetch: typeof fetch; signal?: AbortSignal },
+  {
+    baseUrl,
+    fetch: fetchImpl,
+    signal,
+    expectedCommit,
+  }: { baseUrl: string; fetch: typeof fetch; signal?: AbortSignal; /** The PoB2 commit the answer must name. */ expectedCommit?: string },
 ): Promise<PobEngineResult> {
   let res: Response
   try {
@@ -292,5 +299,10 @@ export async function fetchPobEngine(
     const retry = Number(res.headers.get('retry-after'))
     throw new PobEngineError(typeof msg === 'string' ? msg : `The PoB engine answered ${res.status}.`, res.status, Number.isFinite(retry) && retry > 0 ? retry : null)
   }
-  return parsePobEngineResult(body)
+  const result = parsePobEngineResult(body)
+  // The service's answer shape carries `pinCommit`; one that doesn't can't be shown to match.
+  if (expectedCommit && result.pinCommit !== expectedCommit) {
+    throw new PobEngineError('The PoB engine service runs another version.', res.status)
+  }
+  return result
 }
