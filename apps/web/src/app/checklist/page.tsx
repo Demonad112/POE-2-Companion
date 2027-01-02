@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from '@/lib/pageMeta'
+import { atlasClusters, memoryForks } from "@/data/atlasTree";
+import { campaignActs } from "@/data/campaign";
 import { benchmarkGates } from "@/data/benchmarks";
 import { commonMistakes } from "@/data/commonMistakes";
 import { ChecklistSection } from "@/components/checklist/ChecklistSection";
@@ -22,6 +24,13 @@ import { isShown } from "@/lib/visibleRows";
 export const metadata: Metadata = pageMeta('Progression Checklist', 'What to do next after the campaign, from your first map to the league quest chains. Tick steps as you go.')
 
 export default function ChecklistPage() {
+  const progressTitles = Object.fromEntries([
+    ...stepsByPhase.flatMap(({ steps }) => steps.map(({ id, title }) => [id, title])),
+    ...campaignActs.flatMap(({ steps }) => steps.map(({ id, title }) => [id, title])),
+    ...atlasClusters.map(({ id, name }) => [id, name]),
+    ...memoryForks.map(({ id, title }) => [id, title]),
+  ]);
+
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
@@ -74,7 +83,7 @@ export default function ChecklistPage() {
         </section>
       </div>
 
-      <ProgressTransfer />
+      <ProgressTransfer titles={progressTitles} />
     </div>
   );
 }

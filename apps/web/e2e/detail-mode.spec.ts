@@ -46,6 +46,7 @@ test('Basic/Pro carries across Start and Builds', async ({ page }) => {
 
   await page.goto('start/')
   await toggle.getByRole('button', { name: 'Basic' }).click()
+  await expect(toggle.getByRole('button', { name: 'Basic' })).toHaveAttribute('aria-pressed', 'true')
   await page.goto('builds/')
   await expect(page.getByTestId('build-evidence-note')).toHaveCount(0)
 })

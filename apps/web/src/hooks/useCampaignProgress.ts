@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { toggleStep } from "@/lib/campaignSlice";
+import { setStepDone } from "@/lib/campaignSlice";
 import { usePersistedState } from "./usePersistedState";
 
 /** Campaign step ticks. Own slice of the saved state, so endgame checklist counts never include them. */
@@ -10,7 +10,7 @@ export function useCampaignProgress() {
   const doneStepIds = state.campaign?.doneStepIds;
   /** In tick order, newest last. */
   const done = useMemo(() => new Set(doneStepIds ?? []), [doneStepIds]);
-  const toggle = useCallback((id: string) => setState((prev) => toggleStep(prev, id)), [setState]);
+  const setDone = useCallback((id: string, checked: boolean) => setState((prev) => setStepDone(prev, id, checked)), [setState]);
 
-  return { done, toggle };
+  return { done, setDone };
 }

@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { usePersistedState } from "./usePersistedState";
 import { atlasClusters, memoryForks } from "@/data/atlasTree";
-import { countIn } from "@/lib/progressCount";
+import { countIn, setChecked } from "@/lib/progressCount";
 import { isShown } from "@/lib/visibleRows";
 
 const SHOWN_IDS = [...atlasClusters, ...memoryForks].filter(isShown).map((n) => n.id);
@@ -12,33 +12,21 @@ export function useAtlasProgress() {
   const { state, setState } = usePersistedState();
   const { allocatedClusterIds, allocatedForkIds } = state.atlas;
 
-  const toggleCluster = useCallback(
-    (clusterId: string) => {
-      setState((prev) => {
-        const set = new Set(prev.atlas.allocatedClusterIds);
-        if (set.has(clusterId)) set.delete(clusterId);
-        else set.add(clusterId);
-        return {
-          ...prev,
-          atlas: { ...prev.atlas, allocatedClusterIds: Array.from(set) },
-        };
-      });
-    },
+  const setClusterAllocated = useCallback(
+    (clusterId: string, checked: boolean) => setState((prev) => {
+      const ids = prev.atlas.allocatedClusterIds;
+      const next = setChecked(ids, clusterId, checked);
+      return next === ids ? prev : { ...prev, atlas: { ...prev.atlas, allocatedClusterIds: next } };
+    }),
     [setState]
   );
 
-  const toggleFork = useCallback(
-    (forkId: string) => {
-      setState((prev) => {
-        const set = new Set(prev.atlas.allocatedForkIds);
-        if (set.has(forkId)) set.delete(forkId);
-        else set.add(forkId);
-        return {
-          ...prev,
-          atlas: { ...prev.atlas, allocatedForkIds: Array.from(set) },
-        };
-      });
-    },
+  const setForkAllocated = useCallback(
+    (forkId: string, checked: boolean) => setState((prev) => {
+      const ids = prev.atlas.allocatedForkIds;
+      const next = setChecked(ids, forkId, checked);
+      return next === ids ? prev : { ...prev, atlas: { ...prev.atlas, allocatedForkIds: next } };
+    }),
     [setState]
   );
 
@@ -63,8 +51,8 @@ export function useAtlasProgress() {
     allocationTotal === 0 ? 0 : Math.round((allocatedCount / allocationTotal) * 100);
 
   return {
-    toggleCluster,
-    toggleFork,
+    setClusterAllocated,
+    setForkAllocated,
     isClusterAllocated,
     isForkAllocated,
     allocationPercent,

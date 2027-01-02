@@ -8,7 +8,7 @@ import { useAtlasProgress } from "@/hooks/useAtlasProgress";
 import { ShowOnTreeButton, useAtlasMap } from "./AtlasMapContext";
 
 export function MemoryForkBranch({ fork }: { fork: MemoryFork }) {
-  const { isForkAllocated, toggleFork } = useAtlasProgress();
+  const { isForkAllocated, setForkAllocated } = useAtlasProgress();
   const allocated = isForkAllocated(fork.id);
   const { current } = useAtlasMap();
 
@@ -31,7 +31,7 @@ export function MemoryForkBranch({ fork }: { fork: MemoryFork }) {
           <input
             type="checkbox"
             checked={allocated}
-            onChange={() => toggleFork(fork.id)}
+            onChange={(event) => setForkAllocated(fork.id, event.currentTarget.checked)}
             aria-label={`Allocated ${fork.title}`}
             className="size-4"
           />

@@ -20,7 +20,7 @@ export function NextStepCard({
   steps: StepSummary[];
   onChecklistPage?: boolean;
 }) {
-  const { completedStepIds, toggleStep, isActionItemComplete, toggleActionItem } =
+  const { completedStepIds, setStepComplete, isActionItemComplete, setActionItemComplete } =
     useChecklistActions();
   const done = new Set(completedStepIds);
   const step = steps.find((s) => !done.has(s.id)) ?? null;
@@ -76,7 +76,7 @@ export function NextStepCard({
             const done = isActionItemComplete(key);
             return (
               <li key={key}>
-                <CircleToggle done={done} onToggle={() => toggleActionItem(key)} className="text-sm">
+                <CircleToggle done={done} onToggle={() => setActionItemComplete(key, !done)} className="text-sm">
                   <span className={done ? "text-ink-mute line-through" : "text-ink-dim"}>{item}</span>
                 </CircleToggle>
               </li>
@@ -104,7 +104,7 @@ export function NextStepCard({
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button variant="primary" onClick={() => toggleStep(step.id)}>
+        <Button variant="primary" onClick={() => setStepComplete(step.id, true)}>
           ✓ Mark done
         </Button>
         {onChecklistPage ? (

@@ -10,7 +10,7 @@ export { actionItemKey } from "./useChecklistActions";
 
 export function useChecklistState() {
   const { state, setState } = usePersistedState();
-  const { completedStepIds, toggleStep, toggleActionItem, isActionItemComplete } =
+  const { completedStepIds, setStepComplete, setActionItemComplete, isActionItemComplete } =
     useChecklistActions();
   const {
     hideCompleted = false,
@@ -52,8 +52,8 @@ export function useChecklistState() {
   const completionPercent = totalSteps === 0 ? 0 : Math.round((completedCount / totalSteps) * 100);
 
   return {
-    toggleStep,
-    toggleActionItem,
+    setStepComplete,
+    setActionItemComplete,
     isStepComplete,
     isActionItemComplete,
     completionPercent,

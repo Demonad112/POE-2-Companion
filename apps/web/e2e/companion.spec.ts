@@ -74,7 +74,9 @@ test.describe('companion', () => {
   test('a player with only Campaign ticks is sent to their next Campaign step', async ({ page }) => {
     await seen(page, { tip: false })
     await page.goto('campaign/')
-    await page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ }).click()
+    const beira = page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ })
+    await beira.click()
+    await expect(beira).toHaveAttribute('aria-pressed', 'true')
     await page.goto('')
     await launcher(page).click()
     await expect(bubble(page)).toContainText('Next: Kill The Crowbell in the Hunting Grounds.')

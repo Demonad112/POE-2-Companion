@@ -89,7 +89,7 @@ function idsFor(atlas: AtlasTree, names: string[]): number[] {
 
 export function AtlasMapProvider({ children }: { children: ReactNode }) {
   const atlasState = useAtlasTree()
-  const { isClusterAllocated, isForkAllocated, toggleCluster, toggleFork, allocatedCount } = useAtlasProgress()
+  const { isClusterAllocated, isForkAllocated, setClusterAllocated, setForkAllocated, allocatedCount } = useAtlasProgress()
   const [request, setRequest] = useState<FocusRequest | null>(null)
   const [tab, setTabRaw] = useState<AtlasTab>('path')
   const [selected, setSelected] = useState<string | null>(null)
@@ -161,9 +161,9 @@ export function AtlasMapProvider({ children }: { children: ReactNode }) {
   const tick = useCallback(() => {
     if (!current) return
     setRequest(null)
-    if (current.kind === 'cluster') toggleCluster(current.id)
-    else toggleFork(current.id)
-  }, [current, toggleCluster, toggleFork])
+    if (current.kind === 'cluster') setClusterAllocated(current.id, !isClusterAllocated(current.id))
+    else setForkAllocated(current.id, !isForkAllocated(current.id))
+  }, [current, isClusterAllocated, isForkAllocated, setClusterAllocated, setForkAllocated])
 
   const focus = useCallback((names: string[], label?: string) => {
     setRequest({ names, label: label ?? names.join(', '), nonce: Date.now() })

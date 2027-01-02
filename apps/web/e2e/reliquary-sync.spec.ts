@@ -25,6 +25,7 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   // We are on Campaign now: tick a reward there.
   const beira = page.locator('[data-campaign-step="campaign-a1-beira"]').getByRole('button', { name: /^Done:/ })
   await beira.click()
+  await expect(beira).toHaveAttribute('aria-pressed', 'true')
   await expectEverywhere(page, 1, ['0', '0', '0', 'Cold +10%'])
 
   // Claim a choice card on the Reliquary and pick its bonus.
@@ -34,8 +35,13 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   await sheet.getByRole('button', { name: /Stun Threshold/ }).click()
   await expect(sheet).toContainText('+25% Stun Threshold')
   await sheet.getByRole('button', { name: 'Claim card' }).click()
+  await expect(sheet).toBeHidden()
+  // Load another page first: a hash jump on this one can be rewritten away by the router after the sheet closes.
+  await page.goto('')
   await page.goto('reliquary/#campaign-a1-crowbell')
-  await page.getByRole('dialog', { name: 'The Crowbell' }).getByRole('button', { name: 'Claim card' }).click()
+  const crowbell = page.getByRole('dialog', { name: 'The Crowbell' })
+  await crowbell.getByRole('button', { name: 'Claim card' }).click()
+  await expect(crowbell).toBeHidden()
   await expectEverywhere(page, 3, ['+2', '0', '0', 'Cold +10%'])
 
   // The pick shows on Home's card and on the Campaign row.
@@ -48,5 +54,6 @@ test('one save: a tick on Campaign or the Reliquary changes the count, totals an
   // Its act is behind the next reward's, so the link opens it.
   await page.goto('campaign/#campaign-a1-beira')
   await beira.click()
+  await expect(beira).toHaveAttribute('aria-pressed', 'false')
   await expectEverywhere(page, 2, ['+2', '0', '0', '0'])
 })

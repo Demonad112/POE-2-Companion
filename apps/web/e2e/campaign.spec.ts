@@ -21,6 +21,7 @@ test('campaign shows the 1.0 rewards, with the Act 5 route folded under them, an
   await expect(page.locator('[data-checkpoint="resistance"]')).toContainText('Cold Resistance')
   const first = page.locator('[data-campaign-step]').first()
   await first.getByRole('button', { name: /^Done:/ }).click()
+  await expect(first.getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
   await page.reload()
   await expect(page.locator('[data-campaign-step]').first().getByRole('button', { name: /^Done:/ })).toHaveAttribute('aria-pressed', 'true')
 
@@ -166,6 +167,7 @@ test('the Act 5 route opens from one line, and its ticks are saved but not count
   await expect(route.locator('[data-route-reward]')).toHaveCount(4)
   const slums = page.locator('[data-campaign-step="campaign-a5-slums"]').getByRole('button', { name: /^Done:/ })
   await slums.click()
+  await expect(slums).toHaveAttribute('aria-pressed', 'true')
   await expect(act5).toContainText('0/4')
 
   // A link to a route zone opens its act and the closed route.

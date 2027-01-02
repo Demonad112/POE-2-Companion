@@ -36,6 +36,8 @@ An open book at `/reliquary/`, under More with Campaign as the current tab. Camp
 
 ## Checklist
 
+- Campaign, Checklist and Atlas share one browser save. Tabs with Web Locks take turns writing it. Browsers without Web Locks reread the latest save before each write, but simultaneous writes can still overwrite one another.
+
 - "Before your first map" shows confirmed facts only, and it is first under Reference. The first step is "Open your first map from the Ziggurat Refuge", because Campaign already ends at Doryani.
 - "Am I ready?" grades Mapping basics and the 3rd Ascendancy only: the level-85 and 5,000 life + ES pinnacle gates had no 1.0 source.
 - The Waystone planner restates the Waystone engine step (magic below T6, then alchemy and stop at 5 modifiers), with glossary terms. Basic shows all three Atlas rules.

@@ -15,7 +15,7 @@ const LONG = 120;
 
 /** `num` is the shown position, which matches the map's route number once hidden clusters are skipped. */
 export function ClusterNode({ cluster, num }: { cluster: AtlasCluster; num?: number }) {
-  const { isClusterAllocated, toggleCluster } = useAtlasProgress();
+  const { isClusterAllocated, setClusterAllocated } = useAtlasProgress();
   const allocated = isClusterAllocated(cluster.id);
   const { current } = useAtlasMap();
   const isCurrent = current?.id === cluster.id;
@@ -39,7 +39,7 @@ export function ClusterNode({ cluster, num }: { cluster: AtlasCluster; num?: num
           <input
             type="checkbox"
             checked={allocated}
-            onChange={() => toggleCluster(cluster.id)}
+            onChange={(event) => setClusterAllocated(cluster.id, event.currentTarget.checked)}
             aria-label={`Allocated ${cluster.name}`}
             className="size-4"
           />

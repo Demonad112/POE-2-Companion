@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { setChecked } from "@/lib/progressCount";
 import { usePersistedState } from "./usePersistedState";
 
 export function actionItemKey(stepId: string, index: number) {
@@ -16,36 +17,21 @@ export function useChecklistActions() {
   const { state, setState } = usePersistedState();
   const { completedStepIds, completedActionItemKeys } = state.checklist;
 
-  const toggleStep = useCallback(
-    (stepId: string) => {
-      setState((prev) => {
-        const set = new Set(prev.checklist.completedStepIds);
-        if (set.has(stepId)) set.delete(stepId);
-        else set.add(stepId);
-        return {
-          ...prev,
-          checklist: { ...prev.checklist, completedStepIds: Array.from(set) },
-        };
-      });
-    },
+  const setStepComplete = useCallback(
+    (stepId: string, checked: boolean) => setState((prev) => {
+      const ids = prev.checklist.completedStepIds;
+      const next = setChecked(ids, stepId, checked);
+      return next === ids ? prev : { ...prev, checklist: { ...prev.checklist, completedStepIds: next } };
+    }),
     [setState]
   );
 
-  const toggleActionItem = useCallback(
-    (key: string) => {
-      setState((prev) => {
-        const set = new Set(prev.checklist.completedActionItemKeys);
-        if (set.has(key)) set.delete(key);
-        else set.add(key);
-        return {
-          ...prev,
-          checklist: {
-            ...prev.checklist,
-            completedActionItemKeys: Array.from(set),
-          },
-        };
-      });
-    },
+  const setActionItemComplete = useCallback(
+    (key: string, checked: boolean) => setState((prev) => {
+      const ids = prev.checklist.completedActionItemKeys;
+      const next = setChecked(ids, key, checked);
+      return next === ids ? prev : { ...prev, checklist: { ...prev.checklist, completedActionItemKeys: next } };
+    }),
     [setState]
   );
 
@@ -54,5 +40,5 @@ export function useChecklistActions() {
     [completedActionItemKeys]
   );
 
-  return { completedStepIds, toggleStep, toggleActionItem, isActionItemComplete };
+  return { completedStepIds, setStepComplete, setActionItemComplete, isActionItemComplete };
 }

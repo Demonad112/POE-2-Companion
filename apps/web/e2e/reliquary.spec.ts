@@ -16,6 +16,7 @@ test('claiming the next card moves to the one after it, and survives a reload', 
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(next).toHaveAttribute('data-next', 'campaign-a1-beira')
   await page.getByRole('button', { name: 'Claim Beira' }).click()
+  await expect(count(page)).toHaveText('1 of 26 claimed')
 
   await page.reload()
   await expect(count(page)).toHaveText('1 of 26 claimed')
@@ -125,6 +126,7 @@ test('the hand holds every claimed card: the arrow keys raise them one by one, a
   await page.getByRole('button', { name: 'Edit claimed cards' }).click()
   for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Claim every card in Act ${n}` }).click()
   await page.keyboard.press('Escape')
+  await expect(count(page)).toHaveText('14 of 26 claimed')
   await page.reload()
   const hand = page.getByRole('region', { name: 'Your claimed cards' })
   const cards = hand.getByRole('list', { name: 'Claimed cards, newest last' }).getByRole('button')

@@ -18,7 +18,7 @@ type View = ({ kind: "card" } & OpenCard) | { kind: "totals" } | { kind: "missed
 
 export function ReliquaryPage() {
   const reliquary = useReliquary();
-  const { lit, picks, totals, toggle, setPick, claim, reset, undo } = reliquary;
+  const { lit, picks, totals, setDone, setPick, claim, reset, undo } = reliquary;
   const [act, setAct] = useState<Act | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [raisedId, setRaisedId] = useState<string | null>(null);
@@ -57,16 +57,18 @@ export function ReliquaryPage() {
   };
   const editCards = () => setView({ kind: "totals" });
   /** `from` is the lead card when Claim was pressed beside it: it flies to the hand. */
-  const claimOne = (card: ReliquaryCardData, from?: HTMLElement | null) => {
-    const after = new Set([...lit, card.id]);
-    const won = actDone(card.act, after);
-    const land = from && !won ? liftCard(from, card.id) : null;
-    claim([card.id]);
+  const claimOne = async (card: ReliquaryCardData, from?: HTMLElement | null) => {
+    const land = from ? liftCard(from, card.id) : null;
+    const result = await claim([card.id]);
+    if (!result.ok) return;
+    const won = actDone(card.act, new Set(result.state.campaign?.doneStepIds));
+    const before = new Set(result.before.campaign?.doneStepIds);
     setAct(null);
-    setDid({ text: `${card.name} claimed`, note: claimChange(card, lit, picks), land: !land && !cardsStill() });
+    if (!before.has(card.id)) {
+      setDid({ text: `${card.name} claimed`, note: claimChange(card, before, result.before.campaign?.picks ?? {}), land: !land && !cardsStill() });
+      if (land && !won) requestAnimationFrame(land);
+    }
     close();
-    // By the next frame the card has its place in the hand.
-    if (land) requestAnimationFrame(land);
     if (won) setView({ kind: "win", act: card.act });
   };
   const go = (card: ReliquaryCardData) => (openPicks(card, picks[card.id]) ? openCard(card, { from: lead.current ?? undefined, back: true }) : claimOne(card, lead.current));
@@ -125,9 +127,8 @@ export function ReliquaryPage() {
             <button
               type="button"
               className="btn"
-              onClick={() => {
-                undo();
-                setDid(null);
+              onClick={async () => {
+                if ((await undo()).ok) setDid(null);
               }}
             >
               Undo
@@ -148,8 +149,8 @@ export function ReliquaryPage() {
           lit={lit}
           picks={picks}
           onClaim={(id) => claimOne(RELIQUARY_CARDS.find((c) => c.id === id)!)}
-          onUnclaim={(id) => {
-            toggle(id);
+          onUnclaim={async (id) => {
+            if (!(await setDone(id, false)).ok) return;
             setDid(null);
             close();
           }}
@@ -161,13 +162,13 @@ export function ReliquaryPage() {
       {view?.kind === "totals" ? (
         <TotalsSheet
           reliquary={reliquary}
-          onClaimAct={(a) => {
-            claim(actCards(a).map((c) => c.id));
+          onClaimAct={async (a) => {
+            if (!(await claim(actCards(a).map((c) => c.id))).ok) return;
             setAct(null);
             setDid({ text: `Act ${a} claimed`, note: actGains(a), land: !cardsStill() });
           }}
-          onReset={() => {
-            reset();
+          onReset={async () => {
+            if (!(await reset()).ok) return;
             setAct(null);
             setDid({ text: "All cards cleared" });
             close();

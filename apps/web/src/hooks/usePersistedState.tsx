@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useMemo,
   useSyncExternalStore,
@@ -18,7 +17,7 @@ import type { PersistedState } from "@/lib/types";
 
 interface PersistedStateContextValue {
   state: PersistedState;
-  setState: (updater: (prev: PersistedState) => PersistedState) => void;
+  setState: typeof setPersistedState;
 }
 
 const PersistedStateContext = createContext<PersistedStateContextValue | null>(
@@ -32,14 +31,7 @@ export function PersistedStateProvider({ children }: { children: ReactNode }) {
   // needed, and no hydration mismatch.
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const setState = useCallback(
-    (updater: (prev: PersistedState) => PersistedState) => {
-      setPersistedState(updater);
-    },
-    []
-  );
-
-  const value = useMemo(() => ({ state, setState }), [state, setState]);
+  const value = useMemo(() => ({ state, setState: setPersistedState }), [state]);
 
   return (
     <PersistedStateContext.Provider value={value}>

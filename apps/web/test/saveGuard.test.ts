@@ -34,18 +34,32 @@ beforeEach(() => vi.resetModules());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("a refused save", () => {
-  it("keeps the change on screen and reports it", async () => {
+  it("keeps the saved state on screen and reports the refusal", async () => {
     const { main, guard } = await load(fakeStorage({}, true));
     const failed = vi.fn();
     guard.subscribeSaveFailed(failed);
-    main.setPersistedState(tick);
-    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["s1"]);
+    expect(await main.setPersistedState(tick)).toMatchObject({ ok: false });
+    expect(main.getSnapshot().checklist.completedStepIds).toEqual([]);
     expect(guard.saveFailed()).toBe(true);
     await Promise.resolve();
     expect(failed).toHaveBeenCalledTimes(1);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     await Promise.resolve();
     expect(failed).toHaveBeenCalledTimes(1); // one warning, not one per save
+  });
+
+  it("does not write from a cached snapshot when the browser blocks a fresh read", async () => {
+    const saved = '{"checklist":{"completedStepIds":["earlier"]}}';
+    const storage = fakeStorage({ [KEY]: saved });
+    const getItem = storage.getItem;
+    const { main, guard } = await load(storage);
+    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["earlier"]);
+    storage.getItem = () => { throw new DOMException("blocked", "SecurityError"); };
+    expect(await main.setPersistedState(tick)).toMatchObject({ ok: false });
+    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["earlier"]);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(guard.saveFailed()).toBe(true);
+    storage.getItem = getItem;
   });
 
   it("is reported for the other stores too", async () => {
@@ -58,7 +72,7 @@ describe("a refused save", () => {
 
   it("is not reported when saving works", async () => {
     const { main, guard } = await load(fakeStorage());
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(guard.saveFailed()).toBe(false);
   });
 });
@@ -67,7 +81,7 @@ describe("unreadable saved data", () => {
   it.each(["{not json", "[1,2]", '"text"'])("is copied once before it is replaced: %s", async (raw) => {
     const storage = fakeStorage({ [KEY]: raw });
     const { main } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.get(COPY)).toBe(raw);
     expect(storage.data.get(KEY)).not.toBe(raw);
     expect(storage.setItem.mock.calls.filter(([k]) => k === COPY)).toHaveLength(1);
@@ -76,7 +90,7 @@ describe("unreadable saved data", () => {
   it("never overwrites an existing copy", async () => {
     const storage = fakeStorage({ [KEY]: "{newer junk", [COPY]: "{first" });
     const { main } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.get(COPY)).toBe("{first");
   });
 
@@ -87,9 +101,9 @@ describe("unreadable saved data", () => {
     });
     storage.setItem.mockImplementation((k, v) => void storage.data.set(k, v));
     const { main, guard } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.get(KEY)).toBe("{not json");
-    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["s1"]);
+    expect(main.getSnapshot().checklist.completedStepIds).toEqual([]);
     expect(guard.saveFailed()).toBe(true);
   });
 
@@ -106,7 +120,7 @@ describe("unreadable saved data", () => {
   it("makes no copy of data it can read", async () => {
     const storage = fakeStorage({ [KEY]: '{"checklist":{"completedStepIds":["a"]}}' });
     const { main } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.has(COPY)).toBe(false);
   });
 });
@@ -143,7 +157,7 @@ describe("saved data with a damaged part", () => {
     const raw = JSON.stringify(save);
     const storage = fakeStorage({ [KEY]: raw });
     const { main, guard } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.get(COPY)).toBe(raw);
     expect(storage.data.get(KEY)).not.toBe(raw);
     expect(guard.saveFailed()).toBe(false);
@@ -156,9 +170,9 @@ describe("saved data with a damaged part", () => {
       throw new DOMException("full", "QuotaExceededError");
     });
     const { main, guard } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.get(KEY)).toBe(raw);
-    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["a", "s1"]);
+    expect(main.getSnapshot().checklist.completedStepIds).toEqual(["a"]);
     expect(guard.saveFailed()).toBe(true);
   });
 
@@ -172,14 +186,14 @@ describe("saved data with a damaged part", () => {
   ])("is not what this is: %s", async (_what, save) => {
     const storage = fakeStorage({ [KEY]: JSON.stringify(save) });
     const { main } = await load(storage);
-    main.setPersistedState(tick);
+    await main.setPersistedState(tick);
     expect(storage.data.has(COPY)).toBe(false);
   });
 
   it("is not what a full save this version wrote looks like", async () => {
     const storage = fakeStorage();
     const { main } = await load(storage);
-    main.setPersistedState((s) => ({
+    await main.setPersistedState((s) => ({
       ...tick(s),
       character: { snapshots: [{ ...row, schema: 2 }] },
       farm: { loadouts: {}, current: "abyss-amanamu", view: "full" },
@@ -190,7 +204,7 @@ describe("saved data with a damaged part", () => {
     const raw = storage.data.get(KEY)!;
     const again = fakeStorage({ [KEY]: raw });
     const second = await load(again);
-    second.main.setPersistedState(tick);
+    await second.main.setPersistedState(tick);
     expect(again.data.has(COPY)).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { setChecked } from "@/lib/progressCount";
 import type { Picks, PersistedState } from "@/lib/types";
 
 /** Changes to the saved campaign slice. Pure. Each returns the state it was given when nothing changes. */
@@ -10,11 +11,10 @@ function withSlice(s: PersistedState, doneStepIds: string[], picks: Picks | unde
   return { ...s, campaign: { doneStepIds, ...(picks && Object.keys(picks).length > 0 ? { picks } : {}) } };
 }
 
-export function toggleStep(s: PersistedState, id: string): PersistedState {
+export function setStepDone(s: PersistedState, id: string, checked: boolean): PersistedState {
   const { doneStepIds, picks } = slice(s);
-  const set = new Set(doneStepIds);
-  if (!set.delete(id)) set.add(id);
-  return withSlice(s, [...set], picks);
+  const next = setChecked(doneStepIds, id, checked);
+  return next === doneStepIds ? s : withSlice(s, next, picks);
 }
 
 /** Picks option `option` in the card's group `group`; `null` clears it. */

@@ -5,8 +5,10 @@ import {
   buildExport,
   exportFileName,
   parseImport,
+  previewImport,
+  restoreProgress,
 } from "@/lib/progressTransfer";
-import { defaultState } from "@/lib/storage";
+import { createProgressStore, defaultState } from "@/lib/storage";
 import type { PersistedState } from "@/lib/types";
 
 const state = (over: Partial<PersistedState> = {}): PersistedState => ({
@@ -158,5 +160,82 @@ describe("campaign progress travels with the export", () => {
     const base = buildExport(state()).data;
     expect(parseImport(file({ ...base, campaign: { doneStepIds: [1] } })).ok).toBe(false);
     expect(parseImport(file({ ...base, campaign: { doneStepIds: [], extra: 1 } })).ok).toBe(false);
+  });
+});
+
+describe("confirming a restore", () => {
+  const initial = state({ campaign: { doneStepIds: ["campaign-old"], picks: { reward: [0, null] } } });
+  const incoming = parsed(file({
+    campaign: { doneStepIds: ["campaign-new"] },
+    checklist: { completedStepIds: ["b", "c"], completedActionItemKeys: [] },
+    atlas: { allocatedClusterIds: ["c2"], allocatedForkIds: [] },
+    dashboard: { lastQuizAnswers: {} },
+  }));
+
+  function store(refuse = false) {
+    let raw = JSON.stringify(initial);
+    const browser = {
+      localStorage: {
+        getItem: () => raw,
+        setItem: (_key: string, value: string) => {
+          if (refuse) throw new DOMException("full", "QuotaExceededError");
+          raw = value;
+        },
+      },
+    } as unknown as Window;
+    return createProgressStore(() => browser);
+  }
+
+  const preview = () => previewImport(initial, incoming);
+
+  it("shows added ticks and the progress Replace would remove or overwrite", () => {
+    expect(preview().merge.map(({ group, items }) => [group, items.map((item) => item.label)])).toEqual([
+      ["Campaign", ["1 campaign tick"]],
+      ["Checklist", ["1 completed step"]],
+      ["Atlas", ["1 cluster"]],
+    ]);
+    expect(preview().replace.map(({ group, items }) => [group, items.map((item) => item.label)])).toEqual([
+      ["Campaign", ["1 campaign tick", "1 bonus choice"]],
+      ["Checklist", ["1 completed step", "1 completed sub-step", "Highest Waystone tier", "Hide completed setting"]],
+      ["Atlas", ["1 cluster", "1 Memory Fork"]],
+      ["Other progress", ["1 quiz answer", "Pinned strategy", "Support gem tier"]],
+    ]);
+  });
+
+  it("refreshes Replace when a different tick would be cleared, even when the counts match", async () => {
+    const progress = store();
+    await progress.setPersistedState((prev) => ({ ...prev, atlas: { ...prev.atlas, allocatedClusterIds: ["other"] } }));
+    const result = await restoreProgress(progress.setPersistedState, incoming, "replace", preview());
+    expect(result.status).toBe("review");
+    expect(progress.getSnapshot().atlas.allocatedClusterIds).toEqual(["other"]);
+    if (result.status !== "review") throw new Error("Expected a fresh preview");
+    expect(await restoreProgress(progress.setPersistedState, incoming, "replace", result.preview)).toEqual({ status: "saved" });
+    expect(progress.getSnapshot().atlas.allocatedClusterIds).toEqual(["c2"]);
+  });
+
+  it("applies a reviewed Replace against the latest state when only untouched preferences changed", async () => {
+    const progress = store();
+    await progress.setPersistedState((prev) => ({ ...prev, prefs: { proDetail: false } }));
+    expect(await restoreProgress(progress.setPersistedState, incoming, "replace", preview())).toEqual({ status: "saved" });
+    expect(progress.getSnapshot().prefs?.proDetail).toBe(false);
+  });
+
+  it("leaves saved progress intact when the player cancels while waiting to commit", async () => {
+    const progress = store();
+    const cancel = new AbortController();
+    const queued: typeof progress.setPersistedState = async (updater) => {
+      await Promise.resolve();
+      return progress.setPersistedState(updater);
+    };
+    const pending = restoreProgress(queued, incoming, "replace", preview(), cancel.signal);
+    cancel.abort();
+    expect(await pending).toEqual({ status: "cancelled" });
+    expect(progress.getSnapshot().atlas.allocatedClusterIds).toEqual(["c1"]);
+  });
+
+  it("reports a refused write and leaves the saved progress visible", async () => {
+    const progress = store(true);
+    expect(await restoreProgress(progress.setPersistedState, incoming, "merge", preview())).toEqual({ status: "failed" });
+    expect(progress.getSnapshot().atlas.allocatedClusterIds).toEqual(["c1"]);
   });
 });

@@ -185,7 +185,9 @@ test.describe('atlas map panel', () => {
     // Before the fix only the bar's Tick cleared the focus; a row tick left the map frozen on it.
     // On phones the Map button opened the map view, so close it to reach the row, then open it again.
     await closeAtlasMap(page)
-    await page.getByRole('checkbox', { name: 'Allocated Edict\'s Aftermath' }).check()
+    const allocation = page.getByRole('checkbox', { name: "Allocated Edict's Aftermath" })
+    await allocation.click()
+    await expect(allocation).toBeChecked()
     await expect(atlasSteps(page)).toContainText('2 of 14')
     await expect(page.getByText('Showing Edict\'s Aftermath')).toHaveCount(0)
     await openAtlasMap(page)

@@ -18,7 +18,10 @@ test('home: a new player starts on the first Campaign card, and a tick moves the
 
   await next.getByRole('link', { name: 'Past the campaign? Start the checklist' }).click()
   await expect(page).toHaveURL(/\/checklist\/?$/)
+  const title = page.locator('#next-step-title')
+  const first = await title.textContent()
   await page.getByRole('button', { name: /Mark done/ }).click()
+  await expect(title).not.toHaveText(first!)
   await page.goto('')
   await expect(next.getByRole('heading', { level: 2 })).toHaveText('Know the three rules of the Atlas rush')
   await expect(next).toContainText(/Checklist 1 \/ \d+/)
