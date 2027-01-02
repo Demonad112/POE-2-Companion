@@ -30,8 +30,13 @@ export default function CharacterBackup() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null)
   const snapshots = character.snapshots
-  // History keys are `account/name`; recents carry the name as typed.
-  const names = [...new Set([...recent.map((r) => r.name), ...snapshots.map((s) => s.key.slice(s.key.indexOf('/') + 1))])]
+  // One per history key (`account/name`), so two classes under one name are two characters.
+  const names = [
+    ...new Map([
+      ...snapshots.map((s) => [s.key, s.key.slice(s.key.indexOf('/') + 1)] as const),
+      ...recent.map((r) => [r.key, r.name] as const),
+    ]).values(),
+  ]
   const empty = !snapshots.length && !recent.length
   const preview = pending && { history: mergeSnapshots(snapshots, pending.snapshots), recent: mergeRecent(recent, pending.recent) }
   const full = preview ? preview.history.full + preview.recent.full : 0

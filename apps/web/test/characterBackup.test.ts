@@ -50,6 +50,12 @@ describe('character backup', () => {
     expect(mergeRecent([], parsed.data.recent)).toEqual({ rows: data.recent, added: 1, full: 0 })
   })
 
+  it('takes a profile link saved without its scheme, as the import box does', () => {
+    const url = 'poe.ninja/poe2/profile/Account-1234/runes/character/Bob'
+    const own = JSON.stringify(buildCharacterBackup({ snapshots: [], recent: [{ ...recent('Bob', 1), url }] }))
+    expect(parseCharacterBackup(own).ok).toBe(true)
+  })
+
   it('adds without replacing or removing what is here', () => {
     const own = [snapshot('pob-code/Bob', 2)]
     expect(mergeSnapshots(own, data.snapshots).rows.map((s) => s.at.slice(8, 10))).toEqual(['01', '02'])

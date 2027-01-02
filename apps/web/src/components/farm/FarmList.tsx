@@ -43,12 +43,28 @@ function AtlasLink({ strategy: s }: { strategy: (typeof rankedStrategies)[number
 export function FarmList() {
   const [mechanic, setMechanic] = useState<Mechanic | null>(null);
   const shown = strategiesFor(mechanic);
+  // Phones fold the filter behind one button (TASTE.md); from 981px it always shows.
+  const [open, setOpen] = useState(false);
   return (
     <section data-testid="farm-list" className="flex flex-col gap-3">
       <div className="flex justify-end">
         <DetailToggle />
       </div>
-      <div role="group" aria-label="Filter by mechanic" className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        className="btn btn-secondary self-start min-[981px]:hidden"
+        aria-expanded={open}
+        aria-controls="farm-filters"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {mechanic ? "Filters (1 active)" : "Filters"}
+      </button>
+      <div
+        id="farm-filters"
+        role="group"
+        aria-label="Filter by mechanic"
+        className={`${open ? "flex" : "hidden min-[981px]:flex"} flex-wrap gap-2`}
+      >
         {[null, ...FARM_MECHANICS].map((m) => (
           <button
             key={m ?? "all"}

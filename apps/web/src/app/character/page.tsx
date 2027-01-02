@@ -53,13 +53,13 @@ const CharacterResults = dynamic(() => loadResults().then((m) => m.CharacterResu
 })
 
 // Shown once Compare is chosen.
+const CharacterBackup = dynamic(() => import('@/components/character/CharacterBackup'), { ssr: false })
 const ComparePanel = dynamic(() => import('@/components/character/ComparePanel').then((m) => m.ComparePanel), {
   ssr: false,
   loading: () => <Skeleton />,
 })
 
 /** How long Top 3 waits for the ladder sample once the tiers and the tree are in. It then lands as one more run. */
-const CharacterBackup = dynamic(() => import('@/components/character/CharacterBackup'), { ssr: false })
 const LADDER_GRACE_MS = 600
 /** An `?import=` link opened while poe.ninja blocks URL imports: the fetch cannot work, so say what to ask for. */
 /** A `/character/<id>` short link whose share is gone (30 days unused), never existed, or whose API did not answer. */

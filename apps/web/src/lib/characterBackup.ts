@@ -3,7 +3,7 @@
  * A file is checked whole before anything is written, and restoring only adds: a row already here is never replaced or
  * removed.
  */
-import { MAX_SNAPSHOTS, migrateSnapshots, type CharacterSnapshot } from '@poe2/core'
+import { MAX_SNAPSHOTS, migrateSnapshots, parseProfileUrl, type CharacterSnapshot } from '@poe2/core'
 import { EXPORT_APP } from './progressTransfer'
 import { MAX_RECENT, recentCharacters, type RecentCharacter } from './recentCharacters'
 import type { setPersistedState } from './storage'
@@ -30,7 +30,8 @@ const orNull = (ok: (v: unknown) => boolean) => (v: unknown) => v === null || ok
 const recentRow = (r: unknown): boolean =>
   isRecord(r) &&
   text(r.url, 2000) &&
-  (r.url === '' || r.url.startsWith('https://')) &&
+  // The import box takes a profile link with or without its scheme, so a saved one may have neither.
+  (r.url === '' || parseProfileUrl(r.url) !== null) &&
   text(r.key) &&
   text(r.name) &&
   text(r.at) &&
@@ -115,6 +116,9 @@ export async function restoreCharacters(commit: typeof setPersistedState, data: 
     return rows === prev.character.snapshots ? prev : { ...prev, character: { ...prev.character, snapshots: rows } }
   })
   if (!result.ok) return 'The browser refused to save the restore. Your saved characters are unchanged.'
+  const before = recentCharacters.get()
   const saved = recentCharacters.set((prev) => mergeRecent(prev, data.recent).rows)
+  // The store keeps a refused change for the session: take it back, so the screen shows what is really saved.
+  if (!saved) recentCharacters.set(() => before)
   return saved ? null : 'History was restored, but the browser refused to save the recent characters list.'
 }

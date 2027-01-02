@@ -50,7 +50,7 @@ Cluster, fork and trap text names no 0.5 patch in Basic. Which removed 0.5.5 nod
 
 ## Farm
 
-`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link). Buttons filter the list by mechanic; the order and ranks don't change, and the choice isn't saved.
+`/dashboard` lists the ten sourced strategies in rank order (`FARM_LIST_PUBLIC` in `lib/farmAvailability.ts`). It is in the phone More sheet, footer, search and sitemap; the header keeps its five links. A row whose mechanic has shown Atlas nodes links to them (`/atlas?mechanic=...`, which opens the Mechanics tab; search results use the same link). A mechanic filter (behind a Filters button on phones) narrows the list; the order and ranks don't change, and the choice isn't saved.
 
 ## Character
 
