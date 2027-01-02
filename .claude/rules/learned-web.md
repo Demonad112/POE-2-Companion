@@ -5,6 +5,7 @@ paths:
 
 # Lessons: the website
 
+- (2027-01-02, #276) Saving progress is async: an e2e spec waits for the saved state (such as `aria-pressed`) before it leaves the page, and loads another page before a same-page hash link once a sheet has closed. Check: apps/web/e2e/reliquary-sync.spec.ts
 - (2026-12-29, #255) An e2e wait names something that stays: a heading only the loading state shows makes a test that passes or fails by timing. On trial.
 - (2026-12-28, #149) Measure speed on the deployed preview, three runs each: a gain on a local build didn't hold there. On trial.
 - (2026-12-27, #207) Use a radius token, not bare `rounded`, which skips them. Check: apps/web/test/characterStyle.test.ts
